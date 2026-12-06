@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 415 | 27.6 MiB |
+| 平台文件（`/data/shared/langlab`） | 421 | 27.7 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 662 | 4.61 GiB |
+| 合计 | 668 | 4.61 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -33,7 +33,7 @@
 
 | 类别 | 数量 | 大小 | 说明 |
 | --- | ---: | ---: | --- |
-| 源文件（source） | 122 | 1.3 MiB | 公开源流与原型模板 |
+| 源文件（source） | 128 | 1.4 MiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 7 | 1.5 MiB | 对外交付物 |
 | 证据（evidence） | 83 | 22.8 MiB | ASR/VAD/截图/日志等证据 |
@@ -42,7 +42,7 @@
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 415
+状态分布（平台文件）：使用中 421
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，415 项，完整字段）
+## 6. 平台文件（langlab，421 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -539,14 +539,14 @@
 | SCR-038 | `langlab/requirements.txt` | 脚本 | 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。 | 人工编写 | — | — | Text | v1.0 | 129 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `09c868d113ed` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-039 | `langlab/scripts/backup_db.sh` | 脚本 | pg_dump 自定义格式备份到 .backups，并生成 sha256 校验文件。 | 人工编写 | — | — | Shell | v1.0 | 808 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `0a2c047eb9ea` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-040 | `langlab/scripts/build_audit_dashboard.py` | 脚本 | 生成自包含审计看板与项目门户，读取 findings 与最新健康快照。 | 人工编写 | — | — | Python | v1.0 | 43.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `48cfe1693f87` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-041 | `langlab/scripts/healthcheck.py` | 脚本 | 健康检查：16 项 Gate + 证据/置信度/盲区；期望 35 表、认证 401 冒烟。 | 人工编写 | — | — | Python | v2.0 | 60.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `6a0f074676b1` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-041 | `langlab/scripts/healthcheck.py` | 脚本 | 健康检查：16 项 Gate + 证据/置信度/盲区；期望 35 表、认证 401 冒烟。 | 人工编写 | — | — | Python | v2.0 | 62.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `66237b260703` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-042 | `langlab/scripts/restore_db.sh` | 脚本 | --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。 | 人工编写 | — | — | Shell | v1.0 | 1.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `5c89d1155ba4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-043 | `langlab/scripts/scan_secrets.py` | 脚本 | 扫描密钥、敏感文件名、私钥与签名 URL；支持 --staged / --json。 | 人工编写 | — | — | Python | v1.0 | 4.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `f2c732aa36f2` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-044 | `langlab/tests/conftest.py` | 脚本 | pytest 夹具：真实 PostgreSQL 迁移/清理、TestClient、魔法链接读取与登录用户夹具。 | 人工编写 | — | — | Python | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `223529e919ca` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-045 | `langlab/tests/test_api.py` | 脚本 | API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流、登录后练习写入。 | 人工编写 | — | — | Python | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `8f161cee08bb` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-046 | `langlab/tests/test_data_quality.py` | 脚本 | 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。 | 人工编写 | — | — | Python | v1.0 | 5.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `9473d5b4ccad` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-047 | `langlab/tests/test_db_constraints.py` | 脚本 | 数据库约束与触发器测试：账本不可变、时间/置信度、唯一性与软删除。 | 人工编写 | — | — | Python | v1.0 | 5.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `cae7cc9030b8` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-048 | `langlab/tests/test_governance.py` | 脚本 | 治理门禁测试：必需文档、findings、MANIFEST、许可证占位与忽略规则。 | 人工编写 | — | — | Python | v1.0 | 9.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `9a953323eb37` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-048 | `langlab/tests/test_governance.py` | 脚本 | 治理门禁测试：必需文档、findings、MANIFEST、许可证占位与忽略规则。 | 人工编写 | — | — | Python | v1.0 | 10.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `320b32104e25` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-049 | `langlab/scripts/performance_smoke.py` | 脚本 | 本地 uvicorn 性能冒烟：每端点 p50/p95/max/吞吐与预算，写 performance.json | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 5.5 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `c4f388b2ce41` | 5,633 B；md5 c4f388b2ce41fa2c7e655e8dc818a9ca |
 | SCR-050 | `langlab/scripts/license_inventory.py` | 脚本 | 依赖许可证清单：元数据、未知/copyleft 标记，写 license-inventory.json | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 5.5 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `cc1f331223c1` | 5,667 B；md5 cc1f331223c15161fdaffcc76fc228fc |
 | SCR-051 | `langlab/scripts/backup_restore_check.py` | 脚本 | 备份恢复校验：临时 dump/restore、逐表行数与内容校验和、verify.sql，写 backup-restore.json | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 7.5 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `5087ce430e93` | 7,710 B；md5 5087ce430e937e3b7c3e97a208a2d6c8 |
@@ -616,8 +616,8 @@
 | SRC-005 | `langlab/data/seed/seg01_verbatim.srt` | 源文件 | Segment 01 逐字 SRT 便携副本，供 seed 与 CI 使用，不改动原交付物。 | 复制自 media-lab/out/seg01_verbatim.srt | — | — | SRT | v1.0 | 6.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `911b62a81fcc` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-006 | `langlab/data/seed/seg01_verbatim_words.json` | 源文件 | Segment 01 逐词 JSON 便携副本，供 seed 与 CI 使用。 | 复制自 media-lab/out/seg01_verbatim_words.json | — | — | JSON | v1.0 | 147.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `b1eb174f7247` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-007 | `langlab/web/index.html` | 源文件 | Vite HTML 入口：语言、标题、内联 SVG favicon。 | 人工编写 | — | — | HTML | v0.2 | 674 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端入口 | `acf0cbbbf4cf` | source v0.2；Vite HTML 入口：语言、标题、内联 SVG favicon。 |
-| SRC-008 | `langlab/web/package.json` | 源文件 | 前端依赖与脚本：React 18/Vite 5/TS 5.6/Vitest 2.1。 | 人工编写 | — | — | JSON | v0.2 | 568 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的依赖清单 | `e9907f550581` | source v0.2；前端依赖与脚本：React 18/Vite 5/TS 5.6/Vitest 2.1。 |
-| SRC-009 | `langlab/web/package-lock.json` | 源文件 | npm 锁文件：固定前端依赖解析结果。 | 人工编写 | — | — | JSON | v0.2 | 71.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由 npm install 重新生成 | `8f23535d95af` | source v0.2；npm 锁文件：固定前端依赖解析结果。 |
+| SRC-008 | `langlab/web/package.json` | 源文件 | 前端依赖与脚本：React 18/Vite 5/TS 5.6/Vitest 2.1。 | 人工编写 | — | — | JSON | v0.2 | 592 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的依赖清单 | `15a37d419963` | source v0.2；前端依赖与脚本：React 18/Vite 5/TS 5.6/Vitest 2.1。 |
+| SRC-009 | `langlab/web/package-lock.json` | 源文件 | npm 锁文件：固定前端依赖解析结果。 | 人工编写 | — | — | JSON | v0.2 | 98.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由 npm install 重新生成 | `6789e10bca3a` | source v0.2；npm 锁文件：固定前端依赖解析结果。 |
 | SRC-010 | `langlab/web/tsconfig.json` | 源文件 | TypeScript 配置：strict、bundler 解析、React JSX。 | 人工编写 | — | — | JSON | v0.2 | 539 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的编译配置 | `799f50c73c2c` | source v0.2；TypeScript 配置：strict、bundler 解析、React JSX。 |
 | SRC-011 | `langlab/web/vite.config.ts` | 源文件 | Vite/Vitest 配置：5173 端口、/api 与 /media 代理、node 测试环境。 | 人工编写 | — | — | TypeScript | v0.2 | 397 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的构建配置 | `d075f649d263` | source v0.2；Vite/Vitest 配置：5173 端口、/api 与 /media 代理、node 测试环境。 |
 | SRC-012 | `langlab/web/src/main.tsx` | 源文件 | React 入口：注册六模块、挂载 AppShell 与全局样式。 | 人工编写 | — | — | TypeScript | v0.2 | 1.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `072aaef053bc` | source v0.2；React 入口：挂载 AppShell 与全局样式。 |
@@ -627,17 +627,17 @@
 | SRC-016 | `langlab/web/src/core/CapabilityCard.tsx` | 源文件 | 能力卡：展示域状态、特性与下一步。 | 人工编写 | — | — | TypeScript | v0.2 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `20b348244d6a` | source v0.2；能力卡：展示域状态、特性与下一步。 |
 | SRC-017 | `langlab/web/src/core/lib.test.ts` | 源文件 | 前端单测：时间格式、当前 cue/词、字幕行、标签、百分比。 | 人工编写 | — | — | TypeScript | v0.2 | 4.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · Vitest 测试文件；可重复运行 | `ee2c3e8e0202` | source v0.2；前端单测：时间格式、当前 cue/词、字幕行、标签、百分比。 |
 | SRC-018 | `langlab/web/src/core/lib.ts` | 源文件 | 前端纯函数：时间/速率格式化、cue/词定位、字幕行、标签映射。 | 人工编写 | — | — | TypeScript | v0.2 | 3.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `3cb18c8ef930` | source v0.2；前端纯函数：时间/速率格式化、cue/词定位、字幕行、标签映射。 |
-| SRC-019 | `langlab/web/src/core/styles.css` | 源文件 | 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 | 人工编写 | — | — | CSS | v0.2 | 45.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端样式 | `62e072c6d3e5` | source v0.2；设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 |
+| SRC-019 | `langlab/web/src/core/styles.css` | 源文件 | 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 | 人工编写 | — | — | CSS | v0.2 | 51.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端样式 | `734a7574f8f3` | source v0.2；设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 |
 | SRC-020 | `langlab/web/src/core/types.ts` | 源文件 | 共享类型：四域 + 模块清单/语言包。 | 人工编写 | — | — | TypeScript | v0.2 | 32.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端类型 | `506469c68cf1` | source v0.2；前端类型：播放器载荷、对齐单元、预看、事件、四域响应。 |
 | SRC-021 | `langlab/web/src/core/useModuleRoute.ts` | 源文件 | 六模块 hash 路由与注册表校验。 | 人工编写 | — | — | TypeScript | v0.3 | 887 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `cb4a1c89154d` | source v0.3；六模块 hash 路由与注册表校验。 |
-| SRC-022 | `langlab/web/src/core/useMediaPlayer.ts` | 源文件 | 媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 | 人工编写 | — | — | TypeScript | v0.2 | 7.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `ff482263ab2c` | source v0.2；媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 |
+| SRC-022 | `langlab/web/src/core/useMediaPlayer.ts` | 源文件 | 媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 | 人工编写 | — | — | TypeScript | v0.2 | 8.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `88eda878c9ba` | source v0.2；媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 |
 | SRC-023 | `langlab/web/src/modules/listening/AlignmentExplorer.tsx` | 源文件 | 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 | 人工编写 | — | — | TypeScript | v0.3 | 4.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `62235deee907` | source v0.3；对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 |
-| SRC-024 | `langlab/web/src/modules/listening/ListeningPage.tsx` | 源文件 | 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 | 人工编写 | — | — | TypeScript | v0.3 | 27.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `176fcb084c5c` | source v0.3；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 |
-| SRC-025 | `langlab/web/src/modules/listening/MediaStage.tsx` | 源文件 | 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 | 人工编写 | — | — | TypeScript | v0.3 | 8.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `93c4eee21dd5` | source v0.3；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 |
+| SRC-024 | `langlab/web/src/modules/listening/ListeningPage.tsx` | 源文件 | 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 | 人工编写 | — | — | TypeScript | v0.3 | 28.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `9a91a1928c59` | source v0.3；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 |
+| SRC-025 | `langlab/web/src/modules/listening/MediaStage.tsx` | 源文件 | 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 | 人工编写 | — | — | TypeScript | v0.3 | 7.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `822bd1ac81e7` | source v0.3；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 |
 | SRC-026 | `langlab/web/src/modules/listening/PreviewGate.tsx` | 源文件 | 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 | 人工编写 | — | — | TypeScript | v0.3 | 8.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `cb24959ec464` | source v0.3；预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 |
-| SRC-027 | `langlab/web/src/modules/listening/SubtitlePanel.tsx` | 源文件 | 字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。 | 人工编写 | — | — | TypeScript | v0.3 | 10.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `48d930a35397` | source v0.3；字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。 |
+| SRC-027 | `langlab/web/src/modules/listening/SubtitlePanel.tsx` | 源文件 | 字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。 | 人工编写 | — | — | TypeScript | v0.3 | 10.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `adddb62a9e27` | source v0.3；字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。 |
 | SRC-028 | `langlab/web/src/modules/listening/useTracker.ts` | 源文件 | 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。 | 人工编写 | — | — | TypeScript | v0.3 | 4.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `a1769fe0f87e` | source v0.3；遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。 |
-| SRC-029 | `langlab/web/src/features/reading/ReadingPage.tsx` | 源文件 | 阅读页：字幕三层占位、层/折叠/锚点事件。 | 人工编写 | — | — | TypeScript | v0.2 | 31.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `35eac35aa55a` | source v0.2；阅读页：文章加载、逐行说话人解析、字号切换、方法侧栏。 |
+| SRC-029 | `langlab/web/src/features/reading/ReadingPage.tsx` | 源文件 | 阅读页：字幕三层占位、层/折叠/锚点事件。 | 人工编写 | — | — | TypeScript | v0.2 | 34.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `693d829420ac` | source v0.2；阅读页：文章加载、逐行说话人解析、字号切换、方法侧栏。 |
 | SRC-030 | `langlab/web/src/features/speaking/SpeakingPage.tsx` | 源文件 | 口语页：影子跟读提示、能力边界与阶段 2 说明。 | 人工编写 | — | — | TypeScript | v0.2 | 39.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `c5d325cf8a47` | source v0.2；口语页：影子跟读提示、能力边界与阶段 2 说明。 |
 | SRC-031 | `langlab/web/src/features/writing/WritingPage.tsx` | 源文件 | 写作页：题目/rubric 权重、本地草稿字数、阶段 2 提交占位。 | 人工编写 | — | — | TypeScript | v0.2 | 39.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `bf560c715eef` | source v0.2；写作页：题目/rubric 权重、本地草稿字数、阶段 2 提交占位。 |
 | SRC-032 | `langlab/api/domains/listening/module.py` | 源文件 | 听力模块的 v0.3 ModuleSpec：依赖、端口、API 前缀与状态。 | 人工编写 | — | — | PY | v0.3 | 799 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `945b1e390400` | v0.3 阶段 0–2；听力模块的 v0.3 ModuleSpec：依赖、端口、API 前缀与状态。 |
@@ -668,14 +668,14 @@
 | SRC-057 | `langlab/web/src/core/modules/modules.test.tsx` | 源文件 | 模块注册表、依赖校验、插槽与 SSR 渲染测试。 | 人工编写 | — | — | TSX | v0.3 | 2.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `457bc588fb81` | v0.3 阶段 0–2；模块注册表、依赖校验、插槽与 SSR 渲染测试。 |
 | SRC-058 | `langlab/web/src/core/modules/registry.ts` | 源文件 | 前端模块注册表：注册、排序、插槽查询与校验。 | 人工编写 | — | — | TS | v0.3 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `c0bb691e1640` | v0.3 阶段 0–2；前端模块注册表：注册、排序、插槽查询与校验。 |
 | SRC-059 | `langlab/web/src/core/modules/types.ts` | 源文件 | ModuleDefinition/ModuleManifestItem/Slot 类型。 | 人工编写 | — | — | TS | v0.3 | 1.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `b6bd121303ad` | v0.3 阶段 0–2；ModuleDefinition/ModuleManifestItem/Slot 类型。 |
-| SRC-061 | `langlab/web/src/core/v03.css` | 源文件 | v0.3 模块宿主、插槽与字幕渲染样式。 | 人工编写 | — | — | CSS | v0.3 | 29.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `01720f29f865` | v0.3 阶段 0–2；v0.3 模块宿主、插槽与字幕渲染样式。 |
+| SRC-061 | `langlab/web/src/core/v03.css` | 源文件 | v0.3 模块宿主、插槽与字幕渲染样式。 | 人工编写 | — | — | CSS | v0.3 | 32.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `4ee374ae03b9` | v0.3 阶段 0–2；v0.3 模块宿主、插槽与字幕渲染样式。 |
 | SRC-062 | `langlab/web/src/modules/guidance/index.tsx` | 源文件 | 引导模块前端：占位页与 guidance.panel 插槽。 | 人工编写 | — | — | TSX | v0.3 | 14.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `30302f2b4e92` | v0.3 阶段 0–2；引导模块前端：占位页与 guidance.panel 插槽。 |
 | SRC-063 | `langlab/web/src/modules/listening/index.tsx` | 源文件 | 听力模块前端入口：ModuleDefinition、导航与 ListeningPage。 | 人工编写 | — | — | TSX | v0.3 | 351 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `2750d0e86392` | v0.3 阶段 0–2；听力模块前端入口：ModuleDefinition、导航与 ListeningPage。 |
 | SRC-064 | `langlab/web/src/modules/reading/index.tsx` | 源文件 | 阅读模块前端入口：骨架与阅读页。 | 人工编写 | — | — | TSX | v0.3 | 519 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `46293c4bf76c` | v0.3 阶段 0–2；阅读模块前端入口：骨架与阅读页。 |
 | SRC-065 | `langlab/web/src/modules/speaking/index.tsx` | 源文件 | 口语模块前端入口：骨架与占位页。 | 人工编写 | — | — | TSX | v0.3 | 528 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `100fcd538391` | v0.3 阶段 0–2；口语模块前端入口：骨架与占位页。 |
-| SRC-066 | `langlab/web/src/modules/subtitles/index.tsx` | 源文件 | 字幕工作台：独立加载字幕包、四模式、七层与锚点事件。 | 人工编写 | — | — | TSX | v0.3 | 10.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `e7f51d23293e` | v0.3 阶段 0–2；字幕工作台：独立加载字幕包、四模式、七层与锚点事件。 |
+| SRC-066 | `langlab/web/src/modules/subtitles/index.tsx` | 源文件 | 字幕工作台：独立加载字幕包、四模式、七层与锚点事件。 | 人工编写 | — | — | TSX | v0.3 | 15.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `1bf7f7daafa5` | v0.3 阶段 0–2；字幕工作台：独立加载字幕包、四模式、七层与锚点事件。 |
 | SRC-067 | `langlab/web/src/modules/writing/index.tsx` | 源文件 | 写作模块前端入口：骨架与占位页。 | 人工编写 | — | — | TSX | v0.3 | 519 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `abfdf5ed8afd` | v0.3 阶段 0–2；写作模块前端入口：骨架与占位页。 |
-| SRC-068 | `langlab/web/src/packages/subtitles/SubtitleRenderer.tsx` | 源文件 | 字幕包渲染器：七层数据属性、折叠控件与层开关。 | 人工编写 | — | — | TSX | v0.3 | 7.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `d61820655ae4` | v0.3 阶段 0–2；字幕包渲染器：七层数据属性、折叠控件与层开关。 |
+| SRC-068 | `langlab/web/src/packages/subtitles/SubtitleRenderer.tsx` | 源文件 | 字幕包渲染器：七层数据属性、折叠控件与层开关。 | 人工编写 | — | — | TSX | v0.3 | 9.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `1a2e6881dc72` | v0.3 阶段 0–2；字幕包渲染器：七层数据属性、折叠控件与层开关。 |
 | SRC-069 | `langlab/web/src/packages/subtitles/document.ts` | 源文件 | 字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。 | 人工编写 | — | — | TS | v0.3 | 14.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `a71149aae376` | v0.3 阶段 0–2；字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。 |
 | SRC-070 | `langlab/web/src/packages/subtitles/index.ts` | 源文件 | 字幕包公共导出。 | 人工编写 | — | — | TS | v0.3 | 118 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `973d8d43ea13` | v0.3 阶段 0–2；字幕包公共导出。 |
 | SRC-071 | `langlab/web/src/packages/subtitles/package.json` | 源文件 | 独立字幕包 @langlab/subtitles@1.0.0 元数据。 | 人工编写 | — | — | JSON | v0.3 | 274 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `1858f5692775` | v0.3 阶段 0–2；独立字幕包 @langlab/subtitles@1.0.0 元数据。 |
@@ -734,6 +734,12 @@
 | SRC-124 | `langlab/web/src/features/language/language.css` | 源文件 | 语言设置页响应式样式：包卡片、语言库、回退统计、内容预览与移动端单列。 | 人工编写 | — | — | CSS | v0.7 | 8.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `a16d1fdf9aa6` | 断点 1100/860/560 px。 |
 | SRC-125 | `langlab/web/src/modules/language/index.tsx` | 源文件 | language 前端模块定义：support、status=mvp、导航排序 80、路由 /language。 | 人工编写 | — | — | TSX | v0.7 | 390 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `4ddba40a4923` | 不需要新增模块代码即可安装语言包。 |
 | SRC-126 | `langlab/migrations/versions/0010_language_foundation.py` | 源文件 | v0.7 多语言底座迁移：language schema 7 表、索引、updated_at 与事件不可变触发器。 | 人工编写 | — | — | Python | v0.7 | 11.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Alembic 迁移 | `ec6d2299293c` | 0007 之后第 4 个迁移；public 35 表不变。 |
+| SRC-127 | `langlab/web/src/core/PlayerControls.tsx` | 源文件 | 共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。 | 人工编写 | — | — | TSX | v0.7 | 9.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `a36f1019d07e` | source v0.7；共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。 |
+| SRC-128 | `langlab/web/src/core/PlayerControls.test.tsx` | 源文件 | 共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。 | 人工编写 | — | — | TSX | v0.7 | 7.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `4456fab91ee2` | source v0.7；共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。 |
+| SRC-129 | `langlab/web/src/core/seek.ts` | 源文件 | 统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。 | 人工编写 | — | — | TypeScript | v0.7 | 2.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `7c5dd4838ee0` | source v0.7；统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。 |
+| SRC-130 | `langlab/web/src/core/seek.test.ts` | 源文件 | 统一跳转规则与范围生成的单元测试。 | 人工编写 | — | — | TypeScript | v0.7 | 4.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `610aeec42428` | source v0.7；统一跳转规则与范围生成的单元测试。 |
+| SRC-131 | `langlab/web/src/modules/listening/MediaStage.test.tsx` | 源文件 | 听力舞台字幕覆盖层与字幕开关的组件交互测试。 | 人工编写 | — | — | TSX | v0.7 | 3.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `da36cb289f50` | source v0.7；听力舞台字幕覆盖层与字幕开关的组件交互测试。 |
+| SRC-132 | `langlab/web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx` | 源文件 | 字幕渲染包折叠跳转与 token 点击的交互测试。 | 人工编写 | — | — | TSX | v0.7 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `b1fe427240ae` | source v0.7；字幕渲染包折叠跳转与 token 点击的交互测试。 |
 
 ## 7. 环境缓存（38 项，不计入项目 Git，完整字段）
 

@@ -332,6 +332,50 @@
   background: rgba(226, 177, 94, 0.24);
 }
 
+.sr-fold-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.sr-fold-seek {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 1px solid rgba(226, 177, 94, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sr-fold-seek:hover,
+.sr-fold-seek:focus-visible {
+  background: rgba(226, 177, 94, 0.2);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.sr-token:focus-visible,
+.sr-fold-chip:focus-visible,
+.sr-fold-mini:focus-visible,
+.word-chip:focus-visible,
+.chunk-chip:focus-visible,
+.phenomenon-chip:focus-visible,
+.cue-row:focus-visible,
+.align-row:focus-visible,
+.fold-node:focus-visible,
+.fold-seek:focus-visible,
+.comparison-row-seek:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .sr-layer-controls {
   display: flex;
   flex-wrap: wrap;
@@ -423,6 +467,61 @@
   gap: 8px;
   align-items: center;
   justify-content: flex-end;
+}
+
+.workbench-player {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+}
+
+.workbench-media-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.workbench-media-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  cursor: pointer;
+}
+
+.workbench-media-frame audio {
+  display: none;
+}
+
+.workbench-audio-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(420px 220px at 50% 20%, rgba(127, 201, 183, 0.12), transparent 70%),
+    linear-gradient(160deg, #131923, #0a0d12);
+  color: var(--ink-dim);
+}
+
+.workbench-audio-cover span {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--teal);
+}
+
+.workbench-audio-cover b {
+  font-family: var(--font-serif);
+  font-size: 17px;
 }
 
 .workbench-main .subtitle-renderer {
@@ -1196,6 +1295,30 @@
   min-width: 0;
 }
 
+.reading-player-shell {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+}
+
+.reading-player-shell .reading-media-frame {
+  border: 0;
+  border-radius: 0;
+}
+
+.reading-stage-subtitle {
+  padding: 42px 16px 12px;
+}
+
+.reading-stage-subtitle .stage-subtitle-token {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: #f4efe4;
+}
+
 .reading-media-frame {
   position: relative;
   border: 1px solid var(--line-strong);
@@ -1390,6 +1513,40 @@
   min-width: 0;
 }
 
+.fold-node-row {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.fold-node-row .fold-node {
+  flex: 1;
+  min-width: 0;
+}
+
+.fold-node-row.active .fold-node {
+  border-color: rgba(226, 177, 94, 0.5);
+  color: var(--ink);
+}
+
+.fold-seek {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-soft);
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fold-seek:hover {
+  background: var(--accent-soft);
+  border-color: rgba(226, 177, 94, 0.5);
+}
+
 .fold-node {
   display: flex;
   align-items: center;
@@ -1522,7 +1679,7 @@
 }
 
 .comparison-table tbody tr {
-  cursor: pointer;
+  cursor: default;
 }
 
 .comparison-table tbody tr:hover td {
@@ -1534,7 +1691,35 @@
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--ink-faint);
-  width: 2.2em;
+  width: 4.2em;
+}
+
+.comparison-row-seek {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comparison-row-seek b {
+  font-size: 11px;
+}
+
+.comparison-row-seek span {
+  color: var(--ink-faint);
+  font-size: 9px;
+}
+
+.comparison-row.active td {
+  background: rgba(226, 177, 94, 0.08);
+  color: var(--ink);
 }
 
 .comparison-none {

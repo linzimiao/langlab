@@ -35,6 +35,28 @@ from urllib.parse import urlparse
 import yaml
 
 ROOT = Path(os.environ.get("LANGLAB_ROOT") or Path(__file__).resolve().parents[1]).resolve()
+
+
+def _common_repo_root(root: Path) -> Path:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return root
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return root
+    common = Path(proc.stdout.strip())
+    if not common.is_absolute():
+        common = (root / common).resolve()
+    return common.parent if common.name == ".git" else root
+
+
+CANONICAL_ROOT = _common_repo_root(ROOT)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 SNAPSHOT_DIR = ROOT / "docs" / "health"
@@ -484,8 +506,30 @@ def check_dependencies() -> tuple[str, str]:
     return result("warn", f"pip-audit unavailable: {first_line(proc.stderr or proc.stdout)}")
 
 
+def _manifest_entry_path(entry: dict) -> Path:
+    """Resolve a manifest path inside the active checkout.
+
+    Manifest paths are recorded against the canonical repository root. When the
+    gate runs from a git worktree, the same relative path must be checked in the
+    worktree so modified files and new branch files are verified rather than the
+    main checkout's copies.
+    """
+    path = Path(entry["path"])
+    if CANONICAL_ROOT == ROOT:
+        return path
+    try:
+        mapped = ROOT / path.relative_to(CANONICAL_ROOT)
+    except ValueError:
+        return path
+    return mapped if mapped.exists() else path
+
+
 def _manifest_paths(manifest: dict) -> set[str]:
-    return {str(Path(entry["path"]).resolve()) for entry in manifest["files"]}
+    paths: set[str] = set()
+    for entry in manifest["files"]:
+        paths.add(str(Path(entry["path"]).resolve()))
+        paths.add(str(_manifest_entry_path(entry).resolve()))
+    return paths
 
 
 def check_manifest() -> tuple[str, str]:
@@ -517,7 +561,7 @@ def check_manifest() -> tuple[str, str]:
     for entry in files:
         if entry.get("scope") not in ("project", "platform"):
             continue
-        path = Path(entry["path"])
+        path = _manifest_entry_path(entry)
         relative = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else ""
         if relative in GENERATED_SKIP or relative.startswith("docs/health/"):
             continue

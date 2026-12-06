@@ -26,6 +26,7 @@ export interface SubtitleRendererProps {
   onTokenClick?: (token: RenderToken) => void;
   onAnchorClick?: (token: RenderToken) => void;
   onFoldToggle?: (group: FoldGroup) => void;
+  onFoldSeek?: (group: FoldGroup) => void;
 }
 
 export function SubtitleRenderer({
@@ -42,6 +43,7 @@ export function SubtitleRenderer({
   onTokenClick,
   onAnchorClick,
   onFoldToggle,
+  onFoldSeek,
 }: SubtitleRendererProps) {
   if (document.contract_version !== "1.0.0") {
     return (
@@ -83,16 +85,28 @@ export function SubtitleRenderer({
               {entries.map((entry) => {
                 if (entry.kind === "fold") {
                   return (
-                    <button
-                      key={`fold-${entry.group.id}`}
-                      type="button"
-                      className="sr-fold-chip"
-                      aria-expanded={false}
-                      title={`展开${entry.group.label}`}
-                      onClick={() => onFoldToggle?.(entry.group)}
-                    >
-                      ＋{entry.group.label} ×{entry.count}
-                    </button>
+                    <span className="sr-fold-wrap" key={`fold-${entry.group.id}`}>
+                      <button
+                        type="button"
+                        className="sr-fold-chip"
+                        aria-expanded={false}
+                        title={`展开${entry.group.label}`}
+                        onClick={() => onFoldToggle?.(entry.group)}
+                      >
+                        ＋{entry.group.label} ×{entry.count}
+                      </button>
+                      {onFoldSeek ? (
+                        <button
+                          type="button"
+                          className="sr-fold-seek"
+                          title={`跳到${entry.group.label}并循环`}
+                          aria-label={`跳到${entry.group.label}并循环`}
+                          onClick={() => onFoldSeek(entry.group)}
+                        >
+                          ↦
+                        </button>
+                      ) : null}
+                    </span>
                   );
                 }
 
@@ -163,15 +177,28 @@ export function SubtitleRenderer({
                       ) : null}
                     </button>
                     {entry.group && entry.group.leader_token_id === token.id ? (
-                      <button
-                        type="button"
-                        className="sr-fold-mini"
-                        title={`${entry.folded ? "展开" : "折叠"}${entry.group.label}`}
-                        aria-label={`${entry.folded ? "展开" : "折叠"}${entry.group.label}`}
-                        onClick={() => onFoldToggle?.(entry.group!)}
-                      >
-                        {entry.folded ? "＋" : "−"}
-                      </button>
+                      <span className="sr-fold-wrap">
+                        <button
+                          type="button"
+                          className="sr-fold-mini"
+                          title={`${entry.folded ? "展开" : "折叠"}${entry.group.label}`}
+                          aria-label={`${entry.folded ? "展开" : "折叠"}${entry.group.label}`}
+                          onClick={() => onFoldToggle?.(entry.group!)}
+                        >
+                          {entry.folded ? "＋" : "−"}
+                        </button>
+                        {onFoldSeek ? (
+                          <button
+                            type="button"
+                            className="sr-fold-seek"
+                            title={`跳到${entry.group.label}并循环`}
+                            aria-label={`跳到${entry.group.label}并循环`}
+                            onClick={() => onFoldSeek(entry.group!)}
+                          >
+                            ↦
+                          </button>
+                        ) : null}
+                      </span>
                     ) : null}
                   </span>
                 );

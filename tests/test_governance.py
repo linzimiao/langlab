@@ -153,7 +153,23 @@ def test_manifest_checksums_for_small_text_files():
     assert checked >= 10
 
 
-def test_license_is_proprietary_with_placeholder_holder():
+def test_manifest_paths_follow_active_worktree(monkeypatch, tmp_path):
+    canonical = (tmp_path / "langlab").resolve()
+    worktree = (tmp_path / "worktrees" / "feature").resolve()
+    (canonical / "web").mkdir(parents=True)
+    (worktree / "web").mkdir(parents=True)
+    (worktree / "web" / "new.ts").write_text("branch", encoding="utf-8")
+
+    monkeypatch.setattr(healthcheck, "ROOT", worktree)
+    monkeypatch.setattr(healthcheck, "CANONICAL_ROOT", canonical)
+    entry = {"path": str(canonical / "web" / "new.ts")}
+    assert healthcheck._manifest_entry_path(entry) == worktree / "web" / "new.ts"
+    assert str((worktree / "web" / "new.ts").resolve()) in healthcheck._manifest_paths({"files": [entry]})
+
+    missing = {"path": str(canonical / "web" / "absent.ts")}
+    assert healthcheck._manifest_entry_path(missing) == Path(missing["path"])
+
+
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert "All rights reserved" in license_text
     assert "PROPRIETARY" in license_text

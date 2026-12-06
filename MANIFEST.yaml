@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 662
-  total_bytes: 4949389097
+  total_files: 668
+  total_bytes: 4949469223
   missing_entries: 1
-  platform_files: 415
-  platform_bytes: 28948607
+  platform_files: 421
+  platform_bytes: 29028733
 counts:
   by_category:
     source: 2
@@ -45,9 +45,9 @@ counts:
     final: 7
     intermediate: 1
     evidence: 83
-    source: 122
+    source: 128
   by_category_all:
-    source: 124
+    source: 130
     intermediate: 6
     final: 12
     evidence: 217
@@ -56,9 +56,9 @@ counts:
     temp: 49
     environment: 38
   by_status_platform:
-    active: 415
+    active: 421
   by_status_all:
-    active: 464
+    active: 470
     temp: 53
     archived: 144
     deprecated: 1
@@ -7604,8 +7604,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 62325
-  checksum: md5:6a0f074676b1980edfd11230c5e7f55a
+  size_bytes: 63691
+  checksum: md5:66237b2607038a1f97bae5cc594b8760
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 9648
-  checksum: md5:9a953323eb37b052518c5bab9e46ca96
+  size_bytes: 10440
+  checksum: md5:320b32104e25be23f0b449b274be28df
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -8926,8 +8926,8 @@ files:
   id: SRC-008
   derived_from: []
   used_by: []
-  size_bytes: 568
-  checksum: md5:e9907f55058153c79a5c6d5dde3bde74
+  size_bytes: 592
+  checksum: md5:15a37d419963782e2c2662552b97508e
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8946,8 +8946,8 @@ files:
   id: SRC-009
   derived_from: []
   used_by: []
-  size_bytes: 73054
-  checksum: md5:8f23535d95afac3604aaf5f0414e101f
+  size_bytes: 100315
+  checksum: md5:6789e10bca3adaf0256057d5c695c3c8
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -9146,8 +9146,8 @@ files:
   id: SRC-019
   derived_from: []
   used_by: []
-  size_bytes: 46872
-  checksum: md5:62e072c6d3e5b104f02481f1d1734013
+  size_bytes: 52853
+  checksum: md5:734a7574f8f39643d0497c91c63f44bc
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
   purpose: 共享类型：四域 + 模块清单/语言包。
@@ -9206,8 +9206,8 @@ files:
   id: SRC-022
   derived_from: []
   used_by: []
-  size_bytes: 7337
-  checksum: md5:ff482263ab2cae5d88f95f7d80ceea16
+  size_bytes: 8517
+  checksum: md5:88eda878c9bae0b1179251277ce4cd1a
 - path: /data/shared/langlab/web/src/modules/listening/AlignmentExplorer.tsx
   category: source
   purpose: 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。
@@ -9246,8 +9246,8 @@ files:
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 27986
-  checksum: md5:176fcb084c5cd0d16a46c7ac7d98a0fb
+  size_bytes: 28653
+  checksum: md5:9a91a1928c596dbbb4d6c53a98fe8dce
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
@@ -9266,8 +9266,8 @@ files:
   id: SRC-025
   derived_from: []
   used_by: []
-  size_bytes: 8704
-  checksum: md5:93c4eee21dd556f799fe6d92bc47f024
+  size_bytes: 7333
+  checksum: md5:822bd1ac81e773bad3070d233c1ffaec
 - path: /data/shared/langlab/web/src/modules/listening/PreviewGate.tsx
   category: source
   purpose: 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
@@ -9306,8 +9306,8 @@ files:
   id: SRC-027
   derived_from: []
   used_by: []
-  size_bytes: 10476
-  checksum: md5:48d930a35397b250555922837d2d2650
+  size_bytes: 10572
+  checksum: md5:adddb62a9e27909e1b3b1af21fca41ac
 - path: /data/shared/langlab/web/src/modules/listening/useTracker.ts
   category: source
   purpose: 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
@@ -9346,8 +9346,8 @@ files:
   id: SRC-029
   derived_from: []
   used_by: []
-  size_bytes: 31979
-  checksum: md5:35eac35aa55aee05389fefa84d372fd0
+  size_bytes: 35414
+  checksum: md5:693d829420ac5a69e8c937590da511f5
 - path: /data/shared/langlab/web/src/features/speaking/SpeakingPage.tsx
   category: source
   purpose: 口语页：影子跟读提示、能力边界与阶段 2 说明。
@@ -10566,8 +10566,8 @@ files:
   id: SRC-061
   derived_from: []
   used_by: []
-  size_bytes: 30260
-  checksum: md5:01720f29f8651aff0a2dfeeab6da1b30
+  size_bytes: 33688
+  checksum: md5:4ee374ae03b924499f5673142fca6f91
 - path: /data/shared/langlab/web/src/modules/guidance/index.tsx
   category: source
   purpose: 引导模块前端：占位页与 guidance.panel 插槽。
@@ -10666,8 +10666,8 @@ files:
   id: SRC-066
   derived_from: []
   used_by: []
-  size_bytes: 10517
-  checksum: md5:e7f51d23293e4bd583f27982a6029177
+  size_bytes: 15659
+  checksum: md5:1bf7f7daafa5644403265e4c5bed3b8f
 - path: /data/shared/langlab/web/src/modules/writing/index.tsx
   category: source
   purpose: 写作模块前端入口：骨架与占位页。
@@ -10706,8 +10706,8 @@ files:
   id: SRC-068
   derived_from: []
   used_by: []
-  size_bytes: 8020
-  checksum: md5:d61820655ae433168f23723d02510a32
+  size_bytes: 9274
+  checksum: md5:1a2e6881dc725d6baa91d9560d926f21
 - path: /data/shared/langlab/web/src/packages/subtitles/document.ts
   category: source
   purpose: 字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。
@@ -13939,6 +13939,133 @@ files:
   used_by: []
   size_bytes: 3553
   checksum: md5:648ecd4a8cc44c0092c2698a610beb6d
+
+
+- path: /data/shared/langlab/web/src/core/PlayerControls.tsx
+  category: source
+  purpose: 共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。
+  future_path: web/src/core/PlayerControls.tsx
+  scope: platform
+  id: SRC-127
+  derived_from: []
+  used_by: []
+  size_bytes: 9473
+  checksum: md5:a36f1019d07eb1397d563e97eb94209b
+
+- path: /data/shared/langlab/web/src/core/PlayerControls.test.tsx
+  category: source
+  purpose: 共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。
+  future_path: web/src/core/PlayerControls.test.tsx
+  scope: platform
+  id: SRC-128
+  derived_from: []
+  used_by: []
+  size_bytes: 7337
+  checksum: md5:4456fab91ee2e70ec05cbe3290144e07
+
+- path: /data/shared/langlab/web/src/core/seek.ts
+  category: source
+  purpose: 统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。
+  future_path: web/src/core/seek.ts
+  scope: platform
+  id: SRC-129
+  derived_from: []
+  used_by: []
+  size_bytes: 2740
+  checksum: md5:7c5dd4838ee0c8bba827ebd5184cdd37
+
+- path: /data/shared/langlab/web/src/core/seek.test.ts
+  category: source
+  purpose: 统一跳转规则与范围生成的单元测试。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；统一跳转规则与范围生成的单元测试。
+  future_path: web/src/core/seek.test.ts
+  scope: platform
+  id: SRC-130
+  derived_from: []
+  used_by: []
+  size_bytes: 4238
+  checksum: md5:610aeec424287d1f64d493394f17ac21
+
+- path: /data/shared/langlab/web/src/modules/listening/MediaStage.test.tsx
+  category: source
+  purpose: 听力舞台字幕覆盖层与字幕开关的组件交互测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；听力舞台字幕覆盖层与字幕开关的组件交互测试。
+  future_path: web/src/modules/listening/MediaStage.test.tsx
+  scope: platform
+  id: SRC-131
+  derived_from: []
+  used_by: []
+  size_bytes: 3823
+  checksum: md5:da36cb289f50d8ff62fab306ee363b15
+
+- path: /data/shared/langlab/web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx
+  category: source
+  purpose: 字幕渲染包折叠跳转与 token 点击的交互测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；字幕渲染包折叠跳转与 token 点击的交互测试。
+  future_path: web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx
+  scope: platform
+  id: SRC-132
+  derived_from: []
+  used_by: []
+  size_bytes: 3260
+  checksum: md5:b1fe427240aeb6e94551dc9dab93ab3b
 
 missing:
 - id: MIS-001

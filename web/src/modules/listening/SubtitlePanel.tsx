@@ -37,6 +37,7 @@ interface Props {
   onSeekWord: (cue: Cue, wordId: string, start: number, end: number, surface: string) => void;
   onSeekPhenomenon: (unit: AlignmentUnit) => void;
   onTokenSeek: (token: RenderToken) => void;
+  onFoldSeek: (group: FoldGroup) => void;
   onFoldToggle: (group: FoldGroup) => void;
   onLayerToggle: (id: LayerId) => void;
 }
@@ -65,6 +66,7 @@ export function SubtitlePanel({
   onSeekWord,
   onSeekPhenomenon,
   onTokenSeek,
+  onFoldSeek,
   onFoldToggle,
   onLayerToggle,
 }: Props) {
@@ -156,6 +158,7 @@ export function SubtitlePanel({
                 showSpeakers={false}
                 onTokenClick={onTokenSeek}
                 onFoldToggle={onFoldToggle}
+                onFoldSeek={onFoldSeek}
                 className="cue-renderer"
               />
               <p className="render-hint">
