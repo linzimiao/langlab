@@ -1,6 +1,6 @@
 {
   "schema": "langlab-independent-review/v1",
-  "generated_at": "2026-12-06T07:56:55Z",
+  "generated_at": "2026-12-06T08:43:22Z",
   "independence": "scripted, same repository; not an external audit (E2, not E3)",
   "snapshot": "docs/health/.provisional-snapshot.json",
   "checks": [
@@ -37,7 +37,7 @@
     {
       "id": "junit_math",
       "status": "pass",
-      "detail": "declared=149 recomputed=149"
+      "detail": "declared=163 recomputed=163"
     },
     {
       "id": "required_suites",
@@ -47,7 +47,7 @@
     {
       "id": "mutation_math",
       "status": "pass",
-      "detail": "score=76.9 declared=76.9 stale=False"
+      "detail": "score=78.8 declared=78.8 stale=False"
     },
     {
       "id": "performance_math",

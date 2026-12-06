@@ -1,13 +1,13 @@
 {
   "schema": "langlab-license-inventory/v1",
-  "generated_at": "2026-12-06T07:56:50Z",
+  "generated_at": "2026-12-06T08:43:17Z",
   "source_files": [
     "requirements.txt",
     "requirements-dev.txt"
   ],
-  "direct_dependencies": 16,
+  "direct_dependencies": 17,
   "counts": {
-    "permissive": 14,
+    "permissive": 15,
     "weak-copyleft": 2
   },
   "unknown": [],
@@ -92,6 +92,17 @@
       "license_source": "License-Expression",
       "class": "permissive",
       "homepage": "Homepage, https://github.com/boxed/mutmut"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "scope": [
+        "runtime"
+      ],
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "homepage, https://numpy.org"
     },
     {
       "name": "openapi-spec-validator",
