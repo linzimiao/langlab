@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 95301
-  checksum: md5:ce60cbd055dcdea058988fa62e5848ec
+  size_bytes: 95437
+  checksum: md5:bfc83b5c8cb88807b016ed1c04def4ef
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 50018
-  checksum: md5:46098a4ddbc829566f36c25d49e6afc7
+  size_bytes: 50206
+  checksum: md5:f02c94da7fdb5113e2a1524ad8d1be12
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7105,7 +7105,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 4194
-  checksum: md5:e16f9aa828adcd84bf1b0cf85fcce7b6
+  checksum: md5:1af5a0ce629e46e0c56594ce8202fcb2
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 65346
-  checksum: md5:697747c176993dbda231aa7737fc488b
+  size_bytes: 65482
+  checksum: md5:6e1c7130b752f08488036306384299f1
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -13979,8 +13979,8 @@ files:
   id: EVD-218
   derived_from: []
   used_by: []
-  size_bytes: 3535
-  checksum: md5:565032787e2bf82db6855ac11f689b55
+  size_bytes: 3516
+  checksum: md5:d6a1dc7d8b856c6d2119c613df30af32
 
 
 - path: /data/shared/langlab/web/src/core/PlayerControls.tsx

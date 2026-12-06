@@ -1,9 +1,9 @@
 {
   "status": "pass",
   "source": "postgresql:///langlab",
-  "dump_bytes": 1379867,
-  "dump_sha256": "27b36ff279585e72539c7b12768a1b39c0b46ca804fb96c3b0f5dc3404697e96",
-  "target": "langlab_health_restore_179498_1796597433",
+  "dump_bytes": 1381304,
+  "dump_sha256": "497f1bb7ce858ed957bb1bc86227c9a2033087e4f3b18cc175f4623b2d5bb95f",
+  "target": "langlab_health_restore_182745_1796599880",
   "tables": 36,
   "rows_total": 1140,
   "missing_tables": [],
@@ -13,8 +13,8 @@
   "verify_sql_passed": true,
   "alembic_source": "0010_language_foundation",
   "alembic_restored": "0010_language_foundation",
-  "rto_seconds": 1.25,
+  "rto_seconds": 1.46,
   "schema": "langlab-backup-restore/v1",
-  "generated_at": "2026-12-06T22:50:34Z",
-  "total_seconds": 1.58
+  "generated_at": "2026-12-06T23:31:21Z",
+  "total_seconds": 1.79
 }
