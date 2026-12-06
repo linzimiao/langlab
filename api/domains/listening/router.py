@@ -79,8 +79,11 @@ def listening_capabilities() -> dict:
 
 
 @router.get("/api/v1/listening/segments", response_model=list[SegmentListItemOut])
-def list_segments(conn: Connection = Depends(get_conn)) -> list[SegmentListItemOut]:
-    return service.list_segments(conn)
+def list_segments(
+    language: str | None = Query(default=None, min_length=2, max_length=20),
+    conn: Connection = Depends(get_conn),
+) -> list[SegmentListItemOut]:
+    return service.list_segments(conn, language)
 
 
 @router.get("/api/v1/listening/segments/{segment_id}/player", response_model=PlayerOut)

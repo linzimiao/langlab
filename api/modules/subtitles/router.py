@@ -15,6 +15,7 @@ from ...db import get_conn
 from ...domains.common import enforce_csrf_if_authenticated, optional_auth
 from ...platform.events import ActivityEventBatchIn, ActivityEventBatchOut
 from ...platform.modules import ModuleContext
+from ...research import service as research_service
 from . import service
 from .schemas import RenderDocument, RenderMode, RenderRequest
 
@@ -56,6 +57,14 @@ def build_router(context: ModuleContext) -> APIRouter:
     ) -> ActivityEventBatchOut:
         auth = optional_auth(request, conn)
         enforce_csrf_if_authenticated(request, auth)
-        return events.append(conn, "subtitles", payload)
+        subject = research_service.resolve_subject(
+            conn, auth, payload.anonymous_id, create=True
+        )
+        return events.append(
+            conn,
+            "subtitles",
+            payload,
+            research_id=subject["research_id"] if subject else None,
+        )
 
     return router

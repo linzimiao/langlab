@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 Direction = Literal["forward", "reverse"]
 Level = Literal["word", "chunk", "sentence", "phenomenon"]
@@ -315,12 +315,26 @@ class SpeakingEventIn(BaseModel):
     client_event_id: str = Field(min_length=8, max_length=80)
     event_type: SpeakingEventType
     schema_version: str = Field(default="1.0", min_length=1, max_length=16)
+    client_ts: datetime | None = None
     experiment_id: str | None = Field(default=None, max_length=120)
     variant: str | None = Field(default=None, max_length=120)
     content_item_id: str | None = Field(default=None, max_length=120)
     annotation_id: str | None = Field(default=None, max_length=120)
     model_version: str | None = Field(default=None, max_length=120)
     payload: dict = Field(default_factory=dict)
+
+    @field_validator("schema_version")
+    @classmethod
+    def _known_schema(cls, value: str) -> str:
+        if value not in {"1.0", "2.0"}:
+            raise ValueError("schema_version must be 1.0 or 2.0")
+        return value
+
+    @model_validator(mode="after")
+    def _v2_requires_client_ts(self) -> SpeakingEventIn:
+        if self.schema_version == "2.0" and self.client_ts is None:
+            raise ValueError("client_ts is required for event schema 2.0")
+        return self
 
 
 class SpeakingEventBatchIn(BaseModel):

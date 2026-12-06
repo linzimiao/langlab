@@ -18,6 +18,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.events import record_ingest
+from ...research import service as research_service
 from ..common import media_url
 from .schemas import (
     AlignmentPageOut,
@@ -114,7 +116,18 @@ def _links_by_unit(conn: Connection, segment_id: UUID) -> dict[UUID, list[UUID]]
     return grouped
 
 
-def list_segments(conn: Connection) -> list[SegmentListItemOut]:
+def list_segments(conn: Connection, language: str | None = None) -> list[SegmentListItemOut]:
+    clause = ""
+    params: dict[str, Any] = {}
+    if language:
+        clause = """
+            WHERE EXISTS (
+                SELECT 1 FROM language.content_tags t
+                WHERE t.content_type = 'material'
+                  AND t.content_id = m.id::text AND t.language = :language
+            )
+        """
+        params["language"] = language
     rows = _rows(
         conn,
         """
@@ -133,8 +146,12 @@ def list_segments(conn: Connection) -> list[SegmentListItemOut]:
                (SELECT count(*) FROM listening.sessions s
                  WHERE s.segment_id = m.id) AS session_count
         FROM core.materials m
+        """
+        + clause
+        + """
         ORDER BY m.idx
         """,
+        params,
     )
     return [SegmentListItemOut(**row) for row in rows]
 
@@ -391,7 +408,7 @@ def _session_row(conn: Connection, session_id: UUID) -> dict:
     return _require(
         conn,
         """
-        SELECT id, user_id, anonymous_id, segment_id, practice_session_id,
+        SELECT id, user_id, anonymous_id, research_id, segment_id, practice_session_id,
                status, preview_mode, started_at, ended_at, last_event_at,
                client, summary, created_at
         FROM listening.sessions
@@ -450,18 +467,23 @@ def create_session(
         )
         practice_session_id = practice["id"]
 
+    subject = research_service.resolve_subject(
+        conn, auth, payload.anonymous_id, create=True
+    )
     row = _one(
         conn,
         """
         INSERT INTO listening.sessions
-            (user_id, anonymous_id, segment_id, practice_session_id, preview_mode, client)
-        VALUES (:uid, :anon, :sid, :psid, :preview_mode, CAST(:client AS jsonb))
+            (user_id, anonymous_id, research_id, segment_id, practice_session_id,
+             preview_mode, client)
+        VALUES (:uid, :anon, :research_id, :sid, :psid, :preview_mode, CAST(:client AS jsonb))
         RETURNING id, segment_id, user_id, anonymous_id, practice_session_id,
                   status, preview_mode, started_at, ended_at
         """,
         {
             "uid": auth.user_id if auth else None,
             "anon": str(payload.anonymous_id) if payload.anonymous_id else None,
+            "research_id": subject["research_id"] if subject else None,
             "sid": payload.segment_id,
             "psid": practice_session_id,
             "preview_mode": payload.preview_mode,
@@ -641,12 +663,12 @@ def ingest_events(
                 (session_id, client_event_id, event_type, segment_id,
                  alignment_unit_id, level, position_ms, start_ms, end_ms,
                  playback_rate, loop_count, subtitle_mode, level_mode,
-                 reason_code, payload, client_ts)
+                 reason_code, payload, client_ts, research_id)
             VALUES
                 (:session_id, :client_event_id, :event_type, :segment_id,
                  :alignment_unit_id, :level, :position_ms, :start_ms, :end_ms,
                  :playback_rate, :loop_count, :subtitle_mode, :level_mode,
-                 :reason_code, CAST(:payload AS jsonb), :client_ts)
+                 :reason_code, CAST(:payload AS jsonb), :client_ts, :research_id)
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             RETURNING seq
             """,
@@ -667,6 +689,7 @@ def ingest_events(
                 "reason_code": event.reason_code,
                 "payload": json.dumps(event.payload, ensure_ascii=False),
                 "client_ts": event.client_ts,
+                "research_id": row["research_id"],
             },
         )
         if inserted is None:
@@ -700,6 +723,7 @@ def ingest_events(
                     "sid": session_id,
                 },
             )
+    record_ingest(conn, "listening", accepted, duplicates)
     conn.commit()
     return EventBatchOut(session_id=session_id, accepted=accepted, duplicates=duplicates, seqs=seqs)
 

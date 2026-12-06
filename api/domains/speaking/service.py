@@ -21,6 +21,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.events import record_ingest
+from ...research import service as research_service
 from ..common import media_url
 from . import features as featurelib
 from . import scoring
@@ -383,6 +385,7 @@ def _attempt_event(
     *,
     session_id: UUID,
     anonymous_id: UUID | None,
+    research_id: str | None,
     client_event_id: str,
     event_type: str,
     payload: dict[str, Any],
@@ -396,11 +399,11 @@ def _attempt_event(
         text(
             """
             INSERT INTO core.activity_events
-                (schema_version, module_id, session_id, anonymous_id,
+                (schema_version, module_id, session_id, anonymous_id, research_id,
                  client_event_id, event_type, experiment_id, variant,
                  content_item_id, annotation_id, model_version, payload)
             VALUES
-                ('1.0', 'speaking', :session_id, :anonymous_id,
+                ('1.0', 'speaking', :session_id, :anonymous_id, :research_id,
                  :client_event_id, :event_type, :experiment_id, :variant,
                  :content_item_id, :annotation_id, :model_version,
                  CAST(:payload AS jsonb))
@@ -410,6 +413,7 @@ def _attempt_event(
         {
             "session_id": session_id,
             "anonymous_id": anonymous_id,
+            "research_id": research_id,
             "client_event_id": client_event_id,
             "event_type": event_type,
             "experiment_id": experiment_id,
@@ -708,18 +712,22 @@ def create_attempt(
     attempt_id = uuid.uuid4()
     user_id = auth.user_id if auth is not None else None
     anonymous_id = payload.anonymous_id
+    subject = research_service.resolve_subject(
+        conn, auth, anonymous_id, create=True
+    )
+    research_id = subject["research_id"] if subject else None
     conn.execute(
         text(
             """
             INSERT INTO speaking.attempts
-                (id, session_id, client_attempt_id, user_id, anonymous_id,
+                (id, session_id, client_attempt_id, user_id, anonymous_id, research_id,
                  target_id, target_unit_id, target_segment_id, direction,
                  playback_rate, duration_ms, status, rubric_version,
                  model_version, feature_version, feedback_version, features,
                  overall_score, confidence, feedback_due, result, retention,
                  experiment_id, variant, client_meta)
             VALUES
-                (:id, :session_id, :client_attempt_id, :user_id, :anonymous_id,
+                (:id, :session_id, :client_attempt_id, :user_id, :anonymous_id, :research_id,
                  :target_id, :target_unit_id, :target_segment_id, :direction,
                  :playback_rate, :duration_ms, 'scored', :rubric_version,
                  :model_version, :feature_version, :feedback_version,
@@ -734,6 +742,7 @@ def create_attempt(
             "client_attempt_id": payload.client_attempt_id,
             "user_id": user_id,
             "anonymous_id": anonymous_id,
+            "research_id": research_id,
             "target_id": target.id,
             "target_unit_id": target.target_unit_id,
             "target_segment_id": target.segment_id,
@@ -815,6 +824,7 @@ def create_attempt(
         conn,
         session_id=session_id,
         anonymous_id=anonymous_id,
+        research_id=research_id,
         client_event_id=f"attempt-{attempt_id}",
         event_type="speaking_attempt_scored",
         experiment_id=payload.experiment_id,
@@ -914,7 +924,7 @@ def create_action(
         text(
             f"""
             SELECT a.id, a.session_id, a.target_unit_id, a.direction,
-                   a.user_id, a.anonymous_id
+                   a.user_id, a.anonymous_id, a.research_id
             FROM speaking.attempts a
             WHERE a.id = :attempt_id AND {clause}
             """
@@ -1006,6 +1016,7 @@ def create_action(
         conn,
         session_id=attempt.session_id,
         anonymous_id=attempt.anonymous_id,
+        research_id=attempt.research_id,
         client_event_id=f"action-{row.id}",
         event_type=event_type,
         variant=attempt.direction,
@@ -1042,6 +1053,10 @@ def ingest_events(
 ) -> SpeakingEventBatchOut:
     if auth is None and payload.anonymous_id is None:
         raise HTTPException(status_code=422, detail="anonymous_id is required")
+    subject = research_service.resolve_subject(
+        conn, auth, payload.anonymous_id, create=True
+    )
+    research_id = subject["research_id"] if subject else None
     accepted = 0
     duplicates = 0
     event_ids: list[UUID] = []
@@ -1050,13 +1065,13 @@ def ingest_events(
             text(
                 """
                 INSERT INTO core.activity_events
-                    (schema_version, module_id, session_id, anonymous_id,
+                    (schema_version, module_id, session_id, anonymous_id, research_id,
                      client_event_id, event_type, experiment_id, variant,
-                     content_item_id, annotation_id, model_version, payload)
+                     content_item_id, annotation_id, model_version, client_ts, payload)
                 VALUES
-                    (:schema_version, 'speaking', :session_id, :anonymous_id,
+                    (:schema_version, 'speaking', :session_id, :anonymous_id, :research_id,
                      :client_event_id, :event_type, :experiment_id, :variant,
-                     :content_item_id, :annotation_id, :model_version,
+                     :content_item_id, :annotation_id, :model_version, :client_ts,
                      CAST(:payload AS jsonb))
                 ON CONFLICT (module_id, session_id, client_event_id) DO NOTHING
                 RETURNING id
@@ -1066,6 +1081,7 @@ def ingest_events(
                 "schema_version": event.schema_version,
                 "session_id": payload.session_id,
                 "anonymous_id": payload.anonymous_id,
+                "research_id": research_id,
                 "client_event_id": event.client_event_id,
                 "event_type": event.event_type,
                 "experiment_id": event.experiment_id,
@@ -1073,6 +1089,7 @@ def ingest_events(
                 "content_item_id": event.content_item_id,
                 "annotation_id": event.annotation_id,
                 "model_version": event.model_version,
+                "client_ts": event.client_ts,
                 "payload": json.dumps(event.payload, ensure_ascii=False),
             },
         ).first()
@@ -1081,6 +1098,7 @@ def ingest_events(
         else:
             accepted += 1
             event_ids.append(row.id)
+    record_ingest(conn, "speaking", accepted, duplicates)
     conn.commit()
     return SpeakingEventBatchOut(accepted=accepted, duplicates=duplicates, event_ids=event_ids)
 

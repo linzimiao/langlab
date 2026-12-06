@@ -5,13 +5,22 @@ import { registerModules } from "./core/modules/registry";
 import { guidanceModule } from "./modules/guidance";
 import { listeningModule } from "./modules/listening";
 import { readingModule } from "./modules/reading";
+import { researchModule } from "./modules/research";
 import { speakingModule } from "./modules/speaking";
 import { subtitlesModule } from "./modules/subtitles";
 import { writingModule } from "./modules/writing";
 import "./core/styles.css";
 import "./core/v03.css";
 
-registerModules([listeningModule, speakingModule, readingModule, writingModule, subtitlesModule, guidanceModule]);
+registerModules([
+  listeningModule,
+  speakingModule,
+  readingModule,
+  writingModule,
+  subtitlesModule,
+  guidanceModule,
+  researchModule,
+]);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("root element missing");

@@ -58,6 +58,10 @@ class Settings:
     magic_link_per_email_per_hour: int
     magic_link_per_ip_per_hour: int
     cookie_secure: bool
+    research_pii_key: str
+    research_export_dir: str
+    research_consent_policy_version: str
+    research_clock_skew_seconds: int
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -93,6 +97,14 @@ class Settings:
             magic_link_per_email_per_hour=_int("MAGIC_LINK_PER_EMAIL_PER_HOUR", 5),
             magic_link_per_ip_per_hour=_int("MAGIC_LINK_PER_IP_PER_HOUR", 20),
             cookie_secure=_bool("COOKIE_SECURE", env == "production"),
+            research_pii_key=os.environ.get(
+                "RESEARCH_PII_KEY", "local-dev-research-pii-key-not-for-production"
+            ),
+            research_export_dir=os.environ.get("RESEARCH_EXPORT_DIR", "research_exports"),
+            research_consent_policy_version=os.environ.get(
+                "RESEARCH_CONSENT_POLICY_VERSION", "r0-1.0"
+            ),
+            research_clock_skew_seconds=_int("RESEARCH_CLOCK_SKEW_SECONDS", 300),
         )
 
 

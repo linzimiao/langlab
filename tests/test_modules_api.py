@@ -32,7 +32,7 @@ def _spec(module_id: str, **overrides) -> ModuleSpec:
     return ModuleSpec(**defaults)
 
 
-def test_modules_manifest_has_six_modules(client):
+def test_modules_manifest_has_seven_modules(client):
     response = client.get("/api/v1/modules")
     assert response.status_code == 200
     body = response.json()
@@ -44,6 +44,7 @@ def test_modules_manifest_has_six_modules(client):
         "writing",
         "guidance",
         "subtitles",
+        "research",
     ]
     listening = next(item for item in body["modules"] if item["id"] == "listening")
     assert listening["status"] == "mvp"
@@ -55,6 +56,11 @@ def test_modules_manifest_has_six_modules(client):
     guidance = next(item for item in body["modules"] if item["id"] == "guidance")
     assert guidance["status"] == "placeholder"
     assert guidance["capabilities_url"] is None
+    research = next(item for item in body["modules"] if item["id"] == "research")
+    assert research["version"] == "0.4.0"
+    assert research["kind"] == "support"
+    assert research["status"] == "mvp"
+    assert research["capabilities_url"] == "/api/v1/research/capabilities"
 
 
 def test_registry_disables_module_and_degrades_dependent():
