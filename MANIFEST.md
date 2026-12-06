@@ -35,8 +35,8 @@
 | --- | ---: | ---: | --- |
 | 源文件（source） | 4 | 161.6 KiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
-| 交付物（final） | 7 | 1018.8 KiB | 对外交付物 |
-| 证据（evidence） | 6 | 650.1 KiB | ASR/VAD/截图/日志等证据 |
+| 交付物（final） | 7 | 1019.1 KiB | 对外交付物 |
+| 证据（evidence） | 6 | 650.3 KiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 67 | 388.6 KiB | 质检与校对文档 |
 | 脚本（script） | 53 | 536.1 KiB | 可复用脚本 |
 
@@ -388,8 +388,8 @@
 | DOC-069 | `langlab/docs/legal/third-party-content-policy.md` | 文档 | 第三方内容政策草案：仅嵌入、不转存、字幕/翻译再分发审核与事件流程。 | 2026-12-06 认证/许可实现新增 | — | — | Markdown | draft | 4.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `fbb7b99ee340` | 草案；待法律审核。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
-| EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 34.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `e8083d4bcb8d` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| EVD-138 | `langlab/docs/health/health-snapshot.md` | 证据 | 健康快照的可读摘要，与 JSON 同源。 | 由 scripts/healthcheck.py 生成 | — | — | Markdown | v1.0 | 4.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `3575fb5ae971` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 34.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `375848b098d4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| EVD-138 | `langlab/docs/health/health-snapshot.md` | 证据 | 健康快照的可读摘要，与 JSON 同源。 | 由 scripts/healthcheck.py 生成 | — | — | Markdown | v1.0 | 4.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `66876ded2fc7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | EVD-139 | `langlab/artifacts/auth-ui/login.png` | 证据 | 登录页浏览器验收截图：邮箱魔法链接表单与发送成功提示。 | Playwright/Chromium 截图 | — | — | PNG | v0.1 | 41.3 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 浏览器流程截图 | `958573d3d487` | 1280x900；Chromium 152 headless；无控制台错误。 |
 | EVD-140 | `langlab/artifacts/auth-ui/account.png` | 证据 | 账号页浏览器验收截图：登录方式、主身份、最后登录方式禁止解绑与会话到期时间。 | Playwright/Chromium 截图 | — | — | PNG | v0.1 | 58.3 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 浏览器流程截图 | `b2b393aa2b68` | 1280x900；Chromium 152 headless；无控制台错误；截图内邮箱为测试地址。 |
 | FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 92.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `58bb65f6683b` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
@@ -397,8 +397,8 @@
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 291.1 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd613c76bdae` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |
 | FIN-009 | `langlab/docs/data-console.html` | 交付物 | 自包含数据验收台：目录/语料/词条/数据表/治理 | 由 scripts/export_console_data.py 生成 | FIN-008 | EVD-136 | HTML | v0.1 | 324.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `f7f4208d87fc` | 内嵌 console-data.json；无外部请求。 |
 | FIN-010 | `langlab/docs/audit/findings.json` | 交付物 | 机器可读整改发现：37 项；P0-05/P2-03 fixed，P0-10 法律审核 blocked，新增 P2-11 RLS。 | 人工维护 | — | — | JSON | v1.0 | 25.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `4e1bff6e3bf4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v2.0 | 82.7 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `1498ab8d9619` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 53.5 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `7a4ea8606246` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v2.0 | 82.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `3c78afeac64e` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 53.6 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `9bb0bda080fb` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | INT-006 | `langlab/docs/erd.dot` | 中间件 | Graphviz DOT 源：30 表 + 5 个规划表与关系边 | 由 scripts/build_erd.py 生成 | SCR-020 | FIN-007 | DOT | v0.1 | 36.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `6b717cf3f2d9` | 可单独用 dot -Tsvg 渲染。 |
 | SCR-013 | `langlab/scripts/build_ledger.py` | 脚本 | 从 MANIFEST.yaml 生成 MANIFEST.md 与自包含 file-ledger.html | 人工编写 | — | — | Python | v0.1 | 43.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/build_ledger.py | `3f28966dd19c` | 支持 project/platform/environment 三种 scope 与缺失记录；生成 MANIFEST.md 与自包含台账。 |
 | SCR-014 | `langlab/db/schema.sql` | 脚本 | PostgreSQL 30 张基线表 DDL：扩展、约束、索引、视图与触发器；认证表由迁移 0002 添加。 | 人工编写 | — | SCR-015, SCR-016, SCR-018, SCR-020, SCR-021, DOC-012, DOC-011, DOC-014, SCR-019 | SQL | v0.1 | 35.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · psql -d langlab -f db/schema.sql | `20f4f7ba8e0d` | 目标 PostgreSQL 16+，实测 14.24；含 pgvector HNSW 与点账本不可变触发器。 |

@@ -1,6 +1,6 @@
 {
   "schema": "langlab-independent-review/v1",
-  "generated_at": "2026-12-06T04:53:14Z",
+  "generated_at": "2026-12-06T04:54:21Z",
   "independence": "scripted, same repository; not an external audit (E2, not E3)",
   "snapshot": "docs/health/.provisional-snapshot.json",
   "checks": [

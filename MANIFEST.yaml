@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 385
-  total_bytes: 4923298811
+  total_bytes: 4923299357
   missing_entries: 1
   platform_files: 138
-  platform_bytes: 2858321
+  platform_bytes: 2858867
 counts:
   by_category:
     doc: 69
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 84719
-  checksum: md5:1498ab8d9619cca2fc4c5b835676d35a
+  size_bytes: 84884
+  checksum: md5:3c78afeac64e12537a977b3193df2e3e
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 34864
-  checksum: md5:e8083d4bcb8d1250f44fb07067d0eee4
+  size_bytes: 35081
+  checksum: md5:375848b098d48a5ba6b524b81a18ed7f
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7104,8 +7104,8 @@ files:
   id: EVD-138
   derived_from: []
   used_by: []
-  size_bytes: 4143
-  checksum: md5:3575fb5ae971022e4f0ece532221437b
+  size_bytes: 4142
+  checksum: md5:66876ded2fc7ec899a2d415f6611e946
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 54764
-  checksum: md5:7a4ea86062464e9501c93446d3fe7ef8
+  size_bytes: 54929
+  checksum: md5:9bb0bda080fb584a784cb9bf9be277b6
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
