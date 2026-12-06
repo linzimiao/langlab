@@ -1,10 +1,10 @@
 {
   "schema": "langlab-health/v1",
-  "generated_at": "2026-12-06T03:23:01Z",
+  "generated_at": "2026-12-06T03:25:26Z",
   "environment": {
     "python": "3.12.16",
     "database": "postgresql:/langlab",
-    "git_commit": "fee1712"
+    "git_commit": "8ac1a9c"
   },
   "baseline_score": 37,
   "score": 95,
@@ -19,7 +19,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "38 required documents present",
-      "duration_ms": 0.8
+      "duration_ms": 0.9
     },
     {
       "id": "lint",
@@ -28,7 +28,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "All checks passed!",
-      "duration_ms": 28.4
+      "duration_ms": 37.2
     },
     {
       "id": "tests",
@@ -36,8 +36,8 @@
       "weight": 16,
       "status": "pass",
       "score": 1.0,
-      "detail": "90 passed in 1.51s",
-      "duration_ms": 2153.5
+      "detail": "90 passed in 1.49s",
+      "duration_ms": 2122.4
     },
     {
       "id": "database",
@@ -46,7 +46,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "verify.sql passed; 30 application tables; alembic 0001_baseline",
-      "duration_ms": 543.3
+      "duration_ms": 592.5
     },
     {
       "id": "api",
@@ -55,7 +55,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "health, videos, segment cues, search, 404 envelope OK",
-      "duration_ms": 407.3
+      "duration_ms": 410.4
     },
     {
       "id": "secrets",
@@ -64,7 +64,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "scanned 103 file(s); findings: 0",
-      "duration_ms": 180.9
+      "duration_ms": 188.0
     },
     {
       "id": "dependencies",
@@ -73,7 +73,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "no known vulnerabilities across 23 dependencies",
-      "duration_ms": 7331.0
+      "duration_ms": 8640.0
     },
     {
       "id": "manifest",
@@ -82,7 +82,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "356 entries (314 hashes), scope totals, no unregistered tracked files",
-      "duration_ms": 493.3
+      "duration_ms": 485.0
     },
     {
       "id": "git",
@@ -90,8 +90,8 @@
       "weight": 6,
       "status": "pass",
       "score": 1.0,
-      "detail": "clean tree; last commit fee1712 docs: record post-remediation health, verify backup/restore and tighten manifest checks",
-      "duration_ms": 7.6
+      "detail": "clean tree; last commit 8ac1a9c ci: build and import-check the runtime container image",
+      "duration_ms": 11.3
     },
     {
       "id": "structure",
@@ -100,7 +100,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "19 engineering files and CI/pre-commit/compose wiring present",
-      "duration_ms": 0.8
+      "duration_ms": 0.9
     },
     {
       "id": "security",
@@ -109,7 +109,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "headers, request id, error envelope, 1 MiB body cap verified",
-      "duration_ms": 14.1
+      "duration_ms": 12.0
     },
     {
       "id": "data",
@@ -118,7 +118,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold",
-      "duration_ms": 8.9
+      "duration_ms": 9.4
     }
   ],
   "findings": {
@@ -176,6 +176,11 @@
     },
     {
       "generated_at": "2026-12-06T03:23:01Z",
+      "score": 95,
+      "status": "pass"
+    },
+    {
+      "generated_at": "2026-12-06T03:25:26Z",
       "score": 95,
       "status": "pass"
     }
