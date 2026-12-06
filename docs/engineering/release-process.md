@@ -5,11 +5,11 @@
 
 ## 1. 版本规则
 
-- 语义化版本：`MAJOR.MINOR.PATCH`；当前 `0.1.0`。
+- 语义化版本：`MAJOR.MINOR.PATCH`；当前 `0.7.0`。
 - MAJOR：破坏性 API/数据迁移/不兼容配置。
 - MINOR：向后兼容功能/新表/新接口。
 - PATCH：修复/文档/无行为变更的治理。
-- 版本以 `pyproject.toml`、`api/main.py:APP_VERSION`、CHANGELOG 三处一致为准。
+- 版本以 `pyproject.toml`、`api/main.py:APP_VERSION`、`web/package.json`、`CHANGELOG.md` 一致为准。
 
 ## 2. 发布前检查
 
@@ -21,6 +21,7 @@ make health
 git status --short
 ```
 
+- 发布前完整门禁以 `docs/engineering/merge-process.md` 为准；优先执行 `scripts/pre_merge_check.sh`。
 - `git status` 只允许健康快照/看板等生成物差异，且需提交或说明。
 - CI 绿；Alembic `current == head`；空库 `upgrade head` + seed 验证通过。
 - 依赖扫描无未登记高危；secret scan 0 命中。

@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 655
-  total_bytes: 4949347652
+  total_files: 662
+  total_bytes: 4949389097
   missing_entries: 1
-  platform_files: 408
-  platform_bytes: 28907162
+  platform_files: 415
+  platform_bytes: 28948607
 counts:
   by_category:
     source: 2
@@ -40,25 +40,25 @@ counts:
     archived: 10
     active: 28
   by_category_platform:
-    doc: 97
-    script: 99
+    doc: 101
+    script: 101
     final: 7
     intermediate: 1
-    evidence: 82
+    evidence: 83
     source: 122
   by_category_all:
     source: 124
     intermediate: 6
     final: 12
-    evidence: 216
-    doc: 99
-    script: 111
+    evidence: 217
+    doc: 103
+    script: 113
     temp: 49
     environment: 38
   by_status_platform:
-    active: 408
+    active: 415
   by_status_all:
-    active: 457
+    active: 464
     temp: 53
     archived: 144
     deprecated: 1
@@ -5967,7 +5967,7 @@ files:
   - FIN-006
   - DOC-015
   size_bytes: 29574
-  checksum: md5:e0f84b5ca15ef6399b131a970c609a25
+  checksum: md5:d7d9ef2c8cd4d5b7f415421cdb2d0953
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5989,7 +5989,7 @@ files:
   used_by:
   - DOC-015
   size_bytes: 606653
-  checksum: md5:363b82b0d2f46aba2d3e2e54a28a1d34
+  checksum: md5:b556878befe53b283b9b87377d8a3192
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6344,8 +6344,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 2064
-  checksum: md5:367f077b0f7f6207d627425f60873260
+  size_bytes: 2275
+  checksum: md5:dc6f0107609ff03f0b797718985e02a7
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 20842
-  checksum: md5:f5851765da47569db5948ad39a5f3e49
+  size_bytes: 21230
+  checksum: md5:32fdd8f914e4dbb3008355475d2bd848
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6905,7 +6905,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 25233
-  checksum: md5:7834935d2db18ddd9e0b4958e9f7b017
+  checksum: md5:51d2413efe7259ebb136607b9ae8ae3e
 - path: /data/shared/langlab/docs/audit/findings.json
   category: final
   purpose: 机器可读整改发现：37 项；P0-05/P2-03 fixed，P0-10 法律审核 blocked，新增 P2-11 RLS。
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 92744
-  checksum: md5:1dcda7f76c7ab19915138ed9dcf7acdc
+  size_bytes: 95177
+  checksum: md5:3d64b43c97c0e9bcb956ab3d0f3c066e
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -6964,8 +6964,8 @@ files:
   id: DOC-039
   derived_from: []
   used_by: []
-  size_bytes: 11128
-  checksum: md5:96e7e3da6837f3ad3fbe313817db1900
+  size_bytes: 11093
+  checksum: md5:855c9ca09d131819b9879bc3da9bb285
 - path: /data/shared/langlab/docs/engineering/coding-standards.md
   category: doc
   purpose: 编码规范：Python/JS/SQL、命名、错误处理与安全编码。
@@ -7024,8 +7024,8 @@ files:
   id: DOC-042
   derived_from: []
   used_by: []
-  size_bytes: 3321
-  checksum: md5:84af164a9188f11c2fb8aff4179a330a
+  size_bytes: 3436
+  checksum: md5:e2219b8d967b820077c51c2df1513898
 - path: /data/shared/langlab/docs/engineering/release-process.md
   category: doc
   purpose: 版本、变更记录、验收与回滚流程。
@@ -7044,8 +7044,8 @@ files:
   id: DOC-043
   derived_from: []
   used_by: []
-  size_bytes: 2804
-  checksum: md5:6c291f136ab8b9a83c48ee9191641803
+  size_bytes: 2941
+  checksum: md5:1752812128c91199de47bbdb3bc87965
 - path: /data/shared/langlab/docs/engineering/testing-strategy.md
   category: doc
   purpose: 测试分层：单元、数据库约束、API、数据质量、治理与端到端。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 46346
-  checksum: md5:f6fc0ba4e3df8536dd25ac56e815ca47
+  size_bytes: 49842
+  checksum: md5:62654a7a3a429a681418a06e3b850dba
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7104,8 +7104,8 @@ files:
   id: EVD-138
   derived_from: []
   used_by: []
-  size_bytes: 4330
-  checksum: md5:c09f182a6e455b7560397f4ad4559e41
+  size_bytes: 4194
+  checksum: md5:0f09af7c4c4cc8a53b47e08b5c809e74
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 62789
-  checksum: md5:608e0f053fbeddccaecf777c7a12666b
+  size_bytes: 65222
+  checksum: md5:129f0fb93d78e9b26a39b281f87d82bb
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 10533
-  checksum: md5:65c6670db652663ba2c5468c88f988e2
+  size_bytes: 10741
+  checksum: md5:26325f52ad92ed858b15195704df578d
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7504,8 +7504,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 2207
-  checksum: md5:72e33d224d1391a67ae96d1f239d13fe
+  size_bytes: 2249
+  checksum: md5:71ba090cd7486ca4087646da52413126
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7524,8 +7524,8 @@ files:
   id: SCR-037
   derived_from: []
   used_by: []
-  size_bytes: 197
-  checksum: md5:7f8bd95146fa4d61d9fb744f8bdb63af
+  size_bytes: 215
+  checksum: md5:44fcc534324c705a55b94b95bf1e9670
 - path: /data/shared/langlab/requirements.txt
   category: script
   purpose: 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。
@@ -7604,8 +7604,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 61779
-  checksum: md5:7d980bc1ea7b6c128d9e380911261183
+  size_bytes: 62325
+  checksum: md5:6a0f074676b1980edfd11230c5e7f55a
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 6147
-  checksum: md5:1ae91e3a19b0dc55525e13304bcd64fe
+  size_bytes: 9648
+  checksum: md5:9a953323eb37b052518c5bab9e46ca96
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -7960,8 +7960,8 @@ files:
   used_by:
   - healthcheck.py
   - Makefile
-  size_bytes: 5118
-  checksum: md5:7d7f035d11d8f65c1a82947790b44cfe
+  size_bytes: 6108
+  checksum: md5:78b68bbc8fcc25fb0322a1c52e39c270
 - path: /data/shared/langlab/tests/test_seed_core.py
   category: script
   purpose: 种子核心单测：UUID 确定性、归一化/显示、sha256、PNG 尺寸、非法 PNG
@@ -8927,7 +8927,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 568
-  checksum: md5:6036913a51237a384f4521ba04ef9fd0
+  checksum: md5:e9907f55058153c79a5c6d5dde3bde74
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8947,7 +8947,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 73054
-  checksum: md5:cbdae62ce84eef6a7f7f971c53fad8a3
+  checksum: md5:8f23535d95afac3604aaf5f0414e101f
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -13414,8 +13414,8 @@ files:
   id: SRC-121
   derived_from: []
   used_by: []
-  size_bytes: 15034
-  checksum: md5:f1e5250b1fd77016ff4d7f72957f5d1e
+  size_bytes: 15036
+  checksum: md5:e31f298d65793245957f2ad97d9ad5cb
 - path: /data/shared/langlab/web/src/core/i18n.test.tsx
   category: source
   purpose: 前端语言底座测试：插值、默认 zh 回退与 language 模块注册。
@@ -13796,6 +13796,150 @@ files:
   used_by: []
   size_bytes: 8057
   checksum: md5:0b973cefe664f89f063b86146077d318
+
+- path: /data/shared/langlab/scripts/local_up.sh
+  category: script
+  purpose: 一键启动/停止本地 PostgreSQL 检查、Alembic 迁移、演示数据检查、FastAPI 与 Vite 开发服务（仅绑定回环地址）。
+  source: 本项目编写（治理加固 Phase 0 纳入版本控制）
+  owner: langlab
+  format: Shell
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 被新的统一启动方式取代并记录后
+  rebuildable: 'yes'
+  rebuild_note: 本项目源文件，可直接维护
+  notes: 仅支持 Linux/WSL2/Git Bash 环境；绑定 127.0.0.1，不对外网开放；用法见脚本头部。
+  future_path: scripts/local_up.sh
+  scope: platform
+  id: SCR-111
+  derived_from: []
+  used_by: []
+  size_bytes: 7896
+  checksum: md5:2937153d9ebf5215879ceaf63ab8627a
+- path: /data/shared/langlab/scripts/pre_merge_check.sh
+  category: script
+  purpose: 预合并门禁：依次运行 verify/lint/test/web-test/mutation/health/secrets/build，全过才写合并证据。
+  source: 本项目编写（治理加固 Phase 0）
+  owner: langlab
+  format: Shell
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 被 CI/PR 平台强制门禁取代并记录后
+  rebuildable: 'yes'
+  rebuild_note: 本项目源文件，可直接维护
+  notes: 拒绝在 master/main 或脏工作树上运行；完整日志写入 gitignored 的 logs/pre-merge/。
+  future_path: scripts/pre_merge_check.sh
+  scope: platform
+  id: SCR-112
+  derived_from: []
+  used_by: []
+  size_bytes: 6235
+  checksum: md5:bbc673a5df0ca5c60a19cd7eba21b08b
+- path: /data/shared/langlab/docs/engineering/merge-process.md
+  category: doc
+  purpose: 合并流程与门禁规范：分支/提交、8 项门禁、证据、独立复核、合并、tag/release、回滚。
+  source: 本项目编写（治理加固 Phase 0）
+  owner: langlab
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 被新版合并流程取代并记录后
+  rebuildable: 'yes'
+  rebuild_note: 文档，可直接维护
+  notes: 当前默认分支 master、无 remote；接入远端后沿用并补分支保护。
+  future_path: docs/engineering/merge-process.md
+  scope: platform
+  id: DOC-100
+  derived_from: []
+  used_by: []
+  size_bytes: 7045
+  checksum: md5:ffc99b829da111f7bb8ca2cd65b30614
+- path: /data/shared/langlab/docs/runbooks/rollback.md
+  category: doc
+  purpose: 回滚 runbook：应用/数据库/数据回滚、验证、事件记录与月度演练。
+  source: 本项目编写（治理加固 Phase 0）
+  owner: langlab
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 被新版回滚 runbook 取代并记录后
+  rebuildable: 'yes'
+  rebuild_note: 文档，可直接维护
+  notes: 数据库恢复为破坏性操作，必须备份并获用户/项目负责人确认。
+  future_path: docs/runbooks/rollback.md
+  scope: platform
+  id: DOC-101
+  derived_from: []
+  used_by: []
+  size_bytes: 5100
+  checksum: md5:14f53eb0fd008a55e4ce21acb8609829
+- path: /data/shared/langlab/docs/releases/v0.7.0.md
+  category: doc
+  purpose: v0.7.0 发布说明：范围、验证、安全扫描、已知限制、升级与回滚。
+  source: 本项目编写（治理加固 Phase 0）
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点记录，不重建；修订需新版本说明
+  notes: 配套 annotated tag v0.7.0 与 CHANGELOG。
+  future_path: docs/releases/v0.7.0.md
+  scope: platform
+  id: DOC-102
+  derived_from: []
+  used_by: []
+  size_bytes: 3950
+  checksum: md5:6e1284707253ae3a21485eb72505f086
+
+- path: /data/shared/langlab/docs/audit/secret-history-scan.md
+  category: doc
+  purpose: Git 历史密钥扫描记录：gitleaks 8.30.1、33 commits、88 条通用规则命中及误报判定。
+  source: gitleaks 8.30.1 对本地 Git 历史的一次性扫描（2026-12-06）
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点扫描记录；重跑需保留当时的工具版本与报告
+  notes: 88 条均为 generic-api-key 误报（UUID/SHA-256/token_id）；未发现可用凭据。
+  future_path: docs/audit/secret-history-scan.md
+  scope: platform
+  id: DOC-103
+  derived_from: []
+  used_by: []
+  size_bytes: 1723
+  checksum: md5:5918b63acdb9115b11b091e3a88dd79e
+
+- path: /data/shared/langlab/docs/audit/merges/2026-12-06-chore-governance-hardening.md
+  category: evidence
+  purpose: 治理加固 Phase 0 预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
+  source: scripts/pre_merge_check.sh 于 2026-12-06 自动生成
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-06-chore-governance-hardening.md
+  scope: platform
+  id: EVD-217
+  derived_from: []
+  used_by: []
+  size_bytes: 3553
+  checksum: md5:648ecd4a8cc44c0092c2698a610beb6d
+
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s
@@ -13966,8 +14110,8 @@ missing:
   rebuildable: external
   rebuild_note: 仅能从公开视频重新获取；本地已删除
   notes: 台账保留墓碑；缺失记录不计入文件总数。
-  size_bytes: null
-  checksum: null
+  size_bytes: 1723
+  checksum: md5:5918b63acdb9115b11b091e3a88dd79e
   former_size_bytes: 20012193
   evidence: 2026-12-06 对 /data/shared 全量检查：该路径不存在；仅存 src/audio_raw.m4s 与 work/proto_media.mp4。
   impact: 90 张烧录字幕截图、关键帧与临时 MP4 无法再从本地原视频重建；proto_media.mp4 是唯一独立视频片段。

@@ -74,7 +74,13 @@ def main() -> int:
             previous = json.loads(OUT.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             previous = {}
-        if previous.get("inputs") == current_inputs and previous.get("score") is not None:
+        fresh = (
+            previous.get("inputs") == current_inputs
+            and previous.get("status") == "pass"
+            and previous.get("run_exit_code") == 0
+            and previous.get("score") is not None
+        )
+        if fresh:
             print(f"mutation: fresh report for current inputs (score {previous['score']}%), skipping")
             return 0
 
@@ -87,11 +93,24 @@ def main() -> int:
         "inputs": current_inputs,
         "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
     }
+    proc: subprocess.CompletedProcess | None = None
     try:
+        # A failed mutmut run can leave the previous export-cicd-stats file in
+        # place. Remove it first so a failed run can never be mistaken for a
+        # fresh measurement.
+        STATS.unlink(missing_ok=True)
         proc = run([PYTHON, "-m", "mutmut", "run"], timeout=args.timeout)
+        if proc.returncode != 0:
+            tail = " | ".join((proc.stdout or proc.stderr).strip().splitlines()[-4:])
+            raise RuntimeError(f"mutmut run failed (exit {proc.returncode}): {tail}")
         export = run([PYTHON, "-m", "mutmut", "export-cicd-stats"], timeout=120)
+        if export.returncode != 0:
+            raise RuntimeError(
+                f"mutmut export failed (exit {export.returncode}): "
+                f"{(export.stdout or export.stderr).strip()[:300]}"
+            )
         if not STATS.is_file():
-            raise RuntimeError(f"mutmut stats missing; run exit {proc.returncode}; export exit {export.returncode}")
+            raise RuntimeError(f"mutmut stats missing after successful run (export exit {export.returncode})")
         stats = json.loads(STATS.read_text(encoding="utf-8"))
         killed = int(stats.get("killed", 0))
         survived = int(stats.get("survived", 0))
@@ -107,6 +126,7 @@ def main() -> int:
                 "survivors_sample": survivors()[:20],
                 "status": "pass" if denominator and score >= THRESHOLD else "fail",
                 "run_exit_code": proc.returncode,
+                "export_exit_code": export.returncode,
                 "run_output_tail": (proc.stdout or proc.stderr).strip().splitlines()[-8:],
                 "duration_seconds": round(time.perf_counter() - started, 1),
             }
@@ -115,8 +135,9 @@ def main() -> int:
         result.update(
             {
                 "status": "fail",
-                "score": 0.0,
+                "score": None,
                 "error": f"{type(exc).__name__}: {str(exc)[:400]}",
+                "run_exit_code": proc.returncode if proc else None,
                 "duration_seconds": round(time.perf_counter() - started, 1),
             }
         )
@@ -124,7 +145,7 @@ def main() -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
-        f"mutation: {result['status']} · score={result.get('score')}% "
+        f"mutation: {result['status']} · score={result.get('score', '—') or '—'}% "
         f"({result.get('killed', '—')} killed / {result.get('survived', '—')} survived) "
         f"threshold={THRESHOLD}% · {result.get('duration_seconds', '—')}s"
     )

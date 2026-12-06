@@ -5,10 +5,11 @@
 
 ## 1. 分支模型
 
-- 默认分支：`main`，始终保持可运行（lint/test/health 通过）。
+- 默认分支：`master`，始终保持可运行（lint/test/health 通过）。
 - 功能分支：`feat/<short-topic>`；修复：`fix/<short-topic>`；文档：`docs/<short-topic>`；治理：`chore/<short-topic>`。
 - 分支短生命周期（建议 ≤ 3 天）；长期分支需在 PR 说明原因。
-- 不使用 `main` 直接开发；紧急修复也走分支 + 快速评审。
+- 不使用 `master` 直接开发；紧急修复也走分支 + 快速评审。
+- 合并门禁、证据与独立复核以 `docs/engineering/merge-process.md` 为准。
 
 ## 2. 提交信息
 
@@ -77,8 +78,8 @@ git diff --stat
 
 ## 7. 发布标签
 
-- 版本发布打 annotated tag：`v0.1.0`；标签说明链接 CHANGELOG。
-- 标签只在 `main` 且 health 通过后创建；不移动已发布标签。
+- 版本发布打 annotated tag：`v0.7.0`；标签说明链接 CHANGELOG 与 `docs/releases/`。
+- 标签只在 `master` 且 health 通过后创建；不移动已发布标签。
 
 ## 8. 当前限制
 

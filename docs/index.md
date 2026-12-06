@@ -31,7 +31,7 @@
 10. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
 11. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
 12. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
-13. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+13. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`、`merge-process.md`；一键门禁 `scripts/pre_merge_check.sh`。
 14. `docs/adr/0002`–`0016`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量决策。
 15. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
 16. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
@@ -60,7 +60,8 @@
 3. `docs/operations/backup-restore.md`：RPO/RTO/演练。
 4. `docs/operations/observability.md`：日志/指标/告警。
 5. `docs/operations/incident-response.md`：分级/止血/复盘。
-6. `docker-compose.yml`、`Makefile`、`scripts/backup_db.sh`、`restore_db.sh`。
+6. `docs/runbooks/rollback.md`：应用/数据库/数据回滚与演练。
+7. `docker-compose.yml`、`Makefile`、`scripts/backup_db.sh`、`restore_db.sh`。
 
 ### 新人
 
@@ -93,7 +94,7 @@
 | 加 API | `docs/architecture/api-conventions.md`、`domain-api-contracts.md`；更新 OpenAPI/测试/PRD |
 | 加语料/文件 | `docs/data-governance.md`、`MANIFEST.yaml`；`make build-ledger` |
 | 处理敏感文件 | `docs/seg01-disposition.md`；`SECURITY.md`；不删除证据 |
-| 发布/回滚 | `docs/engineering/release-process.md`、`docs/operations/runbook.md` |
+| 发布/回滚 | `docs/engineering/merge-process.md`、`docs/engineering/release-process.md`、`docs/runbooks/rollback.md`、`docs/operations/runbook.md` |
 | 处理故障 | `docs/operations/incident-response.md`、`runbook.md` |
 | 看当前健康状态 | `make health`；`docs/health/health-snapshot.json`；`docs/audit/project-audit.html` |
 | 看未完成/blocked | `docs/audit/remediation-plan.md`、`docs/audit/findings.json`、`ROADMAP.md` |

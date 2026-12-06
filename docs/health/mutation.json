@@ -1,6 +1,6 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-06T13:15:38Z",
+  "generated_at": "2026-12-06T22:07:18Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
@@ -9,12 +9,12 @@
     "tests/test_api.py": "a2b20af6225ec5df54bb704d594d69159b527c4cd83793516382dedae095738a",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
-    "pyproject.toml": "5afbd50ba01afba41840c82debd7c9908fa3397331fb7e92a47f840d01924a84"
+    "pyproject.toml": "6fb1859a11086a5934d242849127d431e0e69e58f131517fbe8092d8c94ba83c"
   },
   "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
   "stats": {
-    "killed": 171,
-    "survived": 46,
+    "killed": 293,
+    "survived": 141,
     "total": 436,
     "no_tests": 0,
     "skipped": 0,
@@ -23,43 +23,44 @@
     "check_was_interrupted_by_user": 0,
     "segfault": 0
   },
-  "score": 78.8,
-  "killed": 171,
-  "survived": 46,
+  "score": 67.5,
+  "killed": 293,
+  "survived": 141,
   "timeout": 2,
   "survivors_sample": [
     "api.security.x_get_request_id__mutmut_3",
+    "api.security.x_get_request_id__mutmut_6",
+    "api.security.x_get_request_id__mutmut_9",
     "api.security.xǁRateLimiterǁ__init____mutmut_1",
     "api.security.xǁRateLimiterǁallow__mutmut_2",
     "api.security.xǁRateLimiterǁallow__mutmut_3",
     "api.security.xǁRateLimiterǁallow__mutmut_8",
+    "api.security.xǁRateLimiterǁallow__mutmut_15",
     "api.security.xǁRateLimiterǁallow__mutmut_17",
+    "api.security.xǁRateLimiterǁallow__mutmut_18",
     "api.security.xǁRateLimiterǁallow__mutmut_23",
-    "api.security.xǁSecurityMiddlewareǁ_request_id__mutmut_7",
-    "api.security.xǁSecurityMiddlewareǁ_request_id__mutmut_8",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_3",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_6",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_11",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_16",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_20",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_21",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_23",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_27",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_28",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_31",
-    "api.security.xǁSecurityMiddlewareǁ_apply_headers__mutmut_36"
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_18",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36"
   ],
   "status": "pass",
-  "run_exit_code": 1,
+  "run_exit_code": 0,
+  "export_exit_code": 0,
   "run_output_tail": [
-    "RuntimeError: alembic upgrade head failed:",
-    "FAILED: No 'script_location' key found in configuration.",
+    "⠧ Running forced fail test",
+    "⠇ Running forced fail test",
+    "    done",
+    "Running mutation testing",
     "",
-    "",
-    "=========================== short test summary info ============================",
-    "ERROR tests/test_api.py::test_request_id_echoed_and_generated - RuntimeError:...",
-    "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!",
-    "failed to collect stats. runner returned 1"
+    "⠏ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "⠋ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "0.00 mutations/second"
   ],
-  "duration_seconds": 5.8
+  "duration_seconds": 12.1
 }

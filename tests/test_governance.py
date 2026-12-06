@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
+import scripts.healthcheck as healthcheck
+import scripts.run_mutation as run_mutation
 import yaml
 
 pytestmark = pytest.mark.governance
@@ -46,6 +50,9 @@ REQUIRED_DOCS = [
     "docs/engineering/git-workflow.md",
     "docs/engineering/release-process.md",
     "docs/engineering/environments.md",
+    "docs/engineering/merge-process.md",
+    "docs/runbooks/rollback.md",
+    "docs/releases/v0.7.0.md",
     "docs/operations/runbook.md",
     "docs/operations/backup-restore.md",
     "docs/operations/observability.md",
@@ -58,6 +65,7 @@ REQUIRED_DOCS = [
     "docs/audit/2026-12-06-project-audit.md",
     "docs/audit/remediation-plan.md",
     "docs/audit/findings.json",
+    "docs/audit/secret-history-scan.md",
     "docs/audit/project-audit.html",
     "docs/health/health-snapshot.json",
     ".github/workflows/ci.yml",
@@ -68,6 +76,8 @@ REQUIRED_DOCS = [
     "scripts/healthcheck.py",
     "scripts/scan_secrets.py",
     "scripts/build_audit_dashboard.py",
+    "scripts/local_up.sh",
+    "scripts/pre_merge_check.sh",
     "Dockerfile",
     "docker-compose.yml",
     "Makefile",
@@ -169,3 +179,94 @@ def test_docs_do_not_reference_fake_hosts():
         if "example.invalid" in path.read_text(encoding="utf-8", errors="ignore"):
             offenders.append(str(path.relative_to(ROOT)))
     assert offenders == []
+
+
+def test_mutation_gate_rejects_failed_run(monkeypatch, tmp_path):
+    monkeypatch.setattr(healthcheck, "SNAPSHOT_DIR", tmp_path)
+    monkeypatch.setattr(healthcheck, "mutation_inputs", lambda: {})
+    report = {
+        "schema": "langlab-mutation/v1",
+        "status": "pass",
+        "run_exit_code": 1,
+        "score": 99.0,
+        "threshold": 60.0,
+        "inputs": {},
+    }
+    (tmp_path / "mutation.json").write_text(json.dumps(report), encoding="utf-8")
+    status, detail = healthcheck.check_mutation()
+    assert status == "fail"
+    assert "run_exit_code=1" in detail
+
+
+def test_mutation_gate_rejects_failed_measurement_status(monkeypatch, tmp_path):
+    monkeypatch.setattr(healthcheck, "SNAPSHOT_DIR", tmp_path)
+    monkeypatch.setattr(healthcheck, "mutation_inputs", lambda: {})
+    report = {
+        "schema": "langlab-mutation/v1",
+        "status": "fail",
+        "run_exit_code": 0,
+        "score": 99.0,
+        "threshold": 60.0,
+        "inputs": {},
+    }
+    (tmp_path / "mutation.json").write_text(json.dumps(report), encoding="utf-8")
+    status, detail = healthcheck.check_mutation()
+    assert status == "fail"
+    assert "status=fail" in detail
+
+
+def test_mutation_gate_accepts_successful_measurement(monkeypatch, tmp_path):
+    monkeypatch.setattr(healthcheck, "SNAPSHOT_DIR", tmp_path)
+    monkeypatch.setattr(healthcheck, "mutation_inputs", lambda: {})
+    report = {
+        "schema": "langlab-mutation/v1",
+        "status": "pass",
+        "run_exit_code": 0,
+        "score": 78.8,
+        "threshold": 60.0,
+        "killed": 171,
+        "survived": 46,
+        "inputs": {},
+    }
+    (tmp_path / "mutation.json").write_text(json.dumps(report), encoding="utf-8")
+    status, detail = healthcheck.check_mutation()
+    assert status == "pass"
+    assert "78.8%" in detail
+
+
+def test_failed_mutation_run_does_not_reuse_old_stats(monkeypatch, tmp_path):
+    out = tmp_path / "mutation.json"
+    stats = tmp_path / "mutmut-cicd-stats.json"
+    stats.write_text(json.dumps({"killed": 999, "survived": 0, "timeout": 0}), encoding="utf-8")
+    out.write_text(
+        json.dumps(
+            {
+                "schema": "langlab-mutation/v1",
+                "status": "pass",
+                "run_exit_code": 1,
+                "score": 99.0,
+                "threshold": 60.0,
+                "inputs": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(run_mutation, "OUT", out)
+    monkeypatch.setattr(run_mutation, "STATS", stats)
+    monkeypatch.setattr(run_mutation, "inputs", lambda: {})
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, timeout):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, stdout="alembic upgrade head failed", stderr="")
+
+    monkeypatch.setattr(run_mutation, "run", fake_run)
+    monkeypatch.setattr(sys, "argv", ["run_mutation.py", "--if-stale"])
+
+    assert run_mutation.main() == 1
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert result["status"] == "fail"
+    assert result["score"] is None
+    assert result["run_exit_code"] == 1
+    assert "killed" not in result
+    assert len(calls) == 1 and "run" in calls[0]
