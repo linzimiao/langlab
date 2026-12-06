@@ -35,6 +35,12 @@ REQUIRED_DOCS = [
     "docs/adr/0005-api.md",
     "docs/adr/0006-deployment.md",
     "docs/adr/0007-testing.md",
+    "docs/adr/0008-auth-identity-model.md",
+    "docs/adr/0009-license-proprietary.md",
+    "docs/legal/privacy-notice-draft.md",
+    "docs/legal/beta-terms-draft.md",
+    "docs/legal/copyright-takedown.md",
+    "docs/legal/third-party-content-policy.md",
     "docs/engineering/coding-standards.md",
     "docs/engineering/testing-strategy.md",
     "docs/engineering/git-workflow.md",
@@ -58,6 +64,7 @@ REQUIRED_DOCS = [
     ".github/pull_request_template.md",
     "alembic.ini",
     "migrations/versions/0001_baseline.py",
+    "migrations/versions/0002_auth_identity.py",
     "scripts/healthcheck.py",
     "scripts/scan_secrets.py",
     "scripts/build_audit_dashboard.py",
@@ -81,7 +88,7 @@ def test_findings_registry():
     assert data["schema"] == "langlab-findings/v1"
     assert data["baseline_score"] == 37
     findings = data["findings"]
-    assert len(findings) == 36
+    assert len(findings) == 37
 
     counts = {"P0": 0, "P1": 0, "P2": 0}
     statuses = {"fixed": 0, "blocked": 0, "planned": 0}
@@ -97,8 +104,8 @@ def test_findings_registry():
             assert finding["verified_by"], finding["id"]
         if finding["status"] == "blocked":
             assert finding["blocked_reason"], finding["id"]
-    assert counts == {"P0": 10, "P1": 16, "P2": 10}
-    assert statuses == {"fixed": 24, "blocked": 2, "planned": 10}
+    assert counts == {"P0": 10, "P1": 16, "P2": 11}
+    assert statuses == {"fixed": 26, "blocked": 1, "planned": 10}
     assert all(finding["status"] != "planned" for finding in findings if finding["severity"] in {"P0", "P1"})
 
 
@@ -136,10 +143,12 @@ def test_manifest_checksums_for_small_text_files():
     assert checked >= 10
 
 
-def test_license_is_an_explicit_placeholder():
+def test_license_is_proprietary_with_placeholder_holder():
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    assert "NO LICENSE HAS BEEN SELECTED" in license_text
     assert "All rights reserved" in license_text
+    assert "PROPRIETARY" in license_text
+    assert "Copyright Holder — to be confirmed" in license_text
+    assert "third-party" in license_text.lower()
 
 
 def test_gitignore_covers_sensitive_artifacts():

@@ -25,7 +25,7 @@
 
 采用分层测试：
 
-- **数据层**：`db/verify.sql` + pytest 直连数据库，断言 30 表、计数、约束、触发器、FTS。
+- **数据层**：`db/verify.sql` + pytest 直连数据库，断言 35 表、计数、约束、触发器、FTS。
 - **API 层**：pytest + 启动真实 uvicorn（或 TestClient），覆盖 200/201/404/422/413/429/错误脱敏。
 - **治理层**：MANIFEST 完整性、必需文档、findings 状态、链接。
 - **健康检查**：`scripts/healthcheck.py` 聚合 lint/test/migrate/verify/API/secret/deps/manifest/git，输出快照并非零退出。

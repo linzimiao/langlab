@@ -40,8 +40,23 @@ class Settings:
     cors_origins: tuple[str, ...]
     rate_limit_per_minute: int
     max_request_bytes: int
-    enable_demo_writes: bool
     log_level: str
+    app_base_url: str
+    email_adapter: str
+    magic_link_log_path: str
+    smtp_host: str | None
+    smtp_port: int
+    smtp_username: str | None
+    smtp_password: str | None
+    smtp_from: str | None
+    smtp_starttls: bool
+    resend_api_key: str | None
+    resend_from: str | None
+    magic_link_ttl_minutes: int
+    session_ttl_days: int
+    magic_link_per_email_per_hour: int
+    magic_link_per_ip_per_hour: int
+    cookie_secure: bool
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -50,16 +65,32 @@ class Settings:
             for origin in os.environ.get("CORS_ORIGINS", "").split(",")
             if origin.strip()
         )
+        env = os.environ.get("LANG_LAB_ENV", "local")
         return cls(
             database_url=normalize_database_url(
                 os.environ.get("DATABASE_URL", "postgresql+psycopg:///langlab")
             ),
-            env=os.environ.get("LANG_LAB_ENV", "local"),
+            env=env,
             cors_origins=origins,
             rate_limit_per_minute=_int("RATE_LIMIT_PER_MINUTE", 120),
             max_request_bytes=_int("MAX_REQUEST_BYTES", 1_048_576),
-            enable_demo_writes=_bool("ENABLE_DEMO_WRITES", True),
             log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+            app_base_url=os.environ.get("APP_BASE_URL", "http://127.0.0.1:8000").rstrip("/"),
+            email_adapter=os.environ.get("EMAIL_ADAPTER", "console").strip().lower(),
+            magic_link_log_path=os.environ.get("MAGIC_LINK_LOG_PATH", "logs/magic_links.log"),
+            smtp_host=os.environ.get("SMTP_HOST") or None,
+            smtp_port=_int("SMTP_PORT", 587),
+            smtp_username=os.environ.get("SMTP_USERNAME") or None,
+            smtp_password=os.environ.get("SMTP_PASSWORD") or None,
+            smtp_from=os.environ.get("SMTP_FROM") or None,
+            smtp_starttls=_bool("SMTP_STARTTLS", True),
+            resend_api_key=os.environ.get("RESEND_API_KEY") or None,
+            resend_from=os.environ.get("RESEND_FROM") or None,
+            magic_link_ttl_minutes=_int("MAGIC_LINK_TTL_MINUTES", 15),
+            session_ttl_days=_int("SESSION_TTL_DAYS", 7),
+            magic_link_per_email_per_hour=_int("MAGIC_LINK_PER_EMAIL_PER_HOUR", 5),
+            magic_link_per_ip_per_hour=_int("MAGIC_LINK_PER_IP_PER_HOUR", 20),
+            cookie_secure=_bool("COOKIE_SECURE", env == "production"),
         )
 
 

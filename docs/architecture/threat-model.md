@@ -42,9 +42,9 @@ J 运维/备份/日志
 
 | 类别 | 威胁 | 可能性/影响 | 缓解 |
 | --- | --- | --- | --- |
-| Spoofing | 无认证冒充用户/管理員 | 高/高 | 认证（blocked）；当前不对外；写接口 demo-only |
-| Tampering | 越权写/改他人数据 | 高/高 | 资源级授权 + RLS；显式 user_id；集成测试 |
-| Repudiation | 无法追溯写操作 | 高/中 | request_id 日志；audit_log（P2）；点账本不可变 |
+| Spoofing | 无认证冒充用户/管理员 | 中/高 | 邮箱魔法链接（一次性/限流/防枚举）+ 服务端会话；真实邮件未联调 |
+| Tampering | 越权写/改他人数据 | 中/高 | 会话派生 user_id + 资源级查询 + CSRF；RLS 待补（P2-11）；A/B 集成测试 |
+| Repudiation | 无法追溯写操作 | 中/中 | request_id 日志；auth_events 追加写审计；通用 audit_log 待补 |
 | Information disclosure | 错误泄露 DB/连接串；IDOR 枚举 | 中/高 | 错误脱敏；UUID 不可枚举；授权检查；不分页泄露总数敏感信息 |
 | DoS | 高频请求/大 body/慢查询 | 高/中 | 限流、1 MiB 上限、分页上限、超时、索引 |
 | Elevation | 注入/路径穿越/SSRF | 中/高 | 参数化 SQL；白名单；对象 key 服务端生成；URL 校验 |
@@ -128,6 +128,6 @@ J 运维/备份/日志
 
 ## 4. 风险接受与复核
 
-- 当前接受的风险：无认证（仅本地）、无生产部署、无正式 audit_log；均在整改计划中标记 blocked/planned。
+- 当前接受的风险：无 RLS（仅应用层隔离）、真实邮件/OIDC 未联调、无生产部署、无通用 audit_log；均在整改计划中标记 planned/blocked。
 - 复核触发：新增外部输入、接入 LLM、对象存储上线、公开 API、多用户、生产部署。
 - 残余风险必须写明“为什么可接受、何时必须关闭”，不能只写“已缓解”。

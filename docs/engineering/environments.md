@@ -25,7 +25,16 @@
 | `CORS_ORIGINS` | 空 | 逗号分隔白名单；默认关闭 |
 | `RATE_LIMIT_PER_MINUTE` | `120` | 进程内限流 |
 | `MAX_REQUEST_BYTES` | `1048576` | 请求体上限 |
-| `ENABLE_DEMO_WRITES` | `false`（目标） | demo 写开关（P2；当前接口始终注册，需配合不对外） |
+| `APP_BASE_URL` | `http://127.0.0.1:8000` | 魔法链接中的站点根地址；生产必须 HTTPS |
+| `EMAIL_ADAPTER` | `console` | `console`/`smtp`/`resend` |
+| `MAGIC_LINK_LOG_PATH` | `logs/magic_links.log` | console 适配器输出；0600，不入库 |
+| `MAGIC_LINK_TTL_MINUTES` | `15` | 一次性登录令牌有效期 |
+| `SESSION_TTL_DAYS` | `7` | 会话 Cookie/服务端会话有效期 |
+| `MAGIC_LINK_PER_EMAIL_PER_HOUR` | `5` | 单邮箱请求限流 |
+| `MAGIC_LINK_PER_IP_PER_HOUR` | `20` | 单 IP 请求限流 |
+| `COOKIE_SECURE` | `LANG_LAB_ENV==production` | 生产必须 true |
+| `SMTP_HOST`/`SMTP_PORT`/`SMTP_USERNAME`/`SMTP_PASSWORD`/`SMTP_FROM`/`SMTP_STARTTLS` | 空/587/true | SMTP 适配器；仅在 `EMAIL_ADAPTER=smtp` 时使用 |
+| `RESEND_API_KEY`/`RESEND_FROM` | 空 | Resend 适配器；仅在 `EMAIL_ADAPTER=resend` 时使用 |
 | `LOG_LEVEL` | `INFO` | 日志级别 |
 
 规则：
@@ -60,6 +69,8 @@ make run                    # http://127.0.0.1:8000
 ## 5. 生产要求（未实现）
 
 - 显式 `DATABASE_URL`（TLS）、secret manager、非 root、只读根文件系统。
+- `LANG_LAB_ENV=production`、`COOKIE_SECURE=true`、`APP_BASE_URL=https://…`；Nginx/网关终止 TLS 并设 HSTS。
+- 邮件服务凭据仅通过 secret manager 注入；先验证 SPF/DKIM/退信处理。
 - 反向代理/TLS/HSTS；安全头由应用/网关共同保证。
 - 健康探针 liveness/readiness 分离；启动前迁移由 Job/一次性任务执行。
 - 日志集中、指标/告警、备份/恢复演练；禁止在生产跑 `schema.sql`。
@@ -68,5 +79,5 @@ make run                    # http://127.0.0.1:8000
 ## 6. 配置变更
 
 - 变更默认值/新增变量：更新文档/示例/测试；评估对本地/CI/生产影响。
-- 安全相关默认值（CORS/限流/写开关）变更需评审。
+- 安全相关默认值（CORS/限流/Cookie Secure/邮件适配器）变更需评审。
 - 生产配置变更走变更管理，保留 diff/审批/回滚。

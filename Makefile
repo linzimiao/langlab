@@ -22,7 +22,7 @@ setup: ## Install pinned runtime + dev dependencies
 db-create: ## Create the local langlab database if it does not exist
 	@psql "$$DATABASE_URL" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='langlab'" | grep -q 1 || createdb langlab
 
-migrate: ## Apply Alembic migrations (baseline creates 30 tables)
+migrate: ## Apply Alembic migrations (0001 baseline + 0002 auth = 35 tables)
 	$(PYTHON) -m alembic upgrade head
 
 seed: ## Load Segment 01 data (idempotent)

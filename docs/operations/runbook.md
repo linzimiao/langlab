@@ -31,7 +31,7 @@ curl -fsS http://127.0.0.1:8000/health
 curl -fsS http://127.0.0.1:8000/api/v1/stats
 ```
 
-预期：health `status=ok`、tables=30、扩展含 vector；stats 计数 66/701/275。
+预期：health `status=ok`、tables=35、扩展含 vector；stats 计数 66/701/275。认证冒烟：匿名 `GET /api/v1/auth/me` 返回 401。
 
 ## 3. 日常操作
 
@@ -59,7 +59,7 @@ curl -fsS http://127.0.0.1:8000/api/v1/stats
 
 1. `psql "$DATABASE_URL" -c 'select 1'`。
 2. 检查扩展：`select extname, extversion from pg_extension;`。
-3. 表数是否 30；迁移是否 head：`alembic current`。
+3. 表数是否 35；迁移是否 head：`alembic current`。
 4. 若 DB 正常但 API 仍 503，查看服务端日志（响应已脱敏，细节只在日志）。
 
 ### 4.3 迁移失败
@@ -76,7 +76,15 @@ curl -fsS http://127.0.0.1:8000/api/v1/stats
 3. 确认是否跑了测试写入/错误 seed；用备份恢复或补偿脚本。
 4. 不直接 DELETE 生产数据；先隔离/备份。
 
-### 4.5 磁盘/内存不足
+### 4.5 登录邮件/魔法链接问题
+
+1. 开发环境默认 `EMAIL_ADAPTER=console`：查看 `logs/magic_links.log`（0600），确认链接主机为 `APP_BASE_URL`。
+2. 202 但无邮件：检查适配器配置/凭据；生产看 SMTP/Resend 退信与服务商日志；不要打印令牌到工单。
+3. 链接 400：已使用或过期（15 分钟）；重新请求。429：触发邮箱/IP 限流，等待窗口或调整配置（需评审）。
+4. 登录后 401/403：确认 `langlab_session` 存在且未过期；写请求带 `X-CSRF-Token`（值来自 `langlab_csrf`）；生产 `COOKIE_SECURE=true` 时必须是 HTTPS。
+5. 不要手工把明文令牌写入数据库；表内只应有 SHA-256。
+
+### 4.6 磁盘/内存不足
 
 1. `df -h`、`du -sh .backups models`。
 2. 清理临时文件需确认非唯一副本；敏感文件不擅自删除。

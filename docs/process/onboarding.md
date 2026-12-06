@@ -44,7 +44,7 @@ make health
 ### 3. 代码走读（60 分钟）
 
 - `api/main.py` 路由 → `api/schemas.py` 模型 → `api/security.py` 中间件。
-- `db/schema.sql` 30 表 + `db/seed_seg01.py` + `db/verify.sql`。
+- `db/schema.sql` 30 张基线表 + 迁移 `0002_auth_identity` 的 5 张认证表、`db/seed_seg01.py`、`db/verify.sql`。
 - `migrations/versions/0001_baseline.py`：迁移如何复用基线。
 - `scripts/healthcheck.py`：门禁如何计算分数/退出码。
 - `MANIFEST.yaml` + `scripts/build_ledger.py`：文件如何登记。

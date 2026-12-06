@@ -89,6 +89,8 @@ READY_DOCS = [
     "docs/adr/0005-api.md",
     "docs/adr/0006-deployment.md",
     "docs/adr/0007-testing.md",
+    "docs/adr/0008-auth-identity-model.md",
+    "docs/adr/0009-license-proprietary.md",
     "docs/engineering/coding-standards.md",
     "docs/engineering/testing-strategy.md",
     "docs/engineering/git-workflow.md",
@@ -103,6 +105,10 @@ READY_DOCS = [
     "docs/process/change-management.md",
     "docs/process/onboarding.md",
     "docs/legal/README.md",
+    "docs/legal/privacy-notice-draft.md",
+    "docs/legal/beta-terms-draft.md",
+    "docs/legal/copyright-takedown.md",
+    "docs/legal/third-party-content-policy.md",
     "docs/audit/2026-12-06-project-audit.md",
     "docs/audit/remediation-plan.md",
     "docs/audit/findings.json",
@@ -367,7 +373,7 @@ def check_api() -> tuple[str, str]:
 
     with TestClient(app) as client:
         health = client.get("/health")
-        if health.status_code != 200 or health.json().get("tables") != 30:
+        if health.status_code != 200 or health.json().get("tables") != 35:
             return result("fail", f"/health -> {health.status_code}")
         headers_ok = (
             health.headers.get("x-content-type-options") == "nosniff"
@@ -376,6 +382,12 @@ def check_api() -> tuple[str, str]:
         )
         if not headers_ok:
             return result("fail", "security headers missing on /health")
+        me = client.get("/api/v1/auth/me")
+        if me.status_code != 401 or me.json().get("error", {}).get("code") != "unauthorized":
+            return result("fail", f"/api/v1/auth/me -> {me.status_code}, expected 401")
+        write = client.post("/api/v1/practice-sessions", json={"mode": "dictation"})
+        if write.status_code != 401:
+            return result("fail", f"anonymous practice write -> {write.status_code}, expected 401")
         videos = client.get("/api/v1/videos")
         if videos.status_code != 200 or len(videos.json()) != 1:
             return result("fail", f"/api/v1/videos -> {videos.status_code}")
@@ -392,8 +404,20 @@ def check_api() -> tuple[str, str]:
         missing = client.get("/api/v1/videos/00000000-0000-0000-0000-000000000000")
         if missing.status_code != 404 or missing.json().get("error", {}).get("code") != "not_found":
             return result("fail", "error envelope missing")
-    EVIDENCE["api"] = {"status": "pass", "paths": ["/health", "/api/v1/videos", "detail", "cues", "search", "404"]}
-    return result("pass", "health, videos, segment cues, search, 404 envelope OK")
+    EVIDENCE["api"] = {
+        "status": "pass",
+        "paths": [
+            "/health",
+            "/api/v1/auth/me (401)",
+            "/api/v1/practice-sessions (401)",
+            "/api/v1/videos",
+            "detail",
+            "cues",
+            "search",
+            "404",
+        ],
+    }
+    return result("pass", "health, auth 401, videos, segment cues, search, 404 envelope OK")
 
 
 def check_secrets() -> tuple[str, str]:
@@ -634,7 +658,7 @@ def check_data() -> tuple[str, str]:
                   AND table_name <> 'alembic_version')
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 30)
+        expected = (66, 701, 275, 2, 13, 8, 6, 3, 35)
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])

@@ -281,7 +281,7 @@ footer code {{ background:#eef2ff; padding:1px 5px; border-radius:4px; }}
 <body>
 <header>
   <h1>LangLab 数据模型 ERD · v0.1</h1>
-  <div class="sub">PostgreSQL 30 张核心表 · 6 个领域 · 实线为已实现，虚线为 v0.2+ 规划；点击表查看行数与关键列</div>
+  <div class="sub">PostgreSQL 30 张核心表 · 6 个领域 · 认证表 5 张见 ADR 0008；实线为已实现，虚线为 v0.2+ 规划；点击表查看行数与关键列</div>
   <div class="badges">
     <span class="badge"><b>30</b> 张表</span>
     <span class="badge"><b>2</b> 个视图</span>

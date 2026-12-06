@@ -12,7 +12,7 @@ BEGIN
     FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
       AND table_name <> 'alembic_version';
-    IF n <> 30 THEN RAISE EXCEPTION 'expected 30 base tables, got %', n; END IF;
+    IF n <> 35 THEN RAISE EXCEPTION 'expected 35 base tables, got %', n; END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
         RAISE EXCEPTION 'pgvector extension missing';
@@ -29,6 +29,46 @@ BEGIN
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_views WHERE schemaname = 'public' AND viewname = 'v_video_catalog') THEN
         RAISE EXCEPTION 'v_video_catalog missing';
+    END IF;
+END $$;
+
+\echo '== auth / identity'
+DO $$
+DECLARE
+    t text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['user_identities','user_credentials','sessions','magic_link_tokens','auth_events'] LOOP
+        IF to_regclass('public.' || t) IS NULL THEN
+            RAISE EXCEPTION 'auth table % missing', t;
+        END IF;
+    END LOOP;
+    IF (SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'email') <> 'YES' THEN
+        RAISE EXCEPTION 'users.email must be nullable (primary email is a binding)';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'public' AND indexname = 'uq_user_identities_active'
+    ) THEN
+        RAISE EXCEPTION 'active identity uniqueness index missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'public' AND indexname = 'uq_user_identities_one_primary'
+    ) THEN
+        RAISE EXCEPTION 'one-primary identity index missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'trg_auth_events_immutable' AND NOT tgisinternal
+    ) THEN
+        RAISE EXCEPTION 'auth_events immutability trigger missing';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = 'auth_events'::regclass AND contype = 'f'
+    ) THEN
+        RAISE EXCEPTION 'auth_events must not have FKs that rewrite audit rows';
     END IF;
 END $$;
 

@@ -3,7 +3,8 @@
 -- Target: PostgreSQL 16+ (tested on PostgreSQL 14.24)
 -- Extensions: pgcrypto, citext, pg_trgm, unaccent, vector (pgvector 0.8.0)
 --
--- 30 core tables. Run on an empty database. For an existing database use a
+-- 30 baseline tables. Migration 0002 adds 5 auth/identity tables (35 total).
+-- Run on an empty database. For an existing database use a
 -- migration instead of re-running this file blindly.
 --
 -- Design rules:

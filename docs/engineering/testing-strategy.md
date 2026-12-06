@@ -32,7 +32,7 @@
 
 ### 4.1 数据
 
-- 30 张基表、2 视图、扩展版本。
+- 35 张表（30 基线 + 5 认证）、2 视图、扩展版本。
 - 66 utterances、701 word_occurrences、275 words、2 speakers、13 pauses。
 - `point_ledger` UPDATE/DELETE 被触发器拒绝。
 - 唯一约束/CHECK 生效（重复字幕版本、非法分数等）。

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from api import main as api_main
 from api.db import get_conn
 from api.security import SecurityMiddleware, install_error_handlers
-from api.settings import Settings
+from api.settings import settings as base_settings
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -73,14 +75,10 @@ def test_oversized_payload_returns_413(client):
 
 def test_rate_limit_returns_429_with_retry_after():
     limited = FastAPI()
-    settings = Settings(
-        database_url="postgresql+psycopg:///langlab",
-        env="test",
-        cors_origins=(),
+    settings = replace(
+        base_settings,
         rate_limit_per_minute=1,
         max_request_bytes=1024,
-        enable_demo_writes=False,
-        log_level="INFO",
     )
     limited.add_middleware(SecurityMiddleware, settings=settings)
     install_error_handlers(limited)

@@ -1,10 +1,10 @@
 {
   "schema": "langlab-health/v2",
-  "generated_at": "2026-12-06T04:10:22Z",
+  "generated_at": "2026-12-06T04:53:14Z",
   "environment": {
     "python": "3.12.16",
     "database": "postgresql:///langlab",
-    "git_commit": "4d24422",
+    "git_commit": "fa2021a",
     "scope": "local synthetic Segment 01; no production"
   },
   "gate": {
@@ -16,7 +16,7 @@
   "confidence": {
     "score": 49,
     "level": "Medium",
-    "raw": 67.8,
+    "raw": 77.0,
     "cap": 49,
     "caps": [
       {
@@ -37,17 +37,17 @@
         "id": "test_effectiveness",
         "name": "测试有效性",
         "weight": 0.25,
-        "score": 99,
+        "score": 100,
         "evidence_level": "E2",
-        "reason": "mutation 73.6% / threshold 60.0%; behavior pass"
+        "reason": "mutation 76.9% / threshold 60.0%; behavior pass"
       },
       {
         "id": "security",
         "name": "安全",
         "weight": 0.2,
-        "score": 55,
+        "score": 100,
         "evidence_level": "E2",
-        "reason": "secrets=pass deps=pass headers=pass authz_blocked=True"
+        "reason": "secrets=pass deps=pass headers=pass authz_blocked=False"
       },
       {
         "id": "reliability_performance",
@@ -131,7 +131,7 @@
       "id": "BS-01",
       "area": "真实用户与可用性",
       "evidence_level": "E0",
-      "why": "没有真实用户/可用性测试；登录页/账户页尚未实现",
+      "why": "没有真实用户/可用性测试；登录页/账户页已实现但未做任务测试",
       "risk": "产品可能“技术上正确但没人会用”",
       "plan": "内测前做 5–8 人任务测试，记录完成率/阻塞点；E3",
       "owner": "产品负责人"
@@ -166,19 +166,19 @@
     {
       "id": "BS-05",
       "area": "认证与多用户隔离",
-      "evidence_level": "E0",
-      "why": "当前 API 无真实认证；用户数据归属/越权未实现",
-      "risk": "越权读写、数据串户、无法安全内测",
-      "plan": "魔法链接 + session + 按 user_id 过滤 + A/B 越权测试；E2→E3",
+      "evidence_level": "E2",
+      "why": "魔法链接/会话/CSRF 已实现并有自动化 A/B 隔离；但无 RLS、无真实邮件/OIDC、无渗透",
+      "risk": "绕过 API 或应用层遗漏导致越权",
+      "plan": "接真实邮件沙箱、RLS、越权/渗透测试；E2→E3",
       "owner": "后端/安全"
     },
     {
       "id": "BS-06",
       "area": "许可证与再分发",
       "evidence_level": "E1",
-      "why": "代码许可证未决；第三方视频/字幕再分发边界未法务确认",
+      "why": "专有四份草案已备；版权人/联系方式与法律审核未完成",
       "risk": "侵权、下架、无法公开分发",
-      "plan": "用户已决定先专有 All rights reserved；内测前补隐私/beta 条款；公开前法务 review；E3",
+      "plan": "补全版权人并法务 review；内测条款/隐私上线；E3",
       "owner": "项目/法务"
     },
     {
@@ -247,8 +247,8 @@
     {
       "id": "BS-14",
       "area": "外部集成（邮件/OIDC/对象存储）",
-      "evidence_level": "E0",
-      "why": "未接真实 SMTP/Resend/OIDC/S3；无送达率/回调/失败重试数据",
+      "evidence_level": "E1",
+      "why": "邮件适配器有代码但未接真实 SMTP/Resend；OIDC/S3 未接；无送达率/回调/失败重试数据",
       "risk": "登录邮件进垃圾箱、回调失败、对象丢失",
       "plan": "沙箱集成测试 + 生产前联调；E3",
       "owner": "后端/运维"
@@ -294,10 +294,10 @@
     {
       "id": "functional_suitability",
       "name": "功能适合性",
-      "verified": 5,
+      "verified": 6,
       "partial": 0,
-      "not_verifiable": 1,
-      "status": "partial"
+      "not_verifiable": 0,
+      "status": "verified"
     },
     {
       "id": "performance_efficiency",
@@ -334,9 +334,9 @@
     {
       "id": "security",
       "name": "安全性",
-      "verified": 5,
+      "verified": 6,
       "partial": 2,
-      "not_verifiable": 2,
+      "not_verifiable": 1,
       "status": "partial"
     },
     {
@@ -359,13 +359,19 @@
   "evidence": {
     "tests": {
       "status": "pass",
-      "total": 112,
+      "total": 129,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
       "suites": {
         "test_api": {
           "total": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "test_auth": {
+          "total": 10,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -395,7 +401,7 @@
           "skipped": 0
         },
         "test_governance": {
-          "total": 59,
+          "total": 66,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -416,17 +422,29 @@
       "hypothesis_examples": 25,
       "coverage": {
         "status": "measured",
-        "percent": 71.9,
-        "files": 8,
+        "percent": 75.4,
+        "files": 12,
         "by_file": {
           "api/__init__.py": {
             "percent": 100.0
           },
+          "api/auth.py": {
+            "percent": 90.3
+          },
+          "api/auth_schemas.py": {
+            "percent": 97.8
+          },
+          "api/auth_utils.py": {
+            "percent": 62.2
+          },
           "api/db.py": {
             "percent": 100.0
           },
+          "api/email.py": {
+            "percent": 48.2
+          },
           "api/main.py": {
-            "percent": 97.0
+            "percent": 97.8
           },
           "api/schemas.py": {
             "percent": 100.0
@@ -435,7 +453,7 @@
             "percent": 93.3
           },
           "api/settings.py": {
-            "percent": 82.4
+            "percent": 94.0
           },
           "db/seed_core.py": {
             "percent": 100.0
@@ -448,9 +466,9 @@
       },
       "command": "coverage run --source=api,db -m pytest -q --junitxml=docs/health/pytest.xml",
       "tail": [
-        "........................................................................ [ 64%]",
-        "........................................                                 [100%]",
-        "112 passed in 5.91s"
+        "........................................................................ [ 55%]",
+        ".........................................................                [100%]",
+        "129 passed in 6.77s"
       ]
     },
     "behavior": {
@@ -491,13 +509,15 @@
     },
     "database": {
       "status": "pass",
-      "tables": 30,
-      "alembic": "0001_baseline (head)"
+      "tables": 35,
+      "alembic": "0002_auth_identity (head)"
     },
     "api": {
       "status": "pass",
       "paths": [
         "/health",
+        "/api/v1/auth/me (401)",
+        "/api/v1/practice-sessions (401)",
         "/api/v1/videos",
         "detail",
         "cues",
@@ -507,7 +527,7 @@
     },
     "secrets": {
       "status": "pass",
-      "detail": "scanned 160 file(s); findings: 0"
+      "detail": "scanned 187 file(s); findings: 0"
     },
     "dependencies": {
       "status": "pass",
@@ -516,14 +536,14 @@
     },
     "manifest": {
       "status": "pass",
-      "entries": 371,
-      "hashed": 329
+      "entries": 385,
+      "hashed": 343
     },
     "git": {
       "status": "pass",
-      "dirty_files": 0,
-      "generated_dirty_files": 2,
-      "last_commit": "4d24422 fix(health): ignore generated evidence churn in git signal"
+      "dirty_files": 65,
+      "generated_dirty_files": 14,
+      "last_commit": "fa2021a chore: publish health v2 snapshot and dashboard"
     },
     "structure": {
       "status": "pass",
@@ -549,7 +569,7 @@
         8,
         6,
         3,
-        30
+        35
       ],
       "bad_time": 0,
       "bad_word_count": 0
@@ -566,10 +586,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 1.83,
-          "p95_ms": 2.35,
-          "max_ms": 2.67,
-          "throughput_rps": 528.7,
+          "p50_ms": 1.77,
+          "p95_ms": 1.97,
+          "max_ms": 2.08,
+          "throughput_rps": 566.9,
           "name": "health",
           "budget_p95_ms": 100.0,
           "p95_pass": true,
@@ -583,10 +603,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 2.23,
-          "p95_ms": 2.74,
-          "max_ms": 2.91,
-          "throughput_rps": 441.4,
+          "p50_ms": 1.83,
+          "p95_ms": 1.96,
+          "max_ms": 2.0,
+          "throughput_rps": 556.8,
           "name": "videos",
           "budget_p95_ms": 100.0,
           "p95_pass": true,
@@ -600,10 +620,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 4.19,
-          "p95_ms": 4.49,
-          "max_ms": 4.51,
-          "throughput_rps": 242.8,
+          "p50_ms": 3.67,
+          "p95_ms": 4.27,
+          "max_ms": 4.48,
+          "throughput_rps": 273.4,
           "name": "segment",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -617,10 +637,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 12.48,
-          "p95_ms": 14.77,
-          "max_ms": 66.78,
-          "throughput_rps": 66.8,
+          "p50_ms": 10.32,
+          "p95_ms": 12.73,
+          "max_ms": 62.17,
+          "throughput_rps": 79.7,
           "name": "cues",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -634,10 +654,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 2.44,
-          "p95_ms": 4.11,
-          "max_ms": 4.36,
-          "throughput_rps": 366.6,
+          "p50_ms": 1.77,
+          "p95_ms": 2.16,
+          "max_ms": 2.31,
+          "throughput_rps": 554.6,
           "name": "search",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -649,51 +669,51 @@
     },
     "backup_restore": {
       "status": "pass",
-      "tables": 31,
+      "tables": 36,
       "rows": 1112,
-      "dump_bytes": 183724,
-      "rto_seconds": 0.58,
+      "dump_bytes": 198796,
+      "rto_seconds": 0.59,
       "checksum_mismatches": [],
       "verify_sql_passed": true,
-      "alembic": "0001_baseline"
+      "alembic": "0002_auth_identity"
     },
     "mutation": {
       "status": "pass",
-      "score": 73.6,
+      "score": 76.9,
       "threshold": 60.0,
       "target": 75.0,
-      "killed": 313,
-      "survived": 112,
+      "killed": 327,
+      "survived": 98,
       "timeout": 2,
       "inputs": {
         "api/security.py": "27d8944f564c4e48d1cbbc734827c9c1dc9764dc0cb8597894106dcc81b9be2a",
         "db/seed_core.py": "667f37b43f7939f21b4cc467c96f5344e33f1b9a306c58e28ab21b021fc7dbc4",
-        "tests/test_api.py": "51684b3d41a441e2dc90d71c8a53d9ad2605971bf2c10dd396be7a5c64d46476",
-        "tests/test_fault_injection.py": "9fc4d135664f4c88a84ccca7f64d80e318afa8a12e97ed2f6b13c80b7012c3f8",
+        "tests/test_api.py": "bd7e49df24518cf03fa5eed8d389e5c90cbcfd259c0654894a6bf4c9596ca12f",
+        "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
         "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
-        "pyproject.toml": "b33263eb018389f9433f9392194f378f0898190e7f50349a9b07ce26363467ab"
+        "pyproject.toml": "5afbd50ba01afba41840c82debd7c9908fa3397331fb7e92a47f840d01924a84"
       },
       "survivors_sample": [
         "api.security.x_get_request_id__mutmut_3",
-        "api.security.x_get_request_id__mutmut_9",
         "api.security.xǁRateLimiterǁ__init____mutmut_1",
+        "api.security.xǁRateLimiterǁallow__mutmut_2",
         "api.security.xǁRateLimiterǁallow__mutmut_3",
         "api.security.xǁRateLimiterǁallow__mutmut_8",
-        "api.security.xǁRateLimiterǁallow__mutmut_15",
         "api.security.xǁRateLimiterǁallow__mutmut_17",
         "api.security.xǁRateLimiterǁallow__mutmut_23",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_18",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_38",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_39"
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_39",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_41",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_42",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_44",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_60",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_67"
       ],
       "stale": false
     },
@@ -719,7 +739,7 @@
       "detected": 7,
       "detection_rate": 100.0,
       "hardcoded_pass_findings": [],
-      "healthcheck_sha256": "309f87420ec7e75dd66eae352e185a4c7ed0260713ffe19d5c6aa28c1317d918",
+      "healthcheck_sha256": "2928b6df53dd39ebcbb3c3fa3b20eabdfb797a1d3dfb7869ab07c43d6d2fa7c1",
       "cases": [
         {
           "id": "baseline",
@@ -731,8 +751,8 @@
           "exit_code": 0,
           "duration_ms": 0,
           "output_tail": [
-            "  [PASS] secrets      scanned 135 file(s); findings: 0",
-            "  [PASS] manifest     371 entries (329 hashes), scope totals, no unregistered tracked files",
+            "  [PASS] secrets      scanned 157 file(s); findings: 0",
+            "  [PASS] manifest     385 entries (343 hashes), scope totals, no unregistered tracked files",
             "  [PASS] structure    26 engineering files and CI/pre-commit/compose wiring present"
           ]
         },
@@ -744,7 +764,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 75.8,
+          "duration_ms": 76.3,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=['docs/product/vision.md'] empty=[]"
@@ -758,7 +778,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 75.8,
+          "duration_ms": 68.5,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=[] empty=['CONTRIBUTING.md']"
@@ -772,7 +792,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 80.4,
+          "duration_ms": 69.9,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=['docs/quality/blind-spots.md'] empty=[]"
@@ -786,10 +806,10 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 1084.3,
+          "duration_ms": 1287.7,
           "output_tail": [
             "LangLab check subset: manifest",
-            "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-2lgac5wv/repo/README.md'] checksum mismatch=[]"
+            "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-c_rwn1wx/repo/README.md'] checksum mismatch=[]"
           ]
         },
         {
@@ -800,7 +820,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 71.7,
+          "duration_ms": 72.7,
           "output_tail": [
             "LangLab check subset: structure",
             "  [FAIL] structure    missing: ['Makefile']"
@@ -814,10 +834,10 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 264.8,
+          "duration_ms": 280.9,
           "output_tail": [
             "LangLab check subset: secrets",
-            "  [FAIL] secrets      secret scan exit 1: scanned 136 file(s); findings: 1"
+            "  [FAIL] secrets      secret scan exit 1: scanned 158 file(s); findings: 1"
           ]
         },
         {
@@ -828,7 +848,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 100.7,
+          "duration_ms": 95.7,
           "output_tail": [
             "LangLab check subset: lint",
             "  [FAIL] lint         ruff exit 1: invalid-syntax: Expected a parameter or the end of the parameter list"
@@ -847,26 +867,26 @@
       },
       "warnings": [
         "P0-04 uses legacy check:migrations -> database",
-        "P1-05 uses legacy check:setup -> structure"
+        "P1-01 uses legacy check:links -> docs"
       ]
     }
   },
   "findings": {
-    "total": 36,
+    "total": 37,
     "counts_by_severity": {
       "P0": 10,
       "P1": 16,
-      "P2": 10
+      "P2": 11
     },
     "counts_by_status": {
-      "fixed": 24,
-      "blocked": 2,
+      "fixed": 26,
+      "blocked": 1,
       "planned": 10
     },
     "by_severity_status": {
       "P0": {
-        "fixed": 8,
-        "blocked": 2,
+        "fixed": 9,
+        "blocked": 1,
         "planned": 0
       },
       "P1": {
@@ -875,21 +895,16 @@
         "planned": 0
       },
       "P2": {
-        "fixed": 0,
+        "fixed": 1,
         "blocked": 0,
         "planned": 10
       }
     },
     "blocked": [
       {
-        "id": "P0-05",
-        "title": "无认证、授权、会话与租户/用户级隔离",
-        "reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。"
-      },
-      {
         "id": "P0-10",
-        "title": "无许可证、隐私政策、服务条款与版权下架流程",
-        "reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。"
+        "title": "法律文本仍待专业审查：专有许可、隐私、内测条款与版权下架",
+        "reason": "版权人主体、隐私政策/内测条款文本与第三方内容再分发授权必须由用户及法律顾问确认；工程侧不提供法律结论。"
       }
     ]
   },
@@ -900,8 +915,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "42 required documents present",
-      "duration_ms": 0.9
+      "detail": "48 required documents present",
+      "duration_ms": 1.0
     },
     {
       "id": "lint",
@@ -910,7 +925,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "All checks passed!",
-      "duration_ms": 25.5
+      "duration_ms": 28.3
     },
     {
       "id": "tests",
@@ -918,8 +933,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "112 tests passed; coverage 71.9% (reference)",
-      "duration_ms": 7522.0
+      "detail": "129 tests passed; coverage 75.4% (reference)",
+      "duration_ms": 8275.5
     },
     {
       "id": "behavior",
@@ -936,8 +951,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "verify.sql passed; 30 application tables; 0001_baseline (head)",
-      "duration_ms": 630.6
+      "detail": "verify.sql passed; 35 application tables; 0002_auth_identity (head)",
+      "duration_ms": 579.8
     },
     {
       "id": "api",
@@ -945,8 +960,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "health, videos, segment cues, search, 404 envelope OK",
-      "duration_ms": 449.5
+      "detail": "health, auth 401, videos, segment cues, search, 404 envelope OK",
+      "duration_ms": 451.9
     },
     {
       "id": "secrets",
@@ -954,8 +969,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "scanned 160 file(s); findings: 0",
-      "duration_ms": 266.2
+      "detail": "scanned 187 file(s); findings: 0",
+      "duration_ms": 294.9
     },
     {
       "id": "dependencies",
@@ -964,7 +979,7 @@
       "layer": "L2",
       "status": "pass",
       "detail": "no known vulnerabilities across 23 dependencies",
-      "duration_ms": 7474.7
+      "duration_ms": 7470.2
     },
     {
       "id": "manifest",
@@ -972,8 +987,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "371 entries (329 hashes), scope totals, no unregistered tracked files",
-      "duration_ms": 497.7
+      "detail": "385 entries (343 hashes), scope totals, no unregistered tracked files",
+      "duration_ms": 513.4
     },
     {
       "id": "git",
@@ -981,8 +996,8 @@
       "gate": false,
       "layer": "L0",
       "status": "pass",
-      "detail": "clean source tree (2 generated evidence file(s) refreshed); last commit 4d24422 fix(health): ignore generated evidence churn in git signal",
-      "duration_ms": 8.7
+      "detail": "65 uncommitted source change(s) (not a gate failure); last commit fa2021a chore: publish health v2 snapshot and dashboard",
+      "duration_ms": 6.5
     },
     {
       "id": "structure",
@@ -991,7 +1006,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "26 engineering files and CI/pre-commit/compose wiring present",
-      "duration_ms": 1.1
+      "duration_ms": 1.0
     },
     {
       "id": "security",
@@ -1000,7 +1015,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "headers, request id, error envelope, 1 MiB body cap verified",
-      "duration_ms": 15.8
+      "duration_ms": 11.4
     },
     {
       "id": "data",
@@ -1009,7 +1024,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold",
-      "duration_ms": 9.7
+      "duration_ms": 8.7
     },
     {
       "id": "performance",
@@ -1017,8 +1032,8 @@
       "gate": true,
       "layer": "L2",
       "status": "pass",
-      "detail": "5 endpoints; worst p95 14.8 ms; min throughput 66.8 rps (local)",
-      "duration_ms": 2075.8
+      "detail": "5 endpoints; worst p95 12.7 ms; min throughput 79.7 rps (local)",
+      "duration_ms": 1661.4
     },
     {
       "id": "backup",
@@ -1026,8 +1041,8 @@
       "gate": true,
       "layer": "L2",
       "status": "pass",
-      "detail": "31 tables / 1112 rows restored; checksums match; RTO 0.58s",
-      "duration_ms": 846.7
+      "detail": "36 tables / 1112 rows restored; checksums match; RTO 0.59s",
+      "duration_ms": 848.8
     },
     {
       "id": "mutation",
@@ -1035,8 +1050,8 @@
       "gate": true,
       "layer": "L1/L5",
       "status": "pass",
-      "detail": "73.6% (313 killed / 112 survived; threshold 60.0%)",
-      "duration_ms": 0.8
+      "detail": "76.9% (327 killed / 98 survived; threshold 60.0%)",
+      "duration_ms": 0.9
     },
     {
       "id": "license",
@@ -1045,7 +1060,7 @@
       "layer": "L2",
       "status": "pass",
       "detail": "16 direct deps; 0 unknown; 2 copyleft (evidence, not legal advice)",
-      "duration_ms": 78.0
+      "duration_ms": 97.2
     },
     {
       "id": "checker",
@@ -1054,7 +1069,7 @@
       "layer": "L5",
       "status": "pass",
       "detail": "baseline healthy; 7/7 injected defects detected",
-      "duration_ms": 3181.7
+      "duration_ms": 3626.9
     },
     {
       "id": "review",
@@ -1063,7 +1078,7 @@
       "layer": "L5",
       "status": "pass",
       "detail": "16 checks; 0 mismatch(es); independence=scripted same-repo",
-      "duration_ms": 60.6
+      "duration_ms": 46.4
     }
   ],
   "history": [
@@ -1123,6 +1138,60 @@
     },
     {
       "generated_at": "2026-12-06T04:10:22Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:44:23Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:48:47Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:50:05Z",
+      "gate": "FAIL",
+      "confidence": 0,
+      "confidence_level": "None",
+      "production_evidence": "NONE",
+      "gate_passed": 13,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:50:51Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:52:30Z",
+      "gate": "FAIL",
+      "confidence": 0,
+      "confidence_level": "None",
+      "production_evidence": "NONE",
+      "gate_passed": 13,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T04:53:14Z",
       "gate": "PASS",
       "confidence": 49,
       "confidence_level": "Medium",

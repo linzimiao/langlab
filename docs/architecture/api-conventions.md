@@ -47,8 +47,8 @@
 | HTTP | code | 场景 |
 | ---: | --- | --- |
 | 400 | `bad_request` | 语义非法、无法处理的输入 |
-| 401 | `unauthorized` | 未认证（认证落地后） |
-| 403 | `forbidden` | 已认证但无权限 |
+| 401 | `unauthorized` | 未认证或会话无效 |
+| 403 | `forbidden` | CSRF 校验失败或无权限 |
 | 404 | `not_found` | 资源不存在 |
 | 409 | `conflict` | 唯一约束/幂等冲突 |
 | 413 | `payload_too_large` | 超过请求体上限 |
@@ -59,12 +59,37 @@
 
 > 当前 FastAPI 默认 422 结构为 `{"detail":[...]}`；在 v0.2 统一为上述 envelope 时需版本化，避免破坏客户端。
 
-## 4. 认证与授权（目标，当前未实现）
+## 4. 认证与授权
 
-- 方案待定（OIDC/邮箱魔法链接/本地账号）；未决策前写接口只允许 demo 用户且不得对外。
-- 传输：仅 HTTPS；Bearer token 或 HttpOnly session cookie（待定）。
-- 授权：角色 `learner`/`editor`/`admin`；资源级检查必须显式。
-- 数据库：用户域表启用 RLS，API 在事务内设置 `app.user_id`；SQL 仍显式带 `user_id` 作为双保险。
+### 4.1 登录（邮箱魔法链接）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/v1/auth/magic-link/request` | 规范化邮箱；对合法格式一律 202，防枚举；按邮箱/IP 限流 |
+| GET | `/api/v1/auth/magic-link/verify?token=` | 一次性令牌校验；成功 303 `/account` 并下发 Cookie |
+
+- 令牌 32 字节随机，数据库仅存 SHA-256，15 分钟过期，一次性。
+- 成功登录下发两个 Cookie：`langlab_session`（HttpOnly、SameSite=Lax、生产 Secure）与 `langlab_csrf`（可读，供 JS 读取）。
+- 风格：服务端会话（非 JWT）；登出撤销会话。
+
+### 4.2 受保护接口与 CSRF
+
+- 写操作（POST/PATCH/DELETE）必须带 `X-CSRF-Token`，值取自 `langlab_csrf` Cookie；缺失/不匹配返回 403 `forbidden`。
+- 未认证访问受保护接口返回 401 `unauthorized`；错误响应不泄露用户是否存在。
+- `user_id` 由服务端会话派生，请求体不得携带可信用户标识。
+- 当前受保护：`/api/v1/auth/me`（GET/PATCH）、`/api/v1/auth/logout`、主身份设置、身份解绑、练习会话/事件写入。
+- 公开读取（视频/片段/词/搜索/统计）保持匿名。
+
+### 4.3 身份模型
+
+- `users.id` 为不可变 `user_id`；邮箱/手机/OIDC 是 `user_identities` 中的可变绑定。
+- 每个用户一个主身份；主身份切换/解绑需已验证身份，且至少保留一种登录方式。
+- 换绑不改变 `user_id`、历史练习与审计；详见 ADR 0008。
+
+### 4.4 授权与数据库
+
+- 角色 `learner`/`editor`/`admin` 预留；资源级检查必须显式。
+- 数据库 RLS 尚未启用；当前应用层隔离 + 测试覆盖，RLS 作为后续 defense-in-depth。
 - 服务间：最小权限数据库账号；不使用超级用户。
 
 ## 5. 安全响应头
@@ -112,7 +137,14 @@ CORS 默认关闭；需要前端跨域时配置显式白名单，不使用 `*` �
 | GET | `/api/v1/words/{id}` | 词条 + occurrence |
 | GET | `/api/v1/search` | FTS/trigram 搜索 |
 | GET | `/api/v1/stats` | 语料统计 |
-| POST | `/api/v1/practice-sessions` | demo 创建练习 |
-| POST | `/api/v1/practice-events` | demo 追加事件 |
+| POST | `/api/v1/practice-sessions` | 登录后创建练习（需 CSRF） |
+| POST | `/api/v1/practice-events` | 登录后追加事件（需 CSRF） |
+| POST | `/api/v1/auth/magic-link/request` | 请求登录链接（匿名） |
+| GET | `/api/v1/auth/magic-link/verify` | 验证登录链接（匿名） |
+| GET | `/api/v1/auth/me` | 当前用户与身份（登录） |
+| PATCH | `/api/v1/auth/me` | 修改昵称（登录 + CSRF） |
+| POST | `/api/v1/auth/logout` | 撤销会话（登录 + CSRF） |
+| POST | `/api/v1/auth/identities/{id}/primary` | 设为主身份（登录 + CSRF） |
+| DELETE | `/api/v1/auth/identities/{id}` | 解绑身份（登录 + CSRF） |
 
 > 变更接口必须同步：`api/openapi.json`、本文件、PRD 验收标准、相关测试。

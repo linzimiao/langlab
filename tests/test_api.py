@@ -17,7 +17,7 @@ def test_health(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["database"] == "langlab_test" or body["database"].startswith("langlab")
-    assert body["tables"] == 30
+    assert body["tables"] == 35
     assert "vector" in body["extensions"]
     assert body["latency_ms"] >= 0
 
@@ -151,7 +151,7 @@ def test_stats(client):
     response = client.get("/api/v1/stats")
     assert response.status_code == 200
     body = response.json()
-    assert body["tables"] == 30
+    assert body["tables"] == 35
     assert body["videos"] == 1
     assert body["segments"] == 1
     assert body["utterances"] == 66
@@ -164,10 +164,13 @@ def test_stats(client):
     assert body["practice_sessions"] == 0
 
 
-def test_demo_write_flow(client, engine, seed_ids):
+def test_practice_write_flow(auth_login, client, engine, seed_ids):
+    login = auth_login()
+    headers = {"x-csrf-token": login["csrf"]}
     created = client.post(
         "/api/v1/practice-sessions",
         json={"mode": "dictation", "segment_id": seed_ids["segment_id"], "details": {"test": True}},
+        headers=headers,
     )
     assert created.status_code == 201
     session = created.json()
@@ -178,6 +181,7 @@ def test_demo_write_flow(client, engine, seed_ids):
         event = client.post(
             f"/api/v1/practice-sessions/{session_id}/events",
             json={"seq": 1, "event_type": "word_attempt", "word_id": seed_ids["word_id"], "is_correct": True},
+            headers=headers,
         )
         assert event.status_code == 201
         assert event.json()["seq"] == 1
@@ -185,6 +189,7 @@ def test_demo_write_flow(client, engine, seed_ids):
         duplicate = client.post(
             f"/api/v1/practice-sessions/{session_id}/events",
             json={"seq": 1, "event_type": "word_attempt", "word_id": seed_ids["word_id"]},
+            headers=headers,
         )
         assert duplicate.status_code == 409
         assert duplicate.json()["error"]["code"] == "conflict"
@@ -197,12 +202,14 @@ def test_demo_write_flow(client, engine, seed_ids):
                 "word_id": seed_ids["word_id"],
                 "word_occurrence_id": seed_ids["occurrence_id"],
             },
+            headers=headers,
         )
         assert two_targets.status_code == 422
 
         missing = client.post(
             "/api/v1/practice-sessions/00000000-0000-0000-0000-000000000000/events",
             json={"seq": 1, "event_type": "hint"},
+            headers=headers,
         )
         assert missing.status_code == 404
     finally:
@@ -219,6 +226,6 @@ def test_openapi_contract(client):
     assert response.status_code == 200
     document = response.json()
     assert document["openapi"].startswith("3.1")
-    assert len(document["paths"]) == 10
+    assert len(document["paths"]) == 16
     assert "/api/v1/segments/{segment_id}/cues" in document["paths"]
     assert "HealthOut" in document["components"]["schemas"]

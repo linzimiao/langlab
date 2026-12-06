@@ -1,8 +1,8 @@
 {
   "schema": "langlab-independent-review/v1",
-  "generated_at": "2026-12-06T04:10:29Z",
+  "generated_at": "2026-12-06T04:53:14Z",
   "independence": "scripted, same repository; not an external audit (E2, not E3)",
-  "snapshot": "docs/health/health-snapshot.json",
+  "snapshot": "docs/health/.provisional-snapshot.json",
   "checks": [
     {
       "id": "schema",
@@ -22,7 +22,7 @@
     {
       "id": "confidence_math",
       "status": "pass",
-      "detail": "declared raw=67.8 score=49; recomputed raw=67.8 cap=49 score=49"
+      "detail": "declared raw=77.0 score=49; recomputed raw=77.0 cap=49 score=49"
     },
     {
       "id": "confidence_caps",
@@ -37,7 +37,7 @@
     {
       "id": "junit_math",
       "status": "pass",
-      "detail": "declared=112 recomputed=112"
+      "detail": "declared=129 recomputed=129"
     },
     {
       "id": "required_suites",
@@ -47,7 +47,7 @@
     {
       "id": "mutation_math",
       "status": "pass",
-      "detail": "score=73.6 declared=73.6 stale=False"
+      "detail": "score=76.9 declared=76.9 stale=False"
     },
     {
       "id": "performance_math",
@@ -80,16 +80,6 @@
       "detail": "status=NONE e4=0"
     },
     {
-      "id": "dashboard_payload",
-      "status": "pass",
-      "detail": "embedded snapshot matches=True"
-    },
-    {
-      "id": "dashboard_no_single_score",
-      "status": "pass",
-      "detail": "dashboard shows confidence, not a single health score"
-    },
-    {
       "id": "freshness",
       "status": "pass",
       "detail": "age=0.0h"
@@ -97,18 +87,18 @@
   ],
   "warnings": [
     "P0-04 uses legacy check:migrations -> database",
-    "P1-05 uses legacy check:setup -> structure"
+    "P1-01 uses legacy check:links -> docs"
   ],
   "sample": {
     "findings": [
       "P0-01",
       "P0-04",
-      "P0-08",
-      "P1-02",
-      "P1-05",
-      "P1-08",
-      "P1-11",
-      "P1-14"
+      "P0-07",
+      "P1-01",
+      "P1-04",
+      "P1-07",
+      "P1-10",
+      "P1-13"
     ]
   },
   "manual": {
