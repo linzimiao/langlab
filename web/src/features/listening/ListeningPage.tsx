@@ -1,0 +1,569 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "../../core/api";
+import { anonymousId } from "../../core/anonymous";
+import {
+  activeCueIndex,
+  formatTime,
+  levelLabel,
+  subtitleLines,
+  subtitleModeLabel,
+  uniqueSpeakers,
+} from "../../core/lib";
+import type { AlignmentUnit, Cue, EventType, Level, PlayerData, SegmentListItem, SubtitleMode } from "../../core/types";
+import { useMediaPlayer } from "../../core/useMediaPlayer";
+import { AlignmentExplorer } from "./AlignmentExplorer";
+import { MediaStage } from "./MediaStage";
+import { PreviewGate } from "./PreviewGate";
+import { SubtitlePanel } from "./SubtitlePanel";
+import { useTracker, type PreviewMode } from "./useTracker";
+
+interface SeekTarget {
+  id: string;
+  level: Level;
+  text: string;
+  start: number;
+  end: number;
+}
+
+function cueTarget(cue: Cue): SeekTarget {
+  return { id: cue.id, level: "sentence", text: cue.text, start: cue.start, end: cue.end };
+}
+
+export function ListeningPage() {
+  const anon = useMemo(() => anonymousId(), []);
+  const tracker = useTracker(anon);
+  const [segments, setSegments] = useState<SegmentListItem[]>([]);
+  const [segmentId, setSegmentId] = useState<string | null>(null);
+  const [data, setData] = useState<PlayerData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>("dual");
+  const [level, setLevel] = useState<Level>("sentence");
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+  const [feedbackGiven, setFeedbackGiven] = useState<string | null>(null);
+
+  const previewOpenedAt = useRef(Date.now());
+  const previewDecision = useRef<PreviewMode>("none");
+  const completedCues = useRef<Set<string>>(new Set());
+  const scrubFrom = useRef(0);
+  const stats = useRef({
+    maxPosition: 0,
+    loops: 0,
+    units: new Set<string>(),
+    rates: new Set<number>(),
+    subtitleModes: new Set<string>(),
+    previewQuizAnswered: 0,
+  });
+
+  const handleLoop = useCallback(
+    (loop: { unitId: string; label: string; level: Level; start: number; end: number }, count: number) => {
+      stats.current.loops = count;
+      tracker.track("loop_complete", {
+        alignment_unit_id: loop.unitId,
+        level: loop.level,
+        start_ms: Math.round(loop.start * 1000),
+        end_ms: Math.round(loop.end * 1000),
+        loop_count: count,
+      });
+    },
+    [tracker.track],
+  );
+
+  const player = useMediaPlayer({
+    videoUrl: data?.media.video_url ?? null,
+    audioUrl: data?.media.audio_url ?? null,
+    fallbackDuration: data?.media.duration_seconds ?? 0,
+    onLoop: handleLoop,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .segments()
+      .then((items) => {
+        if (cancelled) return;
+        setSegments(items);
+        if (items.length > 0) setSegmentId(items[0].id);
+        else setError("数据库中还没有可播的听力素材。");
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : "无法加载听力素材");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!segmentId) return;
+    let cancelled = false;
+    setLoading(true);
+    setData(null);
+    setError(null);
+    setSelectedUnitId(null);
+    setFeedbackGiven(null);
+    setLevel("sentence");
+    completedCues.current = new Set();
+    stats.current = {
+      maxPosition: 0,
+      loops: 0,
+      units: new Set(),
+      rates: new Set(),
+      subtitleModes: new Set(),
+      previewQuizAnswered: 0,
+    };
+    api
+      .player(segmentId)
+      .then((payload) => {
+        if (cancelled) return;
+        setData(payload);
+        setPreviewVisible(Boolean(payload.preview));
+        previewOpenedAt.current = Date.now();
+        setLoading(false);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : "播放器数据加载失败");
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [segmentId]);
+
+  useEffect(() => {
+    if (!previewVisible || !data?.preview) return;
+    previewOpenedAt.current = Date.now();
+    tracker.track("preview_open", {
+      payload: { version: data.preview.version, segment_id: data.segment.id },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewVisible, data?.preview?.version, data?.segment.id]);
+
+  useEffect(() => {
+    stats.current.maxPosition = Math.max(stats.current.maxPosition, player.time);
+  }, [player.time]);
+
+  const timeTick = Math.floor(player.time * 4);
+  useEffect(() => {
+    if (!data || !player.playing) return;
+    const cue = data.cues[activeCueIndex(data.cues, player.time)];
+    if (!cue) return;
+    if (player.time >= cue.end - 0.06 && !completedCues.current.has(cue.id)) {
+      completedCues.current.add(cue.id);
+      tracker.track("sentence_complete", {
+        position_ms: Math.round(player.time * 1000),
+        payload: { cue_id: cue.id, duration_ms: Math.round((cue.end - cue.start) * 1000) },
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeTick, player.playing, data]);
+
+  useEffect(() => {
+    const finalize = () => {
+      const summary = {
+        seconds_listened: Math.round(stats.current.maxPosition),
+        loops: stats.current.loops,
+        distinct_units: stats.current.units.size,
+        rates_used: Array.from(stats.current.rates),
+        subtitle_modes: Array.from(stats.current.subtitleModes),
+        preview_mode: previewDecision.current,
+      };
+      tracker.finish(summary);
+    };
+    window.addEventListener("pagehide", finalize);
+    return () => {
+      window.removeEventListener("pagehide", finalize);
+      finalize();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracker.finish]);
+
+  const currentCue = useMemo(() => {
+    if (!data || data.cues.length === 0) return null;
+    return data.cues[activeCueIndex(data.cues, player.time)];
+  }, [data, player.time]);
+
+  const units = useMemo<AlignmentUnit[]>(() => {
+    if (!data) return [];
+    const words: AlignmentUnit[] = data.cues.flatMap((cue) =>
+      cue.words.map((word) => ({
+        id: word.id,
+        level: "word" as const,
+        parent_id: cue.id,
+        ordinal: word.idx,
+        start: word.start,
+        end: word.end,
+        text: word.surface,
+        spoken_text: null,
+        phenomenon_kind: null,
+        source: "derived",
+        confidence: word.confidence,
+        is_verified: false,
+        word_occurrence_ids: [word.occurrence_id],
+        note: null,
+      })),
+    );
+    return [...data.units, ...words];
+  }, [data]);
+
+  const nearestUnitId = useMemo(() => {
+    if (!data) return null;
+    let best: AlignmentUnit | null = null;
+    for (const unit of units) {
+      if (unit.level !== level) continue;
+      if (unit.start <= player.time + 0.001 && (!best || unit.start > best.start)) best = unit;
+    }
+    return best?.id ?? null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [units, level, timeTick]);
+
+  const activeUnitId = player.loop?.unitId ?? selectedUnitId ?? nearestUnitId;
+  const subtitle = subtitleLines(currentCue, subtitleMode);
+
+  const ensureSession = useCallback(
+    (mode: PreviewMode) => {
+      if (!segmentId) return;
+      if (!tracker.sessionId) void tracker.startSession(segmentId, mode);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [segmentId, tracker.sessionId, tracker.startSession],
+  );
+
+  const startFromPreview = async () => {
+    if (!data) return;
+    const dwell = Date.now() - previewOpenedAt.current;
+    previewDecision.current = "full";
+    setPreviewVisible(false);
+    await tracker.startSession(data.segment.id, "full");
+    tracker.track("preview_complete", {
+      payload: { dwell_ms: dwell, quiz_answered: stats.current.previewQuizAnswered },
+    });
+  };
+
+  const skipPreview = async (reasonCode: string, reason: string) => {
+    if (!data) return;
+    const dwell = Date.now() - previewOpenedAt.current;
+    previewDecision.current = "skipped";
+    setPreviewVisible(false);
+    await tracker.startSession(data.segment.id, "skipped");
+    tracker.track("preview_skip", {
+      reason_code: reasonCode,
+      payload: { reason, dwell_ms: dwell },
+    });
+  };
+
+  const seekTarget = (target: SeekTarget) => {
+    if (previewVisible) {
+      previewDecision.current = "skipped";
+      setPreviewVisible(false);
+      ensureSession("skipped");
+      tracker.track("preview_skip", {
+        reason_code: "jump_to_alignment",
+        payload: { reason: "从文本标签直接开始", dwell_ms: Date.now() - previewOpenedAt.current },
+      });
+    } else {
+      ensureSession("none");
+    }
+    player.armLoop({ unitId: target.id, label: target.text, level: target.level, start: target.start, end: target.end });
+    player.seek(target.start, { play: true });
+    setSelectedUnitId(target.id);
+    stats.current.units.add(target.id);
+    tracker.track("unit_click", {
+      alignment_unit_id: target.id,
+      level: target.level,
+      start_ms: Math.round(target.start * 1000),
+      end_ms: Math.round(target.end * 1000),
+      position_ms: Math.round(player.time * 1000),
+      payload: { text: target.text },
+    });
+    tracker.track("loop_start", {
+      alignment_unit_id: target.id,
+      level: target.level,
+      start_ms: Math.round(target.start * 1000),
+      end_ms: Math.round(target.end * 1000),
+      loop_count: 1,
+    });
+  };
+
+  const seekCue = (cue: Cue) => seekTarget(cueTarget(cue));
+
+  const seekWord = (_cue: Cue, wordId: string, start: number, end: number, surface: string) => {
+    seekTarget({ id: wordId, level: "word", text: surface, start, end });
+  };
+
+  const toggle = () => {
+    if (!data) return;
+    ensureSession("none");
+    const position = Math.round(player.time * 1000);
+    if (player.playing) {
+      tracker.track("pause", { position_ms: position, playback_rate: player.rate });
+      player.pause();
+    } else {
+      tracker.track("play", { position_ms: position, playback_rate: player.rate });
+      void player.play();
+    }
+  };
+
+  const changeRate = (rate: number) => {
+    player.setRate(rate);
+    stats.current.rates.add(rate);
+    tracker.track("rate_change", { playback_rate: rate, position_ms: Math.round(player.time * 1000) });
+  };
+
+  const changeMode = (mode: SubtitleMode) => {
+    setSubtitleMode(mode);
+    stats.current.subtitleModes.add(mode);
+    tracker.track("subtitle_mode", { subtitle_mode: mode, position_ms: Math.round(player.time * 1000) });
+  };
+
+  const changeLevel = (next: Level) => {
+    setLevel(next);
+    setSelectedUnitId(null);
+    tracker.track("level_mode", { level_mode: next, position_ms: Math.round(player.time * 1000) });
+  };
+
+  const scrubStart = () => {
+    scrubFrom.current = player.time;
+  };
+
+  const scrub = (seconds: number) => {
+    player.seek(seconds, { loop: null });
+  };
+
+  const scrubEnd = (seconds: number) => {
+    const from = scrubFrom.current;
+    const position = Math.round(seconds * 1000);
+    tracker.track("seek", {
+      position_ms: position,
+      payload: { from_ms: Math.round(from * 1000), delta_ms: position - Math.round(from * 1000) },
+    });
+    if (from - seconds > 2) {
+      tracker.track("replay", {
+        position_ms: position,
+        payload: { from_ms: Math.round(from * 1000) },
+      });
+    }
+  };
+
+  const toggleLoop = (enabled: boolean) => {
+    player.setLoopEnabled(enabled);
+    if (!enabled) {
+      setSelectedUnitId(null);
+      tracker.track("loop_complete", {
+        loop_count: player.loopCount | 0,
+        payload: { cancelled: true },
+      });
+    }
+  };
+
+  const clearLoop = () => {
+    player.clearLoop();
+    setSelectedUnitId(null);
+  };
+
+  const source = (next: "video" | "audio") => player.switchSource(next);
+
+  const feedback = (helpful: boolean) => {
+    setFeedbackGiven(helpful ? "up" : "down");
+    tracker.track("feedback", {
+      position_ms: Math.round(player.time * 1000),
+      payload: { helpful, segment_id: data?.segment.id, level },
+    });
+  };
+
+  const trackFromGate = (type: EventType, payload?: Record<string, unknown>, reasonCode?: string) => {
+    if (type === "preview_quiz_answer") stats.current.previewQuizAnswered += 1;
+    tracker.track(type, { payload, reason_code: reasonCode ?? null });
+  };
+
+  if (loading) {
+    return (
+      <div className="page-state">
+        <div className="spinner" />
+        <p>正在加载 Segment 01 的媒体与多粒度对齐…</p>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="page-state error">
+        <p className="eyebrow">LOAD FAILED</p>
+        <h2>无法打开听力播放器</h2>
+        <p>{error ?? "未知错误"}</p>
+        <p className="hint">
+          确认数据库已迁移并执行 <code>make seed</code>，API 运行在 <code>127.0.0.1:8000</code>，媒体已通过{" "}
+          <code>make demo-media</code> 复制。
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="listening-page">
+      <header className="page-hero">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            LISTENING · SEGMENT {String(Math.max(1, data.segment.idx)).padStart(2, "0")}
+          </p>
+          <h1>{data.segment.title ?? "Segment 01"}</h1>
+          <p className="hero-summary">{data.segment.summary}</p>
+          <div className="hero-meta">
+            <span className="chip">{data.segment.source_title}</span>
+            {data.segment.channel_name ? <span className="chip chip-quiet">{data.segment.channel_name}</span> : null}
+            <span className="chip chip-quiet">{formatTime(data.media.duration_seconds)}</span>
+            <span className="chip chip-quiet">{uniqueSpeakers(data.cues).join(" / ")}</span>
+            <span className={data.media.demo_video ? "chip chip-warn" : "chip"}>
+              {data.media.license_status} · {data.media.retention_policy}
+            </span>
+          </div>
+        </div>
+        <div className="hero-actions">
+          <div className={tracker.sessionId ? "session-pill live" : "session-pill"}>
+            <span className="dot" />
+            {tracker.sessionId ? "匿名会话已记录" : "点击播放后开始记录"}
+          </div>
+          {tracker.error ? <p className="tracker-error">遥测暂不可用：{tracker.error}</p> : null}
+          {data.preview ? (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                previewDecision.current = "partial";
+                setPreviewVisible(true);
+              }}
+            >
+              重新打开预看
+            </button>
+          ) : null}
+          {segments.length > 1 ? (
+            <select
+              className="segment-select"
+              value={segmentId ?? ""}
+              onChange={(event) => setSegmentId(event.target.value)}
+            >
+              {segments.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title ?? `Segment ${item.idx}`}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+      </header>
+
+      <div className="listen-grid">
+        <div className="listen-main">
+          {previewVisible && data.preview ? (
+            <PreviewGate
+              preview={data.preview}
+              onStart={() => void startFromPreview()}
+              onSkip={(reasonCode, reason) => void skipPreview(reasonCode, reason)}
+              onTrack={trackFromGate}
+            />
+          ) : (
+            <>
+              <MediaStage
+                data={data}
+                player={player}
+                activeCue={currentCue}
+                subtitle={subtitle}
+                subtitleLabel={`${subtitleModeLabel(subtitleMode)}字幕`}
+                onToggle={toggle}
+                onScrubStart={scrubStart}
+                onScrub={scrub}
+                onScrubEnd={scrubEnd}
+                onRate={changeRate}
+                onSource={source}
+                onLoopToggle={toggleLoop}
+                onClearLoop={clearLoop}
+              />
+              <SubtitlePanel
+                cues={data.cues}
+                units={units}
+                time={player.time}
+                activeCueId={currentCue?.id ?? null}
+                mode={subtitleMode}
+                level={level}
+                loopUnitId={player.loop?.unitId ?? null}
+                onModeChange={changeMode}
+                onSeekCue={seekCue}
+                onSeekWord={seekWord}
+                onSeekPhenomenon={(unit) => seekTarget(unit)}
+              />
+            </>
+          )}
+        </div>
+
+        <aside className="listen-side">
+          <AlignmentExplorer
+            units={units}
+            counts={data.levels}
+            level={level}
+            activeUnitId={activeUnitId}
+            loopEnabled={player.loopEnabled}
+            onLevelChange={changeLevel}
+            onSelect={(unit) => seekTarget(unit)}
+            onLoopToggle={toggleLoop}
+          />
+
+          <section className="telemetry-card">
+            <p className="eyebrow">SESSION TELEMETRY</p>
+            <div className="telemetry-rows">
+              <div>
+                <span>会话</span>
+                <b>{tracker.sessionId ? tracker.sessionId.slice(0, 8) : "尚未建立"}</b>
+              </div>
+              <div>
+                <span>当前层级</span>
+                <b>{levelLabel(level)}</b>
+              </div>
+              <div>
+                <span>循环次数</span>
+                <b>{player.loopCount}</b>
+              </div>
+              <div>
+                <span>预看决定</span>
+                <b>{previewDecision.current === "none" ? "未预看" : previewDecision.current === "full" ? "完整预看" : "已跳过"}</b>
+              </div>
+            </div>
+            <p className="telemetry-note">
+              事件按匿名 UUID 记录，不包含账号身份；用于复习调度、难度自适应与内容质量评估。
+            </p>
+          </section>
+
+          <section className="feedback-card">
+            <p className="eyebrow">FEEDBACK</p>
+            <h3>这段材料对你有帮助吗？</h3>
+            {feedbackGiven ? (
+              <p className="feedback-thanks">已记录，谢谢。你的反馈会进入内容质量评估。</p>
+            ) : (
+              <div className="feedback-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => feedback(true)}>
+                  有帮助
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => feedback(false)}>
+                  不太适合
+                </button>
+              </div>
+            )}
+          </section>
+
+          <section className="license-card">
+            <p className="eyebrow">SOURCE & LICENSE</p>
+            <p>
+              素材：{data.segment.source_title}
+              {data.segment.channel_name ? ` · ${data.segment.channel_name}` : ""}
+            </p>
+            <p>许可状态：{data.media.license_status}；{data.media.license_note ?? "仅限本地研究演示，不对外分发。"}</p>
+            <p>
+              临时视频仅用于验证三同步交互，不写入 media_assets。正式发布前需替换为已授权素材。
+            </p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

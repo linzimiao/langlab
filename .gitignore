@@ -68,6 +68,13 @@ desktop.ini
 *.bin
 *.safetensors
 
+# ---------- 前端构建产物与本地演示媒体 ----------
+web/node_modules/
+web/dist/
+web/public/media/
+*.mp4
+*.wav
+
 # ---------- 不忽略（明确保留） ----------
 # MANIFEST.yaml / MANIFEST.md / file-ledger.html / docs/ / scripts/
 # artifacts/ 下的交付物需要入库；大文件不要用通配符忽略，改用 LFS。
@@ -88,3 +95,6 @@ desktop.ini
 # 或不入库，改用发布附件/对象存储，并在 MANIFEST.yaml 记录 checksum。
 # 注意：.gitignore 不能替代 .gitattributes；LFS 规则需单独维护。
 # ============================================================
+
+# 白名单目录下仍排除 Python 缓存
+**/__pycache__/
