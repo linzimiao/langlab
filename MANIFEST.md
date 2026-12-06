@@ -37,7 +37,7 @@
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 7 | 1.1 MiB | 对外交付物 |
 | 证据（evidence） | 18 | 4.3 MiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 82 | 630.1 KiB | 质检与校对文档 |
+| 文档（doc） | 82 | 630.2 KiB | 质检与校对文档 |
 | 脚本（script） | 73 | 669.6 KiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
@@ -394,7 +394,7 @@
 | DOC-075 | `langlab/docs/operations/listening-demo.md` | 文档 | 听力 MVP 演示手册：启动、脚本、截图、排障、边界与清理。 | 人工编写 | — | — | Markdown | v0.2 | 10.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的演示与运维说明 | `262eb089f1b6` | doc v0.2；听力 MVP 演示手册：启动、脚本、截图、排障、边界与清理。 |
 | DOC-076 | `langlab/docs/adr/0010-modular-monolith-four-domains.md` | 文档 | ADR 0010：选择模块化单体 + schema 隔离 + 反腐蚀视图，记录备选与复审触发。 | 人工编写 | — | — | Markdown | v0.2 | 5.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策记录 | `02b77b6be9b2` | doc v0.2；ADR 0010：选择模块化单体 + schema 隔离 + 反腐蚀视图，记录备选与复审触发。 |
 | DOC-077 | `langlab/docs/adr/0011-multi-granularity-alignment-and-telemetry.md` | 文档 | ADR 0011：四层对齐 + 现象横切、PostgreSQL 只增事件表与会话汇总。 | 人工编写 | — | — | Markdown | v0.2 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策记录 | `22e9fdb94cdb` | doc v0.2；ADR 0011：四层对齐 + 现象横切、PostgreSQL 只增事件表与会话汇总。 |
-| DOC-078 | `langlab/docs/architecture/v0.3-module-architecture.md` | 文档 | v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。 | 人工编写 | — | — | Markdown | v0.3 | 52.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策与设计说明 | `dc131af345dc` | doc v0.3；v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。 |
+| DOC-078 | `langlab/docs/architecture/v0.3-module-architecture.md` | 文档 | v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。 | 人工编写 | — | — | Markdown | v0.3 | 52.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策与设计说明 | `eb93fae9dd20` | doc v0.3；v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。 |
 | DOC-079 | `langlab/docs/data-model-v0.3.md` | 文档 | v0.3 数据模型增量：29 张新表、字段增量、事件幂等、索引/保留策略、迁移与验收 SQL。 | 人工编写 | — | — | Markdown | v0.3 | 34.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策与设计说明 | `2d085013bb42` | doc v0.3；v0.3 数据模型增量：29 张新表、字段增量、事件幂等、索引/保留策略、迁移与验收 SQL。 |
 | DOC-080 | `langlab/docs/architecture/domain-api-contracts-v0.3.md` | 文档 | v0.3 API 契约增量：模块、语言、字幕、引导、口语前后向、阅读两模式、输出草稿与新增错误码。 | 人工编写 | — | — | Markdown | v0.3 | 25.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策与设计说明 | `82b97b916062` | doc v0.3；v0.3 API 契约增量：模块、语言、字幕、引导、口语前后向、阅读两模式、输出草稿与新增错误码。 |
 | DOC-081 | `langlab/docs/adr/0012-module-registry-ports-slots.md` | 文档 | 决策记录：模块注册表与端口-插槽组合，不采用微前端/微服务。 | 人工编写 | — | — | Markdown | v0.3 | 6.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的架构决策与设计说明 | `783d0a59fb2b` | doc v0.3；决策记录：模块注册表与端口-插槽组合，不采用微前端/微服务。 |
