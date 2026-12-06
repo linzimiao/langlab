@@ -1,8 +1,8 @@
 {
   "schema": "langlab-independent-review/v1",
-  "generated_at": "2026-12-06T04:09:47Z",
+  "generated_at": "2026-12-06T04:10:29Z",
   "independence": "scripted, same repository; not an external audit (E2, not E3)",
-  "snapshot": "docs/health/.provisional-snapshot.json",
+  "snapshot": "docs/health/health-snapshot.json",
   "checks": [
     {
       "id": "schema",
@@ -78,6 +78,16 @@
       "id": "production_evidence",
       "status": "pass",
       "detail": "status=NONE e4=0"
+    },
+    {
+      "id": "dashboard_payload",
+      "status": "pass",
+      "detail": "embedded snapshot matches=True"
+    },
+    {
+      "id": "dashboard_no_single_score",
+      "status": "pass",
+      "detail": "dashboard shows confidence, not a single health score"
     },
     {
       "id": "freshness",
