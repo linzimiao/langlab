@@ -12,7 +12,7 @@ export API_HOST
 export API_PORT
 
 .DEFAULT_GOAL := help
-.PHONY: help setup db-create migrate seed seed-listening seed-domains demo-media verify test test-api test-db lint format run health health-full mutation dashboard check-checker review performance backup-verify license secrets backup restore-check build-ledger web-setup web-dev web-build web-test ci
+.PHONY: help setup db-create migrate seed seed-listening seed-domains seed-reading seed-guidance seed-writing seed-language demo-media verify test test-api test-db lint format run health health-full mutation dashboard check-checker review performance backup-verify license secrets backup restore-check build-ledger web-setup web-dev web-build web-test ci
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,16 +26,32 @@ db-create: ## Create the local langlab database if it does not exist
 migrate: ## Apply Alembic migrations (0001 baseline + 0002 auth + 0003 four domains)
 	$(PYTHON) -m alembic upgrade head
 
-seed: ## Load Segment 01 corpus + listening alignment + reading/writing demo items
+seed: ## Load Segment 01 corpus + listening alignment + reading/writing/guidance/language demo data
 	$(PYTHON) db/seed_seg01.py
 	$(PYTHON) db/seed_listening.py
 	$(PYTHON) db/seed_domains.py
+	$(PYTHON) scripts/reading_pipeline.py
+	$(PYTHON) scripts/seed_guidance.py
+	$(PYTHON) scripts/seed_writing.py
+	$(PYTHON) scripts/seed_language.py
 
 seed-listening: ## Build preview + word/chunk/sentence/phenomenon anchors for Segment 01
 	$(PYTHON) db/seed_listening.py
 
 seed-domains: ## Seed one reading passage and one writing prompt from Segment 01
 	$(PYTHON) db/seed_domains.py
+
+seed-reading: ## Generate (or refresh) the three-layer reading document for Segment 01
+	$(PYTHON) scripts/reading_pipeline.py
+
+seed-guidance: ## Upsert the 28-entry guidance knowledge base for Segment 01
+	$(PYTHON) scripts/seed_guidance.py
+
+seed-writing: ## Upsert the rule-built writing tasks for the demo content
+	$(PYTHON) scripts/seed_writing.py
+
+seed-language: ## Upsert language packs, UI messages, adapters and content tags
+	$(PYTHON) scripts/seed_language.py
 
 demo-media: ## Copy local demo audio/video/poster into web/public/media (not committed)
 	mkdir -p web/public/media/demo/seg01

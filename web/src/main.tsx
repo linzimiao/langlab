@@ -3,6 +3,7 @@ import { AppShell } from "./app/AppShell";
 import { LanguageProvider } from "./core/i18n";
 import { registerModules } from "./core/modules/registry";
 import { guidanceModule } from "./modules/guidance";
+import { languageModule } from "./modules/language";
 import { listeningModule } from "./modules/listening";
 import { readingModule } from "./modules/reading";
 import { researchModule } from "./modules/research";
@@ -13,6 +14,7 @@ import "./core/styles.css";
 import "./core/v03.css";
 import "./features/guidance/guidance.css";
 import "./features/writing/writing.css";
+import "./features/language/language.css";
 
 registerModules([
   listeningModule,
@@ -22,6 +24,7 @@ registerModules([
   subtitlesModule,
   guidanceModule,
   researchModule,
+  languageModule,
 ]);
 
 const root = document.getElementById("root");

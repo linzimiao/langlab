@@ -291,7 +291,7 @@ function RevisionCompare({
 
 export function WritingPage({ capability }: Props) {
   const guidance = useGuidance();
-  const { t } = useLanguage();
+  const { t, contentLanguage } = useLanguage();
   const anon = useMemo(() => anonymousId(), []);
   const [prompts, setPrompts] = useState<WritingPrompt[]>([]);
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
@@ -315,7 +315,7 @@ export function WritingPage({ capability }: Props) {
   useEffect(() => {
     let cancelled = false;
     api
-      .writingPrompts({ limit: 100 })
+      .writingPrompts({ limit: 100, language: contentLanguage })
       .then((list) => {
         if (cancelled) return;
         setPrompts(list);
@@ -330,7 +330,7 @@ export function WritingPage({ capability }: Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [contentLanguage]);
 
   useEffect(() => {
     let cancelled = false;

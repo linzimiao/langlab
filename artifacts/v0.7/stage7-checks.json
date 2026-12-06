@@ -1,0 +1,245 @@
+{
+  "schema": "langlab-stage7-evidence/v1",
+  "generated_at": "2026-12-06T13:08:55+00:00",
+  "anonymous_id": "265114b8-14d3-440c-bb5a-16a38c25b282",
+  "checks": [
+    {
+      "name": "default ui zh",
+      "ok": true,
+      "detail": "zh"
+    },
+    {
+      "name": "default base zh",
+      "ok": true,
+      "detail": "zh"
+    },
+    {
+      "name": "default target en",
+      "ok": true,
+      "detail": "en"
+    },
+    {
+      "name": "default content en",
+      "ok": true,
+      "detail": "en"
+    },
+    {
+      "name": "three packs registered",
+      "ok": true,
+      "detail": "{'en': 'active', 'ja': 'stub', 'zh': 'active'}"
+    },
+    {
+      "name": "en/zh active",
+      "ok": true,
+      "detail": "{'en': 'active', 'ja': 'stub', 'zh': 'active'}"
+    },
+    {
+      "name": "ja stub",
+      "ok": true,
+      "detail": "{'en': 'active', 'ja': 'stub', 'zh': 'active'}"
+    },
+    {
+      "name": "eight capabilities",
+      "ok": true,
+      "detail": "['phonology', 'orthography', 'morphology', 'syntax', 'prosody', 'assessment', 'ui_strings', 'content_conventions']"
+    },
+    {
+      "name": "zh pack card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ja stub badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback zh is exact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "missing key shows fallback",
+      "ok": true,
+      "detail": "缺失 key language.demo.missing\n\n缺 key 回退\n\n已记录 1 个缺失 key"
+    },
+    {
+      "name": "missing key recorded in UI",
+      "ok": true,
+      "detail": "缺失 key language.demo.missing\n\n缺 key 回退\n\n已记录 1 个缺失 key"
+    },
+    {
+      "name": "missing_key event stored",
+      "ok": true,
+      "detail": "{'missing_key': 1}"
+    },
+    {
+      "name": "nav switches to English",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings ui en",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ja stub title localized",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ja stub subtitle falls back to zh",
+      "ok": true,
+      "detail": "LANGUAGE · PACKS V1\n\n言語設定\n\n选择界面根基语言与内容目标语言。stub 语言包用于证明：新增语言只需安装语言包与内容，不改模块代码。\n\n表示言語: ja\n基盤言語: zh\n目標言語: en\n回退: ja → zh\nUpdated · ui → ja\n言語設定\n\n可同时选择多个根基语言；主语言决定界面文案。\n\n言語設定を保存\n表示言語\nEnglish · en\n日本語 · ja\n中文 · zh\n解释语言\n中文\n内容语言\nEnglish · en\n日本語 · ja\n中文 · zh\n基盤言語\n\n可同时选择多个根基语言；主语言决定界面文案。\n\nEnglish\nEnglish ·"
+    },
+    {
+      "name": "ja chain includes zh fallback",
+      "ok": true,
+      "detail": "ja\n→\nzh"
+    },
+    {
+      "name": "ja fallback count",
+      "ok": true,
+      "detail": "UI KEYS\n163\nFALLBACK\n149\nAPP.TITLE\nja"
+    },
+    {
+      "name": "settings ui ja",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "two base languages",
+      "ok": true,
+      "detail": "[{'language': 'zh', 'name': 'Chinese', 'native_name': '中文', 'role': 'base', 'proficiency': 'native', 'is_primary': True, 'status': 'active', 'since': '2026-12-06T13:08:42.510871Z'}, {'language': 'en', 'name': 'English', 'native_name': 'English', 'role': 'base', 'proficiency': 'advanced', 'is_primary': False, 'status': 'active', 'since': '2026-12-06T13:08:47.889445Z'}]"
+    },
+    {
+      "name": "two target languages",
+      "ok": true,
+      "detail": "[{'language': 'en', 'name': 'English', 'native_name': 'English', 'role': 'target', 'proficiency': 'intermediate', 'is_primary': True, 'status': 'active', 'since': '2026-12-06T13:08:42.510871Z'}, {'language': 'ja', 'name': 'Japanese', 'native_name': '日本語', 'role': 'target', 'proficiency': 'intermediate', 'is_primary': False, 'status': 'stub', 'since': '2026-12-06T13:08:47.889452Z'}]"
+    },
+    {
+      "name": "advanced base proficiency",
+      "ok": true,
+      "detail": "[{'language': 'zh', 'name': 'Chinese', 'native_name': '中文', 'role': 'base', 'proficiency': 'native', 'is_primary': True, 'status': 'active', 'since': '2026-12-06T13:08:42.510871Z'}, {'language': 'en', 'name': 'English', 'native_name': 'English', 'role': 'base', 'proficiency': 'advanced', 'is_primary': False, 'status': 'active', 'since': '2026-12-06T13:08:47.889445Z'}]"
+    },
+    {
+      "name": "explanation en persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "en content preview has counts",
+      "ok": true,
+      "detail": "内容预览\n\nen · 302 条\n\nlexeme · 275\nmaterial · 1\nphrase · 3\nreading_document · 1\nsegment · 1\nspeaking_segment · 1\ntranscript · 3\nwriting_prompt · 17\nMATERIAL\n开场与“好销售员”的特质\nSEGMENT\n开场与“好销售员”的特质\nLEXEME\nKsenia\nLEXEME\nby\nLEXEME\ntask\nLEXEME\nhas\nLEXEME\nsaid\nLEXEME\nthrough"
+    },
+    {
+      "name": "content zh empty preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reading empty for zh content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guidance explanation is English",
+      "ok": true,
+      "detail": "开场与“好销售员”的特质 · 三层精读: 66 sentences, 4 structural sections. Start with the opening, follow each question to its answer, then check the closing."
+    },
+    {
+      "name": "reading document loaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guidance explanation is Chinese",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "explanation zh persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "mobile pack cards visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "switch events recorded",
+      "ok": true,
+      "detail": "{'language_switch': 6, 'missing_key': 3, 'settings_update': 1}"
+    },
+    {
+      "name": "multi-base persisted",
+      "ok": true,
+      "detail": "[{'role': 'base', 'language': 'en', 'proficiency': 'advanced', 'primary': False}, {'role': 'base', 'language': 'zh', 'proficiency': 'native', 'primary': True}, {'role': 'target', 'language': 'en', 'proficiency': 'intermediate', 'primary': True}, {'role': 'target', 'language': 'ja', 'proficiency': 'intermediate', 'primary': False}]"
+    },
+    {
+      "name": "multi-target persisted",
+      "ok": true,
+      "detail": "[{'role': 'base', 'language': 'en', 'proficiency': 'advanced', 'primary': False}, {'role': 'base', 'language': 'zh', 'proficiency': 'native', 'primary': True}, {'role': 'target', 'language': 'en', 'proficiency': 'intermediate', 'primary': True}, {'role': 'target', 'language': 'ja', 'proficiency': 'intermediate', 'primary': False}]"
+    },
+    {
+      "name": "missing key recorded per language",
+      "ok": true,
+      "detail": "{'en': 1, 'ja': 1, 'zh': 1}"
+    }
+  ],
+  "passed": 38,
+  "total": 38,
+  "console_errors": [],
+  "db": {
+    "events": {
+      "language_switch": 6,
+      "missing_key": 3,
+      "settings_update": 1
+    },
+    "learners": [
+      {
+        "role": "base",
+        "language": "en",
+        "proficiency": "advanced",
+        "primary": false
+      },
+      {
+        "role": "base",
+        "language": "zh",
+        "proficiency": "native",
+        "primary": true
+      },
+      {
+        "role": "target",
+        "language": "en",
+        "proficiency": "intermediate",
+        "primary": true
+      },
+      {
+        "role": "target",
+        "language": "ja",
+        "proficiency": "intermediate",
+        "primary": false
+      }
+    ],
+    "settings": {
+      "ui": "zh",
+      "base": "zh",
+      "target": "en",
+      "explanation": "zh",
+      "content": "en"
+    },
+    "missing_by_language": {
+      "en": 1,
+      "ja": 1,
+      "zh": 1
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..domains.language.module import MODULE as LANGUAGE
 from ..domains.listening.module import MODULE as LISTENING
 from ..domains.reading.module import MODULE as READING
 from ..domains.speaking.module import MODULE as SPEAKING
@@ -14,6 +15,6 @@ from .modules import ModuleRegistry, disabled_from_env
 
 def build_registry() -> ModuleRegistry:
     return ModuleRegistry(
-        [LISTENING, SPEAKING, READING, WRITING, GUIDANCE, SUBTITLES, RESEARCH],
+        [LANGUAGE, LISTENING, SPEAKING, READING, WRITING, GUIDANCE, SUBTITLES, RESEARCH],
         disabled=disabled_from_env(),
     )

@@ -32,12 +32,13 @@ def _spec(module_id: str, **overrides) -> ModuleSpec:
     return ModuleSpec(**defaults)
 
 
-def test_modules_manifest_has_seven_modules(client):
+def test_modules_manifest_has_eight_modules(client):
     response = client.get("/api/v1/modules")
     assert response.status_code == 200
     body = response.json()
     assert body["contract_version"] == "1.0"
     assert [item["id"] for item in body["modules"]] == [
+        "language",
         "listening",
         "speaking",
         "reading",
@@ -46,6 +47,9 @@ def test_modules_manifest_has_seven_modules(client):
         "subtitles",
         "research",
     ]
+    language = next(item for item in body["modules"] if item["id"] == "language")
+    assert language["kind"] == "support"
+    assert language["capabilities_url"] == "/api/v1/language/capabilities"
     listening = next(item for item in body["modules"] if item["id"] == "listening")
     assert listening["status"] == "mvp"
     assert listening["enabled"] is True
@@ -94,10 +98,10 @@ def test_language_pack_fallback_is_explicit():
     assert zh_prosody["supported"] is True
     assert zh_prosody["resolved_tag"] == "en"
     assert zh_prosody["fallback"] is True
-    zh_ui = packs.resolve("zh", "ui")
+    zh_ui = packs.resolve("zh", "ui_strings")
     assert zh_ui["resolved_tag"] == "zh"
     assert zh_ui["fallback"] is False
-    assert packs.resolve("xx", "tokenization")["resolved_tag"] == "en"
+    assert packs.resolve("xx", "phonology")["resolved_tag"] == "en"
     with pytest.raises(ValueError):
         packs.resolve("xx", "unknown")
 
@@ -105,13 +109,13 @@ def test_language_pack_fallback_is_explicit():
 def test_language_endpoints(client):
     languages = client.get("/api/v1/languages")
     assert languages.status_code == 200
-    assert [item["tag"] for item in languages.json()["languages"]] == ["en", "zh"]
+    assert [item["tag"] for item in languages.json()["languages"]] == ["en", "ja", "zh"]
 
     pack = client.get("/api/v1/languages/zh/pack")
     assert pack.status_code == 200
     body = pack.json()
     assert body["script"] == "Hans"
-    assert body["resolved"]["ui"]["resolved_tag"] == "zh"
+    assert body["resolved"]["ui_strings"]["resolved_tag"] == "zh"
     assert body["resolved"]["prosody"]["resolved_tag"] == "en"
 
     ui = client.get("/api/v1/languages/zh/ui")

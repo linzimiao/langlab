@@ -1,0 +1,1 @@
+"""Multi-language foundation domain."""

@@ -229,7 +229,7 @@ function CompareView({ attempt }: { attempt: SpeakingAttempt }) {
 
 export function SpeakingPage({ capability }: Props) {
   const guidance = useGuidance();
-  const { t } = useLanguage();
+  const { t, contentLanguage } = useLanguage();
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
   const [segmentId, setSegmentId] = useState<string | null>(null);
   const jumpRef = useRef<WritingJump | null>(readWritingJump("speaking"));
@@ -305,7 +305,7 @@ export function SpeakingPage({ capability }: Props) {
     setSegments([]);
     setSegmentId(null);
     api
-      .segments()
+      .segments(contentLanguage)
       .then((items) => {
         if (cancelled) return;
         setSegments(items);
@@ -319,7 +319,7 @@ export function SpeakingPage({ capability }: Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [contentLanguage]);
 
   useEffect(() => {
     if (!segmentId) return;

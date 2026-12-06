@@ -1,8 +1,10 @@
-"""Versioned language-pack skeletons for English and Chinese.
+"""Versioned language-pack skeletons for English, Chinese and a Japanese stub.
 
 The registry is deliberately data-driven: modules ask for a capability and get
 the resolved pack version (or an explicit unsupported result). No module should
-branch on a hard-coded language tag.
+branch on a hard-coded language tag.  The stage-7 database registry is the
+authority for installed packs and versioned UI strings; this in-process
+registry remains the small port used by existing modules.
 """
 
 from __future__ import annotations
@@ -11,13 +13,14 @@ from dataclasses import dataclass, field
 from typing import Any, Mapping
 
 CAPABILITIES = (
-    "tokenization",
     "phonology",
+    "orthography",
     "morphology",
     "syntax",
     "prosody",
     "assessment",
-    "ui",
+    "ui_strings",
+    "content_conventions",
 )
 
 
@@ -68,7 +71,16 @@ ZH = LanguagePack(
     direction="ltr",
     version="1.0.0",
     fallback="en",
-    capabilities=frozenset({"tokenization", "morphology", "syntax", "ui"}),
+    capabilities=frozenset(
+        {
+            "phonology",
+            "orthography",
+            "syntax",
+            "assessment",
+            "ui_strings",
+            "content_conventions",
+        }
+    ),
     messages={
         "app.title": "LangLab 语言实验室",
         "subtitle.fold": "折叠",
@@ -86,6 +98,25 @@ ZH = LanguagePack(
     },
 )
 
+JA = LanguagePack(
+    tag="ja",
+    name="Japanese",
+    native_name="日本語",
+    script="Jpan",
+    direction="ltr",
+    version="0.1.0-stub",
+    fallback="zh",
+    capabilities=frozenset(),
+    messages={
+        "app.title": "LangLab 言語ラボ",
+        "nav.language": "言語",
+        "language.title": "言語設定",
+        "language.status.stub": "スタブ",
+        "language.content_empty": "この言語のコンテンツはまだありません。",
+        "guidance.title": "ガイダンス",
+    },
+)
+
 
 class UnsupportedLanguage(LookupError):
     def __init__(self, tag: str, capability: str) -> None:
@@ -95,7 +126,7 @@ class UnsupportedLanguage(LookupError):
 
 
 class LanguagePackRegistry:
-    def __init__(self, packs: tuple[LanguagePack, ...] = (EN, ZH)) -> None:
+    def __init__(self, packs: tuple[LanguagePack, ...] = (EN, ZH, JA)) -> None:
         self._packs = {pack.tag: pack for pack in packs}
 
     def tags(self) -> list[str]:
@@ -177,11 +208,27 @@ class LanguagePackRegistry:
         }
 
     def messages(self, tag: str) -> Mapping[str, str]:
+        chain: list[str] = []
         for candidate in self.base_tags(tag):
+            if candidate not in chain:
+                chain.append(candidate)
+        for candidate in list(chain):
+            pack = self._packs.get(candidate)
+            if pack and pack.fallback and pack.fallback not in chain:
+                chain.append(pack.fallback)
+        for candidate in list(chain):
+            pack = self._packs.get(candidate)
+            if pack and pack.fallback and pack.fallback not in chain:
+                chain.append(pack.fallback)
+        for fallback in ("zh", "en"):
+            if fallback not in chain:
+                chain.append(fallback)
+        merged: dict[str, str] = {}
+        for candidate in reversed(chain):
             pack = self._packs.get(candidate)
             if pack:
-                return pack.messages
-        return EN.messages
+                merged.update(pack.messages)
+        return merged
 
 
 language_packs = LanguagePackRegistry()

@@ -54,7 +54,7 @@ function subtitleVariant(mode: SubtitleMode): string | null {
 export function ListeningPage() {
   const anon = useMemo(() => anonymousId(), []);
   const guidance = useGuidance();
-  const { t } = useLanguage();
+  const { t, contentLanguage } = useLanguage();
   const tracker = useTracker(anon);
   const subtitleTelemetry = useSubtitleTelemetry(anon, tracker.sessionId);
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
@@ -120,7 +120,7 @@ export function ListeningPage() {
     setError(null);
     setLoading(true);
     api
-      .segments()
+      .segments(contentLanguage)
       .then((items) => {
         if (cancelled) return;
         setSegments(items);
@@ -142,7 +142,7 @@ export function ListeningPage() {
     return () => {
       cancelled = true;
     };
-  }, [t]);
+  }, [contentLanguage, t]);
 
   useEffect(() => {
     if (!segmentId) return;

@@ -132,7 +132,7 @@ function FoldTreeItem({
 
 export function ReadingPage({ capability }: Props) {
   const guidance = useGuidance();
-  const { t, format } = useLanguage();
+  const { t, format, contentLanguage } = useLanguage();
   const [documents, setDocuments] = useState<ReadingDocumentSummary[]>([]);
   const [documentId, setDocumentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<ReadingDocumentDetail | null>(null);
@@ -178,7 +178,7 @@ export function ReadingPage({ capability }: Props) {
     setComparison(null);
     setComparisonOpen(false);
     api
-      .readingDocuments()
+      .readingDocuments(contentLanguage)
       .then((items) => {
         if (cancelled) return;
         setDocuments(items);
@@ -195,7 +195,7 @@ export function ReadingPage({ capability }: Props) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [contentLanguage]);
 
   useEffect(() => {
     if (!documentId) return;
@@ -480,7 +480,7 @@ export function ReadingPage({ capability }: Props) {
               </>
             ) : (
               <span className="chip chip-quiet">
-                {t("language.content_language")}: en
+                {t("language.content_language")}: {contentLanguage}
               </span>
             )}
           </div>
@@ -511,7 +511,7 @@ export function ReadingPage({ capability }: Props) {
       {error ? <p className="empty-note">{error}</p> : null}
       {!error && !loading && documents.length === 0 ? (
         <p className="empty-note">
-          {format("language.content_empty_language", { language: "en" })}
+          {format("language.content_empty_language", { language: contentLanguage })}
         </p>
       ) : null}
 

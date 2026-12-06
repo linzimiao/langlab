@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { anonymousId } from "../../core/anonymous";
 import { api } from "../../core/api";
+import { useLanguage } from "../../core/i18n";
 import type { ModuleComponentProps, ModuleDefinition, SlotComponentProps } from "../../core/modules/types";
 import {
   LAYER_LABELS,
@@ -27,6 +28,7 @@ const MODE_LABELS: Record<RenderMode, string> = {
 
 function SubtitlesPage({ module }: ModuleComponentProps) {
   const anon = useMemo(() => anonymousId(), []);
+  const { t, contentLanguage } = useLanguage();
   const telemetry = useSubtitleTelemetry(anon, null);
   const [segments, setSegments] = useState<{ id: string; title: string | null; idx: number }[]>([]);
   const [segmentId, setSegmentId] = useState<string | null>(null);
@@ -40,21 +42,32 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
 
   useEffect(() => {
     let cancelled = false;
+    setSegments([]);
+    setSegmentId(null);
+    setDocument(null);
+    setError(null);
+    setLoading(true);
     api
-      .segments()
+      .segments(contentLanguage)
       .then((items) => {
         if (cancelled) return;
         setSegments(items);
         setSegmentId(items[0]?.id ?? null);
-        if (items.length === 0) setError("暂无 Segment 可渲染。");
+        if (items.length === 0) {
+          setError(t("language.content_empty"));
+          setLoading(false);
+        }
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "加载素材失败");
+        if (!cancelled) {
+          setError(cause instanceof Error ? cause.message : "加载素材失败");
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [contentLanguage, t]);
 
   useEffect(() => {
     if (!segmentId) return;
