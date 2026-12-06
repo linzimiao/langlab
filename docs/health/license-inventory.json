@@ -1,6 +1,6 @@
 {
   "schema": "langlab-license-inventory/v1",
-  "generated_at": "2026-12-06T05:56:11Z",
+  "generated_at": "2026-12-06T05:57:07Z",
   "source_files": [
     "requirements.txt",
     "requirements-dev.txt"
