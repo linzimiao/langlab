@@ -7,7 +7,9 @@ export type ModuleId =
   | "reading"
   | "writing"
   | "guidance"
-  | "subtitles";
+  | "subtitles"
+  | "research"
+  | "language";
 
 export type ModuleKind = "learning" | "support";
 export type ModuleStatus = "mvp" | "skeleton" | "placeholder";

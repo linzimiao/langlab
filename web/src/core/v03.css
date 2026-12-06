@@ -1174,6 +1174,470 @@
   white-space: nowrap;
 }
 
+/* Reading stage 4 workbench */
+
+.reading-workbench {
+  padding: 20px;
+}
+
+.reading-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.reading-media-column {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reading-media-frame {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.reading-media-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  cursor: pointer;
+}
+
+.reading-media-frame audio {
+  display: none;
+}
+
+.reading-audio-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  background:
+    radial-gradient(420px 220px at 50% 20%, rgba(127, 201, 183, 0.12), transparent 70%),
+    linear-gradient(160deg, #131923, #0a0d12);
+}
+
+.reading-audio-cover span {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.reading-audio-cover b {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reading-player-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+}
+
+.reading-player-bar input[type="range"] {
+  flex: 1 1 120px;
+  min-width: 80px;
+  accent-color: var(--accent);
+}
+
+.reading-player-bar select {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-raised);
+  color: var(--ink-dim);
+  font-size: 11px;
+  padding: 3px 5px;
+}
+
+.player-clock {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.reading-license {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.reading-license a {
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.reading-license a:hover {
+  text-decoration: underline;
+}
+
+.reading-text-column {
+  min-width: 0;
+}
+
+.reading-text-large .sr-token {
+  font-size: 16.5px;
+}
+
+.reading-text-column .subtitle-renderer {
+  max-height: 640px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  padding-right: 4px;
+}
+
+.reading-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.reading-text-toolbar .reader-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reading-subtitle-foot .hint {
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+.reading-annotations {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.reading-fold-panel,
+.reading-comparison {
+  min-width: 0;
+}
+
+.fold-scope-switch {
+  margin-bottom: 12px;
+  width: fit-content;
+}
+
+.fold-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fold-sentence {
+  padding: 8px 0 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.fold-sentence:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.fold-sentence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+}
+
+.fold-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fold-tree-item {
+  min-width: 0;
+}
+
+.fold-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--panel-soft);
+  color: var(--ink-dim);
+  font-size: 11px;
+  padding: 4px 7px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fold-node:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-raised);
+}
+
+.fold-node.collapsed {
+  opacity: 0.82;
+}
+
+.fold-arrow {
+  width: 10px;
+  flex-shrink: 0;
+  font-size: 9px;
+  color: var(--ink-faint);
+}
+
+.fold-kind {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(127, 201, 183, 0.12);
+  color: var(--teal);
+}
+
+.fold-kind-filler,
+.fold-kind-self_repair,
+.fold-kind-repetition {
+  background: rgba(226, 131, 114, 0.12);
+  color: var(--danger);
+}
+
+.fold-kind-contraction,
+.fold-kind-linking,
+.fold-kind-weak_form {
+  background: rgba(226, 177, 94, 0.12);
+  color: var(--accent);
+}
+
+.fold-kind-syntax {
+  background: rgba(147, 175, 220, 0.12);
+  color: #93afdc;
+}
+
+.fold-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fold-meta {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-faint);
+}
+
+.fold-expanded,
+.fold-members {
+  margin: 3px 0 0 23px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.fold-expanded {
+  color: var(--teal);
+}
+
+.fold-members {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.comparison-table-wrap {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.comparison-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-raised);
+  color: var(--ink-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.comparison-table td {
+  vertical-align: top;
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-dim);
+}
+
+.comparison-table tbody tr {
+  cursor: pointer;
+}
+
+.comparison-table tbody tr:hover td {
+  background: rgba(226, 177, 94, 0.05);
+  color: var(--ink);
+}
+
+.comparison-table td:first-child {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  width: 2.2em;
+}
+
+.comparison-none {
+  color: var(--ink-faint);
+}
+
+.comparison-paraphrases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.comparison-paraphrases b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.comparison-rationale {
+  display: block;
+  font-size: 9.5px;
+  color: var(--ink-faint);
+}
+
+.reading-method-panel {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: start;
+}
+
+.reading-method-panel > .eyebrow,
+.reading-method-panel > h3 {
+  grid-column: 1 / -1;
+}
+
+.reading-method-panel .step-list {
+  grid-column: 1;
+  margin: 0;
+}
+
+.reading-method-panel .panel-footnote {
+  grid-column: 2;
+  margin: 0;
+}
+
+.reading-method-panel .step-list li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+  .reading-stage,
+  .reading-annotations {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reading-media-column {
+    position: static;
+  }
+
+  .reading-method-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reading-method-panel .step-list,
+  .reading-method-panel .panel-footnote {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .reading-workbench {
+    padding: 14px;
+  }
+
+  .reading-text-large .sr-token {
+    font-size: 15px;
+  }
+
+  .fold-meta {
+    display: none;
+  }
+
+  .comparison-table {
+    font-size: 10.5px;
+    min-width: 640px;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 6px;
+  }
+
+  .comparison-table-wrap,
+  .fold-scroll {
+    max-height: 360px;
+  }
+}
+
 @media (max-width: 1080px) {
   .workbench-grid {
     grid-template-columns: minmax(0, 1fr);

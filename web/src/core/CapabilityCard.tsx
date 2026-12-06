@@ -1,4 +1,5 @@
 import type { Capability } from "./types";
+import { useLanguage } from "./i18n";
 
 interface Props {
   capability?: Capability;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export function CapabilityCard({ capability, title, description }: Props) {
+  const { t } = useLanguage();
   return (
     <section className="cap-card">
       <div className="cap-head">
@@ -16,7 +18,11 @@ export function CapabilityCard({ capability, title, description }: Props) {
           <p className="cap-description">{description}</p>
         </div>
         <span className={capability?.status === "mvp" ? "status-pill mvp" : "status-pill"}>
-          {capability?.status === "mvp" ? "MVP 可用" : capability ? "骨架占位" : "加载中"}
+          {capability?.status === "mvp"
+            ? t("capability.mvp")
+            : capability
+              ? t("capability.skeleton")
+              : t("capability.loading")}
         </span>
       </div>
       {capability ? (
@@ -24,7 +30,7 @@ export function CapabilityCard({ capability, title, description }: Props) {
           <p className="cap-maturity">{capability.maturity}</p>
           <div className="cap-columns">
             <div>
-              <h3>已就绪</h3>
+              <h3>{t("capability.ready")}</h3>
               <ul>
                 {capability.features.map((feature) => (
                   <li key={feature}>{feature}</li>
@@ -32,7 +38,7 @@ export function CapabilityCard({ capability, title, description }: Props) {
               </ul>
             </div>
             <div>
-              <h3>下一步</h3>
+              <h3>{t("capability.next")}</h3>
               <ul>
                 {capability.next_steps.map((step) => (
                   <li key={step}>{step}</li>
@@ -41,7 +47,10 @@ export function CapabilityCard({ capability, title, description }: Props) {
             </div>
           </div>
           <p className="cap-tables">
-            数据契约：{capability.tables.map((table) => <code key={table}>{table}</code>)}
+            {t("capability.contract")}
+            {capability.tables.map((table) => (
+              <code key={table}>{table}</code>
+            ))}
           </p>
         </>
       ) : null}

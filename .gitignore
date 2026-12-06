@@ -10,6 +10,8 @@
 !/data/README.md
 !/data/seed/
 !/data/seed/**
+!/data/language/
+!/data/language/**
 
 # ---------- 临时文件 ----------
 *.tmp
@@ -47,6 +49,7 @@ mutants/
 # ---------- 运行日志与缓存 ----------
 *.log
 *.done
+/logs/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -74,6 +77,9 @@ web/dist/
 web/public/media/
 *.mp4
 *.wav
+
+# ---------- 研究导出与基线产物（可复现，不入库） ----------
+research_exports/
 
 # ---------- 不忽略（明确保留） ----------
 # MANIFEST.yaml / MANIFEST.md / file-ledger.html / docs/ / scripts/

@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { AppShell } from "./app/AppShell";
+import { LanguageProvider } from "./core/i18n";
 import { registerModules } from "./core/modules/registry";
 import { guidanceModule } from "./modules/guidance";
 import { listeningModule } from "./modules/listening";
@@ -14,4 +15,8 @@ registerModules([listeningModule, speakingModule, readingModule, writingModule, 
 
 const root = document.getElementById("root");
 if (!root) throw new Error("root element missing");
-createRoot(root).render(<AppShell />);
+createRoot(root).render(
+  <LanguageProvider>
+    <AppShell />
+  </LanguageProvider>,
+);
