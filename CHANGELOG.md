@@ -46,7 +46,48 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- v0.3 阶段 3：口语尝试与评分 MVP。Migration `0005_speaking_scoring` 新增 `speaking.segments/attempts/attempt_scores/feedback_items/attempt_actions`，扩展 9 个口语事件类型；`public` 35 张应用表不变。
+- v0.7 阶段 7：多语言底座（zh/en 跑通 + ja stub，不改模块代码）。Migration `0010_language_foundation` 新建 `language` schema 7 表（registry/learner_languages/settings/ui_messages/content_tags/assessment_adapters/events）；`public` 35 张应用表与 `LICENSE` 不变。
+- 语言注册表 3 包（zh/en active、ja stub）× 8 项能力声明；版本化 UI 文案 340 条（zh 163 / en 163 / ja 14）；适配器注册表 3 条（rule-baseline-en、rule-baseline-zh、noop-ja）。
+- 逐 key 回退链 exact → primary base → default zh：`ja` 解析为 `ja → zh`、149 个 key 回退；缺失 key 渲染回退文案并写入 `language.events`，不崩页。
+- 学习者语言库：多根基/多目标、熟练度、主语言；默认 zh 根基 / en 目标；解释语言与 UI 语言可独立设置。
+- 语言 API 10 条新路径 / 12 条语言路径（含既有 `/api/v1/languages`）：registry、pack、UI resolve、settings GET/PUT、switch、content、adapters、missing key；OpenAPI 扩展到 104 条路径。
+- 内容语言过滤：out-of-band `language.content_tags` 302 条覆盖 8 类既有内容；听力/阅读/口语/写作/字幕接受可选 `language` 参数，旧数据默认 en 可读。
+- 前端 `LanguageProvider` + 语言设置页：界面/解释/内容语言、多根基/多目标、熟练度、快速切换、包能力、回退链/来源、缺失 key 统计、内容预览、适配器与移动端布局；AppShell、内容页与引导侧栏改用语包。
+- 引导解释语言跟随全局 `explanation_language`，侧栏“中/EN”同步持久设置；阅读页 `ja` 内容空态干净，切回 en 恢复三层渲染。
+- 测试与证据：后端 language 10 项、前端 i18n 3 项；`artifacts/v0.7/capture_stage7.py` 38 项 Playwright 检查覆盖 zh/en/ja、回退统计、多根基、内容过滤、引导双语与 390 px 移动端，9 张截图与 `stage7-checks.json`。
+- 文档：`docs/architecture/v0.7-stage7-language.md`、`docs/data-model-v0.7-language.md`；`make seed-language`。
+
+- v0.6 阶段 6：写作/输出 MVP（规则基线，不接 LLM 批改）。Migration `0009_writing_studio` 扩展 `writing.prompts` 并新增 `writing` schema 7 表（sessions/drafts/revisions/attempts/feedback/item_usage/events）；`public` 35 张应用表与 `LICENSE` 不变。
+- 任务生成 `writing-rules-v1`：五类体裁 × 四级难度（word/short/paragraph/full），中文指令、英文输出、词数区间与目标表达；可按学习目标/兴趣从已学内容自动抽取目标，生成任务写入 `writing.prompts`。
+- 已学内容工作台：听力/阅读/口语 × 词/块/句 9 条查询聚合，返回来源素材、例句、时间锚点与阅读 `sentence_id`/口语 `target_unit_id`；插入草稿幂等，重复插入只累加次数。
+- 草稿版本链：每次保存生成不可变修订快照与词级 diff；同一修订重复评估幂等，尝试绑定修订，支持前后对比与趋势。
+- 可解释指标 `writing-metrics-1.0`：母语占比（CJK/总 token）、TTR、50 词窗口 MSTTR、平均句长、从句标记、目标覆盖、重复检查、基础拼写检查；每项返回公式/口径，rubric 明确 `not_graded=[grammar_correctness, teacher_score]`。
+- 规则反馈：每次最多 2 条，按母语占比 → 目标覆盖 → 重复 → 短句 → 拼写优先级给出可执行建议；无问题时给 1 条拉伸建议；支持采纳/忽略并落库。
+- 写作 API 12 条唯一路径 / 14 个操作，OpenAPI 扩展到 95 条路径；事件 11 类，`module_id=writing`，带 `content_item_id`/`annotation_id`/`prompt_id`/`draft_id`/`metric_version`，append-only 且 `(session_id, client_event_id)` 幂等。
+- 前端写作页：任务卡、已学条目面板、编辑器、指标面板、反馈卡、版本历史/对比、趋势、复用率与目标进度；条目可跳回听力/阅读/口语原锚点或打开引导深度研究。
+- 测试与证据：后端 writing 8 项、前端 writing 3 项；`artifacts/v0.6/capture_stage6.py` 34 项 Playwright 检查覆盖任务→插入→混写→指标→反馈采纳→第二稿→趋势→三模块来源跳转→深度研究→390 px 移动端，10 张截图、会话/事件/检查 JSON。
+- 文档：`docs/architecture/v0.6-stage6-writing.md`、`docs/data-model-v0.6-writing.md`。
+
+- v0.5 阶段 5：引导模块 MVP。Migration `0008_guidance_foundation` 新增 `guidance` schema 7 表（sessions/messages/hints/knowledge_entries/evidence_links/feedback/events）；`public` 35 张应用表与 `LICENSE` 不变。
+- 引导会话冻结上下文快照：模块、素材、锚点（句/词/块/现象）、层级/折叠状态、最近一次尝试与分数、学习者目标/兴趣；canonical JSON SHA256 存 `context_hash`，消息另存快照，支持复现与审计。
+- 三层规则生成（`guidance-rules-v1`，不接云 LLM）：全局地图（结构/问题链/摘要/关键点）、当前锚点解释（what/why/1 条 action）、深度研究（词根词缀/词族/词源/同反义/语域文化/例句/来源/confidence）。
+- 主动提示：重听/长停顿/低分/连续跳过信号，60 秒冷却、每会话最多 8 条、可关闭；采纳/稍后/忽略/不再提示全状态落库，不打断播放。
+- 知识库 seed 28 条（word 11/chunk 7/phenomenon 5/grammar 3/structure 2，high 24/medium 3/uncertain 1）与 162 条证据链接；无可靠词源标 `uncertain`（如 rainmaker），不编造。
+- 引导 API 11 条路径 / 13 个操作：知识、会话、消息、提示评估/动作、反馈、事件；OpenAPI 扩展到 85 条路径。
+- 事件带 `module_id=guidance`、`content_item_id`、`annotation_id`、`trigger`、`knowledge_entry_id`、`confidence`；append-only + `(session_id, client_event_id)` 幂等。
+- 前端常驻侧栏 + 行内锚点按钮，嵌入听力/阅读/口语；全局地图/当前解释/深度研究三卡、有用/没用/追问、zh/en 切换、提示开关、移动端抽屉与浮动入口。
+- 引导模块工作台：三层说明、28 条知识库搜索/类型筛选/来源与证据展开、边界声明。
+- 测试与证据：后端 guidance 9 项、前端 guidance 4 项；`artifacts/v0.5/capture_stage5.py` 45 项 Playwright 检查覆盖提问、四种提示动作、跨三模块锚点、深度研究与 390 px 移动端，15 张截图、事件/知识样例与报告。
+- 文档：`docs/architecture/v0.5-stage5-guidance.md`、`docs/data-model-v0.5-guidance.md`。
+
+- v0.4 阶段 4：阅读真实数据管线与三层标注 MVP。Migration `0007_reading_pipeline` 新增 `reading` schema 10 表（documents/sentences/tokens/layers/fold_groups/fold_group_members/paraphrase_units/token_links/corrections/events）；`public` 35 张应用表不变。
+- 确定性生成器 `api/domains/reading/pipeline.py` + `scripts/reading_pipeline.py`：从 Segment 01 逐字稿生成 66 句 / 701 token/层 / 388 折叠组 / 1402 token links / 26 改写；版本 `reading-rules-v1`，幂等可重跑，`--force` 不删除人工校正。
+- 忠实 / 清洗 / 书面改写三层：忠实层保留填充、修正、重复、缩略、连读弱读与 token 时间锚点；清洗层展开缩略/弱读并隐藏口语噪声但词序不变；书面层用规则 + 金标适配器给出词/块/句级替代表达（不接云 LLM）。
+- 折叠组树：`parent_group_id` 支持任意层级，覆盖 filler/self_repair/repetition/contraction/linking/weak_form/syntax；前端可筛选文本折叠、句法层级或全部，并独立保存每层展开状态。
+- 阅读 API：文档摘要/详情、三层 render、折叠组、改写、三层对照、append-only 校正（editor + CSRF）与幂等批量事件（`module_id=reading`、`content_item_id`、`annotation_id`、`layer`、`fold_group_id`）。OpenAPI 扩展到 74 条路径。
+- 阅读页接真实数据：三层切换、任意折叠组展开/收起、点击 token 精准 seek 视频、三层对照表、Bilibili 非商业演示标注；复用 `@langlab/subtitles` RenderDocument v1.0.0，不重复实现渲染。
+- 阅读测试与证据：后端 `tests/test_reading_api.py` 9 项、前端阅读辅助函数 4 项；`artifacts/v0.4/capture_stage4.py` 覆盖三层切换、折叠、token seek、对照句跳转与 390 px 移动端，无 pageerror；五张 `stage4-*.png` 与 `stage4-three-layers.json` 样例。
+- 文档：`docs/architecture/v0.4-stage4-reading-pipeline.md`、`docs/data-model-v0.4-reading.md`。
 - 口语 API：practice 目标、特征评分、尝试详情/历史、学习动作、显式音频保留与事件批量写入；OpenAPI 扩展到 46 条路径。
 - 浏览器 16 kHz 特征提取（25 ms 帧 / 10 ms 步长、16 频带、RMS、F0）与 `feat-1.0` 契约；服务端同算法缓存参考特征，DTW 对齐后输出音段/韵律/流利/完整四维分、总分与质量置信度。
 - 反馈节流：首次立即给一条改进点，之后每 4 次汇总；低置信度抑制建议。自评 1–5 后才能打开波形/音高叠放与词级热图；重试/采纳/跳过/自评/对比动作幂等落库。
@@ -102,6 +143,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Fixed
 
+- 引导会话以非 UUID token 锚点（如 `t1`）创建时不再触发 `uuid[]` 转换 500；evidence 关联改为 `source_id::text` 比较。
+- 主动提示去重/冷却顺序修正：同一锚点已有提示时返回 `existing`，已忽略/不再提示返回 `dismissed`，不会被冷却掩盖。
+- 提示「采纳」后重新解释该提示锚点，侧栏不再停留在上一个锚点；反馈事件与前端重复上报合并，统一由后端在反馈写入时记录知识条目与 confidence。
 - README file-count drift; missing docs map; missing migration/test/CI/backup/runbook baseline.
 - Health endpoint no longer leaks database exception details.
 - Direct `pytest` now resolves the `api` package via `pythonpath`; `make verify` reports the selected subset instead of a misleading whole-project score.

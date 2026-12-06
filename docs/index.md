@@ -22,16 +22,20 @@
 3. `docs/architecture/v0.3-module-architecture.md`：v0.3 六模块（听说读写引导字幕）注册表、端口/插槽、语言包、迁移路线。
 4. `docs/architecture/v0.3-stage0-2-implementation.md`：阶段 0–2 已实现的契约、模块宿主、字幕独立包、事件研究字段与证据。
 5. `docs/architecture/v0.3-stage3-implementation.md`：阶段 3 已实现的口语尝试、特征提取、四维评分基线、反馈节流、自评对比与证据。
-6. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
-7. `docs/architecture/domain-api-contracts.md`：v0.2 四域 16 条路由 / 12 个业务端点、错误包络、幂等。
-8. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
-9. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
-10. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
-11. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
-12. `docs/adr/0002`–`0015`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务决策。
-13. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
-13. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
-14. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
+6. `docs/architecture/v0.4-stage4-reading-pipeline.md`：v0.4 阶段 4 已实现的真实数据阅读管线、三层标注、折叠组、校正/事件 API 与证据。
+7. `docs/architecture/v0.5-stage5-guidance.md`：v0.5 阶段 5 引导模块 MVP、知识库、上下文快照、主动提示、三端嵌入与证据。
+8. `docs/architecture/v0.6-stage6-writing.md`：v0.6 阶段 6 写作/输出 MVP、规则任务生成、已学内容工作台、版本/指标/反馈与来源跳转。
+9. `docs/architecture/v0.7-stage7-language.md`：v0.7 阶段 7 多语言底座、语言包/回退链、语言设置页、内容语言过滤与引导解释语言。
+9. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
+9. `docs/architecture/domain-api-contracts.md`：v0.2 四域 16 条路由 / 12 个业务端点、错误包络、幂等。
+10. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
+11. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
+12. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
+13. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+14. `docs/adr/0002`–`0016`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量决策。
+15. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+16. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+17. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
 
 ### 数据
 
@@ -39,11 +43,15 @@
 2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
 3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
 4. `docs/data-model-v0.3.md`：v0.3 新增 29 表 + 字段增量、字幕/口语/阅读/引导/语言包/输出草稿、事件幂等。
-5. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
-6. `docs/product/learning-data-sedimentation.md`：记录哪些学习行为、为什么、P0/P1/P2。
-7. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/seed_listening.py`、`db/seed_domains.py`、`db/verify.sql`。
-8. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
-9. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
+5. `docs/data-model-v0.4-reading.md`：v0.4 `reading` schema 10 表、三层 token/折叠树/链接/校正/事件、规模与读写原则。
+6. `docs/data-model-v0.5-guidance.md`：v0.5 `guidance` schema 7 表、知识条目/证据链接/上下文快照/提示生命周期/事件幂等。
+7. `docs/data-model-v0.6-writing.md`：v0.6 `writing` schema 8 表、任务扩展/草稿修订/尝试反馈/条目复用/指标与事件字段。
+8. `docs/data-model-v0.7-language.md`：v0.7 `language` schema 7 表、语言注册表/学习者语言库/设置/UI 文案/内容标签/适配器/事件。
+7. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
+8. `docs/product/learning-data-sedimentation.md`：记录哪些学习行为、为什么、P0/P1/P2。
+9. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/seed_listening.py`、`db/seed_domains.py`、`db/verify.sql`。
+10. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
+11. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
 
 ### 运维
 
@@ -71,6 +79,10 @@
 | 看 v0.3 六模块架构 | `docs/architecture/v0.3-module-architecture.md`；ADR 0012–0015 |
 | 看 v0.3 阶段 0–2 实现 | `docs/architecture/v0.3-stage0-2-implementation.md`；`contracts/subtitles/render-document.v1.json`；`artifacts/v0.3/` |
 | 看 v0.3 阶段 3 口语评分 | `docs/architecture/v0.3-stage3-implementation.md`；`artifacts/v0.3/speaking-calibration.json`；`artifacts/v0.3/capture_stage3.py` |
+| 看 v0.4 阶段 4 阅读三层 | `docs/architecture/v0.4-stage4-reading-pipeline.md`；`docs/data-model-v0.4-reading.md`；`artifacts/v0.4/stage4-three-layers.json`；`make seed-reading`；`#/reading` |
+| 看 v0.5 阶段 5 引导模块 | `docs/architecture/v0.5-stage5-guidance.md`；`docs/data-model-v0.5-guidance.md`；`artifacts/v0.5/`；`make seed-guidance`；`#/listening`、`#/reading`、`#/speaking` 右侧引导栏 |
+| 看 v0.6 阶段 6 写作 MVP | `docs/architecture/v0.6-stage6-writing.md`；`docs/data-model-v0.6-writing.md`；`artifacts/v0.6/`；`make seed-writing`；`#/writing` |
+| 看 v0.7 阶段 7 多语言底座 | `docs/architecture/v0.7-stage7-language.md`；`docs/data-model-v0.7-language.md`；`artifacts/v0.7/`；`make seed-language`；`#/language` |
 | 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |

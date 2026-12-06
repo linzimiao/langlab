@@ -2,7 +2,7 @@
 
 Full roadmap: [`docs/product/roadmap.md`](docs/product/roadmap.md). This file is a short index; no calendar dates are invented.
 
-## Now (v0.2 four domains + v0.3 stages 0–2)
+## Now (v0.2 four domains + v0.3 stages 0–3 + v0.4 stage 4 + v0.5 stage 5 + v0.6 stage 6 + v0.7 stage 7)
 
 - [x] Git + ignore rules + neutral initial commit (no remote)
 - [x] Product/architecture/engineering/operations/process docs
@@ -17,15 +17,18 @@ Full roadmap: [`docs/product/roadmap.md`](docs/product/roadmap.md). This file is
 - [x] v0.3 stage 0: module/subtitle/language/event contracts frozen; research fields reserved
 - [x] v0.3 stage 1: backend module registry + ports/context; frontend ModuleHost/Slot; six-module navigation
 - [x] v0.3 stage 2: independent `@langlab/subtitles` package; listening token seek/fold/layers; reading three-layer placeholder
+- [x] v0.3 stage 3: speaking attempts, feature extraction, four-dimension scoring baseline, feedback throttle, self-assess/compare
+- [x] v0.4 stage 4: real-data reading pipeline + faithful/clean/written annotations, fold trees, corrections/events APIs, three-layer comparison UI
+- [x] v0.5 stage 5: guidance sessions with frozen context, three-layer rule-based explanations, sourced 28-entry knowledge base, proactive hints, feedback/events, listening/reading/speaking sidebar
+- [x] v0.6 stage 6: writing/output MVP with rule-generated tasks, cross-module learned-item workbench, versioned drafts, explainable metrics, 1–2 rule feedback items, source jumps and writing events
+- [x] v0.7 stage 7: multi-language foundation with language pack registry, learner language repertoire, per-key fallback chain, content language tags, assessment adapter registry, language settings page and guidance explanation language
 - [x] Append-only `core.activity_events` with module-scoped idempotency
 - [ ] Database RLS defense-in-depth (P2-11)
 - [ ] License/privacy/terms/copyright review (drafts ready; blocked: user + counsel)
 
 ## Next iteration
 
-- [ ] v0.3 stage 3: guidance context/assistant MVP (local degradation, no paid LLM)
-- [ ] v0.3 stage 4: speaking reverse playback/recording/scoring adapter (not in stages 0–2)
-- [ ] v0.3 stage 5: persisted reading document pipeline and annotations
+- [ ] Guidance LLM adapter behind the deterministic snapshot seam (opt-in, cost-capped)
 - [ ] Research/evidence module reading the reserved event fields (metrics deferred)
 - [ ] Alignment review UI + automated pipeline for new segments
 - [ ] Server-side quiz grading (remove `answer_index` from player payload)
