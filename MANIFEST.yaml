@@ -11,23 +11,23 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 668
-  total_bytes: 4949469223
+  total_files: 669
+  total_bytes: 4949472758
   missing_entries: 1
-  platform_files: 421
-  platform_bytes: 29028733
+  platform_files: 422
+  platform_bytes: 29032268
 counts:
   by_category:
     source: 2
     intermediate: 5
     final: 5
-    evidence: 134
+    evidence: 135
     doc: 2
     script: 12
     temp: 49
     environment: 38
   by_status:
-    active: 49
+    active: 50
     temp: 53
     archived: 144
     deprecated: 1
@@ -44,21 +44,21 @@ counts:
     script: 101
     final: 7
     intermediate: 1
-    evidence: 83
+    evidence: 84
     source: 128
   by_category_all:
     source: 130
     intermediate: 6
     final: 12
-    evidence: 217
+    evidence: 218
     doc: 103
     script: 113
     temp: 49
     environment: 38
   by_status_platform:
-    active: 421
+    active: 422
   by_status_all:
-    active: 470
+    active: 471
     temp: 53
     archived: 144
     deprecated: 1
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 95177
-  checksum: md5:3d64b43c97c0e9bcb956ab3d0f3c066e
+  size_bytes: 95301
+  checksum: md5:ce60cbd055dcdea058988fa62e5848ec
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 49842
-  checksum: md5:62654a7a3a429a681418a06e3b850dba
+  size_bytes: 50018
+  checksum: md5:46098a4ddbc829566f36c25d49e6afc7
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7105,7 +7105,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 4194
-  checksum: md5:0f09af7c4c4cc8a53b47e08b5c809e74
+  checksum: md5:e16f9aa828adcd84bf1b0cf85fcce7b6
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 65222
-  checksum: md5:129f0fb93d78e9b26a39b281f87d82bb
+  size_bytes: 65346
+  checksum: md5:697747c176993dbda231aa7737fc488b
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -13939,6 +13939,27 @@ files:
   used_by: []
   size_bytes: 3553
   checksum: md5:648ecd4a8cc44c0092c2698a610beb6d
+
+- path: /data/shared/langlab/docs/audit/merges/2026-12-06-feat-interaction-player-seek.md
+  category: evidence
+  purpose: 交互基础改造 Phase 1 预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
+  source: scripts/pre_merge_check.sh 于 2026-12-06 自动生成
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-06-feat-interaction-player-seek.md
+  scope: platform
+  id: EVD-218
+  derived_from: []
+  used_by: []
+  size_bytes: 3535
+  checksum: md5:565032787e2bf82db6855ac11f689b55
 
 
 - path: /data/shared/langlab/web/src/core/PlayerControls.tsx

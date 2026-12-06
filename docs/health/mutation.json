@@ -1,6 +1,6 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-06T22:07:18Z",
+  "generated_at": "2026-12-06T22:49:27Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
@@ -43,11 +43,11 @@
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36"
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37"
   ],
   "status": "pass",
   "run_exit_code": 0,
@@ -62,5 +62,5 @@
     "⠋ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
     "0.00 mutations/second"
   ],
-  "duration_seconds": 12.1
+  "duration_seconds": 11.8
 }
