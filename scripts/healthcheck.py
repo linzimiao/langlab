@@ -522,11 +522,28 @@ def check_git() -> tuple[str, str]:
         return result("fail", f"sensitive files tracked: {sensitive[:5]}")
     commit = run(["git", "log", "-1", "--format=%h %s"], timeout=30)
     reference = first_line(commit.stdout) or "no commit"
-    changed = len(status.stdout.splitlines())
-    EVIDENCE["git"] = {"status": "pass", "dirty_files": changed, "last_commit": reference}
-    if changed:
-        return result("pass", f"{changed} uncommitted change(s) (not a gate failure); last commit {reference}")
-    return result("pass", f"clean tree; last commit {reference}")
+    generated_prefixes = ("docs/health/",)
+    generated_files = {"docs/audit/project-audit.html", "docs/index.html", "MANIFEST.md", "file-ledger.html"}
+    dirty = []
+    generated_dirty = 0
+    for line in status.stdout.splitlines():
+        relative = line[3:].strip()
+        if " -> " in relative:
+            relative = relative.split(" -> ")[-1]
+        relative = relative.strip('"')
+        if relative.startswith(generated_prefixes) or relative in generated_files:
+            generated_dirty += 1
+        else:
+            dirty.append(relative)
+    EVIDENCE["git"] = {
+        "status": "pass",
+        "dirty_files": len(dirty),
+        "generated_dirty_files": generated_dirty,
+        "last_commit": reference,
+    }
+    if dirty:
+        return result("pass", f"{len(dirty)} uncommitted source change(s) (not a gate failure); last commit {reference}")
+    return result("pass", f"clean source tree ({generated_dirty} generated evidence file(s) refreshed); last commit {reference}")
 
 
 def check_structure() -> tuple[str, str]:
