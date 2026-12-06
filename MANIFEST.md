@@ -38,7 +38,7 @@
 | 交付物（final） | 7 | 920.9 KiB | 对外交付物 |
 | 证据（evidence） | 4 | 518.4 KiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 57 | 304.4 KiB | 质检与校对文档 |
-| 脚本（script） | 36 | 356.0 KiB | 可复用脚本 |
+| 脚本（script） | 36 | 356.3 KiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
@@ -399,7 +399,7 @@
 | SCR-021 | `langlab/scripts/export_console_data.py` | 脚本 | 从数据库导出 console-data.json 并生成自包含验收台 | 人工编写 | SCR-014, SCR-015 | FIN-008 | Python | v0.1 | 55.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd2b13854377` | 目录、66 cue、701 occurrence、词条、行数与治理摘要均来自 DB。 |
 | SCR-022 | `langlab/.dockerignore` | 脚本 | Docker 构建上下文排除清单：Git、缓存、媒体、备份与测试产物。 | 人工编写 | — | — | Text | v1.0 | 280 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `7bad755cb886` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-023 | `langlab/.env.example` | 脚本 | 环境变量模板：DATABASE_URL、LANG_LAB_MEDIA_ROOT、限流与 demo 写入开关；仅占位值。 | 人工编写 | — | — | Dotenv | v1.0 | 748 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `e753bee18267` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-024 | `langlab/.github/workflows/ci.yml` | 脚本 | GitHub Actions：ruff、pytest、make health、Docker 构建与 manifest 一致性。 | 人工编写 | — | — | YAML | v1.0 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `215ac4d888b5` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-024 | `langlab/.github/workflows/ci.yml` | 脚本 | GitHub Actions：ruff、pytest、make health、Docker 构建与 manifest 一致性。 | 人工编写 | — | — | YAML | v1.0 | 2.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `cd6095879587` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-025 | `langlab/.pre-commit-config.yaml` | 脚本 | pre-commit 钩子：ruff、ruff-format 与密钥扫描。 | 人工编写 | — | — | YAML | v1.0 | 531 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `a2a5ed2a9810` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-026 | `langlab/Dockerfile` | 脚本 | Python 3.12-slim 运行镜像，非 root 用户，暴露 8000。 | 人工编写 | — | — | Dockerfile | v1.0 | 428 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `5c6e94a889d1` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-027 | `langlab/Makefile` | 脚本 | 统一命令入口：install/lint/test/migrate/seed/verify/run/health/backup/restore-check。 | 人工编写 | — | — | Makefile | v1.0 | 2.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `684f77ab6609` | 平台文件；2026-12-06 治理审查补齐时登记。 |

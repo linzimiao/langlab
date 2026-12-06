@@ -62,3 +62,13 @@ jobs:
           name: health-snapshot
           path: docs/health/
           if-no-files-found: warn
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build runtime image
+        run: docker build --tag langlab:ci .
+      - name: Verify image imports the API
+        run: docker run --rm langlab:ci python -c "from api.main import app; print(len(app.openapi()['paths']))"

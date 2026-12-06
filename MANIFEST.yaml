@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 356
-  total_bytes: 4922793137
+  total_bytes: 4922793482
   missing_entries: 1
   platform_files: 109
-  platform_bytes: 2352647
+  platform_bytes: 2352992
 counts:
   by_category:
     source: 2
@@ -6342,8 +6342,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 1789
-  checksum: md5:215ac4d888b55e894a3b08bbb338600d
+  size_bytes: 2134
+  checksum: md5:cd6095879587c60d44ddfeb0d2e279ca
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
