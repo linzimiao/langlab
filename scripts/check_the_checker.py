@@ -31,6 +31,28 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _canonical_root(root: Path) -> Path:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return root
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return root
+    common = Path(proc.stdout.strip())
+    if not common.is_absolute():
+        common = (root / common).resolve()
+    return common.parent if common.name == ".git" else root
+
+
+CANONICAL_ROOT = _canonical_root(ROOT)
 HEALTHCHECK = ROOT / "scripts" / "healthcheck.py"
 DEFAULT_OUT = ROOT / "docs" / "health" / "check-the-checker.json"
 PYTHON = sys.executable
@@ -68,8 +90,9 @@ def rewrite_manifest(fixture: Path) -> None:
     data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
     for entry in data.get("files", []):
         path = Path(entry["path"])
-        if path.is_relative_to(ROOT):
-            entry["path"] = str(fixture / path.relative_to(ROOT))
+        base = ROOT if path.is_relative_to(ROOT) else CANONICAL_ROOT
+        if path.is_relative_to(base):
+            entry["path"] = str(fixture / path.relative_to(base))
     manifest.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
 

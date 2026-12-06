@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 10440
-  checksum: md5:320b32104e25be23f0b449b274be28df
+  size_bytes: 11586
+  checksum: md5:17db569a84bd64c5187b20413994fa76
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -7910,15 +7910,15 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: 8,446 B；md5 9cee0e67733a16ce6c50d7de2e248cbe
+  notes: 9,321 B；md5 f1c2592f579437ed8cb158deaec87c07
   future_path: scripts/check_the_checker.py
   scope: platform
   id: SCR-052
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 8641
-  checksum: md5:078b0eef139d80ef2fbee99e9c5be553
+  size_bytes: 9321
+  checksum: md5:f1c2592f579437ed8cb158deaec87c07
 - path: /data/shared/langlab/scripts/independent_review.py
   category: script
   purpose: 脚本化独立复核：复算 Gate/Confidence/变异/性能/恢复/checker，抽样 findings 与看板 payload
