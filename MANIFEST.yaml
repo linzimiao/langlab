@@ -11,23 +11,23 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 669
-  total_bytes: 4949472758
+  total_files: 670
+  total_bytes: 4949476985
   missing_entries: 1
-  platform_files: 422
-  platform_bytes: 29032268
+  platform_files: 423
+  platform_bytes: 29036495
 counts:
   by_category:
     source: 2
     intermediate: 5
     final: 5
     evidence: 135
-    doc: 2
+    doc: 3
     script: 12
     temp: 49
     environment: 38
   by_status:
-    active: 50
+    active: 51
     temp: 53
     archived: 144
     deprecated: 1
@@ -40,7 +40,7 @@ counts:
     archived: 10
     active: 28
   by_category_platform:
-    doc: 101
+    doc: 102
     script: 101
     final: 7
     intermediate: 1
@@ -51,14 +51,14 @@ counts:
     intermediate: 6
     final: 12
     evidence: 218
-    doc: 103
+    doc: 104
     script: 113
     temp: 49
     environment: 38
   by_status_platform:
-    active: 422
+    active: 423
   by_status_all:
-    active: 471
+    active: 472
     temp: 53
     archived: 144
     deprecated: 1
@@ -5967,7 +5967,7 @@ files:
   - FIN-006
   - DOC-015
   size_bytes: 29574
-  checksum: md5:d7d9ef2c8cd4d5b7f415421cdb2d0953
+  checksum: md5:650469dfea86ef2a095f5b3f17a698c6
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5989,7 +5989,7 @@ files:
   used_by:
   - DOC-015
   size_bytes: 606653
-  checksum: md5:b556878befe53b283b9b87377d8a3192
+  checksum: md5:525709dd21889b890810dd6956009e21
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 21230
-  checksum: md5:32fdd8f914e4dbb3008355475d2bd848
+  size_bytes: 23430
+  checksum: md5:886e2bfac948f6b69715cf49e5748913
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -7045,7 +7045,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2941
-  checksum: md5:1752812128c91199de47bbdb3bc87965
+  checksum: md5:f7085de8f3a2215b236645d45ac222de
 - path: /data/shared/langlab/docs/engineering/testing-strategy.md
   category: doc
   purpose: 测试分层：单元、数据库约束、API、数据质量、治理与端到端。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 10741
-  checksum: md5:26325f52ad92ed858b15195704df578d
+  size_bytes: 10908
+  checksum: md5:f5b2ad792e93bf1e80725beb63140fcd
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7505,7 +7505,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2249
-  checksum: md5:71ba090cd7486ca4087646da52413126
+  checksum: md5:d4ee6b74c7f4d244eadceb29a82d8971
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 11586
-  checksum: md5:17db569a84bd64c5187b20413994fa76
+  size_bytes: 11617
+  checksum: md5:e70336981b89557243c31b68d5085886
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -8927,7 +8927,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 592
-  checksum: md5:15a37d419963782e2c2662552b97508e
+  checksum: md5:bc8dc1de120fd4c53f5b8c05e08bd637
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8947,7 +8947,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 100315
-  checksum: md5:6789e10bca3adaf0256057d5c695c3c8
+  checksum: md5:e6b580a785a997af966535684605f9cd
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -13394,8 +13394,8 @@ files:
   id: SRC-120
   derived_from: []
   used_by: []
-  size_bytes: 24136
-  checksum: md5:80dddaff38b838ed2ea7254def78d9e8
+  size_bytes: 24100
+  checksum: md5:7376d6b4c30addb34ccea37991f23efd
 - path: /data/shared/langlab/web/src/core/i18n.tsx
   category: source
   purpose: 前端语言 Provider：服务端 UI 解析、localStorage 缓存、逐 key 回退与缺失 key 登记。
@@ -13414,8 +13414,8 @@ files:
   id: SRC-121
   derived_from: []
   used_by: []
-  size_bytes: 15036
-  checksum: md5:e31f298d65793245957f2ad97d9ad5cb
+  size_bytes: 15017
+  checksum: md5:a03bca02a10305362e9f550df1596b4d
 - path: /data/shared/langlab/web/src/core/i18n.test.tsx
   category: source
   purpose: 前端语言底座测试：插值、默认 zh 回退与 language 模块注册。
@@ -13897,6 +13897,27 @@ files:
   used_by: []
   size_bytes: 3950
   checksum: md5:6e1284707253ae3a21485eb72505f086
+
+- path: /data/shared/langlab/docs/releases/v0.8.0.md
+  category: doc
+  purpose: v0.8.0 发布说明：交互基础改造范围、验证、兼容性、已知限制、升级与回滚。
+  source: 本项目编写（交互基础改造 Phase 1）
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点记录，不重建；修订需新版本说明
+  notes: 配套 annotated tag v0.8.0 与 CHANGELOG。
+  future_path: docs/releases/v0.8.0.md
+  scope: platform
+  id: DOC-104
+  derived_from: []
+  used_by: []
+  size_bytes: 4227
+  checksum: md5:55c3da38f3d2220e580bc05f00485f1a
 
 - path: /data/shared/langlab/docs/audit/secret-history-scan.md
   category: doc
