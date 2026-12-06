@@ -9,6 +9,16 @@ import {
   subtitleModeLabel,
 } from "../../core/lib";
 import type { AlignmentUnit, Cue, Level, SubtitleMode } from "../../core/types";
+import {
+  LayerControls,
+  SubtitleRenderer,
+  type FoldGroup,
+  type LayerId,
+  type LayerState,
+  type RenderDocument,
+  type RenderToken,
+  type RenderVariant,
+} from "../../packages/subtitles";
 
 interface Props {
   cues: Cue[];
@@ -18,13 +28,25 @@ interface Props {
   mode: SubtitleMode;
   level: Level;
   loopUnitId: string | null;
+  document: RenderDocument | null;
+  layers: LayerState;
+  collapsedGroups: string[];
   onModeChange: (mode: SubtitleMode) => void;
   onSeekCue: (cue: Cue) => void;
   onSeekWord: (cue: Cue, wordId: string, start: number, end: number, surface: string) => void;
   onSeekPhenomenon: (unit: AlignmentUnit) => void;
+  onTokenSeek: (token: RenderToken) => void;
+  onFoldToggle: (group: FoldGroup) => void;
+  onLayerToggle: (id: LayerId) => void;
 }
 
 const MODES: SubtitleMode[] = ["standard", "spoken", "dual", "off"];
+
+function variantFor(mode: SubtitleMode): RenderVariant {
+  if (mode === "spoken") return "spoken";
+  if (mode === "dual") return "dual";
+  return "standard";
+}
 
 export function SubtitlePanel({
   cues,
@@ -34,10 +56,16 @@ export function SubtitlePanel({
   mode,
   level,
   loopUnitId,
+  document,
+  layers,
+  collapsedGroups,
   onModeChange,
   onSeekCue,
   onSeekWord,
   onSeekPhenomenon,
+  onTokenSeek,
+  onFoldToggle,
+  onLayerToggle,
 }: Props) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [follow, setFollow] = useState(true);
@@ -62,8 +90,8 @@ export function SubtitlePanel({
     <section className="subtitle-panel" aria-label="字幕与文本标签">
       <header className="panel-head">
         <div>
-          <p className="eyebrow">SUBTITLES · 双层字幕</p>
-          <h3>标准完整形式 × 口语缩减形式</h3>
+          <p className="eyebrow">SUBTITLES · RENDERDOCUMENT v1.0.0</p>
+          <h3>标准形式 × 口语缩减 × 七层标注</h3>
         </div>
         <div className="subtitle-modes" role="group" aria-label="字幕模式">
           {MODES.map((item) => (
@@ -99,30 +127,57 @@ export function SubtitlePanel({
             </button>
           </div>
 
-          <p className="cue-standard" lang="en">
-            {lines.primary}
-          </p>
-          {lines.secondary ? (
-            <p className="cue-spoken" lang="en">
-              <span className="cue-spoken-tag">口语</span>
-              {lines.secondary}
-            </p>
-          ) : null}
+          {document ? (
+            <div className="cue-rendered">
+              <div className="cue-render-head">
+                <span className="chip chip-quiet">data-only · 无 HTML</span>
+                <LayerControls layers={layers} onToggle={onLayerToggle} className="compact" />
+              </div>
+              <SubtitleRenderer
+                document={document}
+                variant={variantFor(mode)}
+                layers={layers}
+                collapsedGroups={collapsedGroups}
+                activeTokenId={word?.id ?? null}
+                sentenceId={activeCue.id}
+                showSpeakers={false}
+                onTokenClick={onTokenSeek}
+                onFoldToggle={onFoldToggle}
+                className="cue-renderer"
+              />
+              <p className="render-hint">
+                点击任意 token 精准定位并按词循环；点击「＋填充词 / ＋自我修正」展开折叠组。
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="cue-standard" lang="en">
+                {lines.primary}
+              </p>
+              {lines.secondary ? (
+                <p className="cue-spoken" lang="en">
+                  <span className="cue-spoken-tag">口语</span>
+                  {lines.secondary}
+                </p>
+              ) : null}
 
-          <div className="word-track" aria-label="词级时间锚点">
-            {activeCue.words.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={word?.id === item.id ? "word-chip active" : "word-chip"}
-                title={`${formatTimePrecise(item.start)} – ${formatTimePrecise(item.end)}${item.is_uncertain ? "（识别不确定）" : ""}`}
-                onClick={() => onSeekWord(activeCue, item.id, item.start, item.end, item.surface)}
-              >
-                {item.surface}
-                {item.is_uncertain ? <i className="uncertain">?</i> : null}
-              </button>
-            ))}
-          </div>
+              <div className="word-track" aria-label="词级时间锚点">
+                {activeCue.words.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={word?.id === item.id ? "word-chip active" : "word-chip"}
+                    title={`${formatTimePrecise(item.start)} – ${formatTimePrecise(item.end)}${item.is_uncertain ? "（识别不确定）" : ""}`}
+                    onClick={() => onSeekWord(activeCue, item.id, item.start, item.end, item.surface)}
+                  >
+                    {item.surface}
+                    {item.is_uncertain ? <i className="uncertain">?</i> : null}
+                  </button>
+                ))}
+              </div>
+              <p className="render-hint">字幕文档尚未生成，已回退到 v0.2 词级标签。</p>
+            </>
+          )}
 
           {level === "chunk" && chunks.length > 0 ? (
             <div className="chunk-track" aria-label="语块标签">
@@ -210,7 +265,8 @@ export function SubtitlePanel({
       ) : null}
 
       <p className="panel-footnote">
-        当前层级：<b>{levelLabel(level)}</b>。点击任意句子、词或发音现象，会在媒体中精准定位并进入循环；关闭「循环」即可继续顺播。
+        当前层级：<b>{levelLabel(level)}</b>。字幕由 <code>RenderDocument v1.0.0</code> 数据驱动；
+        点击任意句子、词或发音现象，会在媒体中精准定位并进入循环；关闭「循环」即可继续顺播。
       </p>
     </section>
   );

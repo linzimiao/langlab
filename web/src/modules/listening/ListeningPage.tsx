@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../core/api";
 import { anonymousId } from "../../core/anonymous";
+import { Slot } from "../../core/modules/Slot";
 import {
   activeCueIndex,
   formatTime,
@@ -11,6 +12,18 @@ import {
 } from "../../core/lib";
 import type { AlignmentUnit, Cue, EventType, Level, PlayerData, SegmentListItem, SubtitleMode } from "../../core/types";
 import { useMediaPlayer } from "../../core/useMediaPlayer";
+import {
+  LAYER_IDS,
+  defaultCollapsedGroups,
+  defaultLayerState,
+  toggleLayer,
+  useSubtitleTelemetry,
+  type FoldGroup,
+  type LayerId,
+  type LayerState,
+  type RenderDocument,
+  type RenderToken,
+} from "../../packages/subtitles";
 import { AlignmentExplorer } from "./AlignmentExplorer";
 import { MediaStage } from "./MediaStage";
 import { PreviewGate } from "./PreviewGate";
@@ -29,9 +42,15 @@ function cueTarget(cue: Cue): SeekTarget {
   return { id: cue.id, level: "sentence", text: cue.text, start: cue.start, end: cue.end };
 }
 
+function subtitleVariant(mode: SubtitleMode): string | null {
+  if (mode === "standard" || mode === "spoken" || mode === "dual") return mode;
+  return null;
+}
+
 export function ListeningPage() {
   const anon = useMemo(() => anonymousId(), []);
   const tracker = useTracker(anon);
+  const subtitleTelemetry = useSubtitleTelemetry(anon, tracker.sessionId);
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
   const [segmentId, setSegmentId] = useState<string | null>(null);
   const [data, setData] = useState<PlayerData | null>(null);
@@ -42,6 +61,11 @@ export function ListeningPage() {
   const [level, setLevel] = useState<Level>("sentence");
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [feedbackGiven, setFeedbackGiven] = useState<string | null>(null);
+  const [subtitleDoc, setSubtitleDoc] = useState<RenderDocument | null>(null);
+  const [subtitleLayers, setSubtitleLayers] = useState<LayerState>(
+    () => Object.fromEntries(LAYER_IDS.map((id) => [id, true])) as LayerState,
+  );
+  const [subtitleCollapsed, setSubtitleCollapsed] = useState<string[]>([]);
 
   const previewOpenedAt = useRef(Date.now());
   const previewDecision = useRef<PreviewMode>("none");
@@ -131,6 +155,29 @@ export function ListeningPage() {
       cancelled = true;
     };
   }, [segmentId]);
+
+  useEffect(() => {
+    if (!data) {
+      setSubtitleDoc(null);
+      return;
+    }
+    let cancelled = false;
+    setSubtitleDoc(null);
+    api
+      .subtitleRender(data.segment.id, "faithful")
+      .then((doc) => {
+        if (cancelled) return;
+        setSubtitleDoc(doc);
+        setSubtitleLayers(defaultLayerState(doc));
+        setSubtitleCollapsed(defaultCollapsedGroups(doc));
+      })
+      .catch(() => {
+        if (!cancelled) setSubtitleDoc(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.segment.id]);
 
   useEffect(() => {
     if (!previewVisible || !data?.preview) return;
@@ -316,6 +363,85 @@ export function ListeningPage() {
     setSubtitleMode(mode);
     stats.current.subtitleModes.add(mode);
     tracker.track("subtitle_mode", { subtitle_mode: mode, position_ms: Math.round(player.time * 1000) });
+    subtitleTelemetry.track(
+      "subtitle_mode",
+      {
+        mode,
+        segment_id: data?.segment.id,
+        document_id: subtitleDoc?.document_id,
+        surface: "listening",
+      },
+      {
+        content_item_id: data?.segment.id ?? null,
+        variant: subtitleVariant(mode),
+      },
+    );
+  };
+
+  const seekToken = (token: RenderToken) => {
+    seekTarget({
+      id: token.anchor.alignment_unit_id,
+      level: "word",
+      text: token.text,
+      start: token.start_ms / 1000,
+      end: token.end_ms / 1000,
+    });
+    subtitleTelemetry.track(
+      "subtitle_anchor_click",
+      {
+        document_id: subtitleDoc?.document_id,
+        token_id: token.id,
+        alignment_unit_id: token.anchor.alignment_unit_id,
+        start_ms: token.start_ms,
+        end_ms: token.end_ms,
+        segment_id: data?.segment.id,
+      },
+      {
+        content_item_id: data?.segment.id ?? null,
+        annotation_id: token.id,
+        variant: subtitleVariant(subtitleMode),
+      },
+    );
+  };
+
+  const toggleSubtitleFold = (group: FoldGroup) => {
+    const collapsed = subtitleCollapsed.includes(group.id);
+    setSubtitleCollapsed(
+      collapsed ? subtitleCollapsed.filter((id) => id !== group.id) : [...subtitleCollapsed, group.id],
+    );
+    subtitleTelemetry.track(
+      "subtitle_fold",
+      {
+        group_id: group.id,
+        kind: group.kind,
+        collapsed: !collapsed,
+        document_id: subtitleDoc?.document_id,
+        segment_id: data?.segment.id,
+      },
+      {
+        content_item_id: data?.segment.id ?? null,
+        annotation_id: group.id,
+        variant: subtitleVariant(subtitleMode),
+      },
+    );
+  };
+
+  const changeSubtitleLayer = (id: LayerId) => {
+    const next = toggleLayer(subtitleLayers, id);
+    setSubtitleLayers(next);
+    subtitleTelemetry.track(
+      "subtitle_layer",
+      {
+        layer_id: id,
+        enabled: next[id],
+        document_id: subtitleDoc?.document_id,
+        segment_id: data?.segment.id,
+      },
+      {
+        content_item_id: data?.segment.id ?? null,
+        variant: subtitleVariant(subtitleMode),
+      },
+    );
   };
 
   const changeLevel = (next: Level) => {
@@ -488,10 +614,16 @@ export function ListeningPage() {
                 mode={subtitleMode}
                 level={level}
                 loopUnitId={player.loop?.unitId ?? null}
+                document={subtitleDoc}
+                layers={subtitleLayers}
+                collapsedGroups={subtitleCollapsed}
                 onModeChange={changeMode}
                 onSeekCue={seekCue}
                 onSeekWord={seekWord}
                 onSeekPhenomenon={(unit) => seekTarget(unit)}
+                onTokenSeek={seekToken}
+                onFoldToggle={toggleSubtitleFold}
+                onLayerToggle={changeSubtitleLayer}
               />
             </>
           )}
@@ -550,6 +682,8 @@ export function ListeningPage() {
               </div>
             )}
           </section>
+
+          <Slot id="guidance.panel" />
 
           <section className="license-card">
             <p className="eyebrow">SOURCE & LICENSE</p>

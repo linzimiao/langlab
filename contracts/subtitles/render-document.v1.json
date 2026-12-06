@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://langlab.local/contracts/subtitles/render-document.v1.json",
+  "title": "LangLab Subtitle RenderDocument",
+  "description": "Data-only subtitle render contract. No HTML crosses the API boundary; clients decide how tokens are displayed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "document_id",
+    "source_module",
+    "source_id",
+    "language_tag",
+    "script",
+    "direction",
+    "mode",
+    "layers",
+    "tokens",
+    "fold_groups",
+    "stats"
+  ],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "document_id": { "type": "string", "minLength": 1 },
+    "source_module": { "enum": ["listening", "reading", "speaking"] },
+    "source_id": { "type": "string", "format": "uuid" },
+    "language_tag": { "type": "string", "minLength": 2 },
+    "script": { "type": "string", "minLength": 2 },
+    "direction": { "enum": ["ltr", "rtl"] },
+    "mode": { "enum": ["faithful", "clean", "dual", "rewritten"] },
+    "layers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/layer" }
+    },
+    "tokens": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/token" }
+    },
+    "fold_groups": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/foldGroup" }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": { "type": "integer" }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_id", "alignment_unit_id", "start_ms", "end_ms"],
+      "properties": {
+        "segment_id": { "type": "string", "format": "uuid" },
+        "alignment_unit_id": { "type": "string", "format": "uuid" },
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "token": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ordinal", "sentence_id", "speaker", "text", "start_ms", "end_ms", "anchor"],
+      "properties": {
+        "id": { "type": "string" },
+        "ordinal": { "type": "integer", "minimum": 0 },
+        "sentence_id": { "type": "string" },
+        "speaker": { "type": "string" },
+        "text": { "type": "string" },
+        "spoken_text": { "type": ["string", "null"] },
+        "clean_text": { "type": ["string", "null"] },
+        "written_text": { "type": ["string", "null"] },
+        "start_ms": { "type": "integer", "minimum": 0 },
+        "end_ms": { "type": "integer", "minimum": 0 },
+        "anchor": { "$ref": "#/$defs/anchor" },
+        "tone": { "enum": ["neutral", "rise", "fall"] },
+        "stress": { "enum": ["none", "primary", "secondary"] },
+        "pause_after_ms": { "type": "integer", "minimum": 0 },
+        "flags": { "type": "array", "items": { "type": "string" } },
+        "linking": { "enum": ["none", "connected", "weak"] },
+        "syntax_depth": { "type": "integer", "minimum": 0 },
+        "fold_group_id": { "type": ["string", "null"] },
+        "is_fold_leader": { "type": "boolean" },
+        "omitted": { "type": "boolean" }
+      }
+    },
+    "foldGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "default_collapsed", "member_token_ids"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "type": "string" },
+        "label": { "type": "string" },
+        "default_collapsed": { "type": "boolean" },
+        "member_token_ids": { "type": "array", "items": { "type": "string" } },
+        "leader_token_id": { "type": ["string", "null"] },
+        "expanded_text": { "type": ["string", "null"] }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "enabled"],
+      "properties": {
+        "id": {
+          "enum": ["tone", "stress", "pause", "filler", "repair", "linking", "syntax"]
+        },
+        "label": { "type": "string" },
+        "enabled": { "type": "boolean" }
+      }
+    }
+  }
+}

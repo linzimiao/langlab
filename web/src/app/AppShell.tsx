@@ -1,21 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../core/api";
-import { DOMAIN_META, useHashRoute } from "../core/useHashRoute";
+import { ModuleHost } from "../core/modules/ModuleHost";
+import { getModules } from "../core/modules/registry";
+import type { ModuleId, ModuleManifestItem, ModuleStatus } from "../core/modules/types";
 import type { Capability, Domain } from "../core/types";
-import { ListeningPage } from "../features/listening/ListeningPage";
-import { ReadingPage } from "../features/reading/ReadingPage";
-import { SpeakingPage } from "../features/speaking/SpeakingPage";
-import { WritingPage } from "../features/writing/WritingPage";
+import { useModuleRoute } from "../core/useModuleRoute";
 
-const DOMAINS: Domain[] = ["listening", "speaking", "reading", "writing"];
+const LEARNING_MODULES: ModuleId[] = ["listening", "speaking", "reading", "writing"];
+
+const STATUS_LABEL: Record<ModuleStatus, string> = {
+  mvp: "MVP",
+  skeleton: "骨架",
+  placeholder: "占位",
+};
 
 export function AppShell() {
-  const [route, navigate] = useHashRoute();
+  const [route, navigate] = useModuleRoute();
   const [caps, setCaps] = useState<Partial<Record<Domain, Capability>>>({});
+  const [manifest, setManifest] = useState<ModuleManifestItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    DOMAINS.forEach((domain) => {
+    (LEARNING_MODULES as Domain[]).forEach((domain) => {
       api
         .capability(domain)
         .then((capability) => {
@@ -23,15 +29,28 @@ export function AppShell() {
         })
         .catch(() => undefined);
     });
+    api
+      .modules()
+      .then((payload) => {
+        if (!cancelled) setManifest(payload.modules);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, []);
 
+  const manifestById = useMemo(() => new Map(manifest.map((item) => [item.id, item])), [manifest]);
+  const modules = getModules();
+  const activeManifest = manifestById.get(route);
+  const capability = (LEARNING_MODULES as Domain[]).includes(route as Domain)
+    ? caps[route as Domain]
+    : undefined;
+
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button type="button" className="brand" onClick={() => navigate("listening")}>
+        <button type="button" className="brand" onClick={() => navigate(modules[0]?.id ?? "listening")}>
           <span className="brand-mark" aria-hidden="true">
             <i />
             <i />
@@ -40,28 +59,29 @@ export function AppShell() {
           </span>
           <span className="brand-copy">
             <b>LangLab</b>
-            <small>语言实验室 · v0.2</small>
+            <small>语言实验室 · v0.3</small>
           </span>
         </button>
 
-        <nav className="domain-nav" aria-label="学习板块">
-          {DOMAINS.map((domain) => {
-            const meta = DOMAIN_META[domain];
-            const status = caps[domain]?.status;
+        <nav className="domain-nav" aria-label="学习与支持模块">
+          {modules.map((module) => {
+            const status = manifestById.get(module.id)?.status ?? module.status;
+            const enabled = manifestById.get(module.id)?.enabled ?? true;
             return (
               <button
-                key={domain}
+                key={module.id}
                 type="button"
-                className={route === domain ? "nav-item active" : "nav-item"}
-                onClick={() => navigate(domain)}
+                className={route === module.id ? "nav-item active" : "nav-item"}
+                data-kind={module.kind}
+                data-enabled={enabled}
+                title={`${module.nav.english} · ${module.id} ${module.version}`}
+                onClick={() => navigate(module.id)}
               >
                 <span className="nav-label">
-                  {meta.label}
-                  <small>{meta.english}</small>
+                  {module.nav.label}
+                  <small>{module.nav.english}</small>
                 </span>
-                <span className={status === "mvp" ? "nav-badge mvp" : "nav-badge"}>
-                  {status === "mvp" ? "MVP" : status === "skeleton" ? "骨架" : "…"}
-                </span>
+                <span className={`nav-badge ${status}`}>{STATUS_LABEL[status]}</span>
               </button>
             );
           })}
@@ -69,24 +89,22 @@ export function AppShell() {
 
         <div className="topbar-note">
           <span className="live-dot" />
-          本地演示
+          {modules.length} 模块 · 本地演示
         </div>
       </header>
 
       <main className="page">
-        {route === "listening" ? <ListeningPage /> : null}
-        {route === "speaking" ? <SpeakingPage capability={caps.speaking} /> : null}
-        {route === "reading" ? <ReadingPage capability={caps.reading} /> : null}
-        {route === "writing" ? <WritingPage capability={caps.writing} /> : null}
+        <ModuleHost moduleId={route} capability={capability} manifest={activeManifest} />
       </main>
 
       <footer className="site-footer">
         <p>
-          演示素材：HQTS 播客片段（{DOMAIN_META.listening.english} · Segment 01）。许可状态为 unknown_public，
+          演示素材：HQTS 播客片段（Listening · Segment 01）。许可状态为 unknown_public，
           仅在本地用于研究型演示，不对外分发；正式上线前须替换为已授权素材。
         </p>
         <p>
-          四板块共用 <code>core</code> 数据契约，各自拥有独立路由、服务层与 schema；听力板块当前为 MVP，其余为阶段 2 骨架。
+          v0.3 阶段 0–2：六个模块由注册表组合，听力为 MVP，字幕包独立驱动听力与阅读三层占位；
+          口语评分、完整阅读数据与 LLM 引导不在本轮范围。
         </p>
       </footer>
     </div>

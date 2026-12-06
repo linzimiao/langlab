@@ -222,9 +222,25 @@
 {
   "module": "subtitles",
   "status": "mvp",
-  "features": ["faithful/spoken layers", "fold groups", "tone/pause/repair/connected encoding"],
-  "layers": ["text","tone","pause","repair","connected","syntax"],
-  "render_contract_version": "1.0"
+  "contract_version": "1.0.0",
+  "source_modules": ["listening"],
+  "modes": ["faithful", "clean", "dual", "rewritten"],
+  "layers": [
+    {"id": "tone", "label": "语调"},
+    {"id": "stress", "label": "重音"},
+    {"id": "pause", "label": "停顿"},
+    {"id": "filler", "label": "填充词"},
+    {"id": "repair", "label": "修正"},
+    {"id": "linking", "label": "连读弱读"},
+    {"id": "syntax", "label": "句法层级"}
+  ],
+  "features": [
+    "data-only RenderDocument (no HTML)",
+    "token anchors for precise seek",
+    "fold groups shared by subtitles and reading",
+    "seven visual encodings: tone, stress, pause, filler, repair, linking, syntax"
+  ],
+  "next_steps": ["persisted subtitle preferences", "reading rewrite spans", "streaming render"]
 }
 ```
 
@@ -250,7 +266,7 @@
 
 ### 4.3 `GET /api/v1/subtitles/documents/{id}/render?mode=faithful&layers=tone,pause`
 
-`mode` ∈ `clean|faithful|dual|focus`；`layers` 逗号分隔，缺省用偏好/默认。响应见架构文档 §8.2 的 `SubtitleRender`，核心字段：
+`mode` ∈ `faithful|clean|dual|rewritten`；`layers` 逗号分隔，缺省用偏好/默认。响应见架构文档 §8.2 的 `SubtitleRender`，核心字段：
 
 ```json
 {
@@ -295,7 +311,37 @@
 }
 ```
 
-规则：`document_id=null` 表示全局；同一 owner/document 唯一；登录写需 CSRF；`anonymous_id` 仅用于归属，不是认证。
+规则：`document_id=null` 表示全局；同一 owner/document 唯一；登录写需 CSRF；`anonymous_id` 仅用于归属，不是认证。阶段 2 尚未实现该偏好端点。
+
+### 4.6 `POST /api/v1/subtitles/events`
+
+批量写入字幕交互事件，固定 `module_id=subtitles`；一次 1–100 条，返回 `accepted / duplicates / event_ids`。
+
+```json
+{
+  "session_id": "3f1c8b7a-...",
+  "anonymous_id": "8d1f0f8e-...",
+  "events": [
+    {
+      "client_event_id": "evt-1a2b3c4d",
+      "event_type": "subtitle_anchor_click",
+      "schema_version": "1.0",
+      "experiment_id": null,
+      "variant": "clean",
+      "content_item_id": "reading:demo:clean",
+      "annotation_id": "rd-s1-t01",
+      "model_version": "reading-demo-rules-v1",
+      "payload": {"token_id": "rd-s1-t01", "start_ms": 2840}
+    }
+  ]
+}
+```
+
+规则：
+
+- 幂等键 `(module_id, session_id, client_event_id)`；重复事件计入 `duplicates`，不报错。
+- 事件表 append-only；`schema_version`、`experiment_id`、`variant`、`content_item_id`、`annotation_id`、`model_version` 为研究层预留字段，均可空（`schema_version` 默认 `1.0`）。
+- 本轮只写事件，不提供研究查询/指标接口；后续研究层直接读同一张表。
 
 ## 5. 引导模块
 

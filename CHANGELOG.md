@@ -46,7 +46,12 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- 质量体系 v2：`docs/quality/health-framework-v2.md` 定义 Gate / Quality Confidence / Production Evidence / Blind Spots（L0–L5、E0–E4、反 Goodhart），并新增指标目录、ISO/IEC 25010 质量属性场景与 18 项盲区清单。
+- v0.3 阶段 0–2：`api/platform/` 模块注册表、`ModuleSpec`/`ModuleContext`、端口（`language.pack`/`transcript.source`/`event.sink`）与 `GET /api/v1/modules`；六模块依赖/启停/降级；OpenAPI 扩展到 40 条路径。
+- 前端模块宿主：`ModuleDefinition`、`ModuleHost` 错误边界、`Slot` 插槽、注册表导航；听力页迁入 `web/src/modules/listening/`，其余五个模块注册为骨架/占位。
+- 字幕独立包 `@langlab/subtitles@1.0.0`：`RenderDocument v1.0.0` TypeScript 类型 + JSON Schema、数据-only token/锚点/折叠组、七种视觉编码、四模式；听力播放器接入 token 精确 seek、折叠、层切换与标准/口语模式，阅读页接入忠实/清洗/书面改写三层占位。
+- Migration `0004_platform_activity_events`：跨模块 append-only 事件账本，`UNIQUE (module_id, session_id, client_event_id)`，研究层预留 `schema_version`、`experiment_id`、`variant`、`content_item_id`、`annotation_id`、`model_version`；`POST /api/v1/subtitles/events` 批量写入。
+- 契约文档与证据：`contracts/subtitles/render-document.v1.json`、`docs/architecture/v0.3-stage0-2-implementation.md`、`artifacts/v0.3/` 八张 Playwright 截图与断言脚本。
+- 测试：后端新增模块注册表/事件幂等研究字段用例（149 passed）；前端新增模块注册表、插槽、字幕契约/折叠/SSR/点击用例（30 passed）。
 - 可执行证据链：mutmut 变异测试（73.6%，313 killed / 112 survived）、Hypothesis 性质测试、OpenAPI 契约测试、故障注入、性能冒烟（p50/p95/吞吐）、依赖许可证清单、备份恢复逐表校验和、check-the-checker（7/7 注入缺陷被捕获）、同仓库独立复核（18 项复算 0 mismatch）。
 - `scripts/run_mutation.py`、`performance_smoke.py`、`license_inventory.py`、`backup_restore_check.py`、`check_the_checker.py`、`independent_review.py`；`make health-full/mutation/check-checker/review/performance/backup-verify/license`。
 - 健康快照升级为 `langlab-health/v2`：16 项 Gate、置信度维度与上限、生产证据、盲区、ISO 质量属性、分层证据与趋势；看板顶部改为 Gate/Confidence/Production Evidence/Blind Spots，不再输出单一总分。
@@ -69,6 +74,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Changed
 
+- `AppShell` 由注册表生成六模块导航与状态徽章；听力/阅读/字幕页面共用独立字幕包，不再各自实现渲染。
+- 事件契约补齐研究字段并保持 append-only；`on conflict do nothing` 按模块幂等。
+- README/ROADMAP/数据模型/API 契约文档更新到 v0.3 阶段 0–2。
 - README rewritten as project entry (no hard-coded drifting counts).
 - API split: Pydantic models → `api/schemas.py`; settings → `api/settings.py`; security middleware → `api/security.py`; `api/main.py` reduced below 800 lines.
 - API hardening: request ID, security headers, 1 MiB body limit, in-process rate limit, sanitized 503; no internal exception strings.

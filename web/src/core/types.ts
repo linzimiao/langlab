@@ -269,3 +269,18 @@ export interface SpeakingPrompt {
   speaker: string;
   level: string;
 }
+
+export interface LanguageInfo {
+  tag: string;
+  name: string;
+  native_name: string;
+  script: string;
+  direction: string;
+  version: string;
+  fallback: string;
+  capabilities: string[];
+}
+
+export interface LanguagePackManifest extends LanguageInfo {
+  resolved: Record<string, { supported: boolean; resolved_tag: string | null; capability: string }>;
+}

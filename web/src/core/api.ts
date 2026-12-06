@@ -1,8 +1,12 @@
+import type { ModuleManifest } from "./modules/types";
+import type { LayerId, RenderDocument, RenderMode } from "../packages/subtitles/types";
 import type {
   AlignmentUnit,
   Capability,
   ClientEvent,
   Domain,
+  LanguageInfo,
+  LanguagePackManifest,
   ListeningSession,
   PlayerData,
   ReadingPassage,
@@ -97,5 +101,34 @@ export const api = {
   },
   speakingPrompts(limit = 20) {
     return request<SpeakingPrompt[]>(`/api/v1/speaking/prompts?limit=${limit}`);
+  },
+  modules() {
+    return request<ModuleManifest>("/api/v1/modules");
+  },
+  languages() {
+    return request<LanguageInfo[]>("/api/v1/languages");
+  },
+  languagePack(tag: string) {
+    return request<LanguagePackManifest>(`/api/v1/languages/${encodeURIComponent(tag)}/pack`);
+  },
+  subtitleRender(sourceId: string, mode: RenderMode = "faithful", layers?: LayerId[]) {
+    const params = new URLSearchParams({
+      source_module: "listening",
+      source_id: sourceId,
+      mode,
+    });
+    if (layers && layers.length > 0) params.set("layers", layers.join(","));
+    return request<RenderDocument>(`/api/v1/subtitles/documents/by-source?${params.toString()}`);
+  },
+  subtitleEvents(payload: {
+    session_id: string;
+    anonymous_id: string;
+    events: { client_event_id: string; event_type: string; payload: Record<string, unknown> }[];
+  }) {
+    return request<{ accepted: number; duplicates: number; event_ids: string[] }>("/api/v1/subtitles/events", {
+      method: "POST",
+      body: payload,
+      keepalive: true,
+    });
   },
 };

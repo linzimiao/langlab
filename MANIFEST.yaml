@@ -11,23 +11,23 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 457
-  total_bytes: 4927725980
+  total_files: 509
+  total_bytes: 4931535591
   missing_entries: 1
-  platform_files: 210
-  platform_bytes: 7285490
+  platform_files: 262
+  platform_bytes: 11095101
 counts:
   by_category:
-    doc: 69
+    doc: 2
     environment: 38
-    evidence: 140
-    final: 12
-    intermediate: 6
-    script: 65
-    source: 6
+    evidence: 134
+    final: 5
+    intermediate: 5
+    script: 12
+    source: 2
     temp: 49
   by_status:
-    active: 194
+    active: 49
     archived: 144
     deprecated: 1
     temp: 53
@@ -40,25 +40,25 @@ counts:
     active: 28
     archived: 10
   by_category_platform:
-    doc: 82
-    evidence: 18
+    doc: 83
+    evidence: 26
     final: 7
     intermediate: 1
-    script: 73
-    source: 29
+    script: 74
+    source: 71
   by_category_all:
-    doc: 84
+    doc: 85
     environment: 38
-    evidence: 152
+    evidence: 160
     final: 12
     intermediate: 6
-    script: 85
-    source: 31
+    script: 86
+    source: 73
     temp: 49
   by_status_platform:
-    active: 210
+    active: 262
   by_status_all:
-    active: 259
+    active: 311
     archived: 144
     deprecated: 1
     temp: 53
@@ -5529,8 +5529,8 @@ files:
   id: DOC-003
   derived_from: []
   used_by: []
-  size_bytes: 12066
-  checksum: md5:28e0a291dd48b3d6e5e95154d1b688a9
+  size_bytes: 13250
+  checksum: md5:c0d5a2380ad1780eda8edd365a9fd280
 - path: /data/shared/langlab/.gitignore
   category: doc
   purpose: Git 忽略规则：缓存、数据库、密钥、大文件与生成物
@@ -5966,8 +5966,8 @@ files:
   used_by:
   - FIN-006
   - DOC-015
-  size_bytes: 29579
-  checksum: md5:22a403d34da503ad64a831cd850f1f7d
+  size_bytes: 29574
+  checksum: md5:f5fd667b271614c19219a5f83056d79b
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5988,8 +5988,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 166703
-  checksum: md5:d4b950705a67d453e1bfe26744928fe9
+  size_bytes: 199620
+  checksum: md5:97e4019ebb89c7a08b471b89efe14e9e
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 8745
-  checksum: md5:1dbf2963577a5033c56c82a160f6c3a1
+  size_bytes: 10245
+  checksum: md5:75824ee68b48d88f3f6ffeed3c4ae583
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6484,8 +6484,8 @@ files:
   id: DOC-026
   derived_from: []
   used_by: []
-  size_bytes: 2322
-  checksum: md5:bedc89d911c8eafffec5667c539029cb
+  size_bytes: 2902
+  checksum: md5:558e5d439ea458addddcffdd4a1a0af8
 - path: /data/shared/langlab/SECURITY.md
   category: doc
   purpose: 安全策略：报告渠道、支持版本、密钥与依赖处理。
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 84884
-  checksum: md5:3c78afeac64e12537a977b3193df2e3e
+  size_bytes: 87001
+  checksum: md5:19c0cb1b67f4f87ef5d383c05a2dfe79
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 37289
-  checksum: md5:a62517195d44526c8e3afc98bab84850
+  size_bytes: 38186
+  checksum: md5:6cd67e1dae0ef6a4909c59d0fce43e5f
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7105,7 +7105,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 4163
-  checksum: md5:05473f53b9b651e391296cfe2cadd2ae
+  checksum: md5:283d27bbbcd489b4450cae79f98e6495
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 54929
-  checksum: md5:9bb0bda080fb584a784cb9bf9be277b6
+  size_bytes: 57046
+  checksum: md5:b2df5bd24bd5cf0edccc50eac5205385
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 7749
-  checksum: md5:b5bc332e8f3f03471ccd241f2d46f2cb
+  size_bytes: 8162
+  checksum: md5:2529df467e82f73af9a3304edfb6234b
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7605,7 +7605,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 61373
-  checksum: md5:d002fd97c392460c75d1f1ef581eae57
+  checksum: md5:c57e4e4b5d92b375ec16e86dd755cb4f
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7685,7 +7685,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8275
-  checksum: md5:b77fdf1ed6e1ac1e0ad7ba8bc5d35b67
+  checksum: md5:87e2520919af07ec0400519db2c4c107
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -8003,7 +8003,7 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4405
-  checksum: md5:dff3218e847814e9b9d916b5f8c44c86
+  checksum: md5:b81b59b0c2b9366e94cee66c1daaba1d
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
   purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
@@ -8986,11 +8986,11 @@ files:
   id: SRC-011
   derived_from: []
   used_by: []
-  size_bytes: 376
-  checksum: md5:b86ffc8519d772fe67a35eb2cbd44d29
+  size_bytes: 397
+  checksum: md5:d075f649d263f1310cd7cae4d51759e2
 - path: /data/shared/langlab/web/src/main.tsx
   category: source
-  purpose: React 入口：挂载 AppShell 与全局样式。
+  purpose: React 入口：注册六模块、挂载 AppShell 与全局样式。
   owner: langlab
   source: 人工编写
   format: TypeScript
@@ -9006,11 +9006,11 @@ files:
   id: SRC-012
   derived_from: []
   used_by: []
-  size_bytes: 256
-  checksum: md5:57f8ca09003ebd31f4a17daff9df4ca9
+  size_bytes: 774
+  checksum: md5:d4859ade686e34d241f70b695c96adeb
 - path: /data/shared/langlab/web/src/app/AppShell.tsx
   category: source
-  purpose: 应用壳：hash 路由、四域导航、能力徽章与页脚。
+  purpose: 应用壳：注册表六模块导航、状态徽章、ModuleHost 与页脚。
   owner: langlab
   source: 人工编写
   format: TypeScript
@@ -9026,8 +9026,8 @@ files:
   id: SRC-013
   derived_from: []
   used_by: []
-  size_bytes: 3375
-  checksum: md5:d1543e1d8e33549e77a66279ce956d71
+  size_bytes: 3986
+  checksum: md5:0dbf4fe3afb1abe9cb5496c1a00443bc
 - path: /data/shared/langlab/web/src/core/anonymous.ts
   category: source
   purpose: 匿名 ID 持久化：localStorage UUID，失败时内存回退。
@@ -9050,7 +9050,7 @@ files:
   checksum: md5:919b61a26a5f2df24e0d7e9eb70b9ae3
 - path: /data/shared/langlab/web/src/core/api.ts
   category: source
-  purpose: 类型化 API 客户端：四域 GET、会话/事件、错误包络解析。
+  purpose: 前端 API 客户端：四域 + 模块/语言/字幕渲染/事件。
   owner: langlab
   source: 人工编写
   format: TypeScript
@@ -9066,8 +9066,8 @@ files:
   id: SRC-015
   derived_from: []
   used_by: []
-  size_bytes: 3092
-  checksum: md5:8e90efe91f21dc98568152cdda46dc7c
+  size_bytes: 4320
+  checksum: md5:8b7d7607150b54560b9434f7acf6370a
 - path: /data/shared/langlab/web/src/core/CapabilityCard.tsx
   category: source
   purpose: 能力卡：展示域状态、特性与下一步。
@@ -9150,7 +9150,7 @@ files:
   checksum: md5:62e072c6d3e5b104f02481f1d1734013
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
-  purpose: 前端类型：播放器载荷、对齐单元、预看、事件、四域响应。
+  purpose: 共享类型：四域 + 模块清单/语言包。
   owner: langlab
   source: 人工编写
   format: TypeScript
@@ -9166,28 +9166,28 @@ files:
   id: SRC-020
   derived_from: []
   used_by: []
-  size_bytes: 5429
-  checksum: md5:9b7dc3233c2fd665475616a00f174217
-- path: /data/shared/langlab/web/src/core/useHashRoute.ts
+  size_bytes: 5787
+  checksum: md5:700775db866f26828af55c5b42cd4d90
+- path: /data/shared/langlab/web/src/core/useModuleRoute.ts
   category: source
-  purpose: hash 路由 hook：监听 hashchange，返回当前域。
+  purpose: 六模块 hash 路由与注册表校验。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端源码
-  notes: source v0.2；hash 路由 hook：监听 hashchange，返回当前域。
-  future_path: web/src/core/useHashRoute.ts
+  notes: source v0.3；六模块 hash 路由与注册表校验。
+  future_path: web/src/core/useModuleRoute.ts
   scope: platform
   id: SRC-021
   derived_from: []
   used_by: []
-  size_bytes: 1305
-  checksum: md5:d0beb03ebf915c46ef8bff8a03374c1b
+  size_bytes: 887
+  checksum: md5:cb4a1c89154d9c0a2d80763e9f4180a6
 - path: /data/shared/langlab/web/src/core/useMediaPlayer.ts
   category: source
   purpose: 媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。
@@ -9208,120 +9208,120 @@ files:
   used_by: []
   size_bytes: 7337
   checksum: md5:ff482263ab2cae5d88f95f7d80ceea16
-- path: /data/shared/langlab/web/src/features/listening/AlignmentExplorer.tsx
+- path: /data/shared/langlab/web/src/modules/listening/AlignmentExplorer.tsx
   category: source
   purpose: 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端组件
-  notes: source v0.2；对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。
-  future_path: web/src/features/listening/AlignmentExplorer.tsx
+  notes: source v0.3；对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。
+  future_path: web/src/modules/listening/AlignmentExplorer.tsx
   scope: platform
   id: SRC-023
   derived_from: []
   used_by: []
   size_bytes: 4466
   checksum: md5:62235deee907578553a2b4a9a67f076f
-- path: /data/shared/langlab/web/src/features/listening/ListeningPage.tsx
+- path: /data/shared/langlab/web/src/modules/listening/ListeningPage.tsx
   category: source
   purpose: 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端源码
-  notes: source v0.2；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。
-  future_path: web/src/features/listening/ListeningPage.tsx
+  notes: source v0.3；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。
+  future_path: web/src/modules/listening/ListeningPage.tsx
   scope: platform
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 19654
-  checksum: md5:720378036da9ff90ddb25e5efec7add3
-- path: /data/shared/langlab/web/src/features/listening/MediaStage.tsx
+  size_bytes: 23475
+  checksum: md5:f3b8efbc48b35abdea834783a2899291
+- path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端组件
-  notes: source v0.2；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
-  future_path: web/src/features/listening/MediaStage.tsx
+  notes: source v0.3；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
+  future_path: web/src/modules/listening/MediaStage.tsx
   scope: platform
   id: SRC-025
   derived_from: []
   used_by: []
   size_bytes: 8704
   checksum: md5:93c4eee21dd556f799fe6d92bc47f024
-- path: /data/shared/langlab/web/src/features/listening/PreviewGate.tsx
+- path: /data/shared/langlab/web/src/modules/listening/PreviewGate.tsx
   category: source
   purpose: 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端组件
-  notes: source v0.2；预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
-  future_path: web/src/features/listening/PreviewGate.tsx
+  notes: source v0.3；预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
+  future_path: web/src/modules/listening/PreviewGate.tsx
   scope: platform
   id: SRC-026
   derived_from: []
   used_by: []
   size_bytes: 8935
   checksum: md5:cb24959ec464d1662de905526c7a482a
-- path: /data/shared/langlab/web/src/features/listening/SubtitlePanel.tsx
+- path: /data/shared/langlab/web/src/modules/listening/SubtitlePanel.tsx
   category: source
   purpose: 字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端组件
-  notes: source v0.2；字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。
-  future_path: web/src/features/listening/SubtitlePanel.tsx
+  notes: source v0.3；字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。
+  future_path: web/src/modules/listening/SubtitlePanel.tsx
   scope: platform
   id: SRC-027
   derived_from: []
   used_by: []
-  size_bytes: 7902
-  checksum: md5:d9a13f9caad1ecb2278aafa504e317f7
-- path: /data/shared/langlab/web/src/features/listening/useTracker.ts
+  size_bytes: 9888
+  checksum: md5:ecf47135b549efd4ca6e27df04878b57
+- path: /data/shared/langlab/web/src/modules/listening/useTracker.ts
   category: source
   purpose: 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
   owner: langlab
   source: 人工编写
   format: TypeScript
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'no'
   rebuild_note: 人工编写的前端源码
-  notes: source v0.2；遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
-  future_path: web/src/features/listening/useTracker.ts
+  notes: source v0.3；遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
+  future_path: web/src/modules/listening/useTracker.ts
   scope: platform
   id: SRC-028
   derived_from: []
@@ -9330,7 +9330,7 @@ files:
   checksum: md5:a1769fe0f87e7caf866e9430044122d7
 - path: /data/shared/langlab/web/src/features/reading/ReadingPage.tsx
   category: source
-  purpose: 阅读页：文章加载、逐行说话人解析、字号切换、方法侧栏。
+  purpose: 阅读页：字幕三层占位、层/折叠/锚点事件。
   owner: langlab
   source: 人工编写
   format: TypeScript
@@ -9346,8 +9346,8 @@ files:
   id: SRC-029
   derived_from: []
   used_by: []
-  size_bytes: 6108
-  checksum: md5:6ac363d9f536e10c0f4bc43c3b27b498
+  size_bytes: 11542
+  checksum: md5:9043b90f2ad324c6cb996a551b38bbd3
 - path: /data/shared/langlab/web/src/features/speaking/SpeakingPage.tsx
   category: source
   purpose: 口语页：影子跟读提示、能力边界与阶段 2 说明。
@@ -9686,8 +9686,8 @@ files:
   id: DOC-079
   derived_from: []
   used_by: []
-  size_bytes: 35675
-  checksum: md5:2d085013bb42b548c9976b443c1f6a51
+  size_bytes: 36411
+  checksum: md5:b0e1c03e8340fefc15762bdbd99ee651
 - path: /data/shared/langlab/docs/architecture/domain-api-contracts-v0.3.md
   category: doc
   purpose: v0.3 API 契约增量：模块、语言、字幕、引导、口语前后向、阅读两模式、输出草稿与新增错误码。
@@ -9706,8 +9706,8 @@ files:
   id: DOC-080
   derived_from: []
   used_by: []
-  size_bytes: 26165
-  checksum: md5:82b97b9160625488497f3c611c5beda2
+  size_bytes: 27849
+  checksum: md5:36091c6053bd570d93b81e45376674e6
 - path: /data/shared/langlab/docs/adr/0012-module-registry-ports-slots.md
   category: doc
   purpose: 决策记录：模块注册表与端口-插槽组合，不采用微前端/微服务。
@@ -9788,6 +9788,1046 @@ files:
   used_by: []
   size_bytes: 5289
   checksum: md5:ccf7bc17d8c06784a899d5acccefad56
+- path: /data/shared/langlab/api/domains/listening/module.py
+  category: source
+  purpose: 听力模块的 v0.3 ModuleSpec：依赖、端口、API 前缀与状态。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；听力模块的 v0.3 ModuleSpec：依赖、端口、API 前缀与状态。
+  future_path: api/domains/listening/module.py
+  scope: platform
+  id: SRC-032
+  derived_from: []
+  used_by: []
+  size_bytes: 799
+  checksum: md5:945b1e39040071972a2946a01cb03f3d
+- path: /data/shared/langlab/api/domains/reading/module.py
+  category: source
+  purpose: 阅读模块的 v0.3 ModuleSpec：依赖 listening、语言包与事件端口。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阅读模块的 v0.3 ModuleSpec：依赖 listening、语言包与事件端口。
+  future_path: api/domains/reading/module.py
+  scope: platform
+  id: SRC-033
+  derived_from: []
+  used_by: []
+  size_bytes: 483
+  checksum: md5:587bb02f5e44d0f44c2a7f06a18f7c53
+- path: /data/shared/langlab/api/domains/speaking/module.py
+  category: source
+  purpose: 口语模块的 v0.3 ModuleSpec：依赖 listening、语言包与事件端口。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；口语模块的 v0.3 ModuleSpec：依赖 listening、语言包与事件端口。
+  future_path: api/domains/speaking/module.py
+  scope: platform
+  id: SRC-034
+  derived_from: []
+  used_by: []
+  size_bytes: 487
+  checksum: md5:5526cd3ed9ada815caf298e1f3dc6b02
+- path: /data/shared/langlab/api/domains/writing/module.py
+  category: source
+  purpose: 写作模块的 v0.3 ModuleSpec：依赖 reading/listening、语言包与事件端口。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；写作模块的 v0.3 ModuleSpec：依赖 reading/listening、语言包与事件端口。
+  future_path: api/domains/writing/module.py
+  scope: platform
+  id: SRC-035
+  derived_from: []
+  used_by: []
+  size_bytes: 483
+  checksum: md5:d5f32f4c4aef7184b9c7a16561807da8
+- path: /data/shared/langlab/api/modules/__init__.py
+  category: source
+  purpose: 模块包初始化。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；模块包初始化。
+  future_path: api/modules/__init__.py
+  scope: platform
+  id: SRC-036
+  derived_from: []
+  used_by: []
+  size_bytes: 0
+  checksum: md5:d41d8cd98f00b204e9800998ecf8427e
+- path: /data/shared/langlab/api/modules/guidance/__init__.py
+  category: source
+  purpose: 引导模块包初始化。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；引导模块包初始化。
+  future_path: api/modules/guidance/__init__.py
+  scope: platform
+  id: SRC-037
+  derived_from: []
+  used_by: []
+  size_bytes: 0
+  checksum: md5:d41d8cd98f00b204e9800998ecf8427e
+- path: /data/shared/langlab/api/modules/guidance/module.py
+  category: source
+  purpose: 引导模块 ModuleSpec、占位页面路由与 guidance.panel 插槽来源。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；引导模块 ModuleSpec、占位页面路由与 guidance.panel 插槽来源。
+  future_path: api/modules/guidance/module.py
+  scope: platform
+  id: SRC-038
+  derived_from: []
+  used_by: []
+  size_bytes: 591
+  checksum: md5:ad1e0fed2f677abd462bcfc73506230d
+- path: /data/shared/langlab/api/modules/subtitles/__init__.py
+  category: source
+  purpose: 字幕模块包初始化。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕模块包初始化。
+  future_path: api/modules/subtitles/__init__.py
+  scope: platform
+  id: SRC-039
+  derived_from: []
+  used_by: []
+  size_bytes: 0
+  checksum: md5:d41d8cd98f00b204e9800998ecf8427e
+- path: /data/shared/langlab/api/modules/subtitles/module.py
+  category: source
+  purpose: 字幕模块 ModuleSpec：依赖 listening、transcript.source 与 event.sink。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕模块 ModuleSpec：依赖 listening、transcript.source 与 event.sink。
+  future_path: api/modules/subtitles/module.py
+  scope: platform
+  id: SRC-040
+  derived_from: []
+  used_by: []
+  size_bytes: 583
+  checksum: md5:177169318e1ebe4c45da0fe64ba36e69
+- path: /data/shared/langlab/api/modules/subtitles/router.py
+  category: source
+  purpose: 字幕模块 API：能力、渲染、按来源渲染与事件批量写入。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕模块 API：能力、渲染、按来源渲染与事件批量写入。
+  future_path: api/modules/subtitles/router.py
+  scope: platform
+  id: SRC-041
+  derived_from: []
+  used_by: []
+  size_bytes: 2531
+  checksum: md5:ca819b494d8abd51c07983b232185656
+- path: /data/shared/langlab/api/modules/subtitles/schemas.py
+  category: source
+  purpose: 字幕 RenderDocument/RenderRequest Pydantic 模型与契约版本。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕 RenderDocument/RenderRequest Pydantic 模型与契约版本。
+  future_path: api/modules/subtitles/schemas.py
+  scope: platform
+  id: SRC-042
+  derived_from: []
+  used_by: []
+  size_bytes: 2488
+  checksum: md5:850b17e5d4c996c03a292f9937ff517a
+- path: /data/shared/langlab/api/modules/subtitles/service.py
+  category: source
+  purpose: 字幕渲染服务：从 listening 转写生成 token、折叠组与七层特征。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕渲染服务：从 listening 转写生成 token、折叠组与七层特征。
+  future_path: api/modules/subtitles/service.py
+  scope: platform
+  id: SRC-043
+  derived_from: []
+  used_by: []
+  size_bytes: 8497
+  checksum: md5:515689c4b0ae992147cf21e0b5b16c03
+- path: /data/shared/langlab/api/platform/__init__.py
+  category: source
+  purpose: 平台内核包初始化。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；平台内核包初始化。
+  future_path: api/platform/__init__.py
+  scope: platform
+  id: SRC-044
+  derived_from: []
+  used_by: []
+  size_bytes: 345
+  checksum: md5:84e1cb658bc9435c0a81628c250ffa81
+- path: /data/shared/langlab/api/platform/catalog.py
+  category: source
+  purpose: 模块清单/目录序列化与兼容字段。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；模块清单/目录序列化与兼容字段。
+  future_path: api/platform/catalog.py
+  scope: platform
+  id: SRC-045
+  derived_from: []
+  used_by: []
+  size_bytes: 668
+  checksum: md5:9c02c473eafad3ba05d3bf2cdc2564ce
+- path: /data/shared/langlab/api/platform/events.py
+  category: source
+  purpose: append-only 事件账本模型与 PostgreSQL 写入 sink。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；append-only 事件账本模型与 PostgreSQL 写入 sink。
+  future_path: api/platform/events.py
+  scope: platform
+  id: SRC-046
+  derived_from: []
+  used_by: []
+  size_bytes: 3419
+  checksum: md5:cbc7c3990e81f1d344773a7f0235f6b9
+- path: /data/shared/langlab/api/platform/languages.py
+  category: source
+  purpose: 语言包注册表与能力回退（exact→base→en）。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；语言包注册表与能力回退（exact→base→en）。
+  future_path: api/platform/languages.py
+  scope: platform
+  id: SRC-047
+  derived_from: []
+  used_by: []
+  size_bytes: 5769
+  checksum: md5:74a23a19cd907f942ded5eae1bb7f2fa
+- path: /data/shared/langlab/api/platform/modules.py
+  category: source
+  purpose: ModuleSpec/ModuleContext/ModuleRegistry、依赖/端口校验与启停。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；ModuleSpec/ModuleContext/ModuleRegistry、依赖/端口校验与启停。
+  future_path: api/platform/modules.py
+  scope: platform
+  id: SRC-048
+  derived_from: []
+  used_by: []
+  size_bytes: 5450
+  checksum: md5:e3e44e3e42a90a86e33a2532f386c256
+- path: /data/shared/langlab/api/platform/ports.py
+  category: source
+  purpose: language.pack / transcript.source / event.sink 端口协议。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；language.pack / transcript.source / event.sink 端口协议。
+  future_path: api/platform/ports.py
+  scope: platform
+  id: SRC-049
+  derived_from: []
+  used_by: []
+  size_bytes: 992
+  checksum: md5:4f8ac97a743e60093b04062c980064bc
+- path: /data/shared/langlab/api/platform/router.py
+  category: source
+  purpose: 平台 API：模块清单与语言包。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；平台 API：模块清单与语言包。
+  future_path: api/platform/router.py
+  scope: platform
+  id: SRC-050
+  derived_from: []
+  used_by: []
+  size_bytes: 1544
+  checksum: md5:cb88796976e8017203d9ff2857689b31
+- path: /data/shared/langlab/api/platform/runtime.py
+  category: source
+  purpose: 运行时构建注册表、注入连接与端口、读取禁用清单。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；运行时构建注册表、注入连接与端口、读取禁用清单。
+  future_path: api/platform/runtime.py
+  scope: platform
+  id: SRC-051
+  derived_from: []
+  used_by: []
+  size_bytes: 712
+  checksum: md5:413eb0bbc1f124f46e684ad8fe251fa3
+- path: /data/shared/langlab/artifacts/v0.3/capture.py
+  category: script
+  purpose: Playwright/Chromium 阶段 0–2 UI 断言与八张截图。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；Playwright/Chromium 阶段 0–2 UI 断言与八张截图。
+  future_path: artifacts/v0.3/capture.py
+  scope: platform
+  id: SCR-086
+  derived_from: []
+  used_by: []
+  size_bytes: 5508
+  checksum: md5:8e1563178a27c45f8f22744a6ae1f5ad
+- path: /data/shared/langlab/artifacts/v0.3/stage2-01-modules-listening.png
+  category: evidence
+  purpose: 阶段 0–2 截图：六模块导航与听力页。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：六模块导航与听力页。
+  future_path: artifacts/v0.3/stage2-01-modules-listening.png
+  scope: platform
+  id: EVD-153
+  derived_from: []
+  used_by: []
+  size_bytes: 599502
+  checksum: md5:f16fa5cc59c1d3521c91b965d3ae66cf
+- path: /data/shared/langlab/artifacts/v0.3/stage2-02-listening-token-seek.png
+  category: evidence
+  purpose: 阶段 0–2 截图：token 精确 seek。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：token 精确 seek。
+  future_path: artifacts/v0.3/stage2-02-listening-token-seek.png
+  scope: platform
+  id: EVD-154
+  derived_from: []
+  used_by: []
+  size_bytes: 645204
+  checksum: md5:f876a35bfc6f0a9d4f74531904cea538
+- path: /data/shared/langlab/artifacts/v0.3/stage2-03-listening-folded.png
+  category: evidence
+  purpose: 阶段 0–2 截图：听力填充词折叠。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：听力填充词折叠。
+  future_path: artifacts/v0.3/stage2-03-listening-folded.png
+  scope: platform
+  id: EVD-155
+  derived_from: []
+  used_by: []
+  size_bytes: 646560
+  checksum: md5:34e5910329e36a22519f550182d7a468
+- path: /data/shared/langlab/artifacts/v0.3/stage2-04-reading-faithful.png
+  category: evidence
+  purpose: 阶段 0–2 截图：阅读忠实层。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：阅读忠实层。
+  future_path: artifacts/v0.3/stage2-04-reading-faithful.png
+  scope: platform
+  id: EVD-156
+  derived_from: []
+  used_by: []
+  size_bytes: 400296
+  checksum: md5:6517f854bf3d66dd50602660a5097635
+- path: /data/shared/langlab/artifacts/v0.3/stage2-05-reading-clean.png
+  category: evidence
+  purpose: 阶段 0–2 截图：阅读清洗层与折叠。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：阅读清洗层与折叠。
+  future_path: artifacts/v0.3/stage2-05-reading-clean.png
+  scope: platform
+  id: EVD-157
+  derived_from: []
+  used_by: []
+  size_bytes: 402924
+  checksum: md5:bcc75244b38b3a49ff7de5f734d569cf
+- path: /data/shared/langlab/artifacts/v0.3/stage2-06-reading-rewritten.png
+  category: evidence
+  purpose: 阶段 0–2 截图：阅读书面改写层。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：阅读书面改写层。
+  future_path: artifacts/v0.3/stage2-06-reading-rewritten.png
+  scope: platform
+  id: EVD-158
+  derived_from: []
+  used_by: []
+  size_bytes: 402628
+  checksum: md5:417443fafb609810b72115419cf5cf1c
+- path: /data/shared/langlab/artifacts/v0.3/stage2-07-subtitles-workbench.png
+  category: evidence
+  purpose: 阶段 0–2 截图：独立字幕工作台。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：独立字幕工作台。
+  future_path: artifacts/v0.3/stage2-07-subtitles-workbench.png
+  scope: platform
+  id: EVD-159
+  derived_from: []
+  used_by: []
+  size_bytes: 290969
+  checksum: md5:f2d37310c99dac3b4f6e47c6045627a3
+- path: /data/shared/langlab/artifacts/v0.3/stage2-08-guidance-placeholder.png
+  category: evidence
+  purpose: 阶段 0–2 截图：引导模块占位页。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 截图：引导模块占位页。
+  future_path: artifacts/v0.3/stage2-08-guidance-placeholder.png
+  scope: platform
+  id: EVD-160
+  derived_from: []
+  used_by: []
+  size_bytes: 144294
+  checksum: md5:80dd636008eaf11f718176fcfd1c4e49
+- path: /data/shared/langlab/contracts/subtitles/render-document.v1.json
+  category: source
+  purpose: 字幕 RenderDocument v1.0.0 JSON Schema（跨端冻结契约）。
+  owner: langlab
+  source: 人工编写
+  format: JSON
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕 RenderDocument v1.0.0 JSON Schema（跨端冻结契约）。
+  future_path: contracts/subtitles/render-document.v1.json
+  scope: platform
+  id: SRC-052
+  derived_from: []
+  used_by: []
+  size_bytes: 4090
+  checksum: md5:bcaa900291c182d90d3933d32b0de599
+- path: /data/shared/langlab/docs/architecture/v0.3-stage0-2-implementation.md
+  category: doc
+  purpose: 阶段 0–2 实施记录：契约、模块宿主、字幕包、事件研究字段与证据。
+  owner: langlab
+  source: 人工编写
+  format: MD
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阶段 0–2 实施记录：契约、模块宿主、字幕包、事件研究字段与证据。
+  future_path: docs/architecture/v0.3-stage0-2-implementation.md
+  scope: platform
+  id: DOC-085
+  derived_from: []
+  used_by: []
+  size_bytes: 10782
+  checksum: md5:1e024a1ba2f1929c4a08a90770f9c89d
+- path: /data/shared/langlab/migrations/versions/0004_platform_activity_events.py
+  category: source
+  purpose: Migration 0004：core.activity_events append-only 事件账本与研究字段。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；Migration 0004：core.activity_events append-only 事件账本与研究字段。
+  future_path: migrations/versions/0004_platform_activity_events.py
+  scope: platform
+  id: SRC-053
+  derived_from: []
+  used_by: []
+  size_bytes: 3284
+  checksum: md5:24cc1b606836621c9a4cf2a9c46f1674
+- path: /data/shared/langlab/tests/test_modules_api.py
+  category: source
+  purpose: 模块注册表、渲染契约与事件幂等/研究字段 API 测试。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；模块注册表、渲染契约与事件幂等/研究字段 API 测试。
+  future_path: tests/test_modules_api.py
+  scope: platform
+  id: SRC-054
+  derived_from: []
+  used_by: []
+  size_bytes: 6620
+  checksum: md5:0679dfbf75820e1adbb02d38dbd5568b
+- path: /data/shared/langlab/web/src/core/modules/ModuleHost.tsx
+  category: source
+  purpose: 前端 ModuleHost：错误边界、禁用/降级提示与模块挂载。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；前端 ModuleHost：错误边界、禁用/降级提示与模块挂载。
+  future_path: web/src/core/modules/ModuleHost.tsx
+  scope: platform
+  id: SRC-055
+  derived_from: []
+  used_by: []
+  size_bytes: 2662
+  checksum: md5:cbff4bae541ae70a9478fa6f2cea9693
+- path: /data/shared/langlab/web/src/core/modules/Slot.tsx
+  category: source
+  purpose: 前端 Slot：按优先级渲染插槽模块。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；前端 Slot：按优先级渲染插槽模块。
+  future_path: web/src/core/modules/Slot.tsx
+  scope: platform
+  id: SRC-056
+  derived_from: []
+  used_by: []
+  size_bytes: 658
+  checksum: md5:2e166a6dbf5e9f05ceedbbf49a33f254
+- path: /data/shared/langlab/web/src/core/modules/modules.test.tsx
+  category: source
+  purpose: 模块注册表、依赖校验、插槽与 SSR 渲染测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；模块注册表、依赖校验、插槽与 SSR 渲染测试。
+  future_path: web/src/core/modules/modules.test.tsx
+  scope: platform
+  id: SRC-057
+  derived_from: []
+  used_by: []
+  size_bytes: 2789
+  checksum: md5:457bc588fb8150f4d59854bad28a649e
+- path: /data/shared/langlab/web/src/core/modules/registry.ts
+  category: source
+  purpose: 前端模块注册表：注册、排序、插槽查询与校验。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；前端模块注册表：注册、排序、插槽查询与校验。
+  future_path: web/src/core/modules/registry.ts
+  scope: platform
+  id: SRC-058
+  derived_from: []
+  used_by: []
+  size_bytes: 1536
+  checksum: md5:c0bb691e16403266799d40ecb790ff8a
+- path: /data/shared/langlab/web/src/core/modules/types.ts
+  category: source
+  purpose: ModuleDefinition/ModuleManifestItem/Slot 类型。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；ModuleDefinition/ModuleManifestItem/Slot 类型。
+  future_path: web/src/core/modules/types.ts
+  scope: platform
+  id: SRC-059
+  derived_from: []
+  used_by: []
+  size_bytes: 1569
+  checksum: md5:d818eba22112beeb41662a3bb5ba1d1e
+- path: /data/shared/langlab/web/src/core/v03.css
+  category: source
+  purpose: v0.3 模块宿主、插槽与字幕渲染样式。
+  owner: langlab
+  source: 人工编写
+  format: CSS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；v0.3 模块宿主、插槽与字幕渲染样式。
+  future_path: web/src/core/v03.css
+  scope: platform
+  id: SRC-061
+  derived_from: []
+  used_by: []
+  size_bytes: 9728
+  checksum: md5:7546c3f41a6002a7d34bdf15704593d0
+- path: /data/shared/langlab/web/src/modules/guidance/index.tsx
+  category: source
+  purpose: 引导模块前端：占位页与 guidance.panel 插槽。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；引导模块前端：占位页与 guidance.panel 插槽。
+  future_path: web/src/modules/guidance/index.tsx
+  scope: platform
+  id: SRC-062
+  derived_from: []
+  used_by: []
+  size_bytes: 2029
+  checksum: md5:ca664fade5a42f9f76cdba4e0037c710
+- path: /data/shared/langlab/web/src/modules/listening/index.tsx
+  category: source
+  purpose: 听力模块前端入口：ModuleDefinition、导航与 ListeningPage。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；听力模块前端入口：ModuleDefinition、导航与 ListeningPage。
+  future_path: web/src/modules/listening/index.tsx
+  scope: platform
+  id: SRC-063
+  derived_from: []
+  used_by: []
+  size_bytes: 351
+  checksum: md5:2750d0e86392d46431cd03aee1dd398b
+- path: /data/shared/langlab/web/src/modules/reading/index.tsx
+  category: source
+  purpose: 阅读模块前端入口：骨架与阅读页。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；阅读模块前端入口：骨架与阅读页。
+  future_path: web/src/modules/reading/index.tsx
+  scope: platform
+  id: SRC-064
+  derived_from: []
+  used_by: []
+  size_bytes: 524
+  checksum: md5:09ddc27a5d1657a1b4dc6e0750c955c3
+- path: /data/shared/langlab/web/src/modules/speaking/index.tsx
+  category: source
+  purpose: 口语模块前端入口：骨架与占位页。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；口语模块前端入口：骨架与占位页。
+  future_path: web/src/modules/speaking/index.tsx
+  scope: platform
+  id: SRC-065
+  derived_from: []
+  used_by: []
+  size_bytes: 533
+  checksum: md5:cbb16fdc5a24f6e97f2da6bb1db80d57
+- path: /data/shared/langlab/web/src/modules/subtitles/index.tsx
+  category: source
+  purpose: 字幕工作台：独立加载字幕包、四模式、七层与锚点事件。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕工作台：独立加载字幕包、四模式、七层与锚点事件。
+  future_path: web/src/modules/subtitles/index.tsx
+  scope: platform
+  id: SRC-066
+  derived_from: []
+  used_by: []
+  size_bytes: 10179
+  checksum: md5:463dcdb2499a12b66c0e6be536288db2
+- path: /data/shared/langlab/web/src/modules/writing/index.tsx
+  category: source
+  purpose: 写作模块前端入口：骨架与占位页。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；写作模块前端入口：骨架与占位页。
+  future_path: web/src/modules/writing/index.tsx
+  scope: platform
+  id: SRC-067
+  derived_from: []
+  used_by: []
+  size_bytes: 524
+  checksum: md5:5f00141a181af3b006787eab750ff493
+- path: /data/shared/langlab/web/src/packages/subtitles/SubtitleRenderer.tsx
+  category: source
+  purpose: 字幕包渲染器：七层数据属性、折叠控件与层开关。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕包渲染器：七层数据属性、折叠控件与层开关。
+  future_path: web/src/packages/subtitles/SubtitleRenderer.tsx
+  scope: platform
+  id: SRC-068
+  derived_from: []
+  used_by: []
+  size_bytes: 8020
+  checksum: md5:d61820655ae433168f23723d02510a32
+- path: /data/shared/langlab/web/src/packages/subtitles/document.ts
+  category: source
+  purpose: 字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。
+  future_path: web/src/packages/subtitles/document.ts
+  scope: platform
+  id: SRC-069
+  derived_from: []
+  used_by: []
+  size_bytes: 14877
+  checksum: md5:a71149aae3761d890893884dc23966e7
+- path: /data/shared/langlab/web/src/packages/subtitles/index.ts
+  category: source
+  purpose: 字幕包公共导出。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕包公共导出。
+  future_path: web/src/packages/subtitles/index.ts
+  scope: platform
+  id: SRC-070
+  derived_from: []
+  used_by: []
+  size_bytes: 118
+  checksum: md5:973d8d43ea13d7c106c5e0dca7ea5aac
+- path: /data/shared/langlab/web/src/packages/subtitles/package.json
+  category: source
+  purpose: 独立字幕包 @langlab/subtitles@1.0.0 元数据。
+  owner: langlab
+  source: 人工编写
+  format: JSON
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；独立字幕包 @langlab/subtitles@1.0.0 元数据。
+  future_path: web/src/packages/subtitles/package.json
+  scope: platform
+  id: SRC-071
+  derived_from: []
+  used_by: []
+  size_bytes: 274
+  checksum: md5:1858f56927753ee703e7667e86d11be6
+- path: /data/shared/langlab/web/src/packages/subtitles/subtitles.test.tsx
+  category: source
+  purpose: 字幕包契约、折叠、SSR、点击与版本兼容测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕包契约、折叠、SSR、点击与版本兼容测试。
+  future_path: web/src/packages/subtitles/subtitles.test.tsx
+  scope: platform
+  id: SRC-072
+  derived_from: []
+  used_by: []
+  size_bytes: 5058
+  checksum: md5:bee793c16be5ff77842488610ad9a955
+- path: /data/shared/langlab/web/src/packages/subtitles/telemetry.ts
+  category: source
+  purpose: 字幕事件批量上报与研究字段透传。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕事件批量上报与研究字段透传。
+  future_path: web/src/packages/subtitles/telemetry.ts
+  scope: platform
+  id: SRC-073
+  derived_from: []
+  used_by: []
+  size_bytes: 4124
+  checksum: md5:8deee58e36a59ac90f2c1d99133eb249
+- path: /data/shared/langlab/web/src/packages/subtitles/types.ts
+  category: source
+  purpose: 字幕包 TypeScript 类型与契约/层 ID 常量。
+  owner: langlab
+  source: 人工编写
+  format: TS
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 v0.3 源文件或证据
+  notes: v0.3 阶段 0–2；字幕包 TypeScript 类型与契约/层 ID 常量。
+  future_path: web/src/packages/subtitles/types.ts
+  scope: platform
+  id: SRC-074
+  derived_from: []
+  used_by: []
+  size_bytes: 2134
+  checksum: md5:6139380aa8d387a2e3cb77b4006bcd4d
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

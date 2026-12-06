@@ -2,7 +2,7 @@
 
 把真实英语访谈变成**逐词可回听、来源可追溯、流程可复制**的学习数据。当前以 Segment 01（Bilibili `BV136HQ6WEY8`，0–224.6 s）为第一条完整语料，建立了 PostgreSQL 数据底座、四域解耦 API、听力精听 Web 应用与可执行的治理/健康检查。
 
-> 当前阶段：**v0.2 · 内部可验证，邀请内测准备中**。听力 MVP（音视频/字幕同步、四级对齐、循环、双字幕、预看、事件遥测）已可演示；口语/阅读/写作是只读骨架。邮箱魔法链接登录、会话/CSRF 与应用层多用户隔离已实现；数据库 RLS、真实邮件投递、法律审核与生产部署仍未完成。详见 `docs/audit/remediation-plan.md`。
+> 当前阶段：**v0.3 阶段 0–2 · 模块内核与字幕独立包**。六模块注册表、前后端模块宿主、`RenderDocument v1.0.0` 字幕包与 append-only 事件账本已落地；听力 MVP 保持可演示，阅读页接入字幕三层占位，口语评分/完整阅读管线/LLM 引导仍不在本轮范围。邮箱魔法链接登录、会话/CSRF 与应用层多用户隔离已实现；数据库 RLS、真实邮件投递、法律审核与生产部署仍未完成。详见 `docs/architecture/v0.3-stage0-2-implementation.md` 与 `docs/audit/remediation-plan.md`。
 
 ## 1. 现在有什么
 
@@ -10,10 +10,13 @@
 | --- | --- | --- |
 | Segment 01 逐字稿/词级数据/音频 | 已交付 | `MANIFEST.yaml`、`/data/shared/media-lab/out/` |
 | 35 表 PostgreSQL 数据底座（`public` 不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
-| 四域 schema + 反腐蚀视图 | 已入库 | `docs/data-model-v0.2.md`、`docs/architecture/four-domain-architecture.md` |
-| 版本化迁移 | 0001 基线 + 0002 认证 + 0003 四域 | `migrations/`、`alembic upgrade head` |
+| 四域 schema + 反腐蚀视图 + `core.activity_events` | 已入库 | `docs/data-model-v0.2.md`、`docs/data-model-v0.3.md` |
+| 版本化迁移 | 0001 基线 + 0002 认证 + 0003 四域 + 0004 事件账本 | `migrations/`、`alembic upgrade head` |
+| 六模块注册表 + 端口/依赖/启停 | 可运行 | `GET /api/v1/modules`、`api/platform/` |
 | 四域 FastAPI（听力 9 个业务端点，其余只读） | 可运行 | `api/domains/`、`api/openapi.json` |
 | 听力精听 Web 应用 | 可演示 | `web/`、`http://127.0.0.1:5173/#/listening` |
+| 字幕独立包 `@langlab/subtitles` | 可演示 | `web/src/packages/subtitles/`、`#/subtitles` |
+| 阅读页字幕三层占位 | 可演示 | `#/reading` |
 | 邮箱魔法链接 / 会话 / CSRF | 已实现，开发适配器 | `/login`、`/account`、`docs/adr/0008` |
 | 单文件交互原型（历史） | 可打开 | `/data/shared/media-lab/out/seg01_prototype.html` |
 | 自动化测试/CI | pytest + Vitest + GitHub Actions | `tests/`、`web/src/**/*.test.ts`、`.github/workflows/ci.yml` |
@@ -99,15 +102,21 @@ langlab/
 ├── Makefile                   # setup/db/migrate/seed/test/lint/run/verify/health/backup
 ├── pyproject.toml             # 依赖/ruff/pytest 配置
 ├── requirements*.txt          # 固定版本清单
-├── alembic.ini + migrations/  # 数据库迁移（0001 基线 + 0002 认证）
-├── api/                       # FastAPI 应用（main/auth/schemas/settings/security/db）
+├── alembic.ini + migrations/  # 数据库迁移（0001 基线 + 0002 认证 + 0003 四域 + 0004 事件账本）
+├── contracts/                 # 跨端契约：字幕 RenderDocument JSON Schema
+├── api/                       # FastAPI 应用（main/auth/platform/modules/domains）
+│   ├── platform/              # 模块注册表、端口、语言包、事件账本
+│   ├── modules/               # 听力/字幕/引导模块路由
 │   └── domains/               # 四域：listening/speaking/reading/writing（schemas+service+router）
 ├── db/                        # schema.sql、seed_seg01.py、seed_listening.py、seed_domains.py、verify.sql
-├── tests/                     # pytest：API/四域契约/DB 约束/数据质量/治理
-├── web/                       # React + Vite 前端（core + features，四域页面）
+├── tests/                     # pytest：API/四域契约/模块注册表/DB 约束/数据质量/治理
+├── web/                       # React + Vite 前端（core modules packages）
+│   ├── src/core/modules/      # ModuleDefinition / ModuleHost / Slot / 路由
+│   ├── src/modules/           # 六个模块的前端入口与页面
+│   └── src/packages/subtitles # 独立字幕渲染包
 ├── scripts/                   # healthcheck/secret scan/backup/ledger/dashboard
 ├── storage/                   # 对象存储元数据约定
-├── artifacts/                 # 演示截图与交付证据
+├── artifacts/                 # 演示截图与交付证据（v0.3/ 为阶段 0–2）
 ├── docs/                      # 产品/架构/数据/工程/运维/流程/审计/健康
 ├── .github/                   # CI、issue/PR 模板
 └── MANIFEST.yaml/.md          # 文件台账（唯一事实源）
@@ -123,10 +132,11 @@ langlab/
 | --- | --- |
 | 产品目标/范围/验收 | `docs/product/vision.md`、`prd-v0.1.md`、`roadmap.md`、`risk-register.md` |
 | 四域架构/对齐/API | `docs/architecture/four-domain-architecture.md`、`multi-granularity-alignment.md`、`domain-api-contracts.md` |
+| v0.3 六模块/阶段 0–2 | `docs/architecture/v0.3-module-architecture.md`、`v0.3-stage0-2-implementation.md`、`domain-api-contracts-v0.3.md`、`data-model-v0.3.md` |
 | 学习数据沉淀 | `docs/product/learning-data-sedimentation.md` |
 | 系统/API/安全 | `docs/architecture/system-overview.md`、`api-conventions.md`、`security-architecture.md`、`threat-model.md` |
-| 数据架构/模型/治理 | `docs/data-architecture.md`、`data-model.md`、`data-model-v0.2.md`、`data-governance.md` |
-| 技术决策 | `docs/adr/0001`–`0011` |
+| 数据架构/模型/治理 | `docs/data-architecture.md`、`data-model.md`、`data-model-v0.2.md`、`data-model-v0.3.md`、`data-governance.md` |
+| 技术决策 | `docs/adr/0001`–`0015` |
 | 工程规范 | `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md` |
 | 运维/演示 | `docs/operations/runbook.md`、`backup-restore.md`、`observability.md`、`incident-response.md`、`listening-demo.md` |
 | 流程/交接 | `docs/process/definition-of-done.md`、`code-review-checklist.md`、`change-management.md`、`onboarding.md` |

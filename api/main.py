@@ -27,10 +27,9 @@ from .auth import AuthContext, require_csrf
 from .auth import pages as auth_pages
 from .auth import router as auth_router
 from .db import get_conn
-from .domains.listening.router import router as listening_router
-from .domains.reading.router import router as reading_router
-from .domains.speaking.router import router as speaking_router
-from .domains.writing.router import router as writing_router
+from .platform.catalog import build_registry
+from .platform.router import build_platform_router
+from .platform.runtime import build_context
 from .schemas import (
     AssetOut,
     CueOut,
@@ -62,8 +61,8 @@ from .schemas import (
 from .security import SecurityMiddleware, install_error_handlers
 from .settings import settings
 
-APP_VERSION = "0.1.0"
-SCHEMA_VERSION = "v0.1"
+APP_VERSION = "0.3.0"
+SCHEMA_VERSION = "v0.3"
 
 logger = logging.getLogger("langlab.api")
 
@@ -89,10 +88,12 @@ if settings.cors_origins:
 install_error_handlers(app)
 app.include_router(auth_router)
 app.include_router(auth_pages)
-app.include_router(listening_router)
-app.include_router(speaking_router)
-app.include_router(reading_router)
-app.include_router(writing_router)
+
+MODULE_REGISTRY = build_registry()
+MODULE_CONTEXT = build_context(MODULE_REGISTRY)
+app.include_router(build_platform_router(MODULE_REGISTRY, MODULE_CONTEXT))
+MODULE_REGISTRY.compose(app, MODULE_CONTEXT)
+app.state.module_registry = MODULE_REGISTRY
 
 MEDIA_DIR = Path(__file__).resolve().parents[1] / "web" / "public" / "media"
 if MEDIA_DIR.is_dir():

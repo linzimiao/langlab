@@ -1,0 +1,12 @@
+{
+  "name": "@langlab/subtitles",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Data-only subtitle renderer for LangLab (RenderDocument v1.0.0)",
+  "main": "index.ts",
+  "types": "index.ts",
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

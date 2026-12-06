@@ -598,36 +598,41 @@ erDiagram
 
 ### 12.1 `core.activity_events`
 
+阶段 0–2 已按下列列落地（`migrations/versions/0004_platform_activity_events.py`）：
+
 | 列 | 类型 | 说明 |
 | --- | --- | --- |
-| `id` | bigserial PK | 物理顺序 |
+| `id` | uuid PK | `gen_random_uuid()` |
+| `schema_version` | text | 事件信封版本，默认 `1.0`；研究层可回放而不改表 |
 | `module_id` | text | `listening` / `speaking` / `reading` / `writing` / `subtitles` / `guidance` |
 | `session_id` | uuid | 模块会话 ID；无会话时用客户端生成的 UUID |
+| `anonymous_id` | uuid | 匿名学习者 ID；不存邮箱/IP |
 | `client_event_id` | text | 客户端幂等键，8–80 字符 |
-| `event_type` | text | 模块内事件名，不强枚举 |
-| `actor_key` | text | `user:<uuid>` / `anon:<uuid>`；不存邮箱/IP |
-| `context_type` | text | `anchor` / `document` / `attempt` / `draft` / `suggestion` |
-| `context_id` | uuid | 可空 |
-| `alignment_unit_id` | uuid | 可空 |
-| `position_ms` | int | 可空 |
-| `payload` | jsonb | 事件私有字段 |
-| `client_ts` | timestamptz | 客户端时间 |
-| `server_ts` | timestamptz | 默认 `now()` |
+| `event_type` | text | 当前枚举：字幕折叠/层/锚点/模式、模块打开 |
+| `experiment_id` | text | 研究实验 ID，可空 |
+| `variant` | text | 实验组/呈现变体，可空 |
+| `content_item_id` | text | 学习条目 ID（segment/passage/prompt），可空 |
+| `annotation_id` | text | token、折叠组或标注 ID，可空 |
+| `model_version` | text | 生成模型/规则版本，可空 |
+| `payload` | jsonb | 事件私有字段，默认 `{}` |
+| `created_at` | timestamptz | 默认 `now()` |
 
-约束：`UNIQUE (module_id, session_id, client_event_id)`；`CHECK (length(client_event_id) BETWEEN 8 AND 80)`。
+约束：`UNIQUE (module_id, session_id, client_event_id)`；`CHECK (length(client_event_id) BETWEEN 8 AND 80)`；`BEFORE UPDATE OR DELETE` 触发器拒绝修改/删除。
 
 索引：
 
-- `(module_id, session_id, server_ts)`：按会话回放；
-- `(module_id, event_type, server_ts)`：模块指标；
-- `(actor_key, server_ts)`：学习者轨迹；
-- `(alignment_unit_id)`：锚点分析。
+- `(module_id, created_at desc)`：按模块回放/指标；
+- `(session_id, created_at desc)`：按会话回放；
+- `(content_item_id, created_at desc) WHERE content_item_id IS NOT NULL`：按学习条目聚合；
+- `(experiment_id, variant) WHERE experiment_id IS NOT NULL`：研究实验分组。
+
+研究层字段（`schema_version`、`experiment_id`、`variant`、`content_item_id`、`annotation_id`、`model_version`）在阶段 0 冻结；本轮不实现研究/证据模块，也不计算指标。后续接入研究层不需要改表。
 
 ### 12.2 不可变与迁移
 
 - `BEFORE UPDATE OR DELETE` 触发器拒绝修改/删除；测试用专用 helper 临时禁用。
 - v0.2 `listening.events` 保留；迁移期 `EventSinkPort` 同事务双写，阶段 8 对账后听力读取切到 `core.activity_events`，旧表只读归档。
-- 事件类型由模块自注册（`event_type` 文本），平台只校验长度/幂等；这样新增模块不需要改全局 enum。
+- 事件类型当前由平台枚举（字幕折叠/层/锚点/模式、模块打开）；新增模块事件需要迁移扩展 CHECK，而不是改幂等逻辑。
 - 未来按月分区：`activity_events_2026_12` 等；查询走父表。当前不实现。
 
 ## 13. 容量与索引取舍
