@@ -320,7 +320,7 @@
 | ID | 当前路径 | 类别 | 用途 | 来源 | 派生自 | 使用者 | 格式 | 版本 | 大小 | 状态 | 保留策略 | 删除条件 | 负责人 | 可重建 | MD5（前 12 位） | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
 | DOC-003 | `langlab/README.md` | 文档 | 项目入口：当前阶段、35 表/认证能力、快速开始（含魔法链接登录）、文档地图与已知限制。 | 人工编写 | — | — | Markdown | v0.2 | 11.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的项目说明 | `28e0a291dd48` | 治理与工程入口：结构、命令、文档阅读路径与当前状态。 |
-| DOC-004 | `langlab/.gitignore` | 文档 | Git 忽略规则：缓存、数据库、密钥、大文件与生成物 | 人工编写 | — | — | Gitignore | v0.1 | 2.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 按需人工调整 | `edd938601e53` | 声明忽略模式；不包含任何密钥值；data/seed 以例外方式纳入。 |
+| DOC-004 | `langlab/.gitignore` | 文档 | Git 忽略规则：缓存、数据库、密钥、大文件与生成物 | 人工编写 | — | — | Gitignore | v0.1 | 2.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 按需人工调整 | `4bdd98b4d82b` | 声明忽略模式；不包含任何密钥值；data/seed 以例外方式纳入。 |
 | DOC-005 | `langlab/docs/file-lifecycle.md` | 文档 | 文件生命周期规则 v0.1：分类、命名、保留、删除与归档 | 人工编写 | — | — | Markdown | v0.1 | 21.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 治理决策文档，需人工维护 | `05189ac39121` | 定义 source/intermediate/final/evidence/doc/script/temp 七类。 |
 | DOC-006 | `langlab/docs/seg01-disposition.md` | 文档 | Segment 01 文件处置清单与验收口径 | 人工编写 | — | — | Markdown | v0.1 | 10.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 处置记录，需人工维护 | `fd3a4f04ffcb` | 记录交付物、证据、临时文件与缺失项。 |
 | DOC-007 | `langlab/docs/adr/0001-file-governance.md` | 文档 | ADR 0001：文件治理 v0.1 的决策与取舍 | 人工编写 | — | — | Markdown | v0.1 | 7.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 决策记录，不重建 | `6d2dc3a18564` | 说明不移动/不删除既有文件、MANIFEST 为事实源。 |

@@ -5549,8 +5549,8 @@ files:
   id: DOC-004
   derived_from: []
   used_by: []
-  size_bytes: 2412
-  checksum: md5:edd938601e53719549e188b162ff84f8
+  size_bytes: 2473
+  checksum: md5:4bdd98b4d82b602f41615ad49cc49d06
 - path: /data/shared/langlab/docs/file-lifecycle.md
   category: doc
   purpose: 文件生命周期规则 v0.1：分类、命名、保留、删除与归档
