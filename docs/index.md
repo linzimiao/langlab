@@ -18,27 +18,30 @@
 ### 工程
 
 1. `docs/architecture/system-overview.md`：组件/数据流/信任边界。
-2. `docs/architecture/four-domain-architecture.md`：四域模块化单体、schema/目录边界、请求链路。
-3. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
-4. `docs/architecture/domain-api-contracts.md`：四域 16 条路由 / 12 个业务端点、错误包络、幂等。
-5. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
-6. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
-7. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
-8. `docs/adr/0002`–`0011`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测决策。
-9. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
-10. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
-11. 前端：`web/src/core/`（通用）+ `web/src/features/`（四域）；演示脚本 `docs/operations/listening-demo.md`。
+2. `docs/architecture/four-domain-architecture.md`：v0.2 四域模块化单体、schema/目录边界、请求链路。
+3. `docs/architecture/v0.3-module-architecture.md`：v0.3 六模块（听说读写引导字幕）注册表、端口/插槽、语言包、迁移路线。
+4. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
+5. `docs/architecture/domain-api-contracts.md`：v0.2 四域 16 条路由 / 12 个业务端点、错误包络、幂等。
+6. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
+7. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
+8. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
+9. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+10. `docs/adr/0002`–`0015`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务决策。
+11. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+12. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+13. 前端：`web/src/core/`（通用）+ `web/src/features/`（四域）；演示脚本 `docs/operations/listening-demo.md`。
 
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
 2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
 3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
-4. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
-5. `docs/product/learning-data-sedimentation.md`：记录哪些学习行为、为什么、P0/P1/P2。
-6. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/seed_listening.py`、`db/seed_domains.py`、`db/verify.sql`。
-7. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
-8. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
+4. `docs/data-model-v0.3.md`：v0.3 新增 29 表 + 字段增量、字幕/口语/阅读/引导/语言包/输出草稿、事件幂等。
+5. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
+6. `docs/product/learning-data-sedimentation.md`：记录哪些学习行为、为什么、P0/P1/P2。
+7. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/seed_listening.py`、`db/seed_domains.py`、`db/verify.sql`。
+8. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
+9. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
 
 ### 运维
 
@@ -63,6 +66,8 @@
 | 启动项目 | `README.md` §2；`make setup/db-create/migrate/seed/seed-listening/seed-domains/run` |
 | 演示听力 MVP | `docs/operations/listening-demo.md`；`make web-dev`；`#/listening` |
 | 看四域边界 | `docs/architecture/four-domain-architecture.md`；ADR 0010 |
+| 看 v0.3 六模块架构 | `docs/architecture/v0.3-module-architecture.md`；ADR 0012–0015 |
+| 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |
 | 查四域 API | `docs/architecture/domain-api-contracts.md`；`api/openapi.json` |
@@ -101,8 +106,8 @@
 | 事实 | 单一来源 |
 | --- | --- |
 | 文件清单/大小/校验/保留 | `MANIFEST.yaml`（`MANIFEST.md`/`file-ledger.html` 为生成物） |
-| 数据模型/约束 | `db/schema.sql` + `docs/data-model.md` + `docs/data-model-v0.2.md` + Alembic |
-| API 契约 | `api/openapi.json` + `docs/architecture/domain-api-contracts.md` + `api-conventions.md` |
+| 数据模型/约束 | `db/schema.sql` + `docs/data-model.md` + `docs/data-model-v0.2.md` + `docs/data-model-v0.3.md` + Alembic |
+| API 契约 | `api/openapi.json` + `docs/architecture/domain-api-contracts.md` + `domain-api-contracts-v0.3.md` + `api-conventions.md` |
 | 学习事件字典 | `api/domains/listening/schemas.py` + `docs/product/learning-data-sedimentation.md` |
 | 整改状态 | `docs/audit/findings.json` |
 | 健康度/趋势 | `docs/health/health-snapshot.json` |

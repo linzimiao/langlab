@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 450
-  total_bytes: 4927587340
+  total_files: 457
+  total_bytes: 4927725901
   missing_entries: 1
-  platform_files: 203
-  platform_bytes: 7146850
+  platform_files: 210
+  platform_bytes: 7285411
 counts:
   by_category:
     doc: 69
@@ -27,7 +27,7 @@ counts:
     source: 6
     temp: 49
   by_status:
-    active: 187
+    active: 194
     archived: 144
     deprecated: 1
     temp: 53
@@ -40,14 +40,14 @@ counts:
     active: 28
     archived: 10
   by_category_platform:
-    doc: 75
+    doc: 82
     evidence: 18
     final: 7
     intermediate: 1
     script: 73
     source: 29
   by_category_all:
-    doc: 77
+    doc: 84
     environment: 38
     evidence: 152
     final: 12
@@ -56,9 +56,9 @@ counts:
     source: 31
     temp: 49
   by_status_platform:
-    active: 203
+    active: 210
   by_status_all:
-    active: 252
+    active: 259
     archived: 144
     deprecated: 1
     temp: 53
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 7003
-  checksum: md5:5de3874b115b0504a6155bcfe78d8422
+  size_bytes: 7749
+  checksum: md5:b5bc332e8f3f03471ccd241f2d46f2cb
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -9648,6 +9648,146 @@ files:
   used_by: []
   size_bytes: 3802
   checksum: md5:10e21ee0bff412413ad98579b622002f
+- path: /data/shared/langlab/docs/architecture/v0.3-module-architecture.md
+  category: doc
+  purpose: v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；v0.3 六模块（听/说/读/写/引导/字幕）架构：模块注册表、端口/插槽、字幕独立包、引导服务、语言包、API/数据摘要、分期迁移与决策摘要。
+  future_path: docs/architecture/v0.3-module-architecture.md
+  scope: platform
+  id: DOC-078
+  derived_from: []
+  used_by: []
+  size_bytes: 53918
+  checksum: md5:dc131af345dca74aa462f50b9150ba79
+- path: /data/shared/langlab/docs/data-model-v0.3.md
+  category: doc
+  purpose: v0.3 数据模型增量：29 张新表、字段增量、事件幂等、索引/保留策略、迁移与验收 SQL。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；v0.3 数据模型增量：29 张新表、字段增量、事件幂等、索引/保留策略、迁移与验收 SQL。
+  future_path: docs/data-model-v0.3.md
+  scope: platform
+  id: DOC-079
+  derived_from: []
+  used_by: []
+  size_bytes: 35675
+  checksum: md5:2d085013bb42b548c9976b443c1f6a51
+- path: /data/shared/langlab/docs/architecture/domain-api-contracts-v0.3.md
+  category: doc
+  purpose: v0.3 API 契约增量：模块、语言、字幕、引导、口语前后向、阅读两模式、输出草稿与新增错误码。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；v0.3 API 契约增量：模块、语言、字幕、引导、口语前后向、阅读两模式、输出草稿与新增错误码。
+  future_path: docs/architecture/domain-api-contracts-v0.3.md
+  scope: platform
+  id: DOC-080
+  derived_from: []
+  used_by: []
+  size_bytes: 26165
+  checksum: md5:82b97b9160625488497f3c611c5beda2
+- path: /data/shared/langlab/docs/adr/0012-module-registry-ports-slots.md
+  category: doc
+  purpose: 决策记录：模块注册表与端口-插槽组合，不采用微前端/微服务。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；决策记录：模块注册表与端口-插槽组合，不采用微前端/微服务。
+  future_path: docs/adr/0012-module-registry-ports-slots.md
+  scope: platform
+  id: DOC-081
+  derived_from: []
+  used_by: []
+  size_bytes: 6102
+  checksum: md5:783d0a59fb2bab42626a5b34819e116d
+- path: /data/shared/langlab/docs/adr/0013-subtitles-independent-package.md
+  category: doc
+  purpose: 决策记录：字幕作为独立包，采用数据化渲染契约与共享折叠组。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；决策记录：字幕作为独立包，采用数据化渲染契约与共享折叠组。
+  future_path: docs/adr/0013-subtitles-independent-package.md
+  scope: platform
+  id: DOC-082
+  derived_from: []
+  used_by: []
+  size_bytes: 5462
+  checksum: md5:d47b9c402d8b45b5577b889a3e84e220
+- path: /data/shared/langlab/docs/adr/0014-language-pack-adapters.md
+  category: doc
+  purpose: 决策记录：版本化语言包适配器、多母语底座与能力回退。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；决策记录：版本化语言包适配器、多母语底座与能力回退。
+  future_path: docs/adr/0014-language-pack-adapters.md
+  scope: platform
+  id: DOC-083
+  derived_from: []
+  used_by: []
+  size_bytes: 5204
+  checksum: md5:4f92ebf6d0efa5879aef74c2c6bc830d
+- path: /data/shared/langlab/docs/adr/0015-guidance-service.md
+  category: doc
+  purpose: 决策记录：引导作为常驻支撑服务，本地规则/知识库默认、LLM 可选。
+  owner: langlab
+  source: 人工编写
+  format: Markdown
+  version: v0.3
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的架构决策与设计说明
+  notes: doc v0.3；决策记录：引导作为常驻支撑服务，本地规则/知识库默认、LLM 可选。
+  future_path: docs/adr/0015-guidance-service.md
+  scope: platform
+  id: DOC-084
+  derived_from: []
+  used_by: []
+  size_bytes: 5289
+  checksum: md5:ccf7bc17d8c06784a899d5acccefad56
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s
