@@ -35,10 +35,10 @@
 | --- | ---: | ---: | --- |
 | 源文件（source） | 4 | 161.6 KiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
-| 交付物（final） | 7 | 920.5 KiB | 对外交付物 |
-| 证据（evidence） | 4 | 518.1 KiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 57 | 303.4 KiB | 质检与校对文档 |
-| 脚本（script） | 36 | 355.0 KiB | 可复用脚本 |
+| 交付物（final） | 7 | 920.8 KiB | 对外交付物 |
+| 证据（evidence） | 4 | 518.3 KiB | ASR/VAD/截图/日志等证据 |
+| 文档（doc） | 57 | 304.4 KiB | 质检与校对文档 |
+| 脚本（script） | 36 | 356.0 KiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
@@ -339,7 +339,7 @@
 | DOC-020 | `langlab/.github/ISSUE_TEMPLATE/config.yml` | 文档 | Issue 模板选择页配置：禁用空白 issue，指向 SECURITY.md。 | 人工编写 | — | — | YAML | v1.0 | 28 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `74c7aebcc775` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-021 | `langlab/.github/ISSUE_TEMPLATE/feature_request.yml` | 文档 | 功能请求模板：问题、方案、范围与验收标准。 | 人工编写 | — | — | YAML | v1.0 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `90f5f71c9d2f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-022 | `langlab/.github/pull_request_template.md` | 文档 | PR 模板：变更摘要、验证证据、DoD 与风险检查。 | 人工编写 | — | — | Markdown | v1.0 | 1.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `30877f7461e0` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| DOC-023 | `langlab/CHANGELOG.md` | 文档 | Keep a Changelog 风格变更记录，覆盖 v0.1 里程碑。 | 人工编写 | — | — | Markdown | v1.0 | 2.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `cf2df6cc3488` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| DOC-023 | `langlab/CHANGELOG.md` | 文档 | Keep a Changelog 风格变更记录，覆盖 v0.1 里程碑。 | 人工编写 | — | — | Markdown | v1.0 | 3.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `6563e37bdfbe` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-024 | `langlab/CONTRIBUTING.md` | 文档 | 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。 | 人工编写 | — | — | Markdown | v1.0 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `f9ad05b3c86f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-025 | `langlab/LICENSE` | 文档 | 许可证占位：All rights reserved；正式许可待用户/法务决策（P0-10 blocked）。 | 人工编写 | — | — | Text | v1.0 | 747 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `4c322c1e5737` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-026 | `langlab/ROADMAP.md` | 文档 | 对外路线图摘要，指向 docs/product/roadmap.md。 | 人工编写 | — | — | Markdown | v1.0 | 1.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `cf29e6be25cf` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -354,8 +354,8 @@
 | DOC-035 | `langlab/docs/architecture/security-architecture.md` | 文档 | 安全架构：信任边界、认证授权现状、限流、秘密管理与待办。 | 人工编写 | — | — | Markdown | v1.0 | 7.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `a6e3ab8d555f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-036 | `langlab/docs/architecture/system-overview.md` | 文档 | 系统总览：数据流、组件、运行环境与扩展路径。 | 人工编写 | — | — | Markdown | v1.0 | 6.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `6abbf60a1134` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-037 | `langlab/docs/architecture/threat-model.md` | 文档 | STRIDE 威胁模型与缓解措施，区分已实现与待实现。 | 人工编写 | — | — | Markdown | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `8e699f6b641b` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| DOC-038 | `langlab/docs/audit/2026-12-06-project-audit.md` | 文档 | 全盘治理审查报告：10 维成熟度、36 项发现、整改与验证证据。 | 人工编写 | — | — | Markdown | v1.0 | 23.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `2f5de46842d7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| DOC-039 | `langlab/docs/audit/remediation-plan.md` | 文档 | 整改计划与状态表：fixed / blocked / planned、验收命令与剩余项。 | 人工编写 | — | — | Markdown | v1.0 | 10.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `04531492a2b7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| DOC-038 | `langlab/docs/audit/2026-12-06-project-audit.md` | 文档 | 全盘治理审查报告：10 维成熟度、36 项发现、整改与验证证据。 | 人工编写 | — | — | Markdown | v1.0 | 23.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `5b6e05db7d5f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| DOC-039 | `langlab/docs/audit/remediation-plan.md` | 文档 | 整改计划与状态表：fixed / blocked / planned、验收命令与剩余项。 | 人工编写 | — | — | Markdown | v1.0 | 10.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `63811dfa4077` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-040 | `langlab/docs/engineering/coding-standards.md` | 文档 | 编码规范：Python/JS/SQL、命名、错误处理与安全编码。 | 人工编写 | — | — | Markdown | v1.0 | 3.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `fc0e3f61d97b` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-041 | `langlab/docs/engineering/environments.md` | 文档 | 环境说明：本地、CI、容器与配置项。 | 人工编写 | — | — | Markdown | v1.0 | 3.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `03688e433a45` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-042 | `langlab/docs/engineering/git-workflow.md` | 文档 | 分支、提交、评审、合并与发布约定。 | 人工编写 | — | — | Markdown | v1.0 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `84af164a9188` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -378,15 +378,15 @@
 | DOC-059 | `langlab/docs/security/dependency-policy.md` | 文档 | 依赖策略：锁定、审计、升级与例外。 | 人工编写 | — | — | Markdown | v1.0 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `2f3c7d45a672` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
-| EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照：12 项检查、总分、发现闭合与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v1.0 | 4.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `f064568b5fd9` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| EVD-138 | `langlab/docs/health/health-snapshot.md` | 证据 | 健康快照的可读摘要，与 JSON 同源。 | 由 scripts/healthcheck.py 生成 | — | — | Markdown | v1.0 | 1.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `c40e2afcf6af` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照：12 项检查、总分、发现闭合与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v1.0 | 4.5 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `785f8ef33374` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| EVD-138 | `langlab/docs/health/health-snapshot.md` | 证据 | 健康快照的可读摘要，与 JSON 同源。 | 由 scripts/healthcheck.py 生成 | — | — | Markdown | v1.0 | 1.5 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `64af0eb6aec7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 58.5 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `14ecbab8ca19` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
 | FIN-007 | `langlab/docs/erd.html` | 交付物 | 自包含中文 ERD：内联 SVG、领域分组、搜索/缩放/未来表 | 由 scripts/build_erd.py 生成 | INT-006 | EVD-135 | HTML | v0.1 | 148.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `bfd98c0b4d44` | 无外部请求；点击表查看行数与列。 |
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 291.1 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd613c76bdae` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |
 | FIN-009 | `langlab/docs/data-console.html` | 交付物 | 自包含数据验收台：目录/语料/词条/数据表/治理 | 由 scripts/export_console_data.py 生成 | FIN-008 | EVD-136 | HTML | v0.1 | 324.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `f7f4208d87fc` | 内嵌 console-data.json；无外部请求。 |
 | FIN-010 | `langlab/docs/audit/findings.json` | 交付物 | 机器可读发现登记：36 项（P0 10 / P1 16 / P2 10）及状态、证据与 blocked 原因。 | 人工维护 | — | — | JSON | v1.0 | 24.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `1bfe696b010f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：评分、趋势、12 项健康检查、可筛选发现与 blocked 原因。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 44.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `af8e4ced6c1f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 29.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `b7be400725cd` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：评分、趋势、12 项健康检查、可筛选发现与 blocked 原因。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 44.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `33759ce71016` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 29.5 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `7b3ddadefacb` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | INT-006 | `langlab/docs/erd.dot` | 中间件 | Graphviz DOT 源：30 表 + 5 个规划表与关系边 | 由 scripts/build_erd.py 生成 | SCR-020 | FIN-007 | DOT | v0.1 | 36.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `6b717cf3f2d9` | 可单独用 dot -Tsvg 渲染。 |
 | SCR-013 | `langlab/scripts/build_ledger.py` | 脚本 | 从 MANIFEST.yaml 生成 MANIFEST.md 与自包含 file-ledger.html | 人工编写 | — | — | Python | v0.1 | 43.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/build_ledger.py | `e34f2f10af86` | 支持 project/platform/environment 三种 scope 与缺失记录；生成 MANIFEST.md 与自包含台账。 |
 | SCR-014 | `langlab/db/schema.sql` | 脚本 | PostgreSQL 30 表 DDL：扩展、约束、索引、视图与触发器 | 人工编写 | — | SCR-015, SCR-016, SCR-018, SCR-020, SCR-021, DOC-012, DOC-011, DOC-014, SCR-019 | SQL | v0.1 | 35.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · psql -d langlab -f db/schema.sql | `319141f49aa2` | 目标 PostgreSQL 16+，实测 14.24；含 pgvector HNSW 与点账本不可变触发器。 |
@@ -411,12 +411,12 @@
 | SCR-033 | `langlab/migrations/env.py` | 脚本 | Alembic 环境：从 DATABASE_URL 读取，支持离线/在线与类型比较。 | 人工编写 | — | — | Python | v1.0 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `d919be927c98` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-034 | `langlab/migrations/script.py.mako` | 脚本 | Alembic 迁移脚本模板。 | Alembic 标准模板 | — | — | Mako | v1.0 | 616 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `a393221c0304` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-035 | `langlab/migrations/versions/0001_baseline.py` | 脚本 | 基线迁移：执行 db/schema.sql；downgrade 逆序清理视图、表与函数。 | 人工编写 | — | — | Python | v1.0 | 1.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `a1f887284860` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-036 | `langlab/pyproject.toml` | 脚本 | Python 项目元数据、ruff 与 pytest 配置。 | 人工编写 | — | — | TOML | v1.0 | 1.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `62dd6164216d` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-036 | `langlab/pyproject.toml` | 脚本 | Python 项目元数据、ruff 与 pytest 配置。 | 人工编写 | — | — | TOML | v1.0 | 1.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c8bebbbddb95` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-037 | `langlab/requirements-dev.txt` | 脚本 | 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。 | 人工编写 | — | — | Text | v1.0 | 95 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `3219df20a278` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-038 | `langlab/requirements.txt` | 脚本 | 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。 | 人工编写 | — | — | Text | v1.0 | 116 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `962a032a6a92` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-039 | `langlab/scripts/backup_db.sh` | 脚本 | pg_dump 自定义格式备份到 .backups，并生成 sha256 校验文件。 | 人工编写 | — | — | Shell | v1.0 | 808 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `0a2c047eb9ea` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-040 | `langlab/scripts/build_audit_dashboard.py` | 脚本 | 生成自包含审计看板与项目门户，读取 findings 与最新健康快照。 | 人工编写 | — | — | Python | v1.0 | 27.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `59995b0d0277` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-041 | `langlab/scripts/healthcheck.py` | 脚本 | 12 项加权健康检查：文档、lint、测试、数据库、API、密钥、依赖、台账、Git、骨架、安全、数据；输出快照并在失败时非零退出。 | 人工编写 | — | — | Python | v1.0 | 27.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `d5e59c8e89dc` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-041 | `langlab/scripts/healthcheck.py` | 脚本 | 12 项加权健康检查：文档、lint、测试、数据库、API、密钥、依赖、台账、Git、骨架、安全、数据；输出快照并在失败时非零退出。 | 人工编写 | — | — | Python | v1.0 | 28.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `6f6f88240c81` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-042 | `langlab/scripts/restore_db.sh` | 脚本 | --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。 | 人工编写 | — | — | Shell | v1.0 | 1.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `5c89d1155ba4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-043 | `langlab/scripts/scan_secrets.py` | 脚本 | 扫描密钥、敏感文件名、私钥与签名 URL；支持 --staged / --json。 | 人工编写 | — | — | Python | v1.0 | 4.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `f2c732aa36f2` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-044 | `langlab/tests/conftest.py` | 脚本 | 测试数据库准备、schema / seed、事务回滚与 TestClient fixture。 | 人工编写 | — | — | Python | v1.0 | 4.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `bd6ddd458a79` | 平台文件；2026-12-06 治理审查补齐时登记。 |

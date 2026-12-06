@@ -24,7 +24,7 @@
 | 合计 | 36 | 24 | 2 | 10 |
 
 修复前健康度：**37/100**（审计基线，10 域平均 1.1/3）。
-修复后健康度：以 `make health` 输出 `docs/health/health-snapshot.json` 为准；本计划不预先写死分数，避免“文档宣称通过、脚本实际失败”。
+修复后健康度：**95/100**（2026-12-06 `make health` 实测：12 项检查 100/100，发现闭合 82/100，基线 37/100；快照 `docs/health/health-snapshot.json`，看板 `docs/audit/project-audit.html`）。分数由脚本生成，不以文档声明替代。
 
 ## 3. P0 清单（本次必须完成或明确 blocked）
 

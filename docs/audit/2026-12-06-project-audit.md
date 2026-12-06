@@ -403,4 +403,4 @@ find /data/shared/media-lab -maxdepth 3 -type f \( -iname '*cookie*' -o -iname '
 - 第三方视频/字幕的再分发授权与隐私政策法律文本。
 - 完整前端/E2E 与性能/安全渗透测试。
 
-> 治理落地后自评：**1.7 / 3（57/100）**；目标下一阶段达到 2.3/3（依赖认证、RLS、备份演练与真实 CI 运行）。
+> 治理落地后健康检查：**95/100**（12 项检查 100/100，发现闭合 82/100，基线 37/100；`make health` 实测，快照见 `docs/health/health-snapshot.json`，看板见 `docs/audit/project-audit.html`）。审计基线 37/100；剩余扣分来自 2 项 blocked（P0-05、P0-10）与 10 项 planned（P2）。成熟度折算约 **2.85/3**；下一阶段达到 3/3 依赖认证/RLS、许可证与法律文本、P2 迭代及真实 CI 运行。

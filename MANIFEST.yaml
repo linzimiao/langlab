@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 356
-  total_bytes: 4922790339
+  total_bytes: 4922792862
   missing_entries: 1
   platform_files: 109
-  platform_bytes: 2349849
+  platform_bytes: 2352372
 counts:
   by_category:
     source: 2
@@ -6382,8 +6382,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 2861
-  checksum: md5:cf2df6cc3488cd57537843c2f794b78a
+  size_bytes: 3505
+  checksum: md5:6563e37bdfbef5e647939d380fe20e9a
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6902,8 +6902,8 @@ files:
   id: DOC-038
   derived_from: []
   used_by: []
-  size_bytes: 23956
-  checksum: md5:2f5de46842d754d5954e85b5c2842deb
+  size_bytes: 24270
+  checksum: md5:5b6e05db7d5f88f113d23b9d74449603
 - path: /data/shared/langlab/docs/audit/findings.json
   category: final
   purpose: 机器可读发现登记：36 项（P0 10 / P1 16 / P2 10）及状态、证据与 blocked 原因。
@@ -6942,8 +6942,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 45342
-  checksum: md5:af8e4ced6c1fb19b552718c9fce50d31
+  size_bytes: 45475
+  checksum: md5:33759ce71016f43c24f0a0e063ccd5f3
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划与状态表：fixed / blocked / planned、验收命令与剩余项。
@@ -6962,8 +6962,8 @@ files:
   id: DOC-039
   derived_from: []
   used_by: []
-  size_bytes: 10704
-  checksum: md5:04531492a2b764c3aaa5ceddacd2bb7c
+  size_bytes: 10795
+  checksum: md5:63811dfa4077f59bbef31c22bf48b653
 - path: /data/shared/langlab/docs/engineering/coding-standards.md
   category: doc
   purpose: 编码规范：Python/JS/SQL、命名、错误处理与安全编码。
@@ -7082,8 +7082,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 4407
-  checksum: md5:f064568b5fd9340e1e33dd8a89e44e36
+  size_bytes: 4568
+  checksum: md5:785f8ef33374eff6254328d37d1fef42
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7102,8 +7102,8 @@ files:
   id: EVD-138
   derived_from: []
   used_by: []
-  size_bytes: 1432
-  checksum: md5:c40e2afcf6afd411d7e6a380e8daffb2
+  size_bytes: 1486
+  checksum: md5:64af0eb6aec71716b041b4e048c01839
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7122,8 +7122,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 30039
-  checksum: md5:b7be400725cd91f32992681e85fda858
+  size_bytes: 30172
+  checksum: md5:7b3ddadefacb0b4045990c8e6a392680
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7502,8 +7502,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 1907
-  checksum: md5:62dd6164216d23f6ddc59215fc6ebc71
+  size_bytes: 1926
+  checksum: md5:c8bebbbddb9552afd19b35a1844524fb
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7602,8 +7602,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 28294
-  checksum: md5:d5e59c8e89dcc49bd19b1637489d2554
+  size_bytes: 29268
+  checksum: md5:6f6f88240c8134e9a7163dbce0cb51d2
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。

@@ -11,6 +11,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Alembic baseline migration `0001` (30 tables/views/triggers), stamp path for existing databases.
 - pytest suite: API smoke/contracts, DB constraints/immutable ledger, data-quality baselines, governance/MANIFEST checks.
 - `scripts/healthcheck.py` (12 checks, score, history, non-zero exit), `scripts/scan_secrets.py`, audit dashboard + docs portal generation.
+- Health snapshot contract (`docs/health/health-snapshot.json`), dashboard auto-refresh after `make health`, and the same `make health` gate in CI.
+- MANIFEST expanded to all 109 platform files (governance docs, engineering config, tests, migrations, seed data, generated evidence); ledger validation now covers scope totals, sizes/checksums and untracked-file drift.
 - Operations baseline: Docker Compose PG16+pgvector, backup/restore scripts, runbook, observability, incident response.
 - Process baseline: Definition of Done, code review checklist, change management, onboarding; CONTRIBUTING/SECURITY/issue/PR templates.
 - Legal/compliance checklist placeholder (no license selected; no legal advice).
@@ -33,6 +35,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - README file-count drift; missing docs map; missing migration/test/CI/backup/runbook baseline.
 - Health endpoint no longer leaks database exception details.
+- Direct `pytest` now resolves the `api` package via `pythonpath`; `make verify` reports the selected subset instead of a misleading whole-project score.
+- Backup + restore drill executed locally: custom-format dump, sha256 verified, temporary restore passed `db/verify.sql`.
 
 ## [0.1.0] - 2026-12-06
 

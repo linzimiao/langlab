@@ -1,15 +1,15 @@
 {
   "schema": "langlab-health/v1",
-  "generated_at": "2026-12-06T03:17:23Z",
+  "generated_at": "2026-12-06T03:21:18Z",
   "environment": {
     "python": "3.12.16",
     "database": "postgresql:/langlab",
-    "git_commit": null
+    "git_commit": "2aa7e2a"
   },
   "baseline_score": 37,
-  "score": 62,
-  "status": "fail",
-  "checks_score": 54,
+  "score": 92,
+  "status": "warn",
+  "checks_score": 97,
   "findings_score": 82,
   "checks": [
     {
@@ -25,19 +25,19 @@
       "id": "lint",
       "title": "静态检查 / Lint",
       "weight": 8,
-      "status": "fail",
-      "score": 0.0,
-      "detail": "ruff exit 1: I001 [*] Import block is un-sorted or un-formatted",
-      "duration_ms": 29.9
+      "status": "pass",
+      "score": 1.0,
+      "detail": "All checks passed!",
+      "duration_ms": 24.3
     },
     {
       "id": "tests",
       "title": "自动测试 / Tests",
       "weight": 16,
-      "status": "fail",
-      "score": 0.0,
-      "detail": "pytest exit 1: 4 failed, 86 passed in 1.45s",
-      "duration_ms": 2233.5
+      "status": "pass",
+      "score": 1.0,
+      "detail": "90 passed in 1.48s",
+      "duration_ms": 2190.8
     },
     {
       "id": "database",
@@ -46,16 +46,16 @@
       "status": "pass",
       "score": 1.0,
       "detail": "verify.sql passed; 30 application tables; alembic 0001_baseline",
-      "duration_ms": 611.8
+      "duration_ms": 544.8
     },
     {
       "id": "api",
       "title": "API 冒烟 / API",
       "weight": 10,
-      "status": "fail",
-      "score": 0.0,
-      "detail": "ModuleNotFoundError: No module named 'api'",
-      "duration_ms": 190.7
+      "status": "pass",
+      "score": 1.0,
+      "detail": "health, videos, segment cues, search, 404 envelope OK",
+      "duration_ms": 408.4
     },
     {
       "id": "secrets",
@@ -63,8 +63,8 @@
       "weight": 8,
       "status": "pass",
       "score": 1.0,
-      "detail": "scanned 99 file(s); findings: 0",
-      "duration_ms": 155.2
+      "detail": "scanned 103 file(s); findings: 0",
+      "duration_ms": 182.4
     },
     {
       "id": "dependencies",
@@ -73,7 +73,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "no known vulnerabilities across 23 dependencies",
-      "duration_ms": 6920.1
+      "duration_ms": 8572.2
     },
     {
       "id": "manifest",
@@ -81,17 +81,17 @@
       "weight": 8,
       "status": "pass",
       "score": 1.0,
-      "detail": "277 entries, sizes/checksums verified, no unregistered tracked files",
-      "duration_ms": 323.9
+      "detail": "356 entries, sizes/checksums verified, no unregistered tracked files",
+      "duration_ms": 479.5
     },
     {
       "id": "git",
       "title": "版本库状态 / Git",
       "weight": 6,
-      "status": "fail",
-      "score": 0.0,
-      "detail": "not a Git repository",
-      "duration_ms": 1.1
+      "status": "warn",
+      "score": 0.5,
+      "detail": "1 uncommitted change(s); last commit 2aa7e2a chore: establish governance, data foundation and engineering baseline",
+      "duration_ms": 7.1
     },
     {
       "id": "structure",
@@ -106,10 +106,10 @@
       "id": "security",
       "title": "安全基线 / Security",
       "weight": 6,
-      "status": "fail",
-      "score": 0.0,
-      "detail": "ModuleNotFoundError: No module named 'api'",
-      "duration_ms": 0.2
+      "status": "pass",
+      "score": 1.0,
+      "detail": "headers, request id, error envelope, 1 MiB body cap verified",
+      "duration_ms": 13.8
     },
     {
       "id": "data",
@@ -118,7 +118,7 @@
       "status": "pass",
       "score": 1.0,
       "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold",
-      "duration_ms": 8.7
+      "duration_ms": 9.3
     }
   ],
   "findings": {
@@ -168,6 +168,11 @@
       "generated_at": "2026-12-06T03:17:23Z",
       "score": 62,
       "status": "fail"
+    },
+    {
+      "generated_at": "2026-12-06T03:21:18Z",
+      "score": 92,
+      "status": "warn"
     }
   ]
 }

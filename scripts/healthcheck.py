@@ -281,8 +281,19 @@ def check_manifest() -> tuple[str, str]:
     if manifest.get("schema") != "langlab-file-governance/v0.1":
         return result("fail", "unexpected MANIFEST schema")
     files = manifest["files"]
-    if len(files) != manifest["totals"]["total_files"]:
-        return result("fail", "MANIFEST totals do not match entries")
+    totals = manifest["totals"]
+    scopes = {"project": 0, "environment": 0, "platform": 0}
+    for entry in files:
+        scopes[entry.get("scope")] = scopes.get(entry.get("scope"), 0) + 1
+    expected_counts = {
+        "project": totals["project_files"],
+        "environment": totals["environment_files"],
+        "platform": totals["platform_files"],
+    }
+    if scopes != expected_counts:
+        return result("fail", f"MANIFEST scope counts {scopes} != totals {expected_counts}")
+    if len(files) != totals["total_files"]:
+        return result("fail", "MANIFEST total_files does not match entries")
     if len({entry["id"] for entry in files}) != len(files):
         return result("fail", "duplicate MANIFEST ids")
     if len({entry["path"] for entry in files}) != len(files):
@@ -290,18 +301,25 @@ def check_manifest() -> tuple[str, str]:
 
     size_mismatch = []
     checksum_mismatch = []
+    checked = 0
     for entry in files:
-        path = Path(entry["path"])
-        if entry["scope"] != "project" or not path.exists():
+        if entry.get("scope") not in ("project", "platform"):
             continue
+        path = Path(entry["path"])
+        relative = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else ""
+        if relative in GENERATED_SKIP or relative.startswith("docs/health/"):
+            continue
+        if not path.exists():
+            continue
+        checked += 1
         if path.stat().st_size != entry["size_bytes"]:
-            size_mismatch.append(entry["path"])
+            size_mismatch.append(str(path))
             continue
         if path.stat().st_size <= 1_000_000:
             algorithm, _, expected = entry["checksum"].partition(":")
             if algorithm == "md5":
                 if hashlib.md5(path.read_bytes()).hexdigest() != expected:
-                    checksum_mismatch.append(entry["path"])
+                    checksum_mismatch.append(str(path))
     if size_mismatch or checksum_mismatch:
         return result("fail", f"size mismatch={size_mismatch[:3]} checksum mismatch={checksum_mismatch[:3]}")
 
@@ -319,7 +337,7 @@ def check_manifest() -> tuple[str, str]:
                 unregistered.append(relative)
     if unregistered:
         return result("fail", f"{len(unregistered)} tracked files not in MANIFEST: {unregistered[:5]}")
-    return result("pass", f"{len(files)} entries, sizes/checksums verified, no unregistered tracked files")
+    return result("pass", f"{len(files)} entries ({checked} hashes), scope totals, no unregistered tracked files")
 
 
 def check_git() -> tuple[str, str]:
@@ -656,10 +674,13 @@ def main() -> int:
         write_snapshot(snapshot)
     if args.json:
         print(json.dumps(snapshot, ensure_ascii=False, indent=2))
-    else:
+    elif selected is None:
         print_results(snapshot)
-        if selected is None:
-            print(f"snapshot: {SNAPSHOT.relative_to(ROOT)}")
+        print(f"snapshot: {SNAPSHOT.relative_to(ROOT)}")
+    else:
+        print(f"LangLab check subset: {', '.join(sorted(selected))}")
+        for item in snapshot["checks"]:
+            print(f"  [{STATUS_ICON[item['status']]:4}] {item['id']:12} {item['weight']:>2}w  {item['detail']}")
     return 1 if any(item["status"] == "fail" for item in results) else 0
 
 
