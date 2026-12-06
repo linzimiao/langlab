@@ -1,4 +1,4 @@
-"""Reading module spec (stage 1 skeleton)."""
+"""Reading module spec (stage 4 MVP)."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from .router import router
 
 MODULE = ModuleSpec(
     id="reading",
-    version="0.3.0",
+    version="0.4.0",
     kind=ModuleKind.LEARNING,
-    status=ModuleStatus.SKELETON,
+    status=ModuleStatus.MVP,
     api_prefix="/api/v1/reading",
     schema="reading",
     router_factory=lambda _context: router,

@@ -7,9 +7,9 @@ function ReadingModulePage({ capability }: ModuleComponentProps) {
 
 export const readingModule: ModuleDefinition = {
   id: "reading",
-  version: "0.3.0",
+  version: "0.4.0",
   kind: "learning",
-  status: "skeleton",
+  status: "mvp",
   nav: { label: "阅读", english: "Reading", order: 30 },
   requires: ["listening"],
   Component: ReadingModulePage,

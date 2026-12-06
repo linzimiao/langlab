@@ -1,0 +1,1546 @@
+{
+  "generated_from": "Bilibili demo segment 01 · non-commercial study corpus",
+  "document": {
+    "id": "8763f182-49a4-5c57-8591-056832a08782",
+    "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+    "title": "开场与“好销售员”的特质 · 三层精读",
+    "level": "B1",
+    "source_kind": "bilibili_demo",
+    "source_url": "https://www.bilibili.com/video/BV136HQ6WEY8",
+    "license_status": "unknown_public",
+    "license_note": "公开可访问视频，未声明开放许可证；仅作本地学习语料，不再分发原始媒体。",
+    "generation_version": "reading-rules-v1",
+    "sentence_count": 66,
+    "token_count": 701,
+    "fold_group_count": 388,
+    "paraphrase_count": 26,
+    "media": {
+      "kind": "video",
+      "video_url": "/media/demo/seg01/proto_media.mp4",
+      "audio_url": "/media/demo/seg01/seg01_16k_mono.wav",
+      "poster_url": "/media/demo/seg01/poster.jpg",
+      "duration_seconds": 224.6,
+      "license_status": "unknown_public",
+      "license_note": "公开可访问视频，未声明开放许可证；仅作本地学习语料，不再分发原始媒体。",
+      "retention_policy": "metadata_and_derived_audio",
+      "demo_video": true,
+      "non_commercial_demo": true
+    }
+  },
+  "layer_stats": {
+    "faithful": {
+      "tokens": 701,
+      "visible_tokens": 701,
+      "sentences": 66,
+      "fold_groups": 388,
+      "paraphrases": 26
+    },
+    "clean": {
+      "tokens": 701,
+      "visible_tokens": 687,
+      "sentences": 66,
+      "fold_groups": 388,
+      "paraphrases": 26
+    },
+    "written": {
+      "tokens": 701,
+      "visible_tokens": 669,
+      "sentences": 66,
+      "fold_groups": 388,
+      "paraphrases": 26
+    }
+  },
+  "fold_group_kinds": {
+    "contraction": 54,
+    "filler": 6,
+    "linking": 21,
+    "self_repair": 1,
+    "syntax": 286,
+    "weak_form": 20
+  },
+  "paraphrase_scopes": {
+    "chunk": 11,
+    "sentence": 5,
+    "word": 10
+  },
+  "token_link_relations": {
+    "faithful->clean:expand": 64,
+    "faithful->clean:omit": 14,
+    "faithful->clean:same": 623,
+    "faithful->written:expand": 64,
+    "faithful->written:omit": 15,
+    "faithful->written:paraphrase": 17,
+    "faithful->written:rewrite": 20,
+    "faithful->written:same": 585
+  },
+  "sentences": [
+    {
+      "ordinal": 1,
+      "sentence_id": "44bbe71e-2d80-569f-b66e-f81376797de2",
+      "speaker": "Ksenia",
+      "start_ms": 66,
+      "end_ms": 2560,
+      "faithful_text": "Welcome back to the Sit Down, powered by HQTS.",
+      "clean_text": "Welcome back to the Sit Down, powered by HQTS.",
+      "written_text": "Welcome back to the Sit Down, powered by HQTS.",
+      "tokens": [
+        {
+          "text": "Welcome",
+          "clean_text": "Welcome",
+          "written_text": "Welcome",
+          "start_ms": 66,
+          "end_ms": 200,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "back",
+          "clean_text": "back",
+          "written_text": "back",
+          "start_ms": 200,
+          "end_ms": 560,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "to",
+          "clean_text": "to",
+          "written_text": "to",
+          "start_ms": 560,
+          "end_ms": 760,
+          "fold_group": "weak_form",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "the",
+          "clean_text": "the",
+          "written_text": "the",
+          "start_ms": 760,
+          "end_ms": 860,
+          "fold_group": "weak_form",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "Sit",
+          "clean_text": "Sit",
+          "written_text": "Sit",
+          "start_ms": 860,
+          "end_ms": 1040,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "Down,",
+          "clean_text": "Down,",
+          "written_text": "Down,",
+          "start_ms": 1040,
+          "end_ms": 1280,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "powered",
+          "clean_text": "powered",
+          "written_text": "powered",
+          "start_ms": 1280,
+          "end_ms": 1580,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "by",
+          "clean_text": "by",
+          "written_text": "by",
+          "start_ms": 1580,
+          "end_ms": 1960,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "HQTS.",
+          "clean_text": "HQTS.",
+          "written_text": "HQTS.",
+          "start_ms": 1960,
+          "end_ms": 2560,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    },
+    {
+      "ordinal": 2,
+      "sentence_id": "6fc9237b-2bc4-5d93-a75a-f414b3bc2c0e",
+      "speaker": "Ksenia",
+      "start_ms": 2840,
+      "end_ms": 5400,
+      "faithful_text": "I'm Ksenia and I'm joined today by Nick White.",
+      "clean_text": "I am Ksenia and I am joined today by Nick White.",
+      "written_text": "I am Ksenia and I am joined today by Nick White.",
+      "tokens": [
+        {
+          "text": "I'm",
+          "clean_text": "I am",
+          "written_text": "I am",
+          "start_ms": 2840,
+          "end_ms": 3080,
+          "fold_group": "contraction",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "Ksenia",
+          "clean_text": "Ksenia",
+          "written_text": "Ksenia",
+          "start_ms": 3080,
+          "end_ms": 3480,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "and",
+          "clean_text": "and",
+          "written_text": "and",
+          "start_ms": 3480,
+          "end_ms": 3780,
+          "fold_group": "weak_form",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "I'm",
+          "clean_text": "I am",
+          "written_text": "I am",
+          "start_ms": 3780,
+          "end_ms": 4020,
+          "fold_group": "contraction",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "joined",
+          "clean_text": "joined",
+          "written_text": "joined",
+          "start_ms": 4020,
+          "end_ms": 4180,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "today",
+          "clean_text": "today",
+          "written_text": "today",
+          "start_ms": 4180,
+          "end_ms": 4480,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "by",
+          "clean_text": "by",
+          "written_text": "by",
+          "start_ms": 4480,
+          "end_ms": 4880,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "Nick",
+          "clean_text": "Nick",
+          "written_text": "Nick",
+          "start_ms": 4880,
+          "end_ms": 5160,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "White.",
+          "clean_text": "White.",
+          "written_text": "White.",
+          "start_ms": 5160,
+          "end_ms": 5400,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    },
+    {
+      "ordinal": 21,
+      "sentence_id": "89561b36-e70e-58da-ba79-33940267ae9a",
+      "speaker": "Nick White",
+      "start_ms": 64386,
+      "end_ms": 67260,
+      "faithful_text": "You know, sales is one of the most painful careers that you could be in.",
+      "clean_text": "Sales is one of the most painful careers that you could be in.",
+      "written_text": "Sales is one of the most difficult careers that you could be in.",
+      "tokens": [
+        {
+          "text": "You",
+          "clean_text": null,
+          "written_text": null,
+          "start_ms": 64386,
+          "end_ms": 64560,
+          "fold_group": "filler",
+          "omitted_clean": true,
+          "omitted_written": true
+        },
+        {
+          "text": "know,",
+          "clean_text": null,
+          "written_text": null,
+          "start_ms": 64560,
+          "end_ms": 64680,
+          "fold_group": "filler",
+          "omitted_clean": true,
+          "omitted_written": true
+        },
+        {
+          "text": "sales",
+          "clean_text": "Sales",
+          "written_text": "Sales",
+          "start_ms": 64700,
+          "end_ms": 65000,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "is",
+          "clean_text": "is",
+          "written_text": "is",
+          "start_ms": 65000,
+          "end_ms": 65220,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "one",
+          "clean_text": "one",
+          "written_text": "one",
+          "start_ms": 65220,
+          "end_ms": 65360,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "of",
+          "clean_text": "of",
+          "written_text": "of",
+          "start_ms": 65360,
+          "end_ms": 65440,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "the",
+          "clean_text": "the",
+          "written_text": "the",
+          "start_ms": 65440,
+          "end_ms": 65460,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "most",
+          "clean_text": "most",
+          "written_text": "most",
+          "start_ms": 65460,
+          "end_ms": 65620,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "painful",
+          "clean_text": "painful",
+          "written_text": "difficult",
+          "start_ms": 65620,
+          "end_ms": 66020,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "careers",
+          "clean_text": "careers",
+          "written_text": "careers",
+          "start_ms": 66020,
+          "end_ms": 66440,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that",
+          "clean_text": "that",
+          "written_text": "that",
+          "start_ms": 66440,
+          "end_ms": 66660,
+          "fold_group": "linking",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "you",
+          "clean_text": "you",
+          "written_text": "you",
+          "start_ms": 66660,
+          "end_ms": 66760,
+          "fold_group": "linking",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "could",
+          "clean_text": "could",
+          "written_text": "could",
+          "start_ms": 66760,
+          "end_ms": 66900,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "be",
+          "clean_text": "be",
+          "written_text": "be",
+          "start_ms": 66900,
+          "end_ms": 67080,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "in.",
+          "clean_text": "in.",
+          "written_text": "in.",
+          "start_ms": 67080,
+          "end_ms": 67260,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    },
+    {
+      "ordinal": 36,
+      "sentence_id": "3187654e-d412-5620-9211-c4493bb2a0b0",
+      "speaker": "Ksenia",
+      "start_ms": 106626,
+      "end_ms": 110900,
+      "faithful_text": "That sounds like a very interesting process, actually, after you mentioned that.",
+      "clean_text": "That sounds like a very interesting process, after you mentioned that.",
+      "written_text": "That sounds like a quite intriguing process, after you mentioned that.",
+      "tokens": [
+        {
+          "text": "That",
+          "clean_text": "That",
+          "written_text": "That",
+          "start_ms": 106626,
+          "end_ms": 106680,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "sounds",
+          "clean_text": "sounds",
+          "written_text": "sounds",
+          "start_ms": 106680,
+          "end_ms": 107120,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "like",
+          "clean_text": "like",
+          "written_text": "like",
+          "start_ms": 107120,
+          "end_ms": 107500,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "a",
+          "clean_text": "a",
+          "written_text": "a",
+          "start_ms": 107500,
+          "end_ms": 107660,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "very",
+          "clean_text": "very",
+          "written_text": "quite intriguing",
+          "start_ms": 107660,
+          "end_ms": 107860,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "interesting",
+          "clean_text": "interesting",
+          "written_text": null,
+          "start_ms": 107860,
+          "end_ms": 108320,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": true
+        },
+        {
+          "text": "process,",
+          "clean_text": "process,",
+          "written_text": "process,",
+          "start_ms": 108320,
+          "end_ms": 108780,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "actually,",
+          "clean_text": null,
+          "written_text": null,
+          "start_ms": 108880,
+          "end_ms": 109240,
+          "fold_group": "filler",
+          "omitted_clean": true,
+          "omitted_written": true
+        },
+        {
+          "text": "after",
+          "clean_text": "after",
+          "written_text": "after",
+          "start_ms": 109240,
+          "end_ms": 110060,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "you",
+          "clean_text": "you",
+          "written_text": "you",
+          "start_ms": 110060,
+          "end_ms": 110340,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "mentioned",
+          "clean_text": "mentioned",
+          "written_text": "mentioned",
+          "start_ms": 110340,
+          "end_ms": 110680,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that.",
+          "clean_text": "that.",
+          "written_text": "that.",
+          "start_ms": 110680,
+          "end_ms": 110900,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    },
+    {
+      "ordinal": 53,
+      "sentence_id": "e8acbecd-a9f4-5336-b780-437f13fd2a7f",
+      "speaker": "Nick White",
+      "start_ms": 176000,
+      "end_ms": 184440,
+      "faithful_text": "find the right buyer that they need to contact, create an opportunity out of that so that they can move that eventually into an order.",
+      "clean_text": "Find the right buyer that they need to contact, create an opportunity out of that so that they can move that eventually into an order.",
+      "written_text": "Find the right buyer that they need to contact, create an opportunity out of that so that they can move that eventually into an order.",
+      "tokens": [
+        {
+          "text": "find",
+          "clean_text": "Find",
+          "written_text": "Find",
+          "start_ms": 176000,
+          "end_ms": 176380,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "the",
+          "clean_text": "the",
+          "written_text": "the",
+          "start_ms": 176380,
+          "end_ms": 176580,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "right",
+          "clean_text": "right",
+          "written_text": "right",
+          "start_ms": 176580,
+          "end_ms": 176860,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "buyer",
+          "clean_text": "buyer",
+          "written_text": "buyer",
+          "start_ms": 176860,
+          "end_ms": 177280,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that",
+          "clean_text": "that",
+          "written_text": "that",
+          "start_ms": 177280,
+          "end_ms": 177460,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "they",
+          "clean_text": "they",
+          "written_text": "they",
+          "start_ms": 177460,
+          "end_ms": 177600,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "need",
+          "clean_text": "need",
+          "written_text": "need",
+          "start_ms": 177600,
+          "end_ms": 177760,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "to",
+          "clean_text": "to",
+          "written_text": "to",
+          "start_ms": 177760,
+          "end_ms": 177880,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "contact,",
+          "clean_text": "contact,",
+          "written_text": "contact,",
+          "start_ms": 177880,
+          "end_ms": 178300,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "create",
+          "clean_text": "create",
+          "written_text": "create",
+          "start_ms": 178500,
+          "end_ms": 179000,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "an",
+          "clean_text": "an",
+          "written_text": "an",
+          "start_ms": 179000,
+          "end_ms": 179440,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "opportunity",
+          "clean_text": "opportunity",
+          "written_text": "opportunity",
+          "start_ms": 179440,
+          "end_ms": 180080,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "out",
+          "clean_text": "out",
+          "written_text": "out",
+          "start_ms": 180080,
+          "end_ms": 180760,
+          "fold_group": "linking",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "of",
+          "clean_text": "of",
+          "written_text": "of",
+          "start_ms": 180760,
+          "end_ms": 180980,
+          "fold_group": "linking",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that",
+          "clean_text": "that",
+          "written_text": "that",
+          "start_ms": 180980,
+          "end_ms": 181240,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "so",
+          "clean_text": "so",
+          "written_text": "so",
+          "start_ms": 181240,
+          "end_ms": 181920,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that",
+          "clean_text": "that",
+          "written_text": "that",
+          "start_ms": 181920,
+          "end_ms": 182100,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "they",
+          "clean_text": "they",
+          "written_text": "they",
+          "start_ms": 182100,
+          "end_ms": 182240,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "can",
+          "clean_text": "can",
+          "written_text": "can",
+          "start_ms": 182240,
+          "end_ms": 182400,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "move",
+          "clean_text": "move",
+          "written_text": "move",
+          "start_ms": 182400,
+          "end_ms": 182660,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that",
+          "clean_text": "that",
+          "written_text": "that",
+          "start_ms": 182660,
+          "end_ms": 182860,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "eventually",
+          "clean_text": "eventually",
+          "written_text": "eventually",
+          "start_ms": 182860,
+          "end_ms": 183420,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "into",
+          "clean_text": "into",
+          "written_text": "into",
+          "start_ms": 183420,
+          "end_ms": 183900,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "an",
+          "clean_text": "an",
+          "written_text": "an",
+          "start_ms": 183900,
+          "end_ms": 184120,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "order.",
+          "clean_text": "order.",
+          "written_text": "order.",
+          "start_ms": 184120,
+          "end_ms": 184440,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    },
+    {
+      "ordinal": 55,
+      "sentence_id": "51c3039d-0ebf-588f-840c-96d6252b99f1",
+      "speaker": "Nick White",
+      "start_ms": 185660,
+      "end_ms": 187820,
+      "faithful_text": "And that's a different type of person.",
+      "clean_text": "And that is a different type of person.",
+      "written_text": "And that is a different type of person.",
+      "tokens": [
+        {
+          "text": "And",
+          "clean_text": "And",
+          "written_text": "And",
+          "start_ms": 185660,
+          "end_ms": 186080,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "that's",
+          "clean_text": "that is",
+          "written_text": "that is",
+          "start_ms": 186080,
+          "end_ms": 186460,
+          "fold_group": "contraction",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "a",
+          "clean_text": "a",
+          "written_text": "a",
+          "start_ms": 186460,
+          "end_ms": 186520,
+          "fold_group": "linking",
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "different",
+          "clean_text": "different",
+          "written_text": "different",
+          "start_ms": 186520,
+          "end_ms": 186900,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "type",
+          "clean_text": "type",
+          "written_text": "type",
+          "start_ms": 186900,
+          "end_ms": 187260,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "of",
+          "clean_text": "of",
+          "written_text": "of",
+          "start_ms": 187260,
+          "end_ms": 187560,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        },
+        {
+          "text": "person.",
+          "clean_text": "person.",
+          "written_text": "person.",
+          "start_ms": 187560,
+          "end_ms": 187820,
+          "fold_group": null,
+          "omitted_clean": false,
+          "omitted_written": false
+        }
+      ]
+    }
+  ],
+  "fold_group_examples": {
+    "contraction": [
+      {
+        "id": "79a592b2-7272-51bf-b084-82ebe99ba66e",
+        "kind": "contraction",
+        "label": "缩略",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 2,
+        "start_ms": 2840,
+        "end_ms": 3080,
+        "default_collapsed": false,
+        "expand_mode": "replace",
+        "expanded_text": "I am",
+        "members": [
+          "I'm"
+        ]
+      },
+      {
+        "id": "a3cc9081-a18d-510b-ad39-2b25ba9f7ff3",
+        "kind": "contraction",
+        "label": "缩略",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 2,
+        "start_ms": 3780,
+        "end_ms": 4020,
+        "default_collapsed": false,
+        "expand_mode": "replace",
+        "expanded_text": "I am",
+        "members": [
+          "I'm"
+        ]
+      }
+    ],
+    "filler": [
+      {
+        "id": "bcb22c2c-df65-55c5-9e0c-5496d6a5baea",
+        "kind": "filler",
+        "label": "填充词",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 4,
+        "start_ms": 13580,
+        "end_ms": 13900,
+        "default_collapsed": false,
+        "expand_mode": "hide",
+        "expanded_text": null,
+        "members": [
+          "well"
+        ]
+      },
+      {
+        "id": "ab189e58-a09d-5cce-8459-94babbb47c37",
+        "kind": "filler",
+        "label": "填充词",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 9,
+        "start_ms": 26180,
+        "end_ms": 27040,
+        "default_collapsed": false,
+        "expand_mode": "hide",
+        "expanded_text": null,
+        "members": [
+          "Well,"
+        ]
+      }
+    ],
+    "linking": [
+      {
+        "id": "7cd0039e-5084-51f6-a3d4-c8ae99a74364",
+        "kind": "linking",
+        "label": "连读弱读",
+        "level": "phrase",
+        "parent_group_id": null,
+        "sentence_ordinal": 3,
+        "start_ms": 7520,
+        "end_ms": 8100,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "with",
+          "over"
+        ]
+      },
+      {
+        "id": "3742c6ba-350d-52e0-bfe0-68cbdc9da2e9",
+        "kind": "linking",
+        "label": "连读弱读",
+        "level": "phrase",
+        "parent_group_id": null,
+        "sentence_ordinal": 8,
+        "start_ms": 24280,
+        "end_ms": 24980,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "What",
+          "makes"
+        ]
+      }
+    ],
+    "self_repair": [
+      {
+        "id": "ff145a6e-8c2c-58d9-9bb8-e9a0a7be1547",
+        "kind": "self_repair",
+        "label": "自我修正",
+        "level": "phrase",
+        "parent_group_id": null,
+        "sentence_ordinal": 56,
+        "start_ms": 187860,
+        "end_ms": 189260,
+        "default_collapsed": false,
+        "expand_mode": "hide",
+        "expanded_text": null,
+        "members": [
+          "That",
+          "is",
+          "a",
+          "different",
+          "type",
+          "of",
+          "personality."
+        ]
+      }
+    ],
+    "syntax": [
+      {
+        "id": "0992ca2f-432c-530e-9b5d-235237e282d0",
+        "kind": "syntax",
+        "label": "句子",
+        "level": "sentence",
+        "parent_group_id": null,
+        "sentence_ordinal": 1,
+        "start_ms": 66,
+        "end_ms": 2560,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "Welcome",
+          "back",
+          "to",
+          "the",
+          "Sit",
+          "Down,",
+          "powered",
+          "by"
+        ]
+      },
+      {
+        "id": "6d2598d6-622d-56bf-895a-677377b45966",
+        "kind": "syntax",
+        "label": "语块",
+        "level": "chunk",
+        "parent_group_id": "0992ca2f-432c-530e-9b5d-235237e282d0",
+        "sentence_ordinal": 1,
+        "start_ms": 66,
+        "end_ms": 860,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "Welcome",
+          "back",
+          "to",
+          "the"
+        ]
+      }
+    ],
+    "weak_form": [
+      {
+        "id": "583b93c2-a937-5b9a-9fde-33e71cbfd68a",
+        "kind": "weak_form",
+        "label": "弱读",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 1,
+        "start_ms": 560,
+        "end_ms": 760,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "to"
+        ]
+      },
+      {
+        "id": "c9a7e05a-0ea3-5b5c-84f3-b9d952cbd637",
+        "kind": "weak_form",
+        "label": "弱读",
+        "level": "token",
+        "parent_group_id": null,
+        "sentence_ordinal": 1,
+        "start_ms": 760,
+        "end_ms": 860,
+        "default_collapsed": false,
+        "expand_mode": "annotate",
+        "expanded_text": null,
+        "members": [
+          "the"
+        ]
+      }
+    ]
+  },
+  "paraphrases": [
+    {
+      "id": "c9d740a0-c8a3-55b4-9490-72f36aa31298",
+      "scope": "sentence",
+      "sentence_id": "71d19495-ff6d-5909-8f4f-29ade3fc9149",
+      "start_token_id": "a2f2235a-762f-5f59-8c03-8feea60ff7a7",
+      "end_token_id": "a6a613f0-a452-50cc-8ac6-fc036b6e6321",
+      "source_text": "Let us start with a good question:",
+      "replacement_text": "Let us begin with an important question.",
+      "rationale": "金标句级替代表达，保留核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": false
+    },
+    {
+      "id": "ed798fe8-7b68-5a8c-aff1-368338c805cb",
+      "scope": "chunk",
+      "sentence_id": "0b3b24af-6dc1-5c03-84aa-a3a88bd72de5",
+      "start_token_id": "f3276e2a-46aa-55bc-af37-fae28b385b8e",
+      "end_token_id": "913ba019-e8c5-53a2-b0ce-117a714bc2cf",
+      "source_text": "a good salesman?",
+      "replacement_text": "an effective salesperson?",
+      "rationale": "避免 salesman 的性别预设，保留“好销售”的含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "5a2091a2-08d6-552f-8162-b8a6aa9d4106",
+      "scope": "sentence",
+      "sentence_id": "44195f21-8f4f-5e2e-b88c-34f82db81fef",
+      "start_token_id": "97f17b93-b5f6-56ae-8879-cbbec17bfa26",
+      "end_token_id": "627d9939-1d67-5930-9a5b-0422e022f7c4",
+      "source_text": "First thing would be commitment.",
+      "replacement_text": "The first quality is dedication.",
+      "rationale": "金标句级替代表达，保留核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": false
+    },
+    {
+      "id": "24d0b301-5dc7-561f-a0a5-16637d851c6c",
+      "scope": "word",
+      "sentence_id": "44195f21-8f4f-5e2e-b88c-34f82db81fef",
+      "start_token_id": "627d9939-1d67-5930-9a5b-0422e022f7c4",
+      "end_token_id": "627d9939-1d67-5930-9a5b-0422e022f7c4",
+      "source_text": "commitment.",
+      "replacement_text": "dedication.",
+      "rationale": "保留“投入/承诺”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "4bd32581-2843-5afc-9d18-7a0e2d38ac34",
+      "scope": "word",
+      "sentence_id": "5709c40e-2449-59db-92e0-163c593d611f",
+      "start_token_id": "cedb5af8-fc09-5090-ae32-9f000ce61f2a",
+      "end_token_id": "cedb5af8-fc09-5090-ae32-9f000ce61f2a",
+      "source_text": "commitment",
+      "replacement_text": "dedication",
+      "rationale": "保留“投入/承诺”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "27a0eedf-3631-5770-ae1e-1468feb99a5e",
+      "scope": "word",
+      "sentence_id": "98b9dbac-2a42-5277-8fca-36854da64e99",
+      "start_token_id": "62794229-0ad0-5f4a-a33d-b7326ec6e6ee",
+      "end_token_id": "62794229-0ad0-5f4a-a33d-b7326ec6e6ee",
+      "source_text": "commitment",
+      "replacement_text": "dedication",
+      "rationale": "保留“投入/承诺”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "c2b26a6f-1b72-5052-adbf-e2e6f0fac6bc",
+      "scope": "sentence",
+      "sentence_id": "a7eb0577-8774-54e8-b6f8-a3aa30fef4d1",
+      "start_token_id": "1b8403bb-6f41-5cba-9497-e1b42d6fd904",
+      "end_token_id": "3e86a84f-8b01-537c-afec-997366c096b7",
+      "source_text": "Courage is number two.",
+      "replacement_text": "Boldness comes second.",
+      "rationale": "金标句级替代表达，保留核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": false
+    },
+    {
+      "id": "cc546145-8e7e-5d3a-88a8-98e83225f1e6",
+      "scope": "word",
+      "sentence_id": "a7eb0577-8774-54e8-b6f8-a3aa30fef4d1",
+      "start_token_id": "1b8403bb-6f41-5cba-9497-e1b42d6fd904",
+      "end_token_id": "1b8403bb-6f41-5cba-9497-e1b42d6fd904",
+      "source_text": "Courage",
+      "replacement_text": "boldness",
+      "rationale": "保留“勇气”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "ee0e49fb-fb69-52bb-928c-fa35c9c4cfa7",
+      "scope": "word",
+      "sentence_id": "89561b36-e70e-58da-ba79-33940267ae9a",
+      "start_token_id": "598cd0a1-3ffc-59d3-b334-610996173924",
+      "end_token_id": "598cd0a1-3ffc-59d3-b334-610996173924",
+      "source_text": "painful",
+      "replacement_text": "difficult",
+      "rationale": "保留“痛苦/艰难”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "09a06c89-7f48-58fd-94f4-df853b5b6a53",
+      "scope": "chunk",
+      "sentence_id": "7acddf77-bb2a-587a-81bc-e7f22a57e4ec",
+      "start_token_id": "87418914-0da9-5235-ba8c-1b6845e7bf9f",
+      "end_token_id": "9ff1c6e7-64e5-56ae-9c85-7b5279b2578b",
+      "source_text": "In fact,",
+      "replacement_text": "indeed,",
+      "rationale": "话语标记书面化",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "afd91ff5-da22-5b64-aa13-dbff0008aedd",
+      "scope": "word",
+      "sentence_id": "056fcf9d-3dd7-5ccb-adce-252815b5d438",
+      "start_token_id": "c770cc2a-6301-5e59-bdf6-3de0f9651a57",
+      "end_token_id": "c770cc2a-6301-5e59-bdf6-3de0f9651a57",
+      "source_text": "tough",
+      "replacement_text": "demanding",
+      "rationale": "保留“艰难”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "2a98df99-bda9-5fbe-820e-e1e48adc114a",
+      "scope": "chunk",
+      "sentence_id": "15f6aea8-07fd-54d1-89d2-75b0eb702073",
+      "start_token_id": "cc57ac23-29e1-53f2-867b-ca2b36230caf",
+      "end_token_id": "45840266-b51b-5163-85c4-f0d82e5e6f0c",
+      "source_text": "get stronger.",
+      "replacement_text": "become stronger.",
+      "rationale": "书面动词替换",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "b2d83e28-a922-5c4c-bc3c-92d93c888624",
+      "scope": "chunk",
+      "sentence_id": "0819bc80-6c23-55a7-b861-369a2e7b6b18",
+      "start_token_id": "c69cff97-0160-56c1-a27f-8099f91a4905",
+      "end_token_id": "d5bf727f-5eac-591c-88cd-0805a70b44df",
+      "source_text": "make you uncomfortable",
+      "replacement_text": "make you uneasy",
+      "rationale": "保留“暂时不适”的含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "b78c0ce5-ce0c-524b-a9de-11104c03c119",
+      "scope": "chunk",
+      "sentence_id": "9c7dd3c1-b676-5620-9265-3f26e0023183",
+      "start_token_id": "92e3c58c-0e2b-5111-89ef-813074297e9e",
+      "end_token_id": "a0b61953-6aa5-5094-a781-c0bd2f2b7e83",
+      "source_text": "right now",
+      "replacement_text": "at this moment",
+      "rationale": "时间状语书面化",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "f34e7247-cb50-511e-a219-a74c5545c343",
+      "scope": "chunk",
+      "sentence_id": "f8f29ff0-0c6a-5566-9074-a3e5bac9d6b9",
+      "start_token_id": "7f7e107c-9252-50cb-91a9-7bb880c07e88",
+      "end_token_id": "8df50b0f-aad1-5dd6-a937-d9c015263e7b",
+      "source_text": "see the results.",
+      "replacement_text": "see the outcomes.",
+      "rationale": "书面同义替换",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "33c1fb4a-b494-5a76-9a6f-14dc3d176d35",
+      "scope": "word",
+      "sentence_id": "7c710c31-f223-51d9-a5d1-5d5accb6bf77",
+      "start_token_id": "3ae6229b-fa27-5bf7-b313-8307d8548b9c",
+      "end_token_id": "3ae6229b-fa27-5bf7-b313-8307d8548b9c",
+      "source_text": "painful",
+      "replacement_text": "difficult",
+      "rationale": "保留“痛苦/艰难”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "d8a95be7-7038-51ab-b5b3-acde41072404",
+      "scope": "word",
+      "sentence_id": "7c710c31-f223-51d9-a5d1-5d5accb6bf77",
+      "start_token_id": "40763ca0-9b64-5e08-b33d-a952772649cd",
+      "end_token_id": "40763ca0-9b64-5e08-b33d-a952772649cd",
+      "source_text": "courage",
+      "replacement_text": "boldness",
+      "rationale": "保留“勇气”的核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "927e5a6f-c391-56ee-af2e-2deda91e0a03",
+      "scope": "word",
+      "sentence_id": "73770576-4b29-5e8b-b2af-1aaf8e6aa5b5",
+      "start_token_id": "62879220-3cb7-5d7b-aae0-a44c1047fe8f",
+      "end_token_id": "62879220-3cb7-5d7b-aae0-a44c1047fe8f",
+      "source_text": "well.",
+      "replacement_text": "",
+      "rationale": "书面层删除句首口语标记",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "dbd7956e-75ff-504a-8102-7cb1b01deca5",
+      "scope": "chunk",
+      "sentence_id": "3187654e-d412-5620-9211-c4493bb2a0b0",
+      "start_token_id": "9477909c-999a-5223-8158-5b48b0e05521",
+      "end_token_id": "a3063384-25c2-55be-8418-86662801d5bd",
+      "source_text": "very interesting",
+      "replacement_text": "quite intriguing",
+      "rationale": "评价形容词书面化",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "4ef3e044-4974-5f0e-8fd2-8f6faa2f85a5",
+      "scope": "chunk",
+      "sentence_id": "82916bf6-5e10-5587-9b0a-a75c0ebf6706",
+      "start_token_id": "6b7b10c4-9790-5297-b73d-5c779f85d125",
+      "end_token_id": "e11f8bc9-ba73-5a06-b615-5c8a458e130c",
+      "source_text": "a good salesman",
+      "replacement_text": "an effective salesperson",
+      "rationale": "避免 salesman 的性别预设，保留“好销售”的含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "a7caf820-f650-515d-a9cd-7f396707c6c3",
+      "scope": "chunk",
+      "sentence_id": "5980cc95-126b-523d-88b2-c3d25edbe659",
+      "start_token_id": "6a6d6dad-ead1-5dc0-8fa4-f8e64547f21d",
+      "end_token_id": "a7b304c6-67cf-557c-9a7e-74428f966f1d",
+      "source_text": "personality traits,",
+      "replacement_text": "personality characteristics,",
+      "rationale": "更正式的搭配",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "ecd8614e-bda2-563a-ac28-8fb0fa8b331a",
+      "scope": "chunk",
+      "sentence_id": "3809796b-d639-5288-abc1-d219078792ed",
+      "start_token_id": "1354366e-6f10-57da-b6b7-bd0815e15b68",
+      "end_token_id": "526105dc-1c76-5beb-9cc1-cdeab324829b",
+      "source_text": "order takers,",
+      "replacement_text": "order processors,",
+      "rationale": "保留“接单者”含义，换成书面表达",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "0cd29367-85ac-5022-8c29-55f95f485155",
+      "scope": "word",
+      "sentence_id": "5e6e76f1-eb0e-5374-8ccb-0fcda454d30f",
+      "start_token_id": "e6d3b7e3-fe93-5d01-bd51-3c9f9b410bf6",
+      "end_token_id": "e6d3b7e3-fe93-5d01-bd51-3c9f9b410bf6",
+      "source_text": "rainmakers.",
+      "replacement_text": "deal-makers.",
+      "rationale": "保留“能带来业务的人”的含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    },
+    {
+      "id": "06a34a42-10f2-52c2-b86c-0b5d6bbc9b65",
+      "scope": "sentence",
+      "sentence_id": "7553715e-27d4-5ac6-a9d4-2dda6b43c55e",
+      "start_token_id": "b840a04e-c944-5175-a130-62777157530f",
+      "end_token_id": "f817368b-3805-5a19-b009-505cd2e784d4",
+      "source_text": "I do not believe salespeople are born.",
+      "replacement_text": "I do not think salespeople are born.",
+      "rationale": "金标句级替代表达，保留核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": false
+    },
+    {
+      "id": "cda61645-e85a-58e9-aba0-6085e1c377b5",
+      "scope": "sentence",
+      "sentence_id": "f10e97d4-6c78-5fec-a32d-afd6fa0aa8f3",
+      "start_token_id": "c522df30-06f6-5377-b457-44f9a6fffe32",
+      "end_token_id": "81d6ef85-d363-53c2-9542-8cd99a755b20",
+      "source_text": "I believe they are trained.",
+      "replacement_text": "I believe they are trained.",
+      "rationale": "金标句级替代表达，保留核心含义",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": false
+    },
+    {
+      "id": "788bdc30-090f-564c-825f-a79400fd51f3",
+      "scope": "chunk",
+      "sentence_id": "f250175e-b1dc-5adb-81ca-b7dd1ce57fbf",
+      "start_token_id": "5c391cd4-5acc-51b3-84ea-603db9d0ef19",
+      "end_token_id": "7df825b6-77b5-545c-8ba4-d4e6560aff3f",
+      "source_text": "a very good one",
+      "replacement_text": "an excellent point",
+      "rationale": "口语评价改为书面评价",
+      "register": "written",
+      "source": "gold",
+      "confidence": 1.0,
+      "status": "published",
+      "version": "reading-rules-v1",
+      "applied": true
+    }
+  ]
+}

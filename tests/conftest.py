@@ -133,6 +133,7 @@ def _prepare_database() -> None:
     # idempotent and preserve human-verified alignment units.
     _run_seed("db/seed_listening.py")
     _run_seed("db/seed_domains.py")
+    _run_seed("scripts/reading_pipeline.py")
 
 
 @pytest.fixture(scope="session", autouse=True)
