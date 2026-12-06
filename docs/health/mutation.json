@@ -1,6 +1,6 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-06T21:54:02Z",
+  "generated_at": "2026-12-06T22:07:18Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
@@ -53,14 +53,14 @@
   "run_exit_code": 0,
   "export_exit_code": 0,
   "run_output_tail": [
-    "⠧ 426/436  🎉 287 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
-    "⠇ 427/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
-    "⠏ 428/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
-    "⠋ 429/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
-    "⠙ 430/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
-    "⠹ 431/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 140  🔇 0  🧙 0",
-    "⠸ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
-    "1.06 mutations/second"
+    "⠧ Running forced fail test",
+    "⠇ Running forced fail test",
+    "    done",
+    "Running mutation testing",
+    "",
+    "⠏ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "⠋ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "0.00 mutations/second"
   ],
-  "duration_seconds": 426.6
+  "duration_seconds": 12.1
 }

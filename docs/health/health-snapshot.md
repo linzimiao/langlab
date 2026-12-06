@@ -1,6 +1,6 @@
 # LangLab Health Snapshot v2
 
-- Generated: `2026-12-06T22:04:50Z`
+- Generated: `2026-12-06T22:08:36Z`
 - Gate: **PASS** (16/16 gate checks passed)
 - Quality Confidence: **49/100 · Medium** (raw 75.5, cap 49) — evidence confidence, not product quality
 - Production Evidence: **NONE** (E4=0)
@@ -21,8 +21,8 @@
 | 工程骨架 / Structure | L0 | pass | 26 engineering files and CI/pre-commit/compose wiring present |
 | 安全基线 / Security | L0 | pass | headers, request id, error envelope, 1 MiB body cap verified |
 | 数据质量 / Data | L0 | pass | 66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold |
-| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 13.3 ms; min throughput 68.5 rps (local) |
-| 备份恢复 / Backup | L2 | pass | 36 tables / 1140 rows restored; checksums match; RTO 1.29s |
+| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 11.2 ms; min throughput 80.7 rps (local) |
+| 备份恢复 / Backup | L2 | pass | 36 tables / 1140 rows restored; checksums match; RTO 1.24s |
 | 变异测试 / Mutation | L1/L5 | pass | 67.5% (293 killed / 141 survived; threshold 60.0%) |
 | 检查检查器 / Check-the-checker | L5 | pass | baseline healthy; 7/7 injected defects detected |
 | 独立复核 / Independent review | L5 | pass | 16 checks; 0 mismatch(es); independence=scripted same-repo |
