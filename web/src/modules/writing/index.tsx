@@ -7,9 +7,9 @@ function WritingModulePage({ capability }: ModuleComponentProps) {
 
 export const writingModule: ModuleDefinition = {
   id: "writing",
-  version: "0.3.0",
+  version: "0.6.0",
   kind: "learning",
-  status: "skeleton",
+  status: "mvp",
   nav: { label: "写作", english: "Writing", order: 40 },
   requires: ["listening"],
   Component: WritingModulePage,

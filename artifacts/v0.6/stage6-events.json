@@ -1,0 +1,14 @@
+{
+  "session_id": "b0a45412-5c24-4269-b85b-91d3ad17c42f",
+  "anonymous_id": "ffd2e016-c481-4d1f-98fc-63c4f78c81f2",
+  "exported_at": "2026-12-06T12:00:45",
+  "event_counts": {
+    "draft_save": 2,
+    "evaluate": 2,
+    "feedback_action": 1,
+    "item_insert": 2,
+    "revision_save": 2,
+    "session_open": 1,
+    "source_jump": 3
+  }
+}

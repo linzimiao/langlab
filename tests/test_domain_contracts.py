@@ -46,11 +46,11 @@ def test_reading_passage_is_derived_from_segment_01(client, seed_ids):
 
 
 def test_writing_prompt_has_rubric(client, seed_ids):
-    response = client.get("/api/v1/writing/prompts")
+    response = client.get("/api/v1/writing/prompts", params={"limit": 100})
     assert response.status_code == 200
     prompts = response.json()
-    assert len(prompts) == 1
-    prompt = prompts[0]
+    assert len(prompts) >= 2
+    prompt = next(item for item in prompts if item["genre"] == "retell" and item["difficulty"] is None)
     assert prompt["source_segment_id"] == seed_ids["segment_id"]
     assert prompt["genre"] == "retell"
     assert {criterion["name"] for criterion in prompt["rubric"]["criteria"]} == {

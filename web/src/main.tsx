@@ -12,6 +12,7 @@ import { writingModule } from "./modules/writing";
 import "./core/styles.css";
 import "./core/v03.css";
 import "./features/guidance/guidance.css";
+import "./features/writing/writing.css";
 
 registerModules([
   listeningModule,

@@ -1,0 +1,805 @@
+{
+  "session_id": "b0a45412-5c24-4269-b85b-91d3ad17c42f",
+  "prompt": {
+    "id": "3054b6e9-7186-5642-a49c-6e0c0632d306",
+    "title": "工作场景 · 段落写作（销售流程问题）",
+    "prompt": "【任务】工作场景 · 段落级（B1）\n写一段工作消息：描述问题、给出一个证据或例子、提出下一步。\n\n【语言】用英文输出，目标 60–120 词。卡住时可以先用中文写关键词，再把它们逐步替换成英文；专有名词可以保留。\n【学习目标】能向同事说明一个问题、影响和下一步\n【兴趣线索】销售、团队协作\n\n【已学表达】尽量自然用上，不必全部塞进一句话：\n· sales process（听力；来源例句：He has been helping Chinese companies to improve their sales process.）\n· B2B sales coach（听力；来源例句：Nick is a B2B sales coach with over 30 years of experience.）\n· Fortune 500 companies（听力；来源例句：He has been working with Fortune 500 companies.）\n\n【写法提示】先列 2–3 个要点再成段；写完保存，系统只给出可解释的基础指标（母语占比、词汇多样性、句长、目标表达覆盖、重复与基础拼写），不评判语法正确性，也不给教师式分数。",
+    "genre": "work",
+    "level": "B1",
+    "source_segment_id": null,
+    "rubric": {
+      "mode": "rules",
+      "checks": [
+        "native_ratio",
+        "ttr",
+        "msttr",
+        "avg_sentence_length",
+        "target_coverage",
+        "repetition",
+        "spelling"
+      ],
+      "not_graded": [
+        "grammar_correctness",
+        "teacher_score"
+      ],
+      "word_range": [
+        60,
+        120
+      ],
+      "target_items": [
+        "sales process",
+        "B2B sales coach",
+        "Fortune 500 companies"
+      ],
+      "metric_version": "writing-metrics-1.0"
+    },
+    "created_at": "2026-12-06T11:36:56.944150Z",
+    "difficulty": "paragraph",
+    "goal": "能向同事说明一个问题、影响和下一步",
+    "interests": [
+      "销售",
+      "团队协作"
+    ],
+    "target_items": [
+      {
+        "text": "sales process",
+        "example": "He has been helping Chinese companies to improve their sales process.",
+        "source_module": "listening",
+        "content_item_id": null,
+        "anchor_id": null,
+        "item_type": "chunk"
+      },
+      {
+        "text": "B2B sales coach",
+        "example": "Nick is a B2B sales coach with over 30 years of experience.",
+        "source_module": "listening",
+        "content_item_id": null,
+        "anchor_id": null,
+        "item_type": "chunk"
+      },
+      {
+        "text": "Fortune 500 companies",
+        "example": "He has been working with Fortune 500 companies.",
+        "source_module": "listening",
+        "content_item_id": null,
+        "anchor_id": null,
+        "item_type": "chunk"
+      }
+    ],
+    "instructions_zh": "【任务】工作场景 · 段落级（B1）\n写一段工作消息：描述问题、给出一个证据或例子、提出下一步。\n\n【语言】用英文输出，目标 60–120 词。卡住时可以先用中文写关键词，再把它们逐步替换成英文；专有名词可以保留。\n【学习目标】能向同事说明一个问题、影响和下一步\n【兴趣线索】销售、团队协作\n\n【已学表达】尽量自然用上，不必全部塞进一句话：\n· sales process（听力；来源例句：He has been helping Chinese companies to improve their sales process.）\n· B2B sales coach（听力；来源例句：Nick is a B2B sales coach with over 30 years of experience.）\n· Fortune 500 companies（听力；来源例句：He has been working with Fortune 500 companies.）\n\n【写法提示】先列 2–3 个要点再成段；写完保存，系统只给出可解释的基础指标（母语占比、词汇多样性、句长、目标表达覆盖、重复与基础拼写），不评判语法正确性，也不给教师式分数。",
+    "source": "seed",
+    "generator_version": "writing-rules-v1",
+    "metadata": {
+      "genre": "work",
+      "seed_slug": "work-paragraph-sales-process-problem",
+      "difficulty": "paragraph",
+      "target_count": 3,
+      "generator_version": "writing-rules-v1"
+    }
+  },
+  "revisions": [
+    {
+      "version": 2,
+      "word_count": 53,
+      "diff": {
+        "added": [
+          "and",
+          "he",
+          "showed",
+          "us",
+          "how",
+          "fortune",
+          "companies",
+          "keep",
+          "their",
+          "pipeline",
+          "honest",
+          "our",
+          "team",
+          "needs",
+          "to",
+          "improve",
+          "the",
+          "sales",
+          "process",
+          "because",
+          "the",
+          "current",
+          "handoff",
+          "slow",
+          "i",
+          "will",
+          "commit",
+          "to",
+          "the",
+          "task",
+          "and",
+          "ask",
+          "for",
+          "one",
+          "concrete",
+          "example",
+          "before",
+          "the",
+          "next",
+          "review"
+        ],
+        "removed": [
+          "the",
+          "sales",
+          "process",
+          "is",
+          "slow",
+          "and",
+          "the",
+          "sales",
+          "process",
+          "needs",
+          "courage",
+          "we",
+          "need",
+          "to",
+          "commit",
+          "to",
+          "the",
+          "task",
+          "nick",
+          "a",
+          "b",
+          "b",
+          "sales",
+          "coach",
+          "with",
+          "over",
+          "years",
+          "of",
+          "experience"
+        ],
+        "added_words": 40,
+        "after_words": 53,
+        "before_words": 42,
+        "change_ratio": 1.3019,
+        "removed_words": 29
+      },
+      "metrics": {
+        "ttr": 0.8491,
+        "msttr": 0.86,
+        "checks": [],
+        "repeated": [
+          {
+            "word": "sales",
+            "count": 2,
+            "synonyms": []
+          }
+        ],
+        "spelling": [],
+        "cjk_chars": 0,
+        "word_count": 53,
+        "token_count": 53,
+        "explanations": [
+          {
+            "note": "只统计中日韩统一表意文字；数字、标点和英文缩写不计入母语。",
+            "label": "母语占比",
+            "metric": "native_ratio",
+            "formula": "CJK 字符数 / (英文词数 + CJK 字符数)"
+          },
+          {
+            "note": "文本越长 TTR 通常越低，所以同时给出 MSTTR。",
+            "label": "词汇多样性 TTR",
+            "metric": "ttr",
+            "formula": "不同英文词数 / 英文总词数"
+          },
+          {
+            "note": "不足一个窗口时退化为整体 TTR；用于减轻文本长度影响。",
+            "label": "MSTTR",
+            "metric": "msttr",
+            "formula": "每 50 词窗口的 TTR 平均值"
+          },
+          {
+            "note": "按 . ! ? 。！？ 切句；不是语法正确性判断。",
+            "label": "平均句长",
+            "metric": "avg_sentence_length",
+            "formula": "英文词数 / 句子数"
+          },
+          {
+            "note": "标记多不等于句子一定更复杂，只作为可解释的提示。",
+            "label": "从句标记",
+            "metric": "clause_markers",
+            "formula": "because/although/which/when/if/that 等标记出现次数"
+          },
+          {
+            "note": "按完整词组匹配；没有目标条目时显示为空。",
+            "label": "目标条目覆盖率",
+            "metric": "target_coverage",
+            "formula": "草稿中出现的任务目标表达数 / 任务目标表达总数"
+          },
+          {
+            "note": "只提示，不自动改写；同义替换需要学习者判断语境。",
+            "label": "重复检查",
+            "metric": "repetition",
+            "formula": "去除停用词后，内容词出现 ≥2 次的次数"
+          },
+          {
+            "note": "不是完整词典，也不判断语法；只覆盖明确列出的常见错误。",
+            "label": "基础拼写检查",
+            "metric": "spelling",
+            "formula": "内置常见拼写表 + 相邻重复词检测"
+          }
+        ],
+        "native_ratio": 0.0,
+        "target_total": 3,
+        "clause_markers": 4,
+        "metric_version": "writing-metrics-1.0",
+        "sentence_count": 3,
+        "target_matched": [
+          "sales process",
+          "B2B sales coach",
+          "Fortune 500 companies"
+        ],
+        "target_missing": [],
+        "target_coverage": 1.0,
+        "adjacent_repeats": [],
+        "avg_sentence_length": 17.67,
+        "clause_markers_per_sentence": 1.33
+      }
+    },
+    {
+      "version": 1,
+      "word_count": 42,
+      "diff": {
+        "added": [
+          "the",
+          "sales",
+          "process",
+          "is",
+          "slow",
+          "and",
+          "the",
+          "sales",
+          "process",
+          "needs",
+          "courage",
+          "we",
+          "need",
+          "to",
+          "commit",
+          "to",
+          "the",
+          "task",
+          "nick",
+          "is",
+          "a",
+          "b",
+          "b",
+          "sales",
+          "coach",
+          "with",
+          "over",
+          "years",
+          "of",
+          "experience",
+          "nick",
+          "is",
+          "a",
+          "b",
+          "b",
+          "sales",
+          "coach",
+          "with",
+          "over",
+          "years"
+        ],
+        "removed": [],
+        "added_words": 42,
+        "after_words": 42,
+        "before_words": 0,
+        "change_ratio": 1.0,
+        "removed_words": 0
+      },
+      "metrics": {
+        "ttr": 0.5238,
+        "msttr": 0.5238,
+        "checks": [
+          {
+            "code": "native_ratio_high",
+            "detail": "母语字符 33 / 总 token 75 = 44%",
+            "severity": "warn"
+          },
+          {
+            "code": "repetition",
+            "detail": "重复内容词：sales×4、process×2、nick×2、coach×2",
+            "severity": "warn"
+          }
+        ],
+        "repeated": [
+          {
+            "word": "sales",
+            "count": 4,
+            "synonyms": []
+          },
+          {
+            "word": "process",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "nick",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "coach",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "over",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "years",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "experience",
+            "count": 2,
+            "synonyms": []
+          }
+        ],
+        "spelling": [],
+        "cjk_chars": 33,
+        "word_count": 42,
+        "token_count": 75,
+        "explanations": [
+          {
+            "note": "只统计中日韩统一表意文字；数字、标点和英文缩写不计入母语。",
+            "label": "母语占比",
+            "metric": "native_ratio",
+            "formula": "CJK 字符数 / (英文词数 + CJK 字符数)"
+          },
+          {
+            "note": "文本越长 TTR 通常越低，所以同时给出 MSTTR。",
+            "label": "词汇多样性 TTR",
+            "metric": "ttr",
+            "formula": "不同英文词数 / 英文总词数"
+          },
+          {
+            "note": "不足一个窗口时退化为整体 TTR；用于减轻文本长度影响。",
+            "label": "MSTTR",
+            "metric": "msttr",
+            "formula": "每 50 词窗口的 TTR 平均值"
+          },
+          {
+            "note": "按 . ! ? 。！？ 切句；不是语法正确性判断。",
+            "label": "平均句长",
+            "metric": "avg_sentence_length",
+            "formula": "英文词数 / 句子数"
+          },
+          {
+            "note": "标记多不等于句子一定更复杂，只作为可解释的提示。",
+            "label": "从句标记",
+            "metric": "clause_markers",
+            "formula": "because/although/which/when/if/that 等标记出现次数"
+          },
+          {
+            "note": "按完整词组匹配；没有目标条目时显示为空。",
+            "label": "目标条目覆盖率",
+            "metric": "target_coverage",
+            "formula": "草稿中出现的任务目标表达数 / 任务目标表达总数"
+          },
+          {
+            "note": "只提示，不自动改写；同义替换需要学习者判断语境。",
+            "label": "重复检查",
+            "metric": "repetition",
+            "formula": "去除停用词后，内容词出现 ≥2 次的次数"
+          },
+          {
+            "note": "不是完整词典，也不判断语法；只覆盖明确列出的常见错误。",
+            "label": "基础拼写检查",
+            "metric": "spelling",
+            "formula": "内置常见拼写表 + 相邻重复词检测"
+          }
+        ],
+        "native_ratio": 0.44,
+        "target_total": 3,
+        "clause_markers": 1,
+        "metric_version": "writing-metrics-1.0",
+        "sentence_count": 6,
+        "target_matched": [
+          "sales process",
+          "B2B sales coach"
+        ],
+        "target_missing": [
+          {
+            "text": "Fortune 500 companies",
+            "example": "He has been working with Fortune 500 companies.",
+            "item_type": "chunk",
+            "source_module": "listening"
+          }
+        ],
+        "target_coverage": 0.6667,
+        "adjacent_repeats": [],
+        "avg_sentence_length": 7.0,
+        "clause_markers_per_sentence": 0.17
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "id": "5f9ca53e-c75c-4c26-8cc4-5932d41ff7d6",
+      "session_id": "b0a45412-5c24-4269-b85b-91d3ad17c42f",
+      "prompt_id": "3054b6e9-7186-5642-a49c-6e0c0632d306",
+      "draft_id": "c9932656-126a-4a57-9215-847bad34d196",
+      "revision_id": "53fae796-dec7-4633-a637-a2c44b97ff42",
+      "metric_version": "writing-metrics-1.0",
+      "metrics": {
+        "ttr": 0.8491,
+        "msttr": 0.86,
+        "checks": [],
+        "repeated": [
+          {
+            "word": "sales",
+            "count": 2,
+            "synonyms": []
+          }
+        ],
+        "spelling": [],
+        "cjk_chars": 0,
+        "word_count": 53,
+        "token_count": 53,
+        "explanations": [
+          {
+            "note": "只统计中日韩统一表意文字；数字、标点和英文缩写不计入母语。",
+            "label": "母语占比",
+            "metric": "native_ratio",
+            "formula": "CJK 字符数 / (英文词数 + CJK 字符数)"
+          },
+          {
+            "note": "文本越长 TTR 通常越低，所以同时给出 MSTTR。",
+            "label": "词汇多样性 TTR",
+            "metric": "ttr",
+            "formula": "不同英文词数 / 英文总词数"
+          },
+          {
+            "note": "不足一个窗口时退化为整体 TTR；用于减轻文本长度影响。",
+            "label": "MSTTR",
+            "metric": "msttr",
+            "formula": "每 50 词窗口的 TTR 平均值"
+          },
+          {
+            "note": "按 . ! ? 。！？ 切句；不是语法正确性判断。",
+            "label": "平均句长",
+            "metric": "avg_sentence_length",
+            "formula": "英文词数 / 句子数"
+          },
+          {
+            "note": "标记多不等于句子一定更复杂，只作为可解释的提示。",
+            "label": "从句标记",
+            "metric": "clause_markers",
+            "formula": "because/although/which/when/if/that 等标记出现次数"
+          },
+          {
+            "note": "按完整词组匹配；没有目标条目时显示为空。",
+            "label": "目标条目覆盖率",
+            "metric": "target_coverage",
+            "formula": "草稿中出现的任务目标表达数 / 任务目标表达总数"
+          },
+          {
+            "note": "只提示，不自动改写；同义替换需要学习者判断语境。",
+            "label": "重复检查",
+            "metric": "repetition",
+            "formula": "去除停用词后，内容词出现 ≥2 次的次数"
+          },
+          {
+            "note": "不是完整词典，也不判断语法；只覆盖明确列出的常见错误。",
+            "label": "基础拼写检查",
+            "metric": "spelling",
+            "formula": "内置常见拼写表 + 相邻重复词检测"
+          }
+        ],
+        "native_ratio": 0.0,
+        "target_total": 3,
+        "clause_markers": 4,
+        "metric_version": "writing-metrics-1.0",
+        "sentence_count": 3,
+        "target_matched": [
+          "sales process",
+          "B2B sales coach",
+          "Fortune 500 companies"
+        ],
+        "target_missing": [],
+        "target_coverage": 1.0,
+        "adjacent_repeats": [],
+        "avg_sentence_length": 17.67,
+        "clause_markers_per_sentence": 1.33
+      },
+      "target_coverage": 1.0,
+      "created_at": "2026-12-06T12:00:34.573103Z"
+    },
+    {
+      "id": "0ce3b10c-3991-40eb-bb61-ec5f76d83a05",
+      "session_id": "b0a45412-5c24-4269-b85b-91d3ad17c42f",
+      "prompt_id": "3054b6e9-7186-5642-a49c-6e0c0632d306",
+      "draft_id": "c9932656-126a-4a57-9215-847bad34d196",
+      "revision_id": "bd0aba17-19e7-4f60-b4b7-865291b94dfe",
+      "metric_version": "writing-metrics-1.0",
+      "metrics": {
+        "ttr": 0.5238,
+        "msttr": 0.5238,
+        "checks": [
+          {
+            "code": "native_ratio_high",
+            "detail": "母语字符 33 / 总 token 75 = 44%",
+            "severity": "warn"
+          },
+          {
+            "code": "repetition",
+            "detail": "重复内容词：sales×4、process×2、nick×2、coach×2",
+            "severity": "warn"
+          }
+        ],
+        "repeated": [
+          {
+            "word": "sales",
+            "count": 4,
+            "synonyms": []
+          },
+          {
+            "word": "process",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "nick",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "coach",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "over",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "years",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "experience",
+            "count": 2,
+            "synonyms": []
+          }
+        ],
+        "spelling": [],
+        "cjk_chars": 33,
+        "word_count": 42,
+        "token_count": 75,
+        "explanations": [
+          {
+            "note": "只统计中日韩统一表意文字；数字、标点和英文缩写不计入母语。",
+            "label": "母语占比",
+            "metric": "native_ratio",
+            "formula": "CJK 字符数 / (英文词数 + CJK 字符数)"
+          },
+          {
+            "note": "文本越长 TTR 通常越低，所以同时给出 MSTTR。",
+            "label": "词汇多样性 TTR",
+            "metric": "ttr",
+            "formula": "不同英文词数 / 英文总词数"
+          },
+          {
+            "note": "不足一个窗口时退化为整体 TTR；用于减轻文本长度影响。",
+            "label": "MSTTR",
+            "metric": "msttr",
+            "formula": "每 50 词窗口的 TTR 平均值"
+          },
+          {
+            "note": "按 . ! ? 。！？ 切句；不是语法正确性判断。",
+            "label": "平均句长",
+            "metric": "avg_sentence_length",
+            "formula": "英文词数 / 句子数"
+          },
+          {
+            "note": "标记多不等于句子一定更复杂，只作为可解释的提示。",
+            "label": "从句标记",
+            "metric": "clause_markers",
+            "formula": "because/although/which/when/if/that 等标记出现次数"
+          },
+          {
+            "note": "按完整词组匹配；没有目标条目时显示为空。",
+            "label": "目标条目覆盖率",
+            "metric": "target_coverage",
+            "formula": "草稿中出现的任务目标表达数 / 任务目标表达总数"
+          },
+          {
+            "note": "只提示，不自动改写；同义替换需要学习者判断语境。",
+            "label": "重复检查",
+            "metric": "repetition",
+            "formula": "去除停用词后，内容词出现 ≥2 次的次数"
+          },
+          {
+            "note": "不是完整词典，也不判断语法；只覆盖明确列出的常见错误。",
+            "label": "基础拼写检查",
+            "metric": "spelling",
+            "formula": "内置常见拼写表 + 相邻重复词检测"
+          }
+        ],
+        "native_ratio": 0.44,
+        "target_total": 3,
+        "clause_markers": 1,
+        "metric_version": "writing-metrics-1.0",
+        "sentence_count": 6,
+        "target_matched": [
+          "sales process",
+          "B2B sales coach"
+        ],
+        "target_missing": [
+          {
+            "text": "Fortune 500 companies",
+            "example": "He has been working with Fortune 500 companies.",
+            "item_type": "chunk",
+            "source_module": "listening"
+          }
+        ],
+        "target_coverage": 0.6667,
+        "adjacent_repeats": [],
+        "avg_sentence_length": 7.0,
+        "clause_markers_per_sentence": 0.17
+      },
+      "target_coverage": 0.6667,
+      "created_at": "2026-12-06T12:00:32.955978Z"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "207daaae-4514-4b13-b3c2-027c231cc868",
+      "attempt_id": "5f9ca53e-c75c-4c26-8cc4-5932d41ff7d6",
+      "draft_id": "c9932656-126a-4a57-9215-847bad34d196",
+      "code": "stretch",
+      "severity": "info",
+      "message": "本轮没有触发明显的基础检查项。",
+      "suggestion": "指标稳定。下一步把「sales process」从短语扩展成一个带原因或结果的完整句。",
+      "evidence": {},
+      "metric": "next_step",
+      "status": "active",
+      "created_at": "2026-12-06T12:00:34.573103Z",
+      "responded_at": null
+    },
+    {
+      "id": "67a54641-2f88-4e53-adf4-f8a8e2379cad",
+      "attempt_id": "0ce3b10c-3991-40eb-bb61-ec5f76d83a05",
+      "draft_id": "c9932656-126a-4a57-9215-847bad34d196",
+      "code": "native_ratio_high",
+      "severity": "warn",
+      "message": "母语占比 44%，目标语输出不足。",
+      "suggestion": "把「我们需要先理解客户的问题」这层意思先用英文写出主干（谁做什么），专有名词可以保留；然后再补原因或结果。",
+      "evidence": {
+        "cjk_chars": 33,
+        "native_ratio": 0.44
+      },
+      "metric": "native_ratio",
+      "status": "accepted",
+      "created_at": "2026-12-06T12:00:32.955978Z",
+      "responded_at": "2026-12-06T12:00:33.506907Z"
+    },
+    {
+      "id": "e3172dcd-7407-4512-b07d-4266b1966494",
+      "attempt_id": "0ce3b10c-3991-40eb-bb61-ec5f76d83a05",
+      "draft_id": "c9932656-126a-4a57-9215-847bad34d196",
+      "code": "repetition",
+      "severity": "warn",
+      "message": "「sales」重复 4 次，全文重复内容词 9 处。",
+      "suggestion": "保留最需要强调的一处，其余删除或与相邻内容合并；改完朗读一遍确认语气。",
+      "evidence": {
+        "top": [
+          {
+            "word": "sales",
+            "count": 4,
+            "synonyms": []
+          },
+          {
+            "word": "process",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "nick",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "coach",
+            "count": 2,
+            "synonyms": []
+          },
+          {
+            "word": "over",
+            "count": 2,
+            "synonyms": []
+          }
+        ]
+      },
+      "metric": "repetition",
+      "status": "active",
+      "created_at": "2026-12-06T12:00:32.955978Z",
+      "responded_at": null
+    }
+  ],
+  "usage": {
+    "inserted_items": 2,
+    "used_items": 2,
+    "reuse_rate": 1.0,
+    "target_coverage": 1.0,
+    "by_module": {
+      "listening": {
+        "inserted": 1,
+        "used": 1
+      },
+      "reading": {
+        "inserted": 1,
+        "used": 1
+      },
+      "speaking": {
+        "inserted": 0,
+        "used": 0
+      }
+    },
+    "targets": [
+      {
+        "text": "sales process",
+        "item_type": "chunk",
+        "source_module": "listening",
+        "present": true
+      },
+      {
+        "text": "B2B sales coach",
+        "item_type": "chunk",
+        "source_module": "listening",
+        "present": true
+      },
+      {
+        "text": "Fortune 500 companies",
+        "item_type": "chunk",
+        "source_module": "listening",
+        "present": true
+      }
+    ]
+  },
+  "trend": [
+    {
+      "attempt_id": "0ce3b10c-3991-40eb-bb61-ec5f76d83a05",
+      "revision_id": "bd0aba17-19e7-4f60-b4b7-865291b94dfe",
+      "version": 1,
+      "created_at": "2026-12-06T12:00:32.955978Z",
+      "word_count": 42,
+      "native_ratio": 0.44,
+      "ttr": 0.5238,
+      "msttr": 0.5238,
+      "avg_sentence_length": 7.0,
+      "target_coverage": 0.6667
+    },
+    {
+      "attempt_id": "5f9ca53e-c75c-4c26-8cc4-5932d41ff7d6",
+      "revision_id": "53fae796-dec7-4633-a637-a2c44b97ff42",
+      "version": 2,
+      "created_at": "2026-12-06T12:00:34.573103Z",
+      "word_count": 53,
+      "native_ratio": 0.0,
+      "ttr": 0.8491,
+      "msttr": 0.86,
+      "avg_sentence_length": 17.67,
+      "target_coverage": 1.0
+    }
+  ],
+  "inserted_items": [
+    "Nick is a B2B sales coach with over 30 years of experience.",
+    "Nick is a B2B sales coach with over 30 years of experience."
+  ]
+}

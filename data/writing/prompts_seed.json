@@ -1,0 +1,139 @@
+{
+  "version": "writing-prompts-1.0",
+  "namespace": "https://langlab.local/writing/prompts/",
+  "prompts": [
+    {
+      "slug": "personal-narrative-short-good-salesman",
+      "title": "个人叙事 · 短句写作（什么让一个人擅长销售）",
+      "genre": "personal_narrative",
+      "difficulty": "short",
+      "level": "B1",
+      "goal": "能用 3–5 句英文讲清楚一次改变看法的对话",
+      "interests": ["沟通", "职业成长"],
+      "target_items": [
+        {"text": "a good salesman", "example": "What makes a good salesman?", "source_module": "reading", "item_type": "chunk"},
+        {"text": "an effective salesperson", "example": "a good salesman", "source_module": "reading", "item_type": "chunk"},
+        {"text": "commit to the task", "example": "They have got to commit to the task to be the best.", "source_module": "listening", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "work-paragraph-sales-process-problem",
+      "title": "工作场景 · 段落写作（销售流程问题）",
+      "genre": "work",
+      "difficulty": "paragraph",
+      "level": "B1",
+      "goal": "能向同事说明一个问题、影响和下一步",
+      "interests": ["销售", "团队协作"],
+      "target_items": [
+        {"text": "sales process", "example": "He has been helping Chinese companies to improve their sales process.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "B2B sales coach", "example": "Nick is a B2B sales coach with over 30 years of experience.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "Fortune 500 companies", "example": "He has been working with Fortune 500 companies.", "source_module": "listening", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "story-short-first-client-visit",
+      "title": "故事 · 短句写作（第一次拜访客户）",
+      "genre": "story",
+      "difficulty": "short",
+      "level": "B1",
+      "goal": "能用简单过去时讲一个完整的微型故事",
+      "interests": ["销售", "故事"],
+      "target_items": [
+        {"text": "an effective salesperson", "example": "a good salesman", "source_module": "reading", "item_type": "chunk"},
+        {"text": "Courage is number two.", "example": "Courage is number two.", "source_module": "reading", "item_type": "sentence"},
+        {"text": "Boldness comes second.", "example": "Boldness comes second.", "source_module": "reading", "item_type": "sentence"}
+      ]
+    },
+    {
+      "slug": "diary-short-sales-practice",
+      "title": "日记 · 短句写作（一次销售练习）",
+      "genre": "diary",
+      "difficulty": "short",
+      "level": "B1",
+      "goal": "能记录一次练习并写出自己的观察",
+      "interests": ["学习复盘", "销售"],
+      "target_items": [
+        {"text": "commit to the task", "example": "They have got to commit to the task to be the best.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "30 years of experience", "example": "Nick has over 30 years of experience.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "a good salesman", "example": "What makes a good salesman?", "source_module": "reading", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "topic-response-word-sales-qualities",
+      "title": "话题回应 · 词组写作（销售品质关键词）",
+      "genre": "topic_response",
+      "difficulty": "word",
+      "level": "B1",
+      "goal": "能先写出观点关键词，再扩展成句子",
+      "interests": ["销售", "观点表达"],
+      "target_items": [
+        {"text": "courage", "example": "Courage is number two.", "source_module": "reading", "item_type": "word"},
+        {"text": "boldness", "example": "Boldness comes second.", "source_module": "reading", "item_type": "word"},
+        {"text": "commit", "example": "commit to the task", "source_module": "reading", "item_type": "word"},
+        {"text": "sales", "example": "improve their sales process", "source_module": "reading", "item_type": "word"}
+      ]
+    },
+    {
+      "slug": "topic-response-paragraph-courage-boldness",
+      "title": "话题回应 · 段落写作（勇气与胆量）",
+      "genre": "topic_response",
+      "difficulty": "paragraph",
+      "level": "B2",
+      "goal": "能表明立场并用两个理由和一个例子支撑",
+      "interests": ["观点表达", "职业成长"],
+      "target_items": [
+        {"text": "Courage is number two.", "example": "Courage is number two.", "source_module": "reading", "item_type": "sentence"},
+        {"text": "Boldness comes second.", "example": "Boldness comes second.", "source_module": "reading", "item_type": "sentence"},
+        {"text": "sales process", "example": "improve their sales process", "source_module": "listening", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "work-full-sales-training-recap",
+      "title": "工作场景 · 全文写作（销售培训复盘邮件）",
+      "genre": "work",
+      "difficulty": "full",
+      "level": "B2",
+      "goal": "能写一封结构完整的英文工作邮件",
+      "interests": ["销售", "职业成长", "团队协作"],
+      "target_items": [
+        {"text": "B2B sales coach", "example": "Nick is a B2B sales coach with over 30 years of experience.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "Fortune 500 companies", "example": "He has been working with Fortune 500 companies.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "30 years of experience", "example": "Nick has over 30 years of experience.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "sales process", "example": "improve their sales process", "source_module": "listening", "item_type": "chunk"},
+        {"text": "commit to the task", "example": "They have got to commit to the task to be the best.", "source_module": "listening", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "retell-paragraph-sales-interview",
+      "title": "复述写作 · 段落写作（尼克·怀特访谈）",
+      "genre": "retell",
+      "difficulty": "paragraph",
+      "level": "B1",
+      "goal": "能保留关键人物、数字和结论复述材料",
+      "interests": ["销售", "听力复述"],
+      "target_items": [
+        {"text": "What makes a good salesman?", "example": "The host asks what makes a good salesman.", "source_module": "listening", "item_type": "sentence"},
+        {"text": "B2B sales coach", "example": "Nick is a B2B sales coach.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "sales process", "example": "improve their sales process", "source_module": "listening", "item_type": "chunk"},
+        {"text": "commit to the task", "example": "They have got to commit to the task to be the best.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "Fortune 500 companies", "example": "He has been working with Fortune 500 companies.", "source_module": "listening", "item_type": "chunk"}
+      ]
+    },
+    {
+      "slug": "personal-narrative-full-explain-idea",
+      "title": "个人叙事 · 全文写作（解释一个复杂想法）",
+      "genre": "personal_narrative",
+      "difficulty": "full",
+      "level": "B2",
+      "goal": "能按时间顺序讲清楚一次解释与反思",
+      "interests": ["沟通", "学习复盘"],
+      "target_items": [
+        {"text": "a good salesman", "example": "What makes a good salesman?", "source_module": "reading", "item_type": "chunk"},
+        {"text": "an effective salesperson", "example": "a good salesman", "source_module": "reading", "item_type": "chunk"},
+        {"text": "commit to the task", "example": "They have got to commit to the task to be the best.", "source_module": "listening", "item_type": "chunk"},
+        {"text": "What makes a good salesman?", "example": "The host asks this opening question.", "source_module": "listening", "item_type": "sentence"},
+        {"text": "Boldness comes second.", "example": "Boldness comes second.", "source_module": "reading", "item_type": "sentence"}
+      ]
+    }
+  ]
+}

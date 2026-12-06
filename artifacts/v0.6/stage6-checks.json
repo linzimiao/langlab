@@ -1,0 +1,176 @@
+{
+  "generated_at": "2026-12-06T12:00:48",
+  "checks": [
+    {
+      "name": "seeded prompts available",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "learned items cross modules",
+      "ok": true,
+      "detail": "{'listening', 'reading', 'speaking'}"
+    },
+    {
+      "name": "task card shows target items",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rules generate a task",
+      "ok": true,
+      "detail": "rule"
+    },
+    {
+      "name": "generated task keeps Chinese instructions",
+      "ok": true,
+      "detail": "【任务】话题回应 · 短句级（B1）\n用 3–5 句回应话题：先表明立场，再给一个理由或例子。\n\n【语言】用英文输出，目标 30–60 词。卡住时可以先用中文写"
+    },
+    {
+      "name": "generated rubric disclaims grammar grading",
+      "ok": true,
+      "detail": "{'mode': 'rules', 'checks': ['native_ratio', 'ttr', 'msttr', 'avg_sentence_length', 'target_coverage', 'repetition', 'spelling'], 'not_graded': ['grammar_correctness', 'teacher_score'], 'word_range': [30, 60], 'target_items': ['an effective salesperson', 'sales', 'If they do not have commitment and that is missing, they are going to try a career in sales.', 'indeed'], 'metric_version': 'writing-metrics-1.0'}"
+    },
+    {
+      "name": "six rule metrics rendered",
+      "ok": true,
+      "detail": "['母语占比\\n44%\\n33 个 CJK 字符', 'TTR\\n0.524\\n不同词 / 42 词', 'MSTTR\\n0.524\\n50 词窗口平均', '平均句长\\n7.0\\n6 句', '目标覆盖\\n67%\\n2/3', '从句标记\\n1\\n每句 0.17']"
+    },
+    {
+      "name": "native ratio metric visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "target coverage metric visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "one or two feedback items",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "native ratio feedback present",
+      "ok": true,
+      "detail": "['native_ratio_high', 'repetition']"
+    },
+    {
+      "name": "feedback accept is persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "second revision recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trend appears after two attempts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "writing session stored",
+      "ok": true,
+      "detail": "b0a45412-5c24-4269-b85b-91d3ad17c42f"
+    },
+    {
+      "name": "two immutable revisions",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "attempts persisted",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "item usage recorded",
+      "ok": true,
+      "detail": "{'inserted_items': 2, 'used_items': 2, 'reuse_rate': 1.0, 'target_coverage': 1.0, 'by_module': {'listening': {'inserted': 1, 'used': 1}, 'reading': {'inserted': 1, 'used': 1}, 'speaking': {'inserted': 0, 'used': 0}}, 'targets': [{'text': 'sales process', 'item_type': 'chunk', 'source_module': 'listening', 'present': True}, {'text': 'B2B sales coach', 'item_type': 'chunk', 'source_module': 'listening', 'present': True}, {'text': 'Fortune 500 companies', 'item_type': 'chunk', 'source_module': 'listening', 'present': True}]}"
+    },
+    {
+      "name": "reading jump lands on a token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reading hash",
+      "ok": true,
+      "detail": "#/reading"
+    },
+    {
+      "name": "reading selected chip",
+      "ok": true,
+      "detail": "锚点 0:00.0 · Welcome · Welcome"
+    },
+    {
+      "name": "reading token belongs to item",
+      "ok": true,
+      "detail": "锚点 0:00.0 · Welcome · Welcome / Welcome back to the Sit Down, powered by HQTS."
+    },
+    {
+      "name": "listening jump selects an anchor unit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "listening hash",
+      "ok": true,
+      "detail": "#/listening"
+    },
+    {
+      "name": "speaking jump selects a unit",
+      "ok": true,
+      "detail": "bc9abec1-35fb-59c5-843f-589f42b527fe"
+    },
+    {
+      "name": "speaking hash",
+      "ok": true,
+      "detail": "#/speaking"
+    },
+    {
+      "name": "speaking target text",
+      "ok": true,
+      "detail": "Welcome back to the Sit Down, powered by HQTS."
+    },
+    {
+      "name": "research tab active",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "research shows sourced knowledge",
+      "ok": true,
+      "detail": "GUIDANCE · RULES V1\n\n现在怎么练\n中\nEN\n×\n全局地图\n当前解释\n深度研究\n高置信结构opening-Q&A-closing structure\n词根词源\n\n访谈结构：开场介绍人物与主题，中段用问题—回答推进，结尾用短"
+    },
+    {
+      "name": "research sidebar visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "session events recorded",
+      "ok": true,
+      "detail": "{'draft_save': 2, 'evaluate': 2, 'feedback_action': 1, 'item_insert': 2, 'revision_save': 2, 'session_open': 1, 'source_jump': 3}"
+    },
+    {
+      "name": "source_jump events recorded",
+      "ok": true,
+      "detail": "{'draft_save': 2, 'evaluate': 2, 'feedback_action': 1, 'item_insert': 2, 'revision_save': 2, 'session_open': 1, 'source_jump': 3}"
+    },
+    {
+      "name": "mobile editor fits viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

@@ -226,7 +226,7 @@ def test_openapi_contract(client):
     assert response.status_code == 200
     document = response.json()
     assert document["openapi"].startswith("3.1")
-    assert len(document["paths"]) == 85
+    assert len(document["paths"]) == 95
     assert "/api/v1/segments/{segment_id}/cues" in document["paths"]
     assert "/api/v1/listening/segments/{segment_id}/player" in document["paths"]
     assert "HealthOut" in document["components"]["schemas"]
