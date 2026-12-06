@@ -24,7 +24,7 @@ const SETTINGS_CACHE_KEY = "langlab.language.settings.v1";
 
 const BOOTSTRAP_ZH: Record<string, string> = {
   "app.title": "LangLab 语言实验室",
-  "app.brand_subtitle": "语言实验室 · v0.7",
+  "app.brand_subtitle": "语言实验室 · v0.7.0",
   "app.module_count": "{count} 模块 · 本地演示",
   "app.local_demo": "本地演示",
   "app.nav_aria": "学习与支持模块",

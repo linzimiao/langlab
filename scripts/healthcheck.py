@@ -775,21 +775,28 @@ def check_backup() -> tuple[str, str]:
     )
 
 
+def mutation_inputs() -> dict[str, str]:
+    expected_inputs = {}
+    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")).get("tool", {}).get("mutmut", {})
+    for relative in list(cfg.get("source_paths", [])) + list(cfg.get("pytest_add_cli_args_test_selection", [])) + ["pyproject.toml"]:
+        if (ROOT / relative).is_file():
+            expected_inputs[str(relative)] = sha256(ROOT / relative)
+    return expected_inputs
+
+
 def check_mutation() -> tuple[str, str]:
     path = SNAPSHOT_DIR / "mutation.json"
     if not path.is_file():
         EVIDENCE["mutation"] = {"status": "missing", "score": None}
         return result("fail", "mutation report missing; run make mutation")
     data = load_json(path)
-    expected_inputs = {}
-    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")).get("tool", {}).get("mutmut", {})
-    for relative in list(cfg.get("source_paths", [])) + list(cfg.get("pytest_add_cli_args_test_selection", [])) + ["pyproject.toml"]:
-        if (ROOT / relative).is_file():
-            expected_inputs[str(relative)] = sha256(ROOT / relative)
-    stale = data.get("inputs") != expected_inputs
+    stale = data.get("inputs") != mutation_inputs()
     score = data.get("score")
     threshold = data.get("threshold", 60.0)
-    ok = not stale and score is not None and float(score) >= float(threshold)
+    report_status = data.get("status")
+    run_exit_code = data.get("run_exit_code")
+    run_ok = report_status == "pass" and run_exit_code == 0
+    ok = not stale and run_ok and score is not None and float(score) >= float(threshold)
     EVIDENCE["mutation"] = {
         "status": "pass" if ok else ("stale" if stale else "fail"),
         "score": score,
@@ -801,9 +808,17 @@ def check_mutation() -> tuple[str, str]:
         "inputs": data.get("inputs"),
         "survivors_sample": data.get("survivors_sample", []),
         "stale": stale,
+        "report_status": report_status,
+        "run_exit_code": run_exit_code,
     }
     if stale:
         return result("fail", "mutation report is stale for current sources; run make mutation")
+    if not run_ok:
+        return result(
+            "fail",
+            f"mutation run is not a successful measurement (report status={report_status}, "
+            f"run_exit_code={run_exit_code}); a failed run cannot pass",
+        )
     if score is None or float(score) < float(threshold):
         return result("fail", f"mutation score {score}% < {threshold}%")
     return result("pass", f"{score}% ({data.get('killed')} killed / {data.get('survived')} survived; threshold {threshold}%)")

@@ -1,13 +1,13 @@
 {
   "schema": "langlab-license-inventory/v1",
-  "generated_at": "2026-12-06T13:34:02Z",
+  "generated_at": "2026-12-06T22:04:45Z",
   "source_files": [
     "requirements.txt",
     "requirements-dev.txt"
   ],
-  "direct_dependencies": 17,
+  "direct_dependencies": 18,
   "counts": {
-    "permissive": 15,
+    "permissive": 16,
     "weak-copyleft": 2
   },
   "unknown": [],
@@ -125,6 +125,17 @@
       "license_source": "Classifier",
       "class": "permissive",
       "homepage": "Homepage, https://pypi.org/project/pip-audit/"
+    },
+    {
+      "name": "pre_commit",
+      "version": "4.7.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "MIT",
+      "license_source": "License",
+      "class": "permissive",
+      "homepage": "https://github.com/pre-commit/pre-commit"
     },
     {
       "name": "psycopg",
