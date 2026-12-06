@@ -361,7 +361,7 @@ def check_database() -> tuple[str, str]:
     proc = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if proc.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(proc.stderr)}")
-    if not re.search(r"000[1-5]_", proc.stdout):
+    if not re.search(r"\d{4}_[a-z0-9_]+", proc.stdout):
         return result("fail", f"database is not stamped at a known migration: {first_line(proc.stdout)}")
     EVIDENCE["database"] = {"status": "pass", "tables": tables, "alembic": first_line(proc.stdout)}
     return result("pass", f"verify.sql passed; {tables} application tables; {first_line(proc.stdout)}")
@@ -412,10 +412,19 @@ def check_api() -> tuple[str, str]:
             return result("fail", "listening player is missing cues or phenomenon anchors")
         statuses = {
             domain: client.get(f"/api/v1/{domain}/capabilities").json().get("status")
-            for domain in ("listening", "speaking", "reading", "writing")
+            for domain in ("listening", "speaking", "reading", "writing", "guidance")
         }
-        if statuses != {"listening": "mvp", "speaking": "mvp", "reading": "skeleton", "writing": "skeleton"}:
+        if statuses != {
+            "listening": "mvp",
+            "speaking": "mvp",
+            "reading": "mvp",
+            "writing": "mvp",
+            "guidance": "mvp",
+        }:
             return result("fail", f"domain capability statuses unexpected: {statuses}")
+        knowledge = client.get("/api/v1/guidance/knowledge", params={"limit": 100})
+        if knowledge.status_code != 200 or knowledge.json().get("total") != 28:
+            return result("fail", f"guidance knowledge -> {knowledge.status_code}")
     EVIDENCE["api"] = {
         "status": "pass",
         "paths": [
@@ -429,9 +438,10 @@ def check_api() -> tuple[str, str]:
             "404",
             "/api/v1/listening/segments/{id}/player",
             "/api/v1/{domain}/capabilities",
+            "/api/v1/guidance/knowledge",
         ],
     }
-    return result("pass", "health, auth 401, videos, cues, search, listening player, 4 domains, 404 envelope OK")
+    return result("pass", "health, auth 401, videos, cues, search, listening player, 5 domains, 28 knowledge entries, 404 envelope OK")
 
 
 def check_secrets() -> tuple[str, str]:
