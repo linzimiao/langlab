@@ -11,54 +11,54 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 371
-  total_bytes: 4923054572
+  total_files: 385
+  total_bytes: 4923298811
   missing_entries: 1
-  platform_files: 124
-  platform_bytes: 2614082
+  platform_files: 138
+  platform_bytes: 2858321
 counts:
   by_category:
-    source: 2
-    intermediate: 5
-    final: 5
-    evidence: 134
-    doc: 2
-    script: 12
-    temp: 49
+    doc: 69
     environment: 38
+    evidence: 140
+    final: 12
+    intermediate: 6
+    script: 65
+    source: 6
+    temp: 49
   by_status:
-    temp: 53
-    active: 49
+    active: 187
     archived: 144
     deprecated: 1
-  by_status_project:
     temp: 53
+  by_status_project:
     active: 21
     archived: 134
     deprecated: 1
+    temp: 53
   by_status_environment:
     active: 28
     archived: 10
   by_category_platform:
-    doc: 61
-    evidence: 4
+    doc: 67
+    evidence: 6
     final: 7
     intermediate: 1
-    script: 47
+    script: 53
     source: 4
   by_category_all:
-    doc: 63
+    doc: 69
     environment: 38
-    evidence: 138
+    evidence: 140
     final: 12
     intermediate: 6
-    script: 59
+    script: 65
     source: 6
     temp: 49
   by_status_platform:
-    active: 124
+    active: 138
   by_status_all:
-    active: 173
+    active: 187
     archived: 144
     deprecated: 1
     temp: 53
@@ -5513,7 +5513,7 @@ files:
   checksum: md5:4de7642ac104ff392307ab418b0a2165
 - path: /data/shared/langlab/README.md
   category: doc
-  purpose: langlab 平台总览：文件治理与数据底座的入口说明
+  purpose: 项目入口：当前阶段、35 表/认证能力、快速开始（含魔法链接登录）、文档地图与已知限制。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -5529,8 +5529,8 @@ files:
   id: DOC-003
   derived_from: []
   used_by: []
-  size_bytes: 8372
-  checksum: md5:86bedaec2e6dc2b30cd720c15156a98d
+  size_bytes: 9519
+  checksum: md5:4ab317a8b607548db84e63bdda11ec4a
 - path: /data/shared/langlab/.gitignore
   category: doc
   purpose: Git 忽略规则：缓存、数据库、密钥、大文件与生成物
@@ -5673,7 +5673,7 @@ files:
   checksum: md5:2ad261248a531a782c3f8c0c670531a8
 - path: /data/shared/langlab/docs/data-architecture.md
   category: doc
-  purpose: 数据架构：数据流、存储选型、路线图、API/前端集成与扩展触发
+  purpose: 数据架构：存储/检索/容量/取舍；认证与 35 表现状、API 写入口径。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -5692,11 +5692,11 @@ files:
   used_by:
   - DOC-012
   - DOC-013
-  size_bytes: 19900
-  checksum: md5:e21e7dcc6aca5f8b842c361e70a01c7c
+  size_bytes: 20345
+  checksum: md5:546a1dcd393fd57d61a43abeca3b813e
 - path: /data/shared/langlab/docs/data-model.md
   category: doc
-  purpose: 数据模型：领域划分、30 表目录、关键决策与示例查询
+  purpose: 数据模型：35 表（30 基线 + 5 认证）领域划分、约束、关键决策与示例查询。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -5714,11 +5714,11 @@ files:
   - SCR-014
   - DOC-011
   used_by: []
-  size_bytes: 19436
-  checksum: md5:00ac24d2cade3a52f370972bfaa660b0
+  size_bytes: 21211
+  checksum: md5:9010028e04ab896c2ed09edd67414ca4
 - path: /data/shared/langlab/docs/data-governance.md
   category: doc
-  purpose: 数据治理：分类、血缘、质量、迁移、备份、保留、版权、AI 审核与审计
+  purpose: 数据治理：分类、生命周期、质量、备份、版权、AI 审核与认证数据保留边界。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -5736,8 +5736,8 @@ files:
   - DOC-011
   - SCR-016
   used_by: []
-  size_bytes: 20720
-  checksum: md5:c75e12a6ee86e6728b08a0d3311cf4e3
+  size_bytes: 20899
+  checksum: md5:d5a896a7af902708b929a460588c2a1a
 - path: /data/shared/langlab/db/README.md
   category: doc
   purpose: 数据库初始化、重跑、连接与当前限制
@@ -5759,8 +5759,8 @@ files:
   - SCR-015
   - SCR-016
   used_by: []
-  size_bytes: 2665
-  checksum: md5:17deeaa2c1197459c1ec13ded66ce720
+  size_bytes: 2751
+  checksum: md5:40d31703ffdf1cb04629f1121f002d90
 - path: /data/shared/langlab/api/README.md
   category: doc
   purpose: API 启动、端点、请求示例与限制
@@ -5782,7 +5782,7 @@ files:
   - FIN-006
   used_by: []
   size_bytes: 5509
-  checksum: md5:f7032e0c55f6c4712ac045091d1234ba
+  checksum: md5:2273f48f13b05ccf93ec4ea5a558bcee
 - path: /data/shared/langlab/storage/README.md
   category: doc
   purpose: 对象存储抽象：本地布局、S3/MinIO 适配与一致性检查
@@ -5821,11 +5821,11 @@ files:
   id: SCR-013
   derived_from: []
   used_by: []
-  size_bytes: 44661
-  checksum: md5:e34f2f10af86b34b843caa2becadd251
+  size_bytes: 44701
+  checksum: md5:3f28966dd19c3489d1f35b2a9493bdc2
 - path: /data/shared/langlab/db/schema.sql
   category: script
-  purpose: PostgreSQL 30 表 DDL：扩展、约束、索引、视图与触发器
+  purpose: PostgreSQL 30 张基线表 DDL：扩展、约束、索引、视图与触发器；认证表由迁移 0002 添加。
   source: 人工编写
   owner: langlab
   format: SQL
@@ -5850,8 +5850,8 @@ files:
   - DOC-011
   - DOC-014
   - SCR-019
-  size_bytes: 36480
-  checksum: md5:319141f49aa25ca618ec6e5a5e14be0f
+  size_bytes: 36542
+  checksum: md5:20f4f7ba8e0d7216b61e66fb46714618
 - path: /data/shared/langlab/db/seed_seg01.py
   category: script
   purpose: Segment 01 幂等导入：真实字幕、词级对齐、资产、任务与示例注释
@@ -5879,7 +5879,7 @@ files:
   checksum: md5:a6740f5fee53bbf810a9018b381d9e78
 - path: /data/shared/langlab/db/verify.sql
   category: script
-  purpose: 数据库验收 SQL：计数、边界、FTS、资产与空表检查
+  purpose: 数据库验收：35 表、计数/约束/FTS/触发器，以及认证表/索引/不可变审计断言。
   source: 人工编写
   owner: langlab
   format: SQL
@@ -5899,8 +5899,8 @@ files:
   used_by:
   - DOC-013
   - DOC-014
-  size_bytes: 6710
-  checksum: md5:340d5416fe124119b06023121bf7356f
+  size_bytes: 8178
+  checksum: md5:2bb2062b1e89ab83446c6629eac48916
 - path: /data/shared/langlab/api/__init__.py
   category: script
   purpose: FastAPI 包标记
@@ -5946,7 +5946,7 @@ files:
   checksum: md5:b6c7fae28b78068910a00cdc261d97a2
 - path: /data/shared/langlab/api/main.py
   category: script
-  purpose: FastAPI 只读数据 API 与 demo 练习写入端点
+  purpose: FastAPI 应用：公开读接口、登录后练习写入、认证路由、健康/统计、安全中间件与 OpenAPI 扩展。
   source: 人工编写
   owner: langlab
   format: Python
@@ -5966,8 +5966,8 @@ files:
   used_by:
   - FIN-006
   - DOC-015
-  size_bytes: 27415
-  checksum: md5:1cdab2503a54c4b9b3a43047f4c149a8
+  size_bytes: 28654
+  checksum: md5:245310f84549709e0a5ebf2589b90e95
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5988,8 +5988,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 71403
-  checksum: md5:18204b1ef84c637951c8de810919549b
+  size_bytes: 95135
+  checksum: md5:58bb65f6683bb5ab20734a73c4042950
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6010,8 +6010,8 @@ files:
   - SCR-014
   used_by:
   - INT-006
-  size_bytes: 22980
-  checksum: md5:569388d119f8d847bd2aa3fff0f9596c
+  size_bytes: 23010
+  checksum: md5:c892f8f061650d9e2f153c42097ad9b3
 - path: /data/shared/langlab/scripts/export_console_data.py
   category: script
   purpose: 从数据库导出 console-data.json 并生成自包含验收台
@@ -6208,7 +6208,7 @@ files:
   checksum: md5:769642d3eb63f746f12eb0ba0747c8ab
 - path: /data/shared/langlab/.env.example
   category: script
-  purpose: 环境变量模板：DATABASE_URL、LANG_LAB_MEDIA_ROOT、限流与 demo 写入开关；仅占位值。
+  purpose: 环境变量示例：数据库、限流、APP_BASE_URL、邮件适配器（console/SMTP/Resend）、会话/魔法链接 TTL；无真实密钥。
   source: 人工编写
   owner: langlab
   format: Dotenv
@@ -6224,8 +6224,8 @@ files:
   id: SCR-023
   derived_from: []
   used_by: []
-  size_bytes: 748
-  checksum: md5:e753bee18267058f9990be9e1ba4b9a0
+  size_bytes: 1448
+  checksum: md5:24032925db05cd18effa2ba94dfa57b3
 - path: /data/shared/langlab/.gitattributes
   category: doc
   purpose: 统一 LF、文本/二进制识别与语言统计。
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 4569
-  checksum: md5:7968f5172b832287025153319bfcd51a
+  size_bytes: 5692
+  checksum: md5:2b2b934afb0c3c7b6616a88687ac54a7
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6428,7 +6428,7 @@ files:
   checksum: md5:5c6e94a889d1aec5e5b949fdefe5a9a1
 - path: /data/shared/langlab/LICENSE
   category: doc
-  purpose: 许可证占位：All rights reserved；正式许可待用户/法务决策（P0-10 blocked）。
+  purpose: 专有许可草案：All rights reserved，版权人占位；明确排除第三方视频/字幕/截图权利。
   source: 人工编写
   owner: langlab
   format: Text
@@ -6444,8 +6444,8 @@ files:
   id: DOC-025
   derived_from: []
   used_by: []
-  size_bytes: 747
-  checksum: md5:4c322c1e5737e477d5ad5687dd525d1d
+  size_bytes: 2019
+  checksum: md5:8c9d10d7fb22bc17a950eb80595b8bac
 - path: /data/shared/langlab/Makefile
   category: script
   purpose: 统一命令入口：install/lint/test/migrate/seed/verify/run/health/backup/restore-check。
@@ -6464,8 +6464,8 @@ files:
   id: SCR-027
   derived_from: []
   used_by: []
-  size_bytes: 3477
-  checksum: md5:2ee18b71f22f272334cb67c72f9e2064
+  size_bytes: 3488
+  checksum: md5:49cbf2e19b99179956137155e5824fc3
 - path: /data/shared/langlab/ROADMAP.md
   category: doc
   purpose: 对外路线图摘要，指向 docs/product/roadmap.md。
@@ -6484,8 +6484,8 @@ files:
   id: DOC-026
   derived_from: []
   used_by: []
-  size_bytes: 1455
-  checksum: md5:cf29e6be25cfca1b199e4efa1224ee5f
+  size_bytes: 1420
+  checksum: md5:188d4b853878833f3a9d8301e7e6a329
 - path: /data/shared/langlab/SECURITY.md
   category: doc
   purpose: 安全策略：报告渠道、支持版本、密钥与依赖处理。
@@ -6504,8 +6504,8 @@ files:
   id: DOC-027
   derived_from: []
   used_by: []
-  size_bytes: 2491
-  checksum: md5:f406e2c6adbb036fd289afc4ac53752c
+  size_bytes: 3436
+  checksum: md5:7b57e0c03a8a49eedf5afc9bd3ec9a43
 - path: /data/shared/langlab/alembic.ini
   category: script
   purpose: Alembic 配置；不写入数据库 URL，由 DATABASE_URL 注入。
@@ -6568,7 +6568,7 @@ files:
   checksum: md5:bfcb38585267e29d7a8fc5efc22d16d7
 - path: /data/shared/langlab/api/settings.py
   category: script
-  purpose: 环境配置对象：数据库 URL、CORS、限流、请求体上限与 demo 写入开关。
+  purpose: 集中读取环境配置：数据库/限流/邮件适配器/会话与魔法链接 TTL/Cookie Secure。
   source: 人工编写
   owner: langlab
   format: Python
@@ -6584,8 +6584,8 @@ files:
   id: SCR-031
   derived_from: []
   used_by: []
-  size_bytes: 1911
-  checksum: md5:e5815f05d96d8f02aa63ac83f9bb3cdf
+  size_bytes: 3403
+  checksum: md5:9af58796fee451e9b77d3fd10bd19d56
 - path: /data/shared/langlab/data/seed/media_assets.json
   category: source
   purpose: 8 个媒体资产的便携 fixture（相对路径、字节数、sha256、PNG 尺寸），供无媒体环境重建 seed。
@@ -6724,8 +6724,8 @@ files:
   id: DOC-029
   derived_from: []
   used_by: []
-  size_bytes: 2274
-  checksum: md5:6e817ed0d69b760b3ebeffd7816e073b
+  size_bytes: 2324
+  checksum: md5:682c4f983a8f40260fdeb18ea9d685b4
 - path: /data/shared/langlab/docs/adr/0004-object-storage.md
   category: doc
   purpose: ADR：对象键与元数据分离，数据库不保存二进制。
@@ -6748,7 +6748,7 @@ files:
   checksum: md5:f0df73aa33b63f0544fba6842c3e1379
 - path: /data/shared/langlab/docs/adr/0005-api.md
   category: doc
-  purpose: ADR：REST/JSON、统一错误信封、只读优先与 demo 写入边界。
+  purpose: ADR 0005：API 风格；注记认证边界后续由 ADR 0008 扩展。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6764,8 +6764,8 @@ files:
   id: DOC-031
   derived_from: []
   used_by: []
-  size_bytes: 2090
-  checksum: md5:cbce654ff4a95d6584886c670890b2ed
+  size_bytes: 2193
+  checksum: md5:e0c67dd36cc7a74142f2fdb49dc02478
 - path: /data/shared/langlab/docs/adr/0006-deployment.md
   category: doc
   purpose: ADR：单机 Docker Compose 起步；正式部署目标待决策（blocked）。
@@ -6788,7 +6788,7 @@ files:
   checksum: md5:e6a7a6ce56f44e78e3dba18d09e599e7
 - path: /data/shared/langlab/docs/adr/0007-testing.md
   category: doc
-  purpose: ADR：pytest + TestClient + 真实 PostgreSQL 事务回滚测试。
+  purpose: ADR 0007：pytest + 真实 PostgreSQL + 契约/性质/故障/健康检查分层测试。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6805,10 +6805,10 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2218
-  checksum: md5:ad99903a902515f2b36f6bb93808ae6b
+  checksum: md5:9397ce5e7bb9c1400290efa482e2847f
 - path: /data/shared/langlab/docs/architecture/api-conventions.md
   category: doc
-  purpose: API 约定：版本、错误信封、分页、请求 ID、限流与内容类型。
+  purpose: API 约定：版本、错误信封、分页、认证/CSRF、限流与当前接口清单。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6824,11 +6824,11 @@ files:
   id: DOC-034
   derived_from: []
   used_by: []
-  size_bytes: 5199
-  checksum: md5:ae651d82971d35ea8a5ca29d368ff185
+  size_bytes: 7031
+  checksum: md5:2c80b491021a95de4f8b39af139e4fc6
 - path: /data/shared/langlab/docs/architecture/security-architecture.md
   category: doc
-  purpose: 安全架构：信任边界、认证授权现状、限流、秘密管理与待办。
+  purpose: 安全架构：信任边界、认证/会话/CSRF、RLS 目标、密钥与事件响应。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6844,11 +6844,11 @@ files:
   id: DOC-035
   derived_from: []
   used_by: []
-  size_bytes: 7775
-  checksum: md5:a6e3ab8d555f38ef88f9f62c2e04efba
+  size_bytes: 8302
+  checksum: md5:0f213fdd0ecc21297fb4f91e5bcad7cd
 - path: /data/shared/langlab/docs/architecture/system-overview.md
   category: doc
-  purpose: 系统总览：数据流、组件、运行环境与扩展路径。
+  purpose: 系统总览：组件/数据流/信任边界；含魔法链接登录、会话/CSRF 与登录后写入。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6864,11 +6864,11 @@ files:
   id: DOC-036
   derived_from: []
   used_by: []
-  size_bytes: 6695
-  checksum: md5:b0a2406f666f76d5dbc7871dfe047e41
+  size_bytes: 7597
+  checksum: md5:dc22e8ccdc2496fc80b09eedd58afa56
 - path: /data/shared/langlab/docs/architecture/threat-model.md
   category: doc
-  purpose: STRIDE 威胁模型与缓解措施，区分已实现与待实现。
+  purpose: STRIDE 威胁模型：认证/会话/CSRF 现状、残余风险与复核触发。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6884,8 +6884,8 @@ files:
   id: DOC-037
   derived_from: []
   used_by: []
-  size_bytes: 8345
-  checksum: md5:8e699f6b641bbfe8dc48c9b8b925a94e
+  size_bytes: 8464
+  checksum: md5:4d8c49677eac40c6f9b141ed64f87b3a
 - path: /data/shared/langlab/docs/audit/2026-12-06-project-audit.md
   category: doc
   purpose: 全盘治理审查报告：10 维成熟度、36 项发现、整改与验证证据。
@@ -6908,7 +6908,7 @@ files:
   checksum: md5:7834935d2db18ddd9e0b4958e9f7b017
 - path: /data/shared/langlab/docs/audit/findings.json
   category: final
-  purpose: 机器可读发现登记：36 项（P0 10 / P1 16 / P2 10）及状态、证据与 blocked 原因。
+  purpose: 机器可读整改发现：37 项；P0-05/P2-03 fixed，P0-10 法律审核 blocked，新增 P2-11 RLS。
   source: 人工维护
   owner: langlab
   format: JSON
@@ -6924,8 +6924,8 @@ files:
   id: FIN-010
   derived_from: []
   used_by: []
-  size_bytes: 24634
-  checksum: md5:1bfe696b010f2efa2292e7717b6ca9d5
+  size_bytes: 25881
+  checksum: md5:4e1bff6e3bf405ad07f897b27fc8080e
 - path: /data/shared/langlab/docs/audit/project-audit.html
   category: final
   purpose: 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。
@@ -6944,11 +6944,11 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 82083
-  checksum: md5:be6aaccda6b0b9a6b4a182b12a2f14dc
+  size_bytes: 84719
+  checksum: md5:1498ab8d9619cca2fc4c5b835676d35a
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
-  purpose: 整改计划与状态表：fixed / blocked / planned、验收命令与剩余项。
+  purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -6964,8 +6964,8 @@ files:
   id: DOC-039
   derived_from: []
   used_by: []
-  size_bytes: 11058
-  checksum: md5:b3e6e50ddca48d9e88957344b5a869cb
+  size_bytes: 11128
+  checksum: md5:96e7e3da6837f3ad3fbe313817db1900
 - path: /data/shared/langlab/docs/engineering/coding-standards.md
   category: doc
   purpose: 编码规范：Python/JS/SQL、命名、错误处理与安全编码。
@@ -6988,7 +6988,7 @@ files:
   checksum: md5:fc0e3f61d97b9e8dea49c17aaa156b89
 - path: /data/shared/langlab/docs/engineering/environments.md
   category: doc
-  purpose: 环境说明：本地、CI、容器与配置项。
+  purpose: 环境与配置：本地/CI/生产变量，含邮件适配器、会话/魔法链接 TTL 与 Cookie Secure。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7004,8 +7004,8 @@ files:
   id: DOC-041
   derived_from: []
   used_by: []
-  size_bytes: 3413
-  checksum: md5:03688e433a456b0d826a1b43b3ea2bed
+  size_bytes: 4378
+  checksum: md5:5d77b559929797a3e477dc33d52ddd9f
 - path: /data/shared/langlab/docs/engineering/git-workflow.md
   category: doc
   purpose: 分支、提交、评审、合并与发布约定。
@@ -7064,8 +7064,8 @@ files:
   id: DOC-044
   derived_from: []
   used_by: []
-  size_bytes: 3940
-  checksum: md5:365baba98f57959d427c0b5dceffa01a
+  size_bytes: 3963
+  checksum: md5:23c158331db40539ca19fbcd40dc62bf
 - path: /data/shared/langlab/docs/health/health-snapshot.json
   category: evidence
   purpose: 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 32799
-  checksum: md5:d26b6aac9c25df45c8747d23262bdb2e
+  size_bytes: 34864
+  checksum: md5:e8083d4bcb8d1250f44fb07067d0eee4
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7104,8 +7104,8 @@ files:
   id: EVD-138
   derived_from: []
   used_by: []
-  size_bytes: 4137
-  checksum: md5:8c9a0e2990ec70d7ed630c431f3a6f51
+  size_bytes: 4143
+  checksum: md5:3575fb5ae971022e4f0ece532221437b
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 52104
-  checksum: md5:8c8039bb8bef15ab1866c28be99f318f
+  size_bytes: 54764
+  checksum: md5:7a4ea86062464e9501c93446d3fe7ef8
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 5073
-  checksum: md5:afc93933b39b3b06bf4b302e9bba33b8
+  size_bytes: 5420
+  checksum: md5:6d5a74c2031c954b72e0cb0ddfc27145
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7164,8 +7164,8 @@ files:
   id: DOC-046
   derived_from: []
   used_by: []
-  size_bytes: 4774
-  checksum: md5:4d52509ad8a7270f548bb3fd5ce96b42
+  size_bytes: 4674
+  checksum: md5:c7cb6c6ad01a5d568b3b046822e6af70
 - path: /data/shared/langlab/docs/operations/backup-restore.md
   category: doc
   purpose: pg_dump / restore 流程、校验与演练记录。
@@ -7228,7 +7228,7 @@ files:
   checksum: md5:4f4434552245c724e45acfdd31a75379
 - path: /data/shared/langlab/docs/operations/runbook.md
   category: doc
-  purpose: 日常运行、迁移、seed、健康检查与故障处置。
+  purpose: 运行手册：启动/故障/回滚、35 表健康检查、魔法链接登录排障与生产待办。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7244,8 +7244,8 @@ files:
   id: DOC-050
   derived_from: []
   used_by: []
-  size_bytes: 3797
-  checksum: md5:992bad497e9d47b4bd38ae39d9bad3bd
+  size_bytes: 4557
+  checksum: md5:efc3f270f9143d9b0b92b37edf89a8f9
 - path: /data/shared/langlab/docs/process/change-management.md
   category: doc
   purpose: 变更分级、审批、发布与回滚。
@@ -7304,8 +7304,8 @@ files:
   id: DOC-053
   derived_from: []
   used_by: []
-  size_bytes: 2958
-  checksum: md5:30f4e5fd73a7fbe60567bf42f37e3350
+  size_bytes: 2986
+  checksum: md5:e97eecb3f892d2dec276433d2f706870
 - path: /data/shared/langlab/docs/process/onboarding.md
   category: doc
   purpose: 新成员上手：环境、仓库结构、关键命令与首个任务。
@@ -7324,11 +7324,11 @@ files:
   id: DOC-054
   derived_from: []
   used_by: []
-  size_bytes: 4004
-  checksum: md5:14a14d775aff9e32535283cbdc7db7fc
+  size_bytes: 4062
+  checksum: md5:7ae34cb3a62064f7857325a4be0f953c
 - path: /data/shared/langlab/docs/product/prd-v0.1.md
   category: doc
-  purpose: 产品需求：用户、场景、功能与非目标。
+  purpose: PRD v0.1：用户故事/验收标准；含邮箱魔法链接与登录后练习写入。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7344,11 +7344,11 @@ files:
   id: DOC-055
   derived_from: []
   used_by: []
-  size_bytes: 6476
-  checksum: md5:ba0ba61e570ba3718035658fbe5a9685
+  size_bytes: 7109
+  checksum: md5:6c138505c7cdd7c42fd98ea884338e59
 - path: /data/shared/langlab/docs/product/risk-register.md
   category: doc
-  purpose: 风险登记：概率、影响、缓解措施与责任人。
+  purpose: 风险登记：R-01 更新为 RLS 缺口；R-03 第三方版权与专有许可状态。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7364,11 +7364,11 @@ files:
   id: DOC-056
   derived_from: []
   used_by: []
-  size_bytes: 3971
-  checksum: md5:6fe1401661075379b573dfbc8e6cfe12
+  size_bytes: 4025
+  checksum: md5:91186735fbe93138ba2014216de1aef2
 - path: /data/shared/langlab/docs/product/roadmap.md
   category: doc
-  purpose: 产品路线图与阶段目标。
+  purpose: 路线图：阶段 0 认证核心完成、法律审核 blocked；后续 RLS/OIDC/生产化。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7384,11 +7384,11 @@ files:
   id: DOC-057
   derived_from: []
   used_by: []
-  size_bytes: 4200
-  checksum: md5:5e2e81f36b6fe9c88f0e5a059276d06b
+  size_bytes: 4339
+  checksum: md5:e1b4968f802ca50adec42da9d6892a07
 - path: /data/shared/langlab/docs/product/vision.md
   category: doc
-  purpose: 产品愿景、原则与成功指标。
+  purpose: 产品愿景与边界：公开读取匿名、写接口必须登录 + CSRF。
   source: 人工编写
   owner: langlab
   format: Markdown
@@ -7404,8 +7404,8 @@ files:
   id: DOC-058
   derived_from: []
   used_by: []
-  size_bytes: 4612
-  checksum: md5:250bcb712f0b3dd529e184f69208348f
+  size_bytes: 4622
+  checksum: md5:d11faf219bb5f36cd684ee6524c9ada4
 - path: /data/shared/langlab/docs/security/dependency-policy.md
   category: doc
   purpose: 依赖策略：锁定、审计、升级与例外。
@@ -7504,8 +7504,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 2201
-  checksum: md5:56a6f5e5f70b656150d97730fac0e11c
+  size_bytes: 2207
+  checksum: md5:72e33d224d1391a67ae96d1f239d13fe
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7584,12 +7584,11 @@ files:
   id: SCR-040
   derived_from: []
   used_by: []
-  size_bytes: 44535
-  checksum: md5:b19c31ff0bda562c019909f248d64fb9
+  size_bytes: 44894
+  checksum: md5:48cfe1693f872a0f9291cb5f5e48d8d3
 - path: /data/shared/langlab/scripts/healthcheck.py
   category: script
-  purpose: 健康检查 v2（18 项，16 项 Gate）：文档/lint/测试/行为/数据库/API/密钥/依赖/台账/Git/骨架/安全/数据/性能/恢复/变异/许可证/检查器/复核；输出快照并仅在
-    Gate 失败时非零退出。
+  purpose: 健康检查：16 项 Gate + 证据/置信度/盲区；期望 35 表、认证 401 冒烟。
   source: 人工编写
   owner: langlab
   format: Python
@@ -7605,8 +7604,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 59522
-  checksum: md5:6d6cd527dc95ef56de67bc147d23b3c8
+  size_bytes: 60425
+  checksum: md5:a7b41189e964e65780cbc9b943822074
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7649,7 +7648,7 @@ files:
   checksum: md5:f2c732aa36f20d5890fa66a6ad4b56b2
 - path: /data/shared/langlab/tests/conftest.py
   category: script
-  purpose: 测试数据库准备、schema / seed、事务回滚与 TestClient fixture。
+  purpose: pytest 夹具：真实 PostgreSQL 迁移/清理、TestClient、魔法链接读取与登录用户夹具。
   source: 人工编写
   owner: langlab
   format: Python
@@ -7665,11 +7664,11 @@ files:
   id: SCR-044
   derived_from: []
   used_by: []
-  size_bytes: 4359
-  checksum: md5:bd6ddd458a795beda9090237c001ca57
+  size_bytes: 7982
+  checksum: md5:c4766647d3c1b8fff8986c1ec54003d9
 - path: /data/shared/langlab/tests/test_api.py
   category: script
-  purpose: API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流与 demo 写入。
+  purpose: API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流、登录后练习写入。
   source: 人工编写
   owner: langlab
   format: Python
@@ -7685,8 +7684,8 @@ files:
   id: SCR-045
   derived_from: []
   used_by: []
-  size_bytes: 7966
-  checksum: md5:1b78075d41ae16158594361af9dc12c2
+  size_bytes: 8194
+  checksum: md5:f8422495baf82c87beeb45d2e42ae5dd
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -7745,12 +7744,12 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 5732
-  checksum: md5:66140bb5ea3b31342d6a22070543ee5a
+  size_bytes: 6147
+  checksum: md5:1ae91e3a19b0dc55525e13304bcd64fe
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
-  purpose: 健康体系 v2：Gate/Confidence/Production Evidence/Blind Spots、L0-L5、E0-E4 与反
-    Goodhart 设计
+  purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
+    Goodhart。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Markdown
@@ -7768,11 +7767,11 @@ files:
   used_by:
   - docs/quality/metrics-catalog.md
   - healthcheck.py
-  size_bytes: 14789
-  checksum: md5:bfd2c8096a133e470efadd4d61c8bdcb
+  size_bytes: 14828
+  checksum: md5:3569c5fc22004c73b732f7ee11f7ff55
 - path: /data/shared/langlab/docs/quality/metrics-catalog.md
   category: doc
-  purpose: 质量指标目录：定义/公式/数据源/阈值/负责人/反 Goodhart 说明
+  purpose: 指标目录：定义、公式、数据源、阈值、负责人与反 Goodhart 说明。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Markdown
@@ -7790,11 +7789,11 @@ files:
   used_by:
   - healthcheck.py
   - independent_review.py
-  size_bytes: 15030
-  checksum: md5:de0425078fcdb03de7032896955e0d0b
+  size_bytes: 15049
+  checksum: md5:a4b8118c712b358ec1353c2b127119bc
 - path: /data/shared/langlab/docs/quality/quality-attribute-scenarios.md
   category: doc
-  purpose: ISO/IEC 25010 质量属性场景：刺激-响应-度量-验收与证据状态
+  purpose: ISO/IEC 25010 质量属性场景；认证与 A/B 隔离更新为 E2 已验证（RLS 仍缺口）。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Markdown
@@ -7812,11 +7811,11 @@ files:
   used_by:
   - healthcheck.py
   - project-audit.html
-  size_bytes: 9591
-  checksum: md5:4074866dffe07f1dd21d46e07be1e69c
+  size_bytes: 9664
+  checksum: md5:ba6432462710d4f0a97fa693e03855d6
 - path: /data/shared/langlab/docs/quality/blind-spots.md
   category: doc
-  purpose: 已知盲区清单：真实用户、学习效果、生产负载、授权、许可证、灾难恢复等
+  purpose: 已知盲区 18 项：认证 E2 应用层证据、RLS/真实邮件/生产证据缺口与关闭标准。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Markdown
@@ -7834,8 +7833,8 @@ files:
   used_by:
   - healthcheck.py
   - project-audit.html
-  size_bytes: 6418
-  checksum: md5:0b25deb0b7a63fa3b26746b1b37394c0
+  size_bytes: 6543
+  checksum: md5:2cc1c2e9cb1aa26a60426e204def0961
 - path: /data/shared/langlab/scripts/performance_smoke.py
   category: script
   purpose: 本地 uvicorn 性能冒烟：每端点 p50/p95/max/吞吐与预算，写 performance.json
@@ -7986,7 +7985,7 @@ files:
   checksum: md5:e757d1c33253e243111cf43a67a1cb61
 - path: /data/shared/langlab/tests/test_contract.py
   category: script
-  purpose: OpenAPI 3.1 契约测试：运行时响应、错误信封 404/413/422/429/500、保存文档一致性
+  purpose: OpenAPI 契约快照与关键响应结构测试（16 条路径含认证）。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Python
@@ -8004,10 +8003,10 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4405
-  checksum: md5:6270e95e01f4d2de9579b8b2fe9c3408
+  checksum: md5:da3816b0e4d0fe2955894ee22d57a132
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
-  purpose: 故障注入：DB 不可用、坏 JSON、超大 body、限流、SQLi、404 优雅失败
+  purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Python
@@ -8024,8 +8023,8 @@ files:
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 3631
-  checksum: md5:0fbad2b7b4c0655c90140b2bfe6461a0
+  size_bytes: 3544
+  checksum: md5:aa86e9057276b9b6f0e869b719e4e76d
 - path: /data/shared/langlab/tests/test_properties.py
   category: script
   purpose: Hypothesis 性质测试：cue 时间单调、词落在句内、词数一致、无孤儿、分页边界
@@ -8069,6 +8068,286 @@ files:
   - tests/test_seed_core.py
   size_bytes: 1145
   checksum: md5:a7524b29b080f9578c6c4af49e065b60
+- path: /data/shared/langlab/api/auth.py
+  category: script
+  purpose: 邮箱魔法链接认证、会话/CSRF、身份换绑/主身份、登出与登录/账户页面路由。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 新增；认证核心模块（约 700 行）。
+  future_path: api/auth.py
+  scope: platform
+  id: SCR-060
+  derived_from: []
+  used_by: []
+  size_bytes: 29163
+  checksum: md5:724a5a5f31117ebfb551ad3d99de4de1
+- path: /data/shared/langlab/api/auth_schemas.py
+  category: script
+  purpose: 认证请求/响应 Pydantic 模型：魔法链接、用户/身份、昵称与消息。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 新增。
+  future_path: api/auth_schemas.py
+  scope: platform
+  id: SCR-061
+  derived_from: []
+  used_by: []
+  size_bytes: 1479
+  checksum: md5:5cdd2f3abcdb9a86f8173f3610093c58
+- path: /data/shared/langlab/api/auth_utils.py
+  category: script
+  purpose: 邮箱规范化、SHA-256、随机令牌与密码哈希工具。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 新增；密码哈希为后续预留。
+  future_path: api/auth_utils.py
+  scope: platform
+  id: SCR-062
+  derived_from: []
+  used_by: []
+  size_bytes: 1812
+  checksum: md5:53e6da59741b03a1cc33f74806656701
+- path: /data/shared/langlab/api/email.py
+  category: script
+  purpose: 邮件适配器：console（0600 日志）/SMTP/Resend，按配置构建。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 新增；真实投递未联调。
+  future_path: api/email.py
+  scope: platform
+  id: SCR-063
+  derived_from: []
+  used_by: []
+  size_bytes: 5778
+  checksum: md5:da4b9dab5c37154230b29c3f78d09536
+- path: /data/shared/langlab/migrations/versions/0002_auth_identity.py
+  category: script
+  purpose: 认证迁移：5 张表、users.email 可空、部分唯一索引、审计不可变触发器。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 可重建，但已应用库不应重跑
+  notes: 新增；down_revision=0001_baseline。
+  future_path: migrations/versions/0002_auth_identity.py
+  scope: platform
+  id: SCR-064
+  derived_from: []
+  used_by: []
+  size_bytes: 8061
+  checksum: md5:0a7e28203d925f1d21994c9a214a5577
+- path: /data/shared/langlab/tests/test_auth.py
+  category: script
+  purpose: 认证测试：全流程/一次性/过期/限流/防枚举/CSRF/Cookie/A-B 隔离/换绑/最后身份保护。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 可重建；依赖测试数据库
+  notes: 新增；10 个测试。
+  future_path: tests/test_auth.py
+  scope: platform
+  id: SCR-065
+  derived_from: []
+  used_by: []
+  size_bytes: 15323
+  checksum: md5:24439673d571458a8e76342142ff3701
+- path: /data/shared/langlab/docs/adr/0008-auth-identity-model.md
+  category: doc
+  purpose: ADR：稳定 user_id + 可插拔身份绑定、魔法链接、会话/CSRF 与授权边界。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 新增。
+  future_path: docs/adr/0008-auth-identity-model.md
+  scope: platform
+  id: DOC-064
+  derived_from: []
+  used_by: []
+  size_bytes: 4569
+  checksum: md5:d15bed5e46a36612ae1758a72ba7b8f5
+- path: /data/shared/langlab/docs/adr/0009-license-proprietary.md
+  category: doc
+  purpose: ADR：专有 All rights reserved、版权人占位与第三方内容排除。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 新增。
+  future_path: docs/adr/0009-license-proprietary.md
+  scope: platform
+  id: DOC-065
+  derived_from: []
+  used_by: []
+  size_bytes: 2584
+  checksum: md5:d4e9a3e94aa5ef5e3823ffdd5af4910f
+- path: /data/shared/langlab/docs/legal/privacy-notice-draft.md
+  category: doc
+  purpose: 隐私通知草案（不构成法律意见）：数据类别、Cookie、保留、权利与联系方式占位。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: draft
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 草案；待法律审核。
+  future_path: docs/legal/privacy-notice-draft.md
+  scope: platform
+  id: DOC-066
+  derived_from: []
+  used_by: []
+  size_bytes: 5085
+  checksum: md5:6743866cd9f31149e37f53607892e6a7
+- path: /data/shared/langlab/docs/legal/beta-terms-draft.md
+  category: doc
+  purpose: 邀请内测条款草案（不构成法律意见）：可用性、可接受使用、责任限制占位。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: draft
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 草案；待法律审核。
+  future_path: docs/legal/beta-terms-draft.md
+  scope: platform
+  id: DOC-067
+  derived_from: []
+  used_by: []
+  size_bytes: 4028
+  checksum: md5:73b93536d6ef9ca47c102ad81580d00c
+- path: /data/shared/langlab/docs/legal/copyright-takedown.md
+  category: doc
+  purpose: 版权投诉/下架流程草案：受理、时限、证据保留与发布门禁。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: draft
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 草案；待法律审核。
+  future_path: docs/legal/copyright-takedown.md
+  scope: platform
+  id: DOC-068
+  derived_from: []
+  used_by: []
+  size_bytes: 3700
+  checksum: md5:5394decb0e8a621215c1bc919316ee7f
+- path: /data/shared/langlab/docs/legal/third-party-content-policy.md
+  category: doc
+  purpose: 第三方内容政策草案：仅嵌入、不转存、字幕/翻译再分发审核与事件流程。
+  source: 2026-12-06 认证/许可实现新增
+  owner: langlab
+  format: Markdown
+  version: draft
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 草案；待法律审核。
+  future_path: docs/legal/third-party-content-policy.md
+  scope: platform
+  id: DOC-069
+  derived_from: []
+  used_by: []
+  size_bytes: 4109
+  checksum: md5:fbb7b99ee340b50e2db9bc0a3506d27d
+- path: /data/shared/langlab/artifacts/auth-ui/login.png
+  category: evidence
+  purpose: 登录页浏览器验收截图：邮箱魔法链接表单与发送成功提示。
+  source: Playwright/Chromium 截图
+  owner: langlab
+  format: PNG
+  version: v0.1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档时；证据保留至归档期
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Playwright 浏览器流程截图
+  notes: 1280x900；Chromium 152 headless；无控制台错误。
+  future_path: artifacts/auth-ui/login.png
+  scope: platform
+  id: EVD-139
+  derived_from: []
+  used_by: []
+  size_bytes: 42303
+  checksum: md5:958573d3d487d201d9b986933d762c94
+- path: /data/shared/langlab/artifacts/auth-ui/account.png
+  category: evidence
+  purpose: 账号页浏览器验收截图：登录方式、主身份、最后登录方式禁止解绑与会话到期时间。
+  source: Playwright/Chromium 截图
+  owner: langlab
+  format: PNG
+  version: v0.1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档时；证据保留至归档期
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Playwright 浏览器流程截图
+  notes: 1280x900；Chromium 152 headless；无控制台错误；截图内邮箱为测试地址。
+  future_path: artifacts/auth-ui/account.png
+  scope: platform
+  id: EVD-140
+  derived_from: []
+  used_by: []
+  size_bytes: 59697
+  checksum: md5:b2b393aa2b6879bbdb78e0e3056c98ef
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

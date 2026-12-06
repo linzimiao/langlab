@@ -1,16 +1,45 @@
-Copyright (c) 2026 LangLab project contributors.
+Copyright (c) 2026 [Copyright Holder — to be confirmed]
+All rights reserved.
 
-NO LICENSE HAS BEEN SELECTED.
+LANG LAB PROPRIETARY LICENSE NOTICE
 
-This repository is provided for internal evaluation only.
-All rights reserved. No permission is granted to use, copy, modify, merge, publish,
-distribute, sublicense, or sell copies of this software or its derived
-content (including subtitles, transcripts, audio, screenshots, and embedded
-media), except with prior written permission from the project owner.
+This repository and its contents are proprietary and confidential. No license
+is granted except by a separate written agreement signed by the copyright
+holder. Without prior written permission, you may not:
 
-Selecting a license is a user decision and has not been made. See
-docs/legal/README.md for the pending checklist. This file is a placeholder,
-not a license grant.
+1. use, copy, reproduce, modify, translate, or create derivative works of the
+   software, documentation, datasets, subtitles, transcripts, annotations, or
+   other materials in this repository;
+2. distribute, publish, sublicense, sell, rent, lease, or make the materials
+   available to any third party;
+3. remove or alter any copyright, attribution, or proprietary notice; or
+4. use the materials to train, fine-tune, evaluate, or benchmark a machine
+   learning model for a commercial purpose.
 
-Third-party content (video, audio, subtitles, trademarks) remains subject to
-its original rights and platform terms; see docs/legal/README.md.
+Viewing this repository does not transfer any ownership or license. Any rights
+not expressly granted in a separate written agreement are reserved.
+
+THIRD-PARTY MATERIALS
+
+Video, audio, subtitles, transcripts, trademarks, and other third-party content
+remain subject to their original rights and platform terms. This notice does
+not grant any right to third-party content. See
+`docs/legal/third-party-content-policy.md` and `docs/legal/copyright-takedown.md`.
+
+NO WARRANTY
+
+To the maximum extent permitted by law, the materials are provided "as is",
+without warranty of any kind, express or implied. The copyright holder is not
+liable for any claim, damages, or other liability arising from use of the
+materials.
+
+STATUS
+
+This is a proprietary notice, not a substitute for legal advice. The copyright
+holder name is a placeholder until the project owner confirms the legal entity.
+A qualified legal adviser should review this notice, the privacy notice, and
+the beta terms before any external beta or public distribution.
+
+Open-sourcing the SDK or documentation may be decided separately later; it
+would require an explicit written license and does not change the status of
+this repository today.

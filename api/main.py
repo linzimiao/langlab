@@ -1,8 +1,8 @@
-"""LangLab data API v0.1 (read-first, demo write endpoints).
+"""LangLab data API v0.1 (read-first, authenticated practice writes).
 
-The API is deliberately small: it exposes the real segment-01 corpus and the
-catalog/selection provenance that produced it. There is no authentication in
-v0.1; the optional write endpoints only operate on the seeded demo learner.
+The API exposes the real segment-01 corpus and the catalog/selection provenance
+that produced it. Public catalog reads are anonymous; practice writes and
+account operations require an email magic-link session with CSRF protection.
 """
 
 from __future__ import annotations
@@ -21,6 +21,9 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
+from .auth import AuthContext, require_csrf
+from .auth import pages as auth_pages
+from .auth import router as auth_router
 from .db import get_conn
 from .schemas import (
     AssetOut,
@@ -55,7 +58,6 @@ from .settings import settings
 
 APP_VERSION = "0.1.0"
 SCHEMA_VERSION = "v0.1"
-DEMO_EMAIL = "demo@langlab.local"
 
 logger = logging.getLogger("langlab.api")
 
@@ -73,11 +75,14 @@ if settings.cors_origins:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST"],
-        allow_headers=["content-type", "x-request-id"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["content-type", "x-request-id", "x-csrf-token"],
+        allow_credentials=True,
         max_age=600,
     )
 install_error_handlers(app)
+app.include_router(auth_router)
+app.include_router(auth_pages)
 
 
 # ---------------------------------------------------------------------------
@@ -98,13 +103,6 @@ def require_one(conn: Connection, sql: str, params: dict | None, label: str) -> 
     if row is None:
         raise HTTPException(status_code=404, detail=f"{label} not found")
     return row
-
-
-def demo_user(conn: Connection) -> UUID:
-    row = one(conn, "SELECT id FROM users WHERE email = :email AND deleted_at IS NULL", {"email": DEMO_EMAIL})
-    if row is None:
-        raise HTTPException(status_code=503, detail="demo user is not seeded")
-    return row["id"]
 
 
 def asset_rows(conn: Connection, video_id: UUID, segment_id: UUID | None = None) -> list[dict]:
@@ -542,12 +540,13 @@ def stats(conn: Connection = Depends(get_conn)) -> StatsOut:
     )
 
 
-@app.post("/api/v1/practice-sessions", response_model=PracticeSessionOut, status_code=201, tags=["demo writes"])
+@app.post("/api/v1/practice-sessions", response_model=PracticeSessionOut, status_code=201, tags=["practice"])
 def create_practice_session(
     payload: PracticeSessionCreate,
+    auth: AuthContext = Depends(require_csrf),
     conn: Connection = Depends(get_conn),
 ) -> PracticeSessionOut:
-    user_id = demo_user(conn)
+    user_id = auth.user_id
     if payload.segment_id is not None:
         require_one(
             conn,
@@ -577,14 +576,15 @@ def create_practice_session(
     "/api/v1/practice-sessions/{session_id}/events",
     response_model=PracticeEventOut,
     status_code=201,
-    tags=["demo writes"],
+    tags=["practice"],
 )
 def create_practice_event(
     session_id: UUID,
     payload: PracticeEventCreate,
+    auth: AuthContext = Depends(require_csrf),
     conn: Connection = Depends(get_conn),
 ) -> PracticeEventOut:
-    user_id = demo_user(conn)
+    user_id = auth.user_id
     session = one(
         conn,
         """
@@ -594,7 +594,7 @@ def create_practice_event(
         {"sid": session_id, "uid": user_id},
     )
     if session is None:
-        raise HTTPException(status_code=404, detail="practice session not found for demo user")
+        raise HTTPException(status_code=404, detail="practice session not found for current user")
     if session["status"] != "active":
         raise HTTPException(status_code=409, detail="practice session is not active")
     try:
@@ -642,6 +642,19 @@ ERROR_RESPONSES = {
     429: "Rate limit exceeded",
     500: "Unhandled server error (details are not exposed)",
 }
+PROTECTED_OPERATIONS = {
+    ("/api/v1/practice-sessions", "post"),
+    ("/api/v1/practice-sessions/{session_id}/events", "post"),
+    ("/api/v1/auth/logout", "post"),
+    ("/api/v1/auth/me", "get"),
+    ("/api/v1/auth/me", "patch"),
+    ("/api/v1/auth/identities/{identity_id}/primary", "post"),
+    ("/api/v1/auth/identities/{identity_id}", "delete"),
+}
+
+
+def _error_response(description: str) -> dict:
+    return {"description": description, "content": {"application/json": {"schema": ERROR_SCHEMA}}}
 
 
 def custom_openapi() -> dict:
@@ -672,6 +685,10 @@ def custom_openapi() -> dict:
         "required": ["error"],
         "properties": {"error": {"$ref": "#/components/schemas/ErrorDetail"}},
     }
+    schema.setdefault("components", {})["securitySchemes"] = {
+        "sessionCookie": {"type": "apiKey", "in": "cookie", "name": "langlab_session"},
+        "csrfToken": {"type": "apiKey", "in": "header", "name": "X-CSRF-Token"},
+    }
     for path, operations in schema["paths"].items():
         for method, operation in operations.items():
             if method not in {"get", "post", "put", "patch", "delete"}:
@@ -683,25 +700,28 @@ def custom_openapi() -> dict:
                     "content": {"application/json": {"schema": ERROR_SCHEMA}},
                 }
             for code, description in ERROR_RESPONSES.items():
-                responses.setdefault(
-                    str(code),
-                    {"description": description, "content": {"application/json": {"schema": ERROR_SCHEMA}}},
-                )
+                responses.setdefault(str(code), _error_response(description))
             if "{" in path:
-                responses.setdefault(
-                    "404",
-                    {"description": "Resource not found", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
-                )
-            if "practice-sessions/{session_id}/events" in path:
-                responses.setdefault(
-                    "409",
-                    {"description": "Event conflict", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
-                )
+                responses.setdefault("404", _error_response("Resource not found"))
+            if path == "/api/v1/practice-sessions/{session_id}/events":
+                responses.setdefault("409", _error_response("Event conflict"))
             if path == "/health":
-                responses.setdefault(
-                    "503",
-                    {"description": "Database unavailable", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
-                )
+                responses.setdefault("503", _error_response("Database unavailable"))
+            if path == "/api/v1/auth/magic-link/verify":
+                responses.setdefault("400", _error_response("Invalid or expired magic link"))
+            if (path, method) in PROTECTED_OPERATIONS:
+                responses.setdefault("401", _error_response("Authentication required"))
+                if method in {"post", "put", "patch", "delete"}:
+                    responses.setdefault("403", _error_response("CSRF token missing or invalid"))
+                security = [{"sessionCookie": []}]
+                if method in {"post", "put", "patch", "delete"}:
+                    security[0]["csrfToken"] = []
+                operation["security"] = security
+            if path in {
+                "/api/v1/auth/identities/{identity_id}/primary",
+                "/api/v1/auth/identities/{identity_id}",
+            }:
+                responses.setdefault("409", _error_response("Identity state conflict"))
     app.openapi_schema = schema
     return schema
 

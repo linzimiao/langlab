@@ -12,7 +12,8 @@
 3. `docs/product/roadmap.md`：阶段、依赖、里程碑。
 4. `docs/product/risk-register.md`：风险/概率/影响/缓解。
 5. `docs/audit/2026-12-06-project-audit.md` + `remediation-plan.md`：现状与整改。
-6. `docs/legal/README.md`：许可证/隐私/条款/版权待办（不构成法律意见）。
+6. `docs/legal/README.md`：许可证/隐私/条款/版权现状与草案（不构成法律意见）。
+7. `docs/legal/`：隐私通知、内测条款、版权下架、第三方内容政策（均为草案）。
 
 ### 工程
 
@@ -20,13 +21,14 @@
 2. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
 3. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
 4. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
-5. `docs/adr/0002`–`0007`：技术栈/数据库/对象存储/API/部署/测试决策。
+5. `docs/adr/0002`–`0009`：技术栈/数据库/对象存储/API/部署/测试/身份/许可决策。
 6. `tests/`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+7. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
 
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
-2. `docs/data-model.md`：30 表/关系/约束/索引。
+2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
 3. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
 4. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/verify.sql`。
 5. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
@@ -52,6 +54,7 @@
 | 我要… | 读/做 |
 | --- | --- |
 | 启动项目 | `README.md` §2；`make setup/db-create/migrate/seed/run` |
+| 登录/会话 | `README.md` §2 登录；`docs/adr/0008`；`api/auth.py` |
 | 跑测试/门禁 | `docs/engineering/testing-strategy.md`；`make test/lint/verify/health` |
 | 改数据库 | `docs/process/change-management.md` §3.1；新增 Alembic migration |
 | 加 API | `docs/architecture/api-conventions.md`；更新 OpenAPI/测试/PRD |

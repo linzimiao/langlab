@@ -624,8 +624,8 @@ code{background:#eef1f3;padding:1px 5px;border-radius:4px}
     </a>
     <a class="card" href="erd.html">
       <h2>数据模型 ERD</h2>
-      <p>30 张表、外键、约束与索引的可视化关系图。</p>
-      <div class="metric">30<small> 张表 · 2 视图</small></div>
+      <p>35 张表（30 基线 + 5 认证）、外键、约束与索引的可视化关系图。</p>
+      <div class="metric">35<small> 张表 · 2 视图</small></div>
     </a>
     <a class="card" href="data-console.html">
       <h2>数据控制台</h2>
@@ -635,12 +635,12 @@ code{background:#eef1f3;padding:1px 5px;border-radius:4px}
     <a class="card" href="audit/2026-12-06-project-audit.md">
       <h2>审计报告</h2>
       <p>治理审查、发现、证据与限制；v2 质量结论以看板为准。</p>
-      <div class="metric">36<small> 项发现</small></div>
+      <div class="metric">__FINDINGS__<small> 项发现</small></div>
     </a>
     <a class="card" href="audit/remediation-plan.md">
       <h2>整改计划</h2>
       <p>P0/P1/P2 状态、责任人、依赖、验收标准与验证门。</p>
-      <div class="metric">24<small> fixed · 2 blocked</small></div>
+      <div class="metric">__FIXED__<small> fixed · __BLOCKED__ blocked</small></div>
     </a>
     <a class="card" href="../README.md">
       <h2>项目 README</h2>
@@ -666,7 +666,12 @@ document.getElementById('blind').innerHTML = `${(s.blind_spots || []).length || 
 def build_portal(payload: dict) -> str:
     encoded = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     html = PORTAL_TEMPLATE.replace("__DATA__", encoded)
-    return html.replace("__FILES__", str(payload["manifest"].get("total_files", 0)))
+    html = html.replace("__FILES__", str(payload["manifest"].get("total_files", 0)))
+    findings = payload.get("findings", {})
+    html = html.replace("__FINDINGS__", str(findings.get("total", 0)))
+    statuses = findings.get("counts_by_status", {})
+    html = html.replace("__FIXED__", str(statuses.get("fixed", 0)))
+    return html.replace("__BLOCKED__", str(statuses.get("blocked", 0)))
 
 
 def main() -> int:

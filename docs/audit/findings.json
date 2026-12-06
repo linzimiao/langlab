@@ -62,8 +62,8 @@
       "status": "fixed",
       "owner_role": "数据负责人",
       "evidence": "审计前无 alembic.ini/migrations/；schema.sql 注释要求已有库改用迁移",
-      "remediation": "Alembic 基线迁移 0001 复用 schema.sql 语句；现有库 stamp head；空库 upgrade head 创建 30 表",
-      "acceptance": "alembic current 显示 0001；healthcheck 校验 current==head 且表数为 30",
+      "remediation": "Alembic 0001 复用 schema.sql 建立 30 表基线；0002 增加认证/身份 5 表；现有库 stamp 0001 后 upgrade head；空库 upgrade head 创建 35 表",
+      "acceptance": "alembic current 显示 0002_auth_identity（head）；healthcheck 校验 current==head 且表数为 35",
       "verified_by": ["check:migrations", "check:database"],
       "blocked_reason": null,
       "window": "本次"
@@ -73,14 +73,14 @@
       "severity": "P0",
       "domain": "安全与隐私",
       "title": "无认证、授权、会话与租户/用户级隔离",
-      "status": "blocked",
+      "status": "fixed",
       "owner_role": "项目负责人 + 工程负责人",
-      "evidence": "api/main.py 声明 no authentication；schema users 表无密码/会话；全库无 RLS/POLICY/tenant",
-      "remediation": "已交付安全架构、STRIDE 威胁模型、认证/RLS 目标设计与迁移前置条件；写接口继续 demo-only 并默认关闭",
-      "acceptance": "选定身份方案后：未认证不可写；用户 A 不能读用户 B；RLS 集成测试通过",
-      "verified_by": ["docs/architecture/security-architecture.md", "docs/architecture/threat-model.md"],
-      "blocked_reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。",
-      "window": "下一迭代（决策后）"
+      "evidence": "原 api/main.py 无认证、写接口 demo-only；现迁移 0002 新增 user_identities/sessions/magic_link_tokens 等 5 表，API 从会话派生 user_id",
+      "remediation": "实现邮箱魔法链接、一次性令牌（仅存 SHA-256）、服务端会话、CSRF 双提交、限流防枚举、身份换绑审计与应用层 A/B 隔离；RLS 拆分为 P2-11",
+      "acceptance": "未认证访问受保护接口 401；用户 A 不能读/写用户 B 的练习或身份；换绑不改变 user_id；测试覆盖",
+      "verified_by": ["tests/test_auth.py", "tests/test_api.py", "api/auth.py", "migrations/versions/0002_auth_identity.py"],
+      "blocked_reason": null,
+      "window": "2026-12-06"
     },
     {
       "id": "P0-06",
@@ -142,14 +142,14 @@
       "id": "P0-10",
       "severity": "P0",
       "domain": "合规与许可",
-      "title": "无许可证、隐私政策、服务条款与版权下架流程",
+      "title": "法律文本仍待专业审查：专有许可、隐私、内测条款与版权下架",
       "status": "blocked",
       "owner_role": "项目负责人",
-      "evidence": "根目录无 LICENSE；无 docs/legal/；video license_status=unknown_public",
-      "remediation": "LICENSE 占位声明保留所有权利；docs/legal/README.md 列出隐私/条款/版权/下架审核 TODO 与操作边界；不替用户选择许可证",
-      "acceptance": "对外发布前完成许可证与法律审核 checklist；下架请求可在 1 个工作日内停止分发并留证",
-      "verified_by": ["docs/legal/README.md", "LICENSE"],
-      "blocked_reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。",
+      "evidence": "已改为专有 LICENSE（版权人占位）；新增隐私/内测/下架/第三方内容四份草案；版权人与法律审核未完成",
+      "remediation": "专有许可证 + 四份法律草案已备；LICENSE 与草案均标注不构成法律意见，待用户补全版权人/联系方式并经法律顾问审核",
+      "acceptance": "版权人与联系方式补全；隐私/条款经法律审核；下架请求可在 1 个工作日内停止分发并留证",
+      "verified_by": ["docs/legal/README.md", "LICENSE", "docs/legal/privacy-notice-draft.md", "docs/legal/beta-terms-draft.md", "docs/legal/copyright-takedown.md", "docs/legal/third-party-content-policy.md"],
+      "blocked_reason": "版权人主体、隐私政策/内测条款文本与第三方内容再分发授权必须由用户及法律顾问确认；工程侧不提供法律结论。",
       "window": "对外发布前（用户决策）"
     },
     {
@@ -409,14 +409,14 @@
       "severity": "P2",
       "domain": "安全与隐私",
       "title": "demo 写接口未由 feature flag 默认关闭",
-      "status": "planned",
+      "status": "fixed",
       "owner_role": "工程负责人",
-      "evidence": "api/main.py 的 practice-sessions/events 写接口始终注册",
-      "remediation": "ENABLE_DEMO_WRITES 默认 false；认证落地后移除 demo 用户路径",
-      "acceptance": "默认启动时写接口 404/403；显式开启才可用",
-      "verified_by": [],
+      "evidence": "原 practice-sessions/events 始终注册且固定 demo 用户；现写接口需登录 + CSRF",
+      "remediation": "移除 DEMO_EMAIL/demo_user 与 ENABLE_DEMO_WRITES；写接口统一依赖 require_csrf 并从会话取 user_id",
+      "acceptance": "匿名写请求 401；无/错 CSRF 403；测试覆盖",
+      "verified_by": ["tests/test_auth.py", "api/main.py"],
       "blocked_reason": null,
-      "window": "认证落地前"
+      "window": "2026-12-06"
     },
     {
       "id": "P2-04",
@@ -495,12 +495,12 @@
       "title": "数据保留作业与 audit_log 未正式实现",
       "status": "planned",
       "owner_role": "数据负责人",
-      "evidence": "保留策略只在文档；无 audit_log 表/清理任务",
-      "remediation": "认证与合规决策后新增 audit_log 迁移、软删清理、保留报告与审批",
+      "evidence": "保留策略只在文档；认证审计 auth_events 已落地，但通用 audit_log/清理作业仍缺",
+      "remediation": "认证后新增通用 audit_log、软删清理、保留报告与审批；auth_events 保留期待合规确认",
       "acceptance": "保留策略可按配置执行；删除有审计与恢复窗口",
-      "verified_by": [],
+      "verified_by": ["migrations/versions/0002_auth_identity.py"],
       "blocked_reason": null,
-      "window": "认证/合规决策后"
+      "window": "合规决策后"
     },
     {
       "id": "P2-10",
@@ -509,12 +509,26 @@
       "title": "无 PII 导出/删除自助流程与法律文本",
       "status": "planned",
       "owner_role": "项目负责人",
-      "evidence": "users.email 为 PII；无 DSAR 流程/隐私政策",
+      "evidence": "users.email 为 PII；隐私草案已备但无 DSAR 导出/删除流程与自助界面",
       "remediation": "法律审核后提供导出/删除申请、身份核验、SLA 与证据留存",
       "acceptance": "申请可在承诺 SLA 内完成并留审计记录",
-      "verified_by": [],
+      "verified_by": ["docs/legal/privacy-notice-draft.md"],
       "blocked_reason": null,
       "window": "对外发布前"
+    },
+    {
+      "id": "P2-11",
+      "severity": "P2",
+      "domain": "安全与隐私",
+      "title": "数据库 RLS 未启用",
+      "status": "planned",
+      "owner_role": "工程负责人",
+      "evidence": "当前隔离依赖应用层 user_id 条件与测试；全库无 RLS/POLICY",
+      "remediation": "为 learning/practice 等用户域表启用 RLS，在事务内设置 app.user_id；保留显式 user_id 条件作为双保险",
+      "acceptance": "绕过 API 直连数据库时，用户 A 不能读取/修改用户 B 的行；集成测试覆盖",
+      "verified_by": ["docs/architecture/security-architecture.md"],
+      "blocked_reason": null,
+      "window": "生产化/defense-in-depth"
     }
   ]
 }

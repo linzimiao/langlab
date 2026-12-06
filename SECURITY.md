@@ -38,13 +38,22 @@
 
 ## 4. 已知边界（不是漏洞）
 
-- 无认证/RLS：已知 P0-05 blocked；写接口仅 demo 用户，禁止公网暴露。
-- Demo 邮箱 `demo@langlab.local`：占位，不是真实账号。
-- 本地 HTTP：仅回环；生产必须 HTTPS。
-- 许可证/法律文本未定：见 `docs/legal/README.md`。
-- 依赖扫描/渗透测试未全覆盖：见整改计划。
+- **数据库 RLS 未启用**：当前为应用层隔离（会话派生 `user_id` + 查询条件 + 多用户测试）；RLS 是后续 defense-in-depth。
+- **邮件投递未联网验证**：开发适配器只写本地日志；SMTP/Resend 仅有代码与配置，未配置真实凭据。
+- **无密码/2FA/OIDC 实接**：魔法链接先行；OIDC 仅预留 `identity_type`，未接提供方。
+- **本地 HTTP**：仅回环；生产必须 HTTPS，`COOKIE_SECURE=true`。
+- **许可证/法律草案未审核**：见 `docs/legal/README.md`。
+- **依赖扫描/渗透测试未全覆盖**：见整改计划。
 
-## 5. 安全开发要求
+## 5. 认证与会话
+
+- 登录：邮箱魔法链接，令牌 32 字节随机、仅存 SHA-256、15 分钟、一次性；请求对合法格式一律 202，按邮箱/IP 限流。
+- 会话：服务端 `sessions` 表，Cookie `langlab_session` 为 HttpOnly + SameSite=Lax + 生产 Secure；7 天过期，可撤销。
+- CSRF：双重提交 Cookie，写操作要求 `X-CSRF-Token`，服务端比对哈希；缺失/错误返回 403。
+- 身份变更：用户行锁串行化；禁止删除最后一种登录方式；解绑/换主身份写 `auth_events` 审计（追加写、无 FK）。
+- 令牌与密码哈希不得写入日志/提交；开发魔法链接日志权限 0600。
+
+## 6. 安全开发要求
 
 - 遵循 `docs/architecture/security-architecture.md` 与 `threat-model.md`。
 - SQL 参数化；输入校验；错误脱敏；最小权限。
@@ -52,7 +61,7 @@
 - 新依赖扫描 + 许可评估；高危按 SLA 修复。
 - 变更安全边界需更新威胁模型并加测试。
 
-## 6. 事件
+## 7. 事件
 
 发现真实泄露/入侵/数据损坏时按 `docs/operations/incident-response.md`：
 
@@ -61,7 +70,7 @@
 3. 修复/验证/复盘；
 4. 涉及用户数据/法律时由用户与顾问决定对外通知，工程不自行给法律结论。
 
-## 7. 安全工具
+## 8. 安全工具
 
 ```bash
 make secrets      # 敏感文件/密钥扫描

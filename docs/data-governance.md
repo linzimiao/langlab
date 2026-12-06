@@ -6,7 +6,7 @@
 
 适用对象：
 
-- PostgreSQL `langlab` 数据库中的 30 张表与 2 个视图；
+- PostgreSQL `langlab` 数据库中的 35 张表（30 基线 + 5 认证）与 2 个视图；
 - 对象存储中的音频、字幕、JSON、HTML、截图；
 - 种子脚本、处理任务、导出数据、验收台内嵌 JSON；
 - 与这些数据相关的日志、备份、临时文件。
@@ -169,7 +169,7 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 - commitment FTS 不是 4 条；
 - 学习/积分/向量表非空。
 
-API 层另有冒烟：`/health` 30 表、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3。
+API 层另有冒烟：`/health` 35 表、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
 
 ### 5.4 已知质量限制
 
@@ -359,11 +359,11 @@ tar -C /data/shared_restore -xzf /backup/media-YYYY-MM-DD.tgz
 
 ### 11.2 当前实现
 
-- API 无认证，绑定 `127.0.0.1` 仅本地验收；
-- 演示写接口只查找 `demo@langlab.local`；
+- API 已实现邮箱魔法链接、会话/CSRF 与限流，默认绑定 `127.0.0.1`；
+- 写接口从会话派生 `user_id`，不再查找固定 demo 邮箱；
 - PostgreSQL 使用本机 peer 认证（root），不是生产方案；
 - 对象存储是本地文件权限，无签名 URL；
-- 没有行级安全（RLS）、CORS、速率限制、CSRF；
+- 尚无 RLS；CORS/速率限制/CSRF 已在 API 层实现；
 - 没有密钥入库；未来凭据只从环境变量/密钥管理读取。
 
 ### 11.3 生产要求
@@ -448,8 +448,8 @@ v0.1 由同一执行者完成工程与内容初稿，因此所有编辑内容保
 
 | 差距 | 影响 | 计划 |
 |---|---|---|
-| 无认证/授权 | 不能公网部署 | v0.2 |
-| 无 audit_log | 无法追溯行级变更 | v0.2 |
+| 无 RLS（仅应用层隔离） | 直连数据库时隔离不足 | P2-11 |
+| 无通用 audit_log | 无法追溯行级变更 | P2-09（auth_events 已覆盖认证） |
 | 无自动备份/恢复演练 | RPO/RTO 未达标 | v0.2 |
 | 无迁移工具/版本表 | 生产变更风险 | v0.2 |
 | 无真实 AI 审核流 | AI 内容不能公开 | v0.2–v0.3 |

@@ -1,6 +1,6 @@
 # 数据模型 v0.1
 
-本文档描述 PostgreSQL 中已实现的 30 张核心表。结构定义以 `db/schema.sql` 为准；本文档解释领域划分、关键取舍、查询方式和演进边界。
+本文档描述 PostgreSQL 中已实现的 35 张表：`db/schema.sql` 的 30 张基线表，以及迁移 `0002_auth_identity` 新增的 5 张认证表。结构定义以 `db/schema.sql` + Alembic 迁移为准；本文档解释领域划分、关键取舍、查询方式和演进边界。
 
 ## 1. 建模约定
 
@@ -22,6 +22,7 @@
 | 领域 | 表 | 解决的问题 |
 |---|---|---|
 | 身份与目标 | `users`、`user_profiles`、`learning_goals` | 谁是学习者、偏好、目标 |
+| 认证与安全 | `user_identities`、`user_credentials`、`sessions`、`magic_link_tokens`、`auth_events` | 登录方式、凭据、会话、一次性令牌、审计 |
 | 目录与发现 | `platforms`、`video_sources`、`topics`、`video_topics`、`discovery_queries`、`discovery_results`、`content_selections` | 视频从哪来、为什么选它、归到什么主题 |
 | 媒体与语料 | `segments`、`speakers`、`utterances`、`words`、`word_occurrences`、`pauses`、`media_assets`、`processing_jobs`、`subtitle_versions` | 时间轴、字幕、词级对齐、对象文件、处理链路 |
 | 语言内容 | `phrases`、`phrase_occurrences`、`grammar_patterns`、`grammar_occurrences`、`word_senses`、`language_notes` | 词块、语法、词义、词源/文化/用法笔记 |
@@ -50,6 +51,11 @@ words/phrases/grammar_patterns 1─n language_notes（三选一）
 phrases 1─n phrase_occurrences n─1 word_occurrences（起止）
 grammar_patterns 1─n grammar_occurrences n─1 utterances
 
+users 1─n user_identities（类型化登录方式，软撤销）
+users 1─n user_credentials（password/totp/recovery_code 哈希）
+users 1─n sessions（服务端会话，仅存令牌哈希）
+users 1─n magic_link_tokens（一次性，仅存哈希）
+auth_events（追加写审计；无外键，保留历史 UUID）
 users 1─n practice_sessions 1─n practice_events
 users 1─n mastery_states（item_type/item_id 多态）
 users 1─n point_ledger（只追加）
@@ -64,7 +70,7 @@ embeddings（owner_type/owner_id 多态）
 
 | 表 | 作用 | 关键字段/约束 | 行数 |
 |---|---|---|---|
-| `users` | 账号身份 | `email citext UNIQUE`、`role`、`is_demo`、`deleted_at` | 1 |
+| `users` | 账号身份（稳定 `user_id`） | `id` 不可变、`email citext UNIQUE`（可空，仅镜像主邮箱身份）、`role`、`is_demo`、`deleted_at` | 1 |
 | `user_profiles` | 学习者画像 | PK/FK `user_id`、`level`、`interests text[]` + GIN、`preferences jsonb` | 1 |
 | `learning_goals` | 学习目标 | `goal_type`、`target_value/unit`、`deadline`、`status`、软删除 | 0 |
 
@@ -119,6 +125,18 @@ embeddings（owner_type/owner_id 多态）
 | 表 | 作用 | 关键字段/约束 | 行数 |
 |---|---|---|---|
 | `embeddings` | 多态向量 | `UNIQUE(owner_type, owner_id, model)`、`vector(384)`、`dim`、HNSW 部分索引 | 0 |
+
+### 4.7 认证与安全
+
+| 表 | 作用 | 关键字段/约束 | 行数 |
+|---|---|---|---|
+| `user_identities` | 类型化登录方式（email/phone/oidc） | 部分唯一 `(identity_type, identifier) WHERE revoked_at IS NULL`；每用户仅一条 active 主身份；`verified_at`、`last_used_at`、软撤销 | 运行数据 |
+| `user_credentials` | 密码/TOTP/恢复码哈希 | 每用户每种类型仅一条 active；不存明文 | 0 |
+| `sessions` | 服务端会话 | `token_hash`/`csrf_token_hash` 为 SHA-256、唯一；`expires_at > created_at`；撤销时间 | 运行数据 |
+| `magic_link_tokens` | 一次性魔法链接 | `token_hash` 唯一、15 分钟过期、`used_at` 原子标记；记录请求 IP/UA | 运行数据 |
+| `auth_events` | 追加式认证审计 | 无外键；UPDATE/DELETE 触发器禁止；`event_type` 受 CHECK 约束 | 运行数据 |
+
+认证表的详细规则见 `docs/adr/0008-auth-identity-model.md`；审计表故意不设外键，以便账号/身份/会话删除后仍保留历史 UUID，且不被 `ON DELETE SET NULL` 改写。
 
 ## 5. 关键设计决策
 
@@ -311,7 +329,7 @@ v0.1 已建索引：
 
 | 指标 | 值 |
 |---|---|
-| 表数量 | 30 |
+| 表数量 | 35（30 基线 + 5 认证） |
 | 片段 | 1（0–224.6 s） |
 | cue | 66 |
 | 词 occurrence | 701 |

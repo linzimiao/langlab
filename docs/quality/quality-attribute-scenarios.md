@@ -13,7 +13,7 @@
 | FS-03 | 词级时间对齐 | 读取 cues/word_occurrences | 每个词时间落在所属 utterance 内 | 越界数、word_count 一致性 | 0 越界、0 不一致 | `db/verify.sql`、`check_data` | Verified (E2) |
 | FS-04 | 数据导入幂等 | 重复执行 seed | 行数不翻倍、ID 稳定 | 行数、UUID 确定性 | 两次 seed 后计数不变 | `tests/test_seed_core.py`、seed 设计 | Verified (E2) |
 | FS-05 | 写路径（practice/lookup） | 带合法 payload 的写请求 | 创建记录并返回 ID | 状态码、持久化 | 201/200 且可读回 | `tests/test_api.py` | Verified (E2，单用户) |
-| FS-06 | 用户认证与账户 | 魔法链接登录、绑定/解绑身份 | 建立 session、返回 user_id | 流程成功率、token 一次性 | 全流程通过且不可重放 | 尚未实现（认证任务排期） | Not verifiable (E0) |
+| FS-06 | 用户认证与账户 | 魔法链接登录、绑定/解绑身份 | 建立 session、返回 user_id | 流程成功率、token 一次性 | 全流程通过且不可重放 | 已实现：`tests/test_auth.py` 覆盖登录/过期/复用/换绑 | Verified (E2) |
 
 ## 2. 性能效率（Performance efficiency）
 
@@ -62,7 +62,7 @@
 | SE-03 | 超大 body | 1.1 MB | 413 | 状态码 | 413 | `tests/test_fault_injection.py` | Verified (E2) |
 | SE-04 | 恶意 URL/SSRF | 提交内网/元数据 URL | 拒绝或仅存储不访问 | 状态码、无出站请求 | 不发起服务端请求；白名单/校验 | 当前无 URL 拉取路径；需在新增功能时补 | Partial (E1) |
 | SE-05 | 依赖漏洞 | pip-audit | 报告已知 CVE | 漏洞数 | 0 高危；其余评估 | `check_dependencies` | Verified (E2，依赖 advisory 网络) |
-| SE-06 | 认证/授权 | 用户 A 访问用户 B 数据 | 401/403/404，不泄露 | 越权成功数 | 0；所有用户数据按 session user_id 过滤 | 尚未实现 | Not verifiable (E0) |
+| SE-06 | 认证/授权 | 用户 A 访问用户 B 数据 | 401/403/404，不泄露 | 越权成功数 | 0；所有用户数据按 session user_id 过滤 | 应用层 A/B 隔离已测；RLS 未启用 | Verified at API layer (E2); DB RLS gap |
 | SE-07 | CSRF | 跨站写请求 | 拒绝 | 状态码 | 写接口校验 CSRF token | 尚未实现 | Not verifiable (E0) |
 | SE-08 | 许可证合规 | 依赖清单 | 未知/ copyleft 可见 | 未知数、copyleft 数 | 公开分发前评估完成 | `license-inventory.json` | Partial (E1) |
 | SE-09 | 安全响应头 | 任意 API 响应 | 带 nosniff/DENY/no-store/request-id | 覆盖率 | 100% API 响应 | `check_security` | Verified (E2) |

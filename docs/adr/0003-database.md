@@ -23,7 +23,7 @@
 
 ## 决策
 
-采用 **PostgreSQL 16 目标（本地 14 兼容）单库**，30 张核心表：
+采用 **PostgreSQL 16 目标（本地 14 兼容）单库**，30 张核心表；迁移 `0002` 增补 5 张认证表（共 35）：
 
 - UUID 主键（`gen_random_uuid`；seed 用 UUIDv5 确定性）。
 - `timestamptz`、软删 `deleted_at`、JSONB 仅用于平台元数据/AI 输出/配置。

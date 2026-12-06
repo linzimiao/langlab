@@ -6,7 +6,7 @@ PostgreSQL 结构、种子与验收脚本。数据库是内容/学习数据的�
 
 | 文件 | 作用 |
 |---|---|
-| `schema.sql` | 30 张核心表、扩展、索引、触发器、视图；幂等 `IF NOT EXISTS` |
+| `schema.sql` | 30 张基线表、扩展、索引、触发器、视图；幂等 `IF NOT EXISTS`；认证表由迁移 0002 添加 |
 | `seed_seg01.py` | 第 1 段真实数据导入；确定性 UUIDv5、全量 upsert；无伪造练习数据 |
 | `verify.sql` | 计数、许可/选择溯源、资产哈希、FTS、空表约束的强制验收 |
 | `README.md` | 本说明 |
@@ -36,7 +36,7 @@ postgresql+psycopg:///langlab              # API 默认 SQLAlchemy URL
 ## 结构概要
 
 - 扩展：`pgcrypto`、`citext`、`pg_trgm`、`unaccent`、`vector`（pgvector 0.8.0）。
-- 30 张表，6 个领域；视图 `v_segment_stats`、`v_video_catalog`。
+- 30 张基线表 + 迁移 0002 的 5 张认证表（共 35），6+1 个领域；视图 `v_segment_stats`、`v_video_catalog`。
 - 生成列：`segments.duration_seconds`、`pauses.duration_seconds`、`utterances.text_tsv`。
 - 只追加：`point_ledger`（UPDATE/DELETE 触发器拒绝）；`practice_events` 由应用层保持追加语义。
 - 向量：`embeddings.embedding vector(384)` + HNSW 余弦部分索引（当前 0 行，未写入假向量）。
