@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LangLab 数据模型 ERD v0.1</title>
+<style>
+:root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff; --accent:#0f766e; }
+* { box-sizing:border-box; }
+html,body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif; }
+body { line-height:1.5; }
+header { padding:22px 28px 18px; background:linear-gradient(135deg,#0f172a 0%,#134e4a 60%,#0f766e 100%); color:#fff; }
+h1 { margin:0 0 6px; font-size:24px; letter-spacing:.3px; }
+.sub { color:#cbd5e1; font-size:13px; }
+.badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.badge { border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); padding:4px 10px; border-radius:999px; font-size:12px; }
+.badge b { color:#5eead4; }
+main { padding:18px 24px 30px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); border-radius:14px 14px 0 0; }
+.toolbar input { width:230px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; outline:none; }
+.toolbar input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,118,110,.12); }
+.btn { padding:6px 10px; border:1px solid #cbd5e1; background:#fff; border-radius:8px; cursor:pointer; font-size:12px; color:#334155; }
+.btn:hover { border-color:var(--accent); color:var(--accent); }
+.btn.on { background:#0f766e; border-color:#0f766e; color:#fff; }
+.legend { display:flex; flex-wrap:wrap; gap:10px 16px; padding:10px 14px; border-bottom:1px solid var(--line); color:var(--muted); font-size:12px; }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+.erd-wrap { overflow:auto; max-height:76vh; background:
+  radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 1px) 0 0/18px 18px; padding:8px; }
+#erd svg { display:block; max-width:none; height:auto; }
+#erd .node { cursor:pointer; }
+#erd .node.hit TABLE { filter:drop-shadow(0 0 6px rgba(15,118,110,.55)); }
+#erd .node.dim { opacity:.22; }
+#erd .edge.hit { stroke:#0f766e !important; stroke-width:2.2 !important; }
+.side { display:grid; grid-template-columns:1fr 300px; gap:16px; }
+@media (max-width:900px) { .side { grid-template-columns:1fr; } .toolbar input { width:100%; } }
+.info { padding:16px; height:fit-content; position:sticky; top:76px; }
+.info h3 { margin:0 0 4px; font-size:15px; }
+.info .muted { color:var(--muted); font-size:12px; }
+.info table { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+.info td { border-top:1px solid #f1f5f9; padding:5px 2px; vertical-align:top; }
+.info td:first-child { color:#334155; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.info td:last-child { color:var(--muted); }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+.kpi { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+.kpi .n { font-size:22px; font-weight:700; color:#0f766e; }
+.kpi .l { color:var(--muted); font-size:12px; margin-top:2px; }
+@media (max-width:700px) { .kpis { grid-template-columns:repeat(2,1fr); } header { padding:18px; } main { padding:14px; } }
+footer { color:var(--muted); font-size:12px; padding:12px 4px 0; }
+footer code { background:#eef2ff; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LangLab 数据模型 ERD · v0.1</h1>
+  <div class="sub">PostgreSQL 30 张核心表 · 6 个领域 · 实线为已实现，虚线为 v0.2+ 规划；点击表查看行数与关键列</div>
+  <div class="badges">
+    <span class="badge"><b>30</b> 张表</span>
+    <span class="badge"><b>2</b> 个视图</span>
+    <span class="badge"><b>1</b> 个 HNSW 索引</span>
+    <span class="badge"><b>1,111</b> 行（全部表合计）</span>
+    <span class="badge">PostgreSQL 14.24 实测</span>
+  </div>
+</header>
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="n">66</div><div class="l">cue / utterances</div></div>
+    <div class="kpi"><div class="n">701</div><div class="l">词级 occurrence</div></div>
+    <div class="kpi"><div class="n">275</div><div class="l">去重词条</div></div>
+    <div class="kpi"><div class="n">13</div><div class="l">停顿</div></div>
+  </div>
+  <div class="side">
+    <div class="panel">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="搜索表名，如 occurrence / users" autocomplete="off">
+        <button class="btn" id="fit">适合宽度</button>
+        <button class="btn" id="zoomIn">放大</button>
+        <button class="btn" id="zoomOut">缩小</button>
+        <button class="btn on" id="toggleFuture">显示 v0.2+</button>
+      </div>
+      <div class="legend"><span class="dot" style="background:#7c3aed"></span>身份与目标<span class="dot" style="background:#0f766e"></span>目录与发现<span class="dot" style="background:#b45309"></span>媒体与语料<span class="dot" style="background:#be123c"></span>语言内容<span class="dot" style="background:#1d4ed8"></span>学习记录与经济<span class="dot" style="background:#475569"></span>AI 与检索
+        <span><span style="width:18px;border-top:2px solid #94a3b8"></span>1:N 关系</span>
+        <span><span style="width:18px;border-top:2px dashed #94a3b8"></span>多态/规划</span>
+      </div>
+      <div class="erd-wrap"><div id="erd"><svg width="1824pt" height="1615pt"
+ viewBox="0.00 0.00 1824.44 1615.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 1597)">
+<title>langlab</title>
+<g id="clust1" class="cluster">
+<title>cluster_identity</title>
+<path fill="transparent" stroke="#7c3aed" stroke-width="1.2" d="M407,-1061C407,-1061 656,-1061 656,-1061 662,-1061 668,-1067 668,-1073 668,-1073 668,-1396 668,-1396 668,-1402 662,-1408 656,-1408 656,-1408 407,-1408 407,-1408 401,-1408 395,-1402 395,-1396 395,-1396 395,-1073 395,-1073 395,-1067 401,-1061 407,-1061"/>
+<text text-anchor="start" x="499.5" y="-1394.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#7c3aed">身份与目标</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_catalog</title>
+<path fill="transparent" stroke="#0f766e" stroke-width="1.2" d="M1266,-1043C1266,-1043 1704,-1043 1704,-1043 1710,-1043 1716,-1049 1716,-1055 1716,-1055 1716,-1559 1716,-1559 1716,-1565 1710,-1571 1704,-1571 1704,-1571 1266,-1571 1266,-1571 1260,-1571 1254,-1565 1254,-1559 1254,-1559 1254,-1055 1254,-1055 1254,-1049 1260,-1043 1266,-1043"/>
+<text text-anchor="start" x="1453" y="-1557.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#0f766e">目录与发现</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_media</title>
+<path fill="transparent" stroke="#b45309" stroke-width="1.2" d="M748,-217C748,-217 1234,-217 1234,-217 1240,-217 1246,-223 1246,-229 1246,-229 1246,-1204 1246,-1204 1246,-1210 1240,-1216 1234,-1216 1234,-1216 748,-1216 748,-1216 742,-1216 736,-1210 736,-1204 736,-1204 736,-229 736,-229 736,-223 742,-217 748,-217"/>
+<text text-anchor="start" x="959" y="-1202.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#b45309">媒体与语料</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_language</title>
+<path fill="transparent" stroke="#be123c" stroke-width="1.2" d="M285,-208C285,-208 716,-208 716,-208 722,-208 728,-214 728,-220 728,-220 728,-596 728,-596 728,-602 722,-608 716,-608 716,-608 285,-608 285,-608 279,-608 273,-602 273,-596 273,-596 273,-220 273,-220 273,-214 279,-208 285,-208"/>
+<text text-anchor="start" x="474.5" y="-594.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#be123c">语言内容</text>
+</g>
+<g id="clust5" class="cluster">
+<title>cluster_learning</title>
+<path fill="transparent" stroke="#1d4ed8" stroke-width="1.2" d="M109,-643C109,-643 537,-643 537,-643 543,-643 549,-649 549,-655 549,-655 549,-1003 549,-1003 549,-1009 543,-1015 537,-1015 537,-1015 109,-1015 109,-1015 103,-1015 97,-1009 97,-1003 97,-1003 97,-655 97,-655 97,-649 103,-643 109,-643"/>
+<text text-anchor="start" x="278" y="-1001.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#1d4ed8">学习记录与经济</text>
+</g>
+<g id="clust6" class="cluster">
+<title>cluster_ai</title>
+<path fill="transparent" stroke="#475569" stroke-width="1.2" d="M130,-208C130,-208 246,-208 246,-208 252,-208 258,-214 258,-220 258,-220 258,-378 258,-378 258,-384 252,-390 246,-390 246,-390 130,-390 130,-390 124,-390 118,-384 118,-378 118,-378 118,-220 118,-220 118,-214 124,-208 130,-208"/>
+<text text-anchor="start" x="160.5" y="-376.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#475569">AI 与检索</text>
+</g>
+<g id="clust7" class="cluster">
+<title>cluster_future</title>
+<path fill="transparent" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,2" d="M121,-8C121,-8 590,-8 590,-8 596,-8 602,-14 602,-20 602,-20 602,-160 602,-160 602,-166 596,-172 590,-172 590,-172 121,-172 121,-172 115,-172 109,-166 109,-160 109,-160 109,-20 109,-20 109,-14 115,-8 121,-8"/>
+<text text-anchor="start" x="292" y="-158.6" font-family="Noto Sans CJK SC" font-weight="bold" font-size="13.00" fill="#64748b">v0.2+ 规划（未建表）</text>
+</g>
+<!-- users -->
+<g id="node1" class="node">
+<title>users</title>
+<path fill="#f5f3ff" stroke="transparent" d="M415,-1270C415,-1270 507,-1270 507,-1270 513,-1270 519,-1276 519,-1282 519,-1282 519,-1366 519,-1366 519,-1372 513,-1378 507,-1378 507,-1378 415,-1378 415,-1378 409,-1378 403,-1372 403,-1366 403,-1366 403,-1282 403,-1282 403,-1276 409,-1270 415,-1270"/>
+<polygon fill="#7c3aed" stroke="transparent" points="403,-1360 403,-1378 519,-1378 519,-1360 403,-1360"/>
+<polygon fill="none" stroke="#7c3aed" points="403,-1360 403,-1378 519,-1378 519,-1360 403,-1360"/>
+<text text-anchor="start" x="448.5" y="-1367.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">users</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1342 403,-1360 457,-1360 457,-1342 403,-1342"/>
+<text text-anchor="start" x="407" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#7c3aed" points="457,-1342 457,-1360 519,-1360 519,-1342 457,-1342"/>
+<text text-anchor="start" x="461" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1324 403,-1342 457,-1342 457,-1324 403,-1324"/>
+<text text-anchor="start" x="407" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">email</text>
+<polygon fill="none" stroke="#7c3aed" points="457,-1324 457,-1342 519,-1342 519,-1324 457,-1324"/>
+<text text-anchor="start" x="461" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">citext UQ</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1306 403,-1324 457,-1324 457,-1306 403,-1306"/>
+<text text-anchor="start" x="407" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">role</text>
+<polygon fill="none" stroke="#7c3aed" points="457,-1306 457,-1324 519,-1324 519,-1306 457,-1306"/>
+<text text-anchor="start" x="461" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1288 403,-1306 457,-1306 457,-1288 403,-1288"/>
+<text text-anchor="start" x="407" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">is_demo</text>
+<polygon fill="none" stroke="#7c3aed" points="457,-1288 457,-1306 519,-1306 519,-1288 457,-1288"/>
+<text text-anchor="start" x="461" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">bool</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1270 403,-1288 457,-1288 457,-1270 403,-1270"/>
+<text text-anchor="start" x="407" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">deleted_at</text>
+<polygon fill="none" stroke="#7c3aed" points="457,-1270 457,-1288 519,-1288 519,-1270 457,-1270"/>
+<text text-anchor="start" x="461" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- user_profiles -->
+<g id="node2" class="node">
+<title>user_profiles</title>
+<path fill="#f5f3ff" stroke="transparent" d="M415,-1078C415,-1078 507,-1078 507,-1078 513,-1078 519,-1084 519,-1090 519,-1090 519,-1156 519,-1156 519,-1162 513,-1168 507,-1168 507,-1168 415,-1168 415,-1168 409,-1168 403,-1162 403,-1156 403,-1156 403,-1090 403,-1090 403,-1084 409,-1078 415,-1078"/>
+<polygon fill="#7c3aed" stroke="transparent" points="403,-1150 403,-1168 519,-1168 519,-1150 403,-1150"/>
+<polygon fill="none" stroke="#7c3aed" points="403,-1150 403,-1168 519,-1168 519,-1150 403,-1150"/>
+<text text-anchor="start" x="431.5" y="-1157.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">user_profiles</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1132 403,-1150 463,-1150 463,-1132 403,-1132"/>
+<text text-anchor="start" x="407" y="-1138.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#7c3aed" points="463,-1132 463,-1150 519,-1150 519,-1132 463,-1132"/>
+<text text-anchor="start" x="467" y="-1138.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK/FK</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1114 403,-1132 463,-1132 463,-1114 403,-1114"/>
+<text text-anchor="start" x="407" y="-1120.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">level</text>
+<polygon fill="none" stroke="#7c3aed" points="463,-1114 463,-1132 519,-1132 519,-1114 463,-1114"/>
+<text text-anchor="start" x="467" y="-1120.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">CEFR</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1096 403,-1114 463,-1114 463,-1096 403,-1096"/>
+<text text-anchor="start" x="407" y="-1102.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">interests</text>
+<polygon fill="none" stroke="#7c3aed" points="463,-1096 463,-1114 519,-1114 519,-1096 463,-1096"/>
+<text text-anchor="start" x="467" y="-1102.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text[] GIN</text>
+<polygon fill="none" stroke="#7c3aed" points="403,-1078 403,-1096 463,-1096 463,-1078 403,-1078"/>
+<text text-anchor="start" x="407" y="-1084.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">preferences</text>
+<polygon fill="none" stroke="#7c3aed" points="463,-1078 463,-1096 519,-1096 519,-1078 463,-1078"/>
+<text text-anchor="start" x="467" y="-1084.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+</g>
+<!-- users&#45;&gt;user_profiles -->
+<g id="edge40" class="edge">
+<title>users&#45;&gt;user_profiles</title>
+<path fill="none" stroke="#94a3b8" d="M461,-1269.93C461,-1240.39 461,-1203.81 461,-1174.66"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="461,-1174.38 463.79,-1168.18 461,-1171.28 461,-1168.18 461,-1168.18 461,-1168.18 461,-1171.28 458.21,-1168.18 461,-1174.38 461,-1174.38"/>
+</g>
+<!-- learning_goals -->
+<g id="node3" class="node">
+<title>learning_goals</title>
+<path fill="#f5f3ff" stroke="transparent" d="M556,-1069C556,-1069 648,-1069 648,-1069 654,-1069 660,-1075 660,-1081 660,-1081 660,-1165 660,-1165 660,-1171 654,-1177 648,-1177 648,-1177 556,-1177 556,-1177 550,-1177 544,-1171 544,-1165 544,-1165 544,-1081 544,-1081 544,-1075 550,-1069 556,-1069"/>
+<polygon fill="#7c3aed" stroke="transparent" points="544,-1159 544,-1177 660,-1177 660,-1159 544,-1159"/>
+<polygon fill="none" stroke="#7c3aed" points="544,-1159 544,-1177 660,-1177 660,-1159 544,-1159"/>
+<text text-anchor="start" x="568.5" y="-1166.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">learning_goals</text>
+<polygon fill="none" stroke="#7c3aed" points="544,-1141 544,-1159 598,-1159 598,-1141 544,-1141"/>
+<text text-anchor="start" x="548" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#7c3aed" points="598,-1141 598,-1159 660,-1159 660,-1141 598,-1141"/>
+<text text-anchor="start" x="602" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#7c3aed" points="544,-1123 544,-1141 598,-1141 598,-1123 544,-1123"/>
+<text text-anchor="start" x="548" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#7c3aed" points="598,-1123 598,-1141 660,-1141 660,-1123 598,-1123"/>
+<text text-anchor="start" x="602" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#7c3aed" points="544,-1105 544,-1123 598,-1123 598,-1105 544,-1105"/>
+<text text-anchor="start" x="548" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">goal_type</text>
+<polygon fill="none" stroke="#7c3aed" points="598,-1105 598,-1123 660,-1123 660,-1105 598,-1105"/>
+<text text-anchor="start" x="602" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#7c3aed" points="544,-1087 544,-1105 598,-1105 598,-1087 544,-1087"/>
+<text text-anchor="start" x="548" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">status</text>
+<polygon fill="none" stroke="#7c3aed" points="598,-1087 598,-1105 660,-1105 660,-1087 598,-1087"/>
+<text text-anchor="start" x="602" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#7c3aed" points="544,-1069 544,-1087 598,-1087 598,-1069 544,-1069"/>
+<text text-anchor="start" x="548" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">deleted_at</text>
+<polygon fill="none" stroke="#7c3aed" points="598,-1069 598,-1087 660,-1087 660,-1069 598,-1069"/>
+<text text-anchor="start" x="602" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- users&#45;&gt;learning_goals -->
+<g id="edge39" class="edge">
+<title>users&#45;&gt;learning_goals</title>
+<path fill="none" stroke="#94a3b8" d="M498.6,-1269.93C517.72,-1242.94 541.01,-1210.08 560.64,-1182.37"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="560.68,-1182.32 566.54,-1178.88 562.47,-1179.79 564.26,-1177.26 564.26,-1177.26 564.26,-1177.26 562.47,-1179.79 561.98,-1175.65 560.68,-1182.32 560.68,-1182.32"/>
+</g>
+<!-- content_selections -->
+<g id="node10" class="node">
+<title>content_selections</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1274,-1051C1274,-1051 1390,-1051 1390,-1051 1396,-1051 1402,-1057 1402,-1063 1402,-1063 1402,-1183 1402,-1183 1402,-1189 1396,-1195 1390,-1195 1390,-1195 1274,-1195 1274,-1195 1268,-1195 1262,-1189 1262,-1183 1262,-1183 1262,-1063 1262,-1063 1262,-1057 1268,-1051 1274,-1051"/>
+<polygon fill="#0f766e" stroke="transparent" points="1262,-1177 1262,-1195 1402,-1195 1402,-1177 1262,-1177"/>
+<polygon fill="none" stroke="#0f766e" points="1262,-1177 1262,-1195 1402,-1195 1402,-1177 1262,-1177"/>
+<text text-anchor="start" x="1288.5" y="-1184.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">content_selections</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1159 1262,-1177 1340,-1177 1340,-1159 1262,-1159"/>
+<text text-anchor="start" x="1266" y="-1165.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1159 1340,-1177 1402,-1177 1402,-1159 1340,-1159"/>
+<text text-anchor="start" x="1344" y="-1165.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1141 1262,-1159 1340,-1159 1340,-1141 1262,-1141"/>
+<text text-anchor="start" x="1266" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1141 1340,-1159 1402,-1159 1402,-1141 1340,-1141"/>
+<text text-anchor="start" x="1344" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1123 1262,-1141 1340,-1141 1340,-1123 1262,-1123"/>
+<text text-anchor="start" x="1266" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1123 1340,-1141 1402,-1141 1402,-1123 1340,-1123"/>
+<text text-anchor="start" x="1344" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1105 1262,-1123 1340,-1123 1340,-1105 1262,-1105"/>
+<text text-anchor="start" x="1266" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">query_id</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1105 1340,-1123 1402,-1123 1402,-1105 1340,-1105"/>
+<text text-anchor="start" x="1344" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1087 1262,-1105 1340,-1105 1340,-1087 1262,-1087"/>
+<text text-anchor="start" x="1266" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">reason</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1087 1340,-1105 1402,-1105 1402,-1087 1340,-1087"/>
+<text text-anchor="start" x="1344" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1069 1262,-1087 1340,-1087 1340,-1069 1262,-1069"/>
+<text text-anchor="start" x="1266" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">status</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1069 1340,-1087 1402,-1087 1402,-1069 1340,-1069"/>
+<text text-anchor="start" x="1344" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1262,-1051 1262,-1069 1340,-1069 1340,-1051 1262,-1051"/>
+<text text-anchor="start" x="1266" y="-1057.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">deleted_at</text>
+<polygon fill="none" stroke="#0f766e" points="1340,-1051 1340,-1069 1402,-1069 1402,-1051 1340,-1051"/>
+<text text-anchor="start" x="1344" y="-1057.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- users&#45;&gt;content_selections -->
+<g id="edge9" class="edge">
+<title>users&#45;&gt;content_selections</title>
+<path fill="none" stroke="#94a3b8" d="M519.17,-1320.41C679.59,-1312.47 1124.78,-1284.64 1252,-1216 1260.17,-1211.59 1267.89,-1205.99 1275.08,-1199.74"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1275.37,-1199.47 1281.84,-1197.38 1277.67,-1197.39 1279.97,-1195.31 1279.97,-1195.31 1279.97,-1195.31 1277.67,-1197.39 1278.09,-1193.24 1275.37,-1199.47 1275.37,-1199.47"/>
+</g>
+<!-- practice_sessions -->
+<g id="node26" class="node">
+<title>practice_sessions</title>
+<path fill="#eff6ff" stroke="transparent" d="M449,-859C449,-859 529,-859 529,-859 535,-859 541,-865 541,-871 541,-871 541,-973 541,-973 541,-979 535,-985 529,-985 529,-985 449,-985 449,-985 443,-985 437,-979 437,-973 437,-973 437,-871 437,-871 437,-865 443,-859 449,-859"/>
+<polygon fill="#1d4ed8" stroke="transparent" points="437,-967 437,-985 541,-985 541,-967 437,-967"/>
+<polygon fill="none" stroke="#1d4ed8" points="437,-967 437,-985 541,-985 541,-967 437,-967"/>
+<text text-anchor="start" x="449" y="-974.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">practice_sessions</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-949 437,-967 496,-967 496,-949 437,-949"/>
+<text text-anchor="start" x="441" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-949 496,-967 541,-967 541,-949 496,-949"/>
+<text text-anchor="start" x="500" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-931 437,-949 496,-949 496,-931 437,-931"/>
+<text text-anchor="start" x="441" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-931 496,-949 541,-949 541,-931 496,-931"/>
+<text text-anchor="start" x="500" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-913 437,-931 496,-931 496,-913 437,-913"/>
+<text text-anchor="start" x="441" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-913 496,-931 541,-931 541,-913 496,-913"/>
+<text text-anchor="start" x="500" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-895 437,-913 496,-913 496,-895 437,-895"/>
+<text text-anchor="start" x="441" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">mode</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-895 496,-913 541,-913 541,-895 496,-895"/>
+<text text-anchor="start" x="500" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-877 437,-895 496,-895 496,-877 437,-877"/>
+<text text-anchor="start" x="441" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">status</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-877 496,-895 541,-895 541,-877 496,-877"/>
+<text text-anchor="start" x="500" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#1d4ed8" points="437,-859 437,-877 496,-877 496,-859 437,-859"/>
+<text text-anchor="start" x="441" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">score</text>
+<polygon fill="none" stroke="#1d4ed8" points="496,-859 496,-877 541,-877 541,-859 496,-859"/>
+<text text-anchor="start" x="500" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- users&#45;&gt;practice_sessions -->
+<g id="edge34" class="edge">
+<title>users&#45;&gt;practice_sessions</title>
+<path fill="none" stroke="#94a3b8" d="M417.7,-1269.98C406.82,-1253.63 396.64,-1234.93 391,-1216 369.04,-1142.31 358.7,-1112.77 391,-1043 399.08,-1025.55 411.01,-1029.19 424,-1015 431,-1007.35 437.88,-998.93 444.4,-990.38"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="444.69,-990 450.65,-986.72 446.55,-987.52 448.42,-985.04 448.42,-985.04 448.42,-985.04 446.55,-987.52 446.19,-983.37 444.69,-990 444.69,-990"/>
+</g>
+<!-- mastery_states -->
+<g id="node28" class="node">
+<title>mastery_states</title>
+<path fill="#eff6ff" stroke="transparent" d="M286.5,-859C286.5,-859 399.5,-859 399.5,-859 405.5,-859 411.5,-865 411.5,-871 411.5,-871 411.5,-973 411.5,-973 411.5,-979 405.5,-985 399.5,-985 399.5,-985 286.5,-985 286.5,-985 280.5,-985 274.5,-979 274.5,-973 274.5,-973 274.5,-871 274.5,-871 274.5,-865 280.5,-859 286.5,-859"/>
+<polygon fill="#1d4ed8" stroke="transparent" points="275,-967 275,-985 412,-985 412,-967 275,-967"/>
+<polygon fill="none" stroke="#1d4ed8" points="275,-967 275,-985 412,-985 412,-967 275,-967"/>
+<text text-anchor="start" x="308.5" y="-974.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">mastery_states</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-949 275,-967 350,-967 350,-949 275,-949"/>
+<text text-anchor="start" x="279" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-949 350,-967 412,-967 412,-949 350,-949"/>
+<text text-anchor="start" x="354" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-931 275,-949 350,-949 350,-931 275,-931"/>
+<text text-anchor="start" x="279" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-931 350,-949 412,-949 412,-931 350,-931"/>
+<text text-anchor="start" x="354" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-913 275,-931 350,-931 350,-913 275,-913"/>
+<text text-anchor="start" x="279" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">item_type</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-913 350,-931 412,-931 412,-913 350,-913"/>
+<text text-anchor="start" x="354" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-895 275,-913 350,-913 350,-895 275,-895"/>
+<text text-anchor="start" x="279" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">item_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-895 350,-913 412,-913 412,-895 350,-895"/>
+<text text-anchor="start" x="354" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-877 275,-895 350,-895 350,-877 275,-877"/>
+<text text-anchor="start" x="279" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">mastery</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-877 350,-895 412,-895 412,-877 350,-877"/>
+<text text-anchor="start" x="354" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+<polygon fill="none" stroke="#1d4ed8" points="275,-859 275,-877 350,-877 350,-859 275,-859"/>
+<text text-anchor="start" x="279" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">next_review_at</text>
+<polygon fill="none" stroke="#1d4ed8" points="350,-859 350,-877 412,-877 412,-859 350,-859"/>
+<text text-anchor="start" x="354" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- users&#45;&gt;mastery_states -->
+<g id="edge37" class="edge">
+<title>users&#45;&gt;mastery_states</title>
+<path fill="none" stroke="#94a3b8" d="M402.98,-1272.82C387.66,-1256.35 372.92,-1236.86 364,-1216 333.18,-1143.92 331.8,-1052.75 335.62,-991.42"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="335.62,-991.39 338.82,-985.39 335.83,-988.3 336.03,-985.21 336.03,-985.21 336.03,-985.21 335.83,-988.3 333.25,-985.02 335.62,-991.39 335.62,-991.39"/>
+</g>
+<!-- point_ledger -->
+<g id="node29" class="node">
+<title>point_ledger</title>
+<path fill="#eff6ff" stroke="transparent" d="M117,-859C117,-859 237,-859 237,-859 243,-859 249,-865 249,-871 249,-871 249,-973 249,-973 249,-979 243,-985 237,-985 237,-985 117,-985 117,-985 111,-985 105,-979 105,-973 105,-973 105,-871 105,-871 105,-865 111,-859 117,-859"/>
+<polygon fill="#1d4ed8" stroke="transparent" points="105,-967 105,-985 249,-985 249,-967 105,-967"/>
+<polygon fill="none" stroke="#1d4ed8" points="105,-967 105,-985 249,-985 249,-967 105,-967"/>
+<text text-anchor="start" x="147.5" y="-974.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">point_ledger</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-949 105,-967 187,-967 187,-949 105,-949"/>
+<text text-anchor="start" x="109" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-949 187,-967 249,-967 249,-949 187,-949"/>
+<text text-anchor="start" x="191" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-931 105,-949 187,-949 187,-931 105,-931"/>
+<text text-anchor="start" x="109" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-931 187,-949 249,-949 249,-931 187,-931"/>
+<text text-anchor="start" x="191" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-913 105,-931 187,-931 187,-913 105,-913"/>
+<text text-anchor="start" x="109" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">delta</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-913 187,-931 249,-931 249,-913 187,-913"/>
+<text text-anchor="start" x="191" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int &lt;&gt; 0</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-895 105,-913 187,-913 187,-895 105,-895"/>
+<text text-anchor="start" x="109" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">reason</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-895 187,-913 249,-913 249,-895 187,-895"/>
+<text text-anchor="start" x="191" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-877 105,-895 187,-895 187,-877 105,-877"/>
+<text text-anchor="start" x="109" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">idempotency_key</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-877 187,-895 249,-895 249,-877 187,-877"/>
+<text text-anchor="start" x="191" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#1d4ed8" points="105,-859 105,-877 187,-877 187,-859 105,-859"/>
+<text text-anchor="start" x="109" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">created_at</text>
+<polygon fill="none" stroke="#1d4ed8" points="187,-859 187,-877 249,-877 249,-859 187,-859"/>
+<text text-anchor="start" x="191" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- users&#45;&gt;point_ledger -->
+<g id="edge38" class="edge">
+<title>users&#45;&gt;point_ledger</title>
+<path fill="none" stroke="#94a3b8" d="M402.69,-1284.42C377.57,-1265.83 349.18,-1241.94 328,-1216 271.74,-1147.07 228.11,-1053.79 202.53,-991.16"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="202.45,-990.94 202.7,-984.15 201.28,-988.07 200.12,-985.2 200.12,-985.2 200.12,-985.2 201.28,-988.07 197.53,-986.25 202.45,-990.94 202.45,-990.94"/>
+</g>
+<!-- audit_log -->
+<g id="node32" class="node future">
+<title>audit_log</title>
+<polygon fill="#f1f5f9" stroke="transparent" points="117.5,-16 117.5,-142 186.5,-142 186.5,-16 117.5,-16"/>
+<polygon fill="#64748b" stroke="transparent" points="118,-124 118,-142 187,-142 187,-124 118,-124"/>
+<polygon fill="none" stroke="#64748b" points="118,-124 118,-142 187,-142 187,-124 118,-124"/>
+<text text-anchor="start" x="130.5" y="-131.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">audit_log</text>
+<polygon fill="none" stroke="#64748b" points="118,-106 118,-124 187,-124 187,-106 118,-106"/>
+<text text-anchor="start" x="122" y="-112.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id uuid</text>
+<polygon fill="none" stroke="#64748b" points="118,-88 118,-106 187,-106 187,-88 118,-88"/>
+<text text-anchor="start" x="122" y="-94.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">actor_id</text>
+<polygon fill="none" stroke="#64748b" points="118,-70 118,-88 187,-88 187,-70 118,-70"/>
+<text text-anchor="start" x="122" y="-76.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">action</text>
+<polygon fill="none" stroke="#64748b" points="118,-52 118,-70 187,-70 187,-52 118,-52"/>
+<text text-anchor="start" x="122" y="-58.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">entity_type/id</text>
+<polygon fill="none" stroke="#64748b" points="118,-34 118,-52 187,-52 187,-34 118,-34"/>
+<text text-anchor="start" x="122" y="-40.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">before/after</text>
+<polygon fill="none" stroke="#64748b" points="118,-16 118,-34 187,-34 187,-16 118,-16"/>
+<text text-anchor="start" x="122" y="-22.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">created_at</text>
+</g>
+<!-- users&#45;&gt;audit_log -->
+<g id="edge45" class="edge future">
+<title>users&#45;&gt;audit_log</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M402.61,-1323.6C278.57,-1321.5 0,-1297.47 0,-1124 0,-1124 0,-1124 0,-287 0,-208.31 72.25,-139.73 117.13,-104.72"/>
+<text text-anchor="middle" x="8.5" y="-721.1" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- learning_paths -->
+<g id="node33" class="node future">
+<title>learning_paths</title>
+<polygon fill="#f1f5f9" stroke="transparent" points="211.5,-34 211.5,-124 288.5,-124 288.5,-34 211.5,-34"/>
+<polygon fill="#64748b" stroke="transparent" points="212,-106 212,-124 289,-124 289,-106 212,-106"/>
+<polygon fill="none" stroke="#64748b" points="212,-106 212,-124 289,-124 289,-106 212,-106"/>
+<text text-anchor="start" x="216" y="-113.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">learning_paths</text>
+<polygon fill="none" stroke="#64748b" points="212,-88 212,-106 289,-106 289,-88 212,-88"/>
+<text text-anchor="start" x="216" y="-94.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id uuid</text>
+<polygon fill="none" stroke="#64748b" points="212,-70 212,-88 289,-88 289,-70 212,-70"/>
+<text text-anchor="start" x="216" y="-76.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">slug</text>
+<polygon fill="none" stroke="#64748b" points="212,-52 212,-70 289,-70 289,-52 212,-52"/>
+<text text-anchor="start" x="216" y="-58.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">steps jsonb</text>
+<polygon fill="none" stroke="#64748b" points="212,-34 212,-52 289,-52 289,-34 212,-34"/>
+<text text-anchor="start" x="216" y="-40.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">level</text>
+</g>
+<!-- users&#45;&gt;learning_paths -->
+<g id="edge47" class="edge future">
+<title>users&#45;&gt;learning_paths</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M402.86,-1319.8C293.27,-1310.29 67,-1272.67 67,-1124 67,-1124 67,-1124 67,-287 67,-246.59 81.69,-234.73 112,-208 143.39,-180.32 167.77,-199.86 199,-172 213.44,-159.11 224.67,-141.12 232.87,-124.47"/>
+<text text-anchor="middle" x="75.5" y="-721.1" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- platforms -->
+<g id="node4" class="node">
+<title>platforms</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1457,-1451C1457,-1451 1519,-1451 1519,-1451 1525,-1451 1531,-1457 1531,-1463 1531,-1463 1531,-1529 1531,-1529 1531,-1535 1525,-1541 1519,-1541 1519,-1541 1457,-1541 1457,-1541 1451,-1541 1445,-1535 1445,-1529 1445,-1529 1445,-1463 1445,-1463 1445,-1457 1451,-1451 1457,-1451"/>
+<polygon fill="#0f766e" stroke="transparent" points="1445,-1523 1445,-1541 1531,-1541 1531,-1523 1445,-1523"/>
+<polygon fill="none" stroke="#0f766e" points="1445,-1523 1445,-1541 1531,-1541 1531,-1523 1445,-1523"/>
+<text text-anchor="start" x="1465.5" y="-1530.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">platforms</text>
+<polygon fill="none" stroke="#0f766e" points="1445,-1505 1445,-1523 1490,-1523 1490,-1505 1445,-1505"/>
+<text text-anchor="start" x="1449" y="-1511.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1490,-1505 1490,-1523 1531,-1523 1531,-1505 1490,-1505"/>
+<text text-anchor="start" x="1494" y="-1511.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1445,-1487 1445,-1505 1490,-1505 1490,-1487 1445,-1487"/>
+<text text-anchor="start" x="1449" y="-1493.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">slug</text>
+<polygon fill="none" stroke="#0f766e" points="1490,-1487 1490,-1505 1531,-1505 1531,-1487 1490,-1487"/>
+<text text-anchor="start" x="1494" y="-1493.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#0f766e" points="1445,-1469 1445,-1487 1490,-1487 1490,-1469 1445,-1469"/>
+<text text-anchor="start" x="1449" y="-1475.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">name</text>
+<polygon fill="none" stroke="#0f766e" points="1490,-1469 1490,-1487 1531,-1487 1531,-1469 1490,-1469"/>
+<text text-anchor="start" x="1494" y="-1475.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1445,-1451 1445,-1469 1490,-1469 1490,-1451 1445,-1451"/>
+<text text-anchor="start" x="1449" y="-1457.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">base_url</text>
+<polygon fill="none" stroke="#0f766e" points="1490,-1451 1490,-1469 1531,-1469 1531,-1451 1490,-1451"/>
+<text text-anchor="start" x="1494" y="-1457.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- video_sources -->
+<g id="node5" class="node">
+<title>video_sources</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1430.5,-1252C1430.5,-1252 1545.5,-1252 1545.5,-1252 1551.5,-1252 1557.5,-1258 1557.5,-1264 1557.5,-1264 1557.5,-1384 1557.5,-1384 1557.5,-1390 1551.5,-1396 1545.5,-1396 1545.5,-1396 1430.5,-1396 1430.5,-1396 1424.5,-1396 1418.5,-1390 1418.5,-1384 1418.5,-1384 1418.5,-1264 1418.5,-1264 1418.5,-1258 1424.5,-1252 1430.5,-1252"/>
+<polygon fill="#0f766e" stroke="transparent" points="1419,-1378 1419,-1396 1558,-1396 1558,-1378 1419,-1378"/>
+<polygon fill="none" stroke="#0f766e" points="1419,-1378 1419,-1396 1558,-1396 1558,-1378 1419,-1378"/>
+<text text-anchor="start" x="1455.5" y="-1385.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">video_sources</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1360 1419,-1378 1496,-1378 1496,-1360 1419,-1360"/>
+<text text-anchor="start" x="1423" y="-1366.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1360 1496,-1378 1558,-1378 1558,-1360 1496,-1360"/>
+<text text-anchor="start" x="1500" y="-1366.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1342 1419,-1360 1496,-1360 1496,-1342 1419,-1342"/>
+<text text-anchor="start" x="1423" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">platform_id</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1342 1496,-1360 1558,-1360 1558,-1342 1496,-1342"/>
+<text text-anchor="start" x="1500" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1324 1419,-1342 1496,-1342 1496,-1324 1419,-1324"/>
+<text text-anchor="start" x="1423" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">external_id</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1324 1496,-1342 1558,-1342 1558,-1324 1496,-1324"/>
+<text text-anchor="start" x="1500" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1306 1419,-1324 1496,-1324 1496,-1306 1419,-1306"/>
+<text text-anchor="start" x="1423" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">title</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1306 1496,-1324 1558,-1324 1558,-1306 1496,-1306"/>
+<text text-anchor="start" x="1500" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1288 1419,-1306 1496,-1306 1496,-1288 1419,-1288"/>
+<text text-anchor="start" x="1423" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">license_status</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1288 1496,-1306 1558,-1306 1558,-1288 1496,-1288"/>
+<text text-anchor="start" x="1500" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1270 1419,-1288 1496,-1288 1496,-1270 1419,-1270"/>
+<text text-anchor="start" x="1423" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">retention_policy</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1270 1496,-1288 1558,-1288 1558,-1270 1496,-1270"/>
+<text text-anchor="start" x="1500" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1419,-1252 1419,-1270 1496,-1270 1496,-1252 1419,-1252"/>
+<text text-anchor="start" x="1423" y="-1258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">deleted_at</text>
+<polygon fill="none" stroke="#0f766e" points="1496,-1252 1496,-1270 1558,-1270 1558,-1252 1496,-1252"/>
+<text text-anchor="start" x="1500" y="-1258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">timestamptz</text>
+</g>
+<!-- platforms&#45;&gt;video_sources -->
+<g id="edge1" class="edge">
+<title>platforms&#45;&gt;video_sources</title>
+<path fill="none" stroke="#94a3b8" d="M1488,-1450.78C1488,-1436.01 1488,-1419.1 1488,-1402.56"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1488,-1402.2 1490.79,-1396 1488,-1399.1 1488,-1396 1488,-1396 1488,-1396 1488,-1399.1 1485.21,-1396 1488,-1402.2 1488,-1402.2"/>
+</g>
+<!-- video_topics -->
+<g id="node7" class="node">
+<title>video_topics</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1586,-1087C1586,-1087 1696,-1087 1696,-1087 1702,-1087 1708,-1093 1708,-1099 1708,-1099 1708,-1147 1708,-1147 1708,-1153 1702,-1159 1696,-1159 1696,-1159 1586,-1159 1586,-1159 1580,-1159 1574,-1153 1574,-1147 1574,-1147 1574,-1099 1574,-1099 1574,-1093 1580,-1087 1586,-1087"/>
+<polygon fill="#0f766e" stroke="transparent" points="1574,-1141 1574,-1159 1708,-1159 1708,-1141 1574,-1141"/>
+<polygon fill="none" stroke="#0f766e" points="1574,-1141 1574,-1159 1708,-1159 1708,-1141 1574,-1141"/>
+<text text-anchor="start" x="1611.5" y="-1148.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">video_topics</text>
+<polygon fill="none" stroke="#0f766e" points="1574,-1123 1574,-1141 1652,-1141 1652,-1123 1574,-1123"/>
+<text text-anchor="start" x="1578" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1123 1652,-1141 1708,-1141 1708,-1123 1652,-1123"/>
+<text text-anchor="start" x="1656" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK/FK</text>
+<polygon fill="none" stroke="#0f766e" points="1574,-1105 1574,-1123 1652,-1123 1652,-1105 1574,-1105"/>
+<text text-anchor="start" x="1578" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">topic_id</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1105 1652,-1123 1708,-1123 1708,-1105 1652,-1105"/>
+<text text-anchor="start" x="1656" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK/FK</text>
+<polygon fill="none" stroke="#0f766e" points="1574,-1087 1574,-1105 1652,-1105 1652,-1087 1574,-1087"/>
+<text text-anchor="start" x="1578" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">relevance</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1087 1652,-1105 1708,-1105 1708,-1087 1652,-1087"/>
+<text text-anchor="start" x="1656" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- video_sources&#45;&gt;video_topics -->
+<g id="edge3" class="edge">
+<title>video_sources&#45;&gt;video_topics</title>
+<path fill="none" stroke="#94a3b8" d="M1542.59,-1252C1565.28,-1222.49 1590.77,-1189.33 1610.13,-1164.15"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1610.14,-1164.14 1616.13,-1160.93 1612.03,-1161.68 1613.92,-1159.23 1613.92,-1159.23 1613.92,-1159.23 1612.03,-1161.68 1611.7,-1157.53 1610.14,-1164.14 1610.14,-1164.14"/>
+</g>
+<!-- discovery_results -->
+<g id="node9" class="node">
+<title>discovery_results</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1439.5,-1069C1439.5,-1069 1536.5,-1069 1536.5,-1069 1542.5,-1069 1548.5,-1075 1548.5,-1081 1548.5,-1081 1548.5,-1165 1548.5,-1165 1548.5,-1171 1542.5,-1177 1536.5,-1177 1536.5,-1177 1439.5,-1177 1439.5,-1177 1433.5,-1177 1427.5,-1171 1427.5,-1165 1427.5,-1165 1427.5,-1081 1427.5,-1081 1427.5,-1075 1433.5,-1069 1439.5,-1069"/>
+<polygon fill="#0f766e" stroke="transparent" points="1428,-1159 1428,-1177 1549,-1177 1549,-1159 1428,-1159"/>
+<polygon fill="none" stroke="#0f766e" points="1428,-1159 1428,-1177 1549,-1177 1549,-1159 1428,-1159"/>
+<text text-anchor="start" x="1449" y="-1166.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">discovery_results</text>
+<polygon fill="none" stroke="#0f766e" points="1428,-1141 1428,-1159 1506,-1159 1506,-1141 1428,-1141"/>
+<text text-anchor="start" x="1432" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1506,-1141 1506,-1159 1549,-1159 1549,-1141 1506,-1141"/>
+<text text-anchor="start" x="1510" y="-1147.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1428,-1123 1428,-1141 1506,-1141 1506,-1123 1428,-1123"/>
+<text text-anchor="start" x="1432" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">query_id</text>
+<polygon fill="none" stroke="#0f766e" points="1506,-1123 1506,-1141 1549,-1141 1549,-1123 1506,-1123"/>
+<text text-anchor="start" x="1510" y="-1129.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#0f766e" points="1428,-1105 1428,-1123 1506,-1123 1506,-1105 1428,-1105"/>
+<text text-anchor="start" x="1432" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#0f766e" points="1506,-1105 1506,-1123 1549,-1123 1549,-1105 1506,-1105"/>
+<text text-anchor="start" x="1510" y="-1111.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#0f766e" points="1428,-1087 1428,-1105 1506,-1105 1506,-1087 1428,-1087"/>
+<text text-anchor="start" x="1432" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">rank</text>
+<polygon fill="none" stroke="#0f766e" points="1506,-1087 1506,-1105 1549,-1105 1549,-1087 1506,-1087"/>
+<text text-anchor="start" x="1510" y="-1093.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int</text>
+<polygon fill="none" stroke="#0f766e" points="1428,-1069 1428,-1087 1506,-1087 1506,-1069 1428,-1069"/>
+<text text-anchor="start" x="1432" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">score</text>
+<polygon fill="none" stroke="#0f766e" points="1506,-1069 1506,-1087 1549,-1087 1549,-1069 1506,-1069"/>
+<text text-anchor="start" x="1510" y="-1075.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- video_sources&#45;&gt;discovery_results -->
+<g id="edge6" class="edge">
+<title>video_sources&#45;&gt;discovery_results</title>
+<path fill="none" stroke="#94a3b8" d="M1488,-1252C1488,-1229.55 1488,-1204.98 1488,-1183.43"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1488,-1183.34 1490.79,-1177.14 1488,-1180.24 1488,-1177.14 1488,-1177.14 1488,-1177.14 1488,-1180.24 1485.21,-1177.14 1488,-1183.34 1488,-1183.34"/>
+</g>
+<!-- video_sources&#45;&gt;content_selections -->
+<g id="edge8" class="edge">
+<title>video_sources&#45;&gt;content_selections</title>
+<path fill="none" stroke="#94a3b8" d="M1432.34,-1252C1419.26,-1235.31 1405.26,-1217.45 1391.99,-1200.53"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1391.73,-1200.19 1390.1,-1193.59 1389.81,-1197.75 1387.9,-1195.31 1387.9,-1195.31 1387.9,-1195.31 1389.81,-1197.75 1385.7,-1197.03 1391.73,-1200.19 1391.73,-1200.19"/>
+</g>
+<!-- segments -->
+<g id="node11" class="node">
+<title>segments</title>
+<path fill="#fffbeb" stroke="transparent" d="M836.5,-1060C836.5,-1060 957.5,-1060 957.5,-1060 963.5,-1060 969.5,-1066 969.5,-1072 969.5,-1072 969.5,-1174 969.5,-1174 969.5,-1180 963.5,-1186 957.5,-1186 957.5,-1186 836.5,-1186 836.5,-1186 830.5,-1186 824.5,-1180 824.5,-1174 824.5,-1174 824.5,-1072 824.5,-1072 824.5,-1066 830.5,-1060 836.5,-1060"/>
+<polygon fill="#b45309" stroke="transparent" points="825,-1168 825,-1186 970,-1186 970,-1168 825,-1168"/>
+<polygon fill="none" stroke="#b45309" points="825,-1168 825,-1186 970,-1186 970,-1168 825,-1168"/>
+<text text-anchor="start" x="875.5" y="-1175.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">segments</text>
+<polygon fill="none" stroke="#b45309" points="825,-1150 825,-1168 903,-1168 903,-1150 825,-1150"/>
+<text text-anchor="start" x="829" y="-1156.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="903,-1150 903,-1168 970,-1168 970,-1150 903,-1150"/>
+<text text-anchor="start" x="907" y="-1156.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="825,-1132 825,-1150 903,-1150 903,-1132 825,-1132"/>
+<text text-anchor="start" x="829" y="-1138.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#b45309" points="903,-1132 903,-1150 970,-1150 970,-1132 903,-1132"/>
+<text text-anchor="start" x="907" y="-1138.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="825,-1114 825,-1132 903,-1132 903,-1114 825,-1114"/>
+<text text-anchor="start" x="829" y="-1120.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">idx</text>
+<polygon fill="none" stroke="#b45309" points="903,-1114 903,-1132 970,-1132 970,-1114 903,-1114"/>
+<text text-anchor="start" x="907" y="-1120.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int UQ</text>
+<polygon fill="none" stroke="#b45309" points="825,-1096 825,-1114 903,-1114 903,-1096 825,-1096"/>
+<text text-anchor="start" x="829" y="-1102.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">start/end</text>
+<polygon fill="none" stroke="#b45309" points="903,-1096 903,-1114 970,-1114 970,-1096 903,-1096"/>
+<text text-anchor="start" x="907" y="-1102.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric(10,3)</text>
+<polygon fill="none" stroke="#b45309" points="825,-1078 825,-1096 903,-1096 903,-1078 825,-1078"/>
+<text text-anchor="start" x="829" y="-1084.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">duration</text>
+<polygon fill="none" stroke="#b45309" points="903,-1078 903,-1096 970,-1096 970,-1078 903,-1078"/>
+<text text-anchor="start" x="907" y="-1084.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">generated</text>
+<polygon fill="none" stroke="#b45309" points="825,-1060 825,-1078 903,-1078 903,-1060 825,-1060"/>
+<text text-anchor="start" x="829" y="-1066.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">status</text>
+<polygon fill="none" stroke="#b45309" points="903,-1060 903,-1078 970,-1078 970,-1060 903,-1060"/>
+<text text-anchor="start" x="907" y="-1066.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- video_sources&#45;&gt;segments -->
+<g id="edge2" class="edge">
+<title>video_sources&#45;&gt;segments</title>
+<path fill="none" stroke="#94a3b8" d="M1418.48,-1259.6C1413.44,-1256.7 1408.26,-1254.12 1403,-1252 1247.23,-1189.12 1182.75,-1285.41 1026,-1225 1004.77,-1216.82 984.22,-1203.89 965.99,-1189.98"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="965.8,-1189.84 962.62,-1183.83 963.36,-1187.94 960.91,-1186.03 960.91,-1186.03 960.91,-1186.03 963.36,-1187.94 959.2,-1188.24 965.8,-1189.84 965.8,-1189.84"/>
+</g>
+<!-- media_assets -->
+<g id="node17" class="node">
+<title>media_assets</title>
+<path fill="#fffbeb" stroke="transparent" d="M962.5,-850C962.5,-850 1061.5,-850 1061.5,-850 1067.5,-850 1073.5,-856 1073.5,-862 1073.5,-862 1073.5,-982 1073.5,-982 1073.5,-988 1067.5,-994 1061.5,-994 1061.5,-994 962.5,-994 962.5,-994 956.5,-994 950.5,-988 950.5,-982 950.5,-982 950.5,-862 950.5,-862 950.5,-856 956.5,-850 962.5,-850"/>
+<polygon fill="#b45309" stroke="transparent" points="951,-976 951,-994 1074,-994 1074,-976 951,-976"/>
+<polygon fill="none" stroke="#b45309" points="951,-976 951,-994 1074,-994 1074,-976 951,-976"/>
+<text text-anchor="start" x="981.5" y="-983.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">media_assets</text>
+<polygon fill="none" stroke="#b45309" points="951,-958 951,-976 1029,-976 1029,-958 951,-958"/>
+<text text-anchor="start" x="955" y="-964.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="1029,-958 1029,-976 1074,-976 1074,-958 1029,-958"/>
+<text text-anchor="start" x="1033" y="-964.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="951,-940 951,-958 1029,-958 1029,-940 951,-940"/>
+<text text-anchor="start" x="955" y="-946.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#b45309" points="1029,-940 1029,-958 1074,-958 1074,-940 1029,-940"/>
+<text text-anchor="start" x="1033" y="-946.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="951,-922 951,-940 1029,-940 1029,-922 951,-922"/>
+<text text-anchor="start" x="955" y="-928.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="1029,-922 1029,-940 1074,-940 1074,-922 1029,-922"/>
+<text text-anchor="start" x="1033" y="-928.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#b45309" points="951,-904 951,-922 1029,-922 1029,-904 951,-904"/>
+<text text-anchor="start" x="955" y="-910.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">asset_type</text>
+<polygon fill="none" stroke="#b45309" points="1029,-904 1029,-922 1074,-922 1074,-904 1029,-904"/>
+<text text-anchor="start" x="1033" y="-910.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="951,-886 951,-904 1029,-904 1029,-886 951,-886"/>
+<text text-anchor="start" x="955" y="-892.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">object_key</text>
+<polygon fill="none" stroke="#b45309" points="1029,-886 1029,-904 1074,-904 1074,-886 1029,-886"/>
+<text text-anchor="start" x="1033" y="-892.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#b45309" points="951,-868 951,-886 1029,-886 1029,-868 951,-868"/>
+<text text-anchor="start" x="955" y="-874.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">sha256</text>
+<polygon fill="none" stroke="#b45309" points="1029,-868 1029,-886 1074,-886 1074,-868 1029,-868"/>
+<text text-anchor="start" x="1033" y="-874.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">char(64)</text>
+<polygon fill="none" stroke="#b45309" points="951,-850 951,-868 1029,-868 1029,-850 951,-850"/>
+<text text-anchor="start" x="955" y="-856.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">bytes</text>
+<polygon fill="none" stroke="#b45309" points="1029,-850 1029,-868 1074,-868 1074,-850 1029,-850"/>
+<text text-anchor="start" x="1033" y="-856.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">bigint</text>
+</g>
+<!-- video_sources&#45;&gt;media_assets -->
+<g id="edge19" class="edge">
+<title>video_sources&#45;&gt;media_assets</title>
+<path fill="none" stroke="#94a3b8" d="M1418.29,-1260.73C1413.28,-1257.53 1408.16,-1254.58 1403,-1252 1340.51,-1220.77 1309.23,-1253.03 1250,-1216 1164.33,-1162.44 1095.53,-1067.13 1054.35,-999.78"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1054.16,-999.47 1053.33,-992.72 1052.55,-996.82 1050.94,-994.17 1050.94,-994.17 1050.94,-994.17 1052.55,-996.82 1048.56,-995.61 1054.16,-999.47 1054.16,-999.47"/>
+</g>
+<!-- processing_jobs -->
+<g id="node18" class="node">
+<title>processing_jobs</title>
+<path fill="#fffbeb" stroke="transparent" d="M1124.5,-651C1124.5,-651 1223.5,-651 1223.5,-651 1229.5,-651 1235.5,-657 1235.5,-663 1235.5,-663 1235.5,-783 1235.5,-783 1235.5,-789 1229.5,-795 1223.5,-795 1223.5,-795 1124.5,-795 1124.5,-795 1118.5,-795 1112.5,-789 1112.5,-783 1112.5,-783 1112.5,-663 1112.5,-663 1112.5,-657 1118.5,-651 1124.5,-651"/>
+<polygon fill="#b45309" stroke="transparent" points="1113,-777 1113,-795 1236,-795 1236,-777 1113,-777"/>
+<polygon fill="none" stroke="#b45309" points="1113,-777 1113,-795 1236,-795 1236,-777 1113,-777"/>
+<text text-anchor="start" x="1137.5" y="-784.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">processing_jobs</text>
+<polygon fill="none" stroke="#b45309" points="1113,-759 1113,-777 1191,-777 1191,-759 1113,-759"/>
+<text text-anchor="start" x="1117" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="1191,-759 1191,-777 1236,-777 1236,-759 1191,-759"/>
+<text text-anchor="start" x="1195" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="1113,-741 1113,-759 1191,-759 1191,-741 1113,-741"/>
+<text text-anchor="start" x="1117" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#b45309" points="1191,-741 1191,-759 1236,-759 1236,-741 1191,-741"/>
+<text text-anchor="start" x="1195" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="1113,-723 1113,-741 1191,-741 1191,-723 1113,-723"/>
+<text text-anchor="start" x="1117" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">job_type</text>
+<polygon fill="none" stroke="#b45309" points="1191,-723 1191,-741 1236,-741 1236,-723 1191,-723"/>
+<text text-anchor="start" x="1195" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="1113,-705 1113,-723 1191,-723 1191,-705 1113,-705"/>
+<text text-anchor="start" x="1117" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">status</text>
+<polygon fill="none" stroke="#b45309" points="1191,-705 1191,-723 1236,-723 1236,-705 1191,-705"/>
+<text text-anchor="start" x="1195" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="1113,-687 1113,-705 1191,-705 1191,-687 1113,-687"/>
+<text text-anchor="start" x="1117" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">input_asset_id</text>
+<polygon fill="none" stroke="#b45309" points="1191,-687 1191,-705 1236,-705 1236,-687 1191,-687"/>
+<text text-anchor="start" x="1195" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#b45309" points="1113,-669 1113,-687 1191,-687 1191,-669 1113,-669"/>
+<text text-anchor="start" x="1117" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">output_asset_id</text>
+<polygon fill="none" stroke="#b45309" points="1191,-669 1191,-687 1236,-687 1236,-669 1191,-669"/>
+<text text-anchor="start" x="1195" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#b45309" points="1113,-651 1113,-669 1191,-669 1191,-651 1113,-651"/>
+<text text-anchor="start" x="1117" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">params</text>
+<polygon fill="none" stroke="#b45309" points="1191,-651 1191,-669 1236,-669 1236,-651 1191,-651"/>
+<text text-anchor="start" x="1195" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+</g>
+<!-- video_sources&#45;&gt;processing_jobs -->
+<g id="edge21" class="edge">
+<title>video_sources&#45;&gt;processing_jobs</title>
+<path fill="none" stroke="#94a3b8" d="M1557.58,-1262.45C1563.91,-1258.52 1570.42,-1254.96 1577,-1252 1651.4,-1218.52 1710.09,-1282.75 1757,-1216 1801.21,-1153.09 1796.21,-1109.14 1757,-1043 1643.46,-851.45 1369.78,-767.41 1241.93,-737.65"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1241.63,-737.58 1236.21,-733.47 1238.6,-736.88 1235.58,-736.19 1235.58,-736.19 1235.58,-736.19 1238.6,-736.88 1234.96,-738.91 1241.63,-737.58 1241.63,-737.58"/>
+</g>
+<!-- subtitle_versions -->
+<g id="node19" class="node">
+<title>subtitle_versions</title>
+<path fill="#fffbeb" stroke="transparent" d="M1110.5,-859C1110.5,-859 1225.5,-859 1225.5,-859 1231.5,-859 1237.5,-865 1237.5,-871 1237.5,-871 1237.5,-973 1237.5,-973 1237.5,-979 1231.5,-985 1225.5,-985 1225.5,-985 1110.5,-985 1110.5,-985 1104.5,-985 1098.5,-979 1098.5,-973 1098.5,-973 1098.5,-871 1098.5,-871 1098.5,-865 1104.5,-859 1110.5,-859"/>
+<polygon fill="#b45309" stroke="transparent" points="1099,-967 1099,-985 1238,-985 1238,-967 1099,-967"/>
+<polygon fill="none" stroke="#b45309" points="1099,-967 1099,-985 1238,-985 1238,-967 1099,-967"/>
+<text text-anchor="start" x="1129" y="-974.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">subtitle_versions</text>
+<polygon fill="none" stroke="#b45309" points="1099,-949 1099,-967 1193,-967 1193,-949 1099,-949"/>
+<text text-anchor="start" x="1103" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="1193,-949 1193,-967 1238,-967 1238,-949 1193,-949"/>
+<text text-anchor="start" x="1197" y="-955.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="1099,-931 1099,-949 1193,-949 1193,-931 1099,-931"/>
+<text text-anchor="start" x="1103" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">video_source_id</text>
+<polygon fill="none" stroke="#b45309" points="1193,-931 1193,-949 1238,-949 1238,-931 1193,-931"/>
+<text text-anchor="start" x="1197" y="-937.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="1099,-913 1099,-931 1193,-931 1193,-913 1099,-913"/>
+<text text-anchor="start" x="1103" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="1193,-913 1193,-931 1238,-931 1238,-913 1193,-913"/>
+<text text-anchor="start" x="1197" y="-919.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#b45309" points="1099,-895 1099,-913 1193,-913 1193,-895 1099,-895"/>
+<text text-anchor="start" x="1103" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">kind/format/version</text>
+<polygon fill="none" stroke="#b45309" points="1193,-895 1193,-913 1238,-913 1238,-895 1193,-895"/>
+<text text-anchor="start" x="1197" y="-901.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="1099,-877 1099,-895 1193,-895 1193,-877 1099,-877"/>
+<text text-anchor="start" x="1103" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">content_sha256</text>
+<polygon fill="none" stroke="#b45309" points="1193,-877 1193,-895 1238,-895 1238,-877 1193,-877"/>
+<text text-anchor="start" x="1197" y="-883.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">char(64)</text>
+<polygon fill="none" stroke="#b45309" points="1099,-859 1099,-877 1193,-877 1193,-859 1099,-859"/>
+<text text-anchor="start" x="1103" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">is_authoritative</text>
+<polygon fill="none" stroke="#b45309" points="1193,-859 1193,-877 1238,-877 1238,-859 1193,-859"/>
+<text text-anchor="start" x="1197" y="-865.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">bool</text>
+</g>
+<!-- video_sources&#45;&gt;subtitle_versions -->
+<g id="edge23" class="edge">
+<title>video_sources&#45;&gt;subtitle_versions</title>
+<path fill="none" stroke="#94a3b8" d="M1557.57,-1263.14C1563.92,-1259.03 1570.44,-1255.24 1577,-1252 1636.14,-1222.76 1680.4,-1268 1721,-1216 1768.32,-1155.4 1769.26,-1102.86 1721,-1043 1661.89,-969.69 1381.2,-938.88 1243.94,-928.03"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1243.69,-928.01 1237.73,-924.75 1240.6,-927.77 1237.51,-927.53 1237.51,-927.53 1237.51,-927.53 1240.6,-927.77 1237.29,-930.31 1243.69,-928.01 1243.69,-928.01"/>
+</g>
+<!-- topics -->
+<g id="node6" class="node">
+<title>topics</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1601.5,-1279C1601.5,-1279 1680.5,-1279 1680.5,-1279 1686.5,-1279 1692.5,-1285 1692.5,-1291 1692.5,-1291 1692.5,-1357 1692.5,-1357 1692.5,-1363 1686.5,-1369 1680.5,-1369 1680.5,-1369 1601.5,-1369 1601.5,-1369 1595.5,-1369 1589.5,-1363 1589.5,-1357 1589.5,-1357 1589.5,-1291 1589.5,-1291 1589.5,-1285 1595.5,-1279 1601.5,-1279"/>
+<polygon fill="#0f766e" stroke="transparent" points="1590,-1351 1590,-1369 1693,-1369 1693,-1351 1590,-1351"/>
+<polygon fill="none" stroke="#0f766e" points="1590,-1351 1590,-1369 1693,-1369 1693,-1351 1590,-1351"/>
+<text text-anchor="start" x="1627.5" y="-1358.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">topics</text>
+<polygon fill="none" stroke="#0f766e" points="1590,-1333 1590,-1351 1652,-1351 1652,-1333 1590,-1333"/>
+<text text-anchor="start" x="1594" y="-1339.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1333 1652,-1351 1693,-1351 1693,-1333 1652,-1333"/>
+<text text-anchor="start" x="1656" y="-1339.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1590,-1315 1590,-1333 1652,-1333 1652,-1315 1590,-1315"/>
+<text text-anchor="start" x="1594" y="-1321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">slug</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1315 1652,-1333 1693,-1333 1693,-1315 1652,-1315"/>
+<text text-anchor="start" x="1656" y="-1321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#0f766e" points="1590,-1297 1590,-1315 1652,-1315 1652,-1297 1590,-1297"/>
+<text text-anchor="start" x="1594" y="-1303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">name_en/zh</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1297 1652,-1315 1693,-1315 1693,-1297 1652,-1297"/>
+<text text-anchor="start" x="1656" y="-1303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1590,-1279 1590,-1297 1652,-1297 1652,-1279 1590,-1279"/>
+<text text-anchor="start" x="1594" y="-1285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">parent_id</text>
+<polygon fill="none" stroke="#0f766e" points="1652,-1279 1652,-1297 1693,-1297 1693,-1279 1652,-1279"/>
+<text text-anchor="start" x="1656" y="-1285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+</g>
+<!-- topics&#45;&gt;video_topics -->
+<g id="edge4" class="edge">
+<title>topics&#45;&gt;video_topics</title>
+<path fill="none" stroke="#94a3b8" d="M1641,-1278.84C1641,-1245.02 1641,-1198.7 1641,-1165.55"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1641,-1165.31 1643.79,-1159.11 1641,-1162.21 1641,-1159.11 1641,-1159.11 1641,-1159.11 1641,-1162.21 1638.21,-1159.11 1641,-1165.31 1641,-1165.31"/>
+</g>
+<!-- discovery_queries -->
+<g id="node8" class="node">
+<title>discovery_queries</title>
+<path fill="#ecfdf5" stroke="transparent" d="M1294,-1270C1294,-1270 1378,-1270 1378,-1270 1384,-1270 1390,-1276 1390,-1282 1390,-1282 1390,-1366 1390,-1366 1390,-1372 1384,-1378 1378,-1378 1378,-1378 1294,-1378 1294,-1378 1288,-1378 1282,-1372 1282,-1366 1282,-1366 1282,-1282 1282,-1282 1282,-1276 1288,-1270 1294,-1270"/>
+<polygon fill="#0f766e" stroke="transparent" points="1282,-1360 1282,-1378 1390,-1378 1390,-1360 1282,-1360"/>
+<polygon fill="none" stroke="#0f766e" points="1282,-1360 1282,-1378 1390,-1378 1390,-1360 1282,-1360"/>
+<text text-anchor="start" x="1295" y="-1367.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">discovery_queries</text>
+<polygon fill="none" stroke="#0f766e" points="1282,-1342 1282,-1360 1345,-1360 1345,-1342 1282,-1342"/>
+<text text-anchor="start" x="1286" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#0f766e" points="1345,-1342 1345,-1360 1390,-1360 1390,-1342 1345,-1342"/>
+<text text-anchor="start" x="1349" y="-1348.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#0f766e" points="1282,-1324 1282,-1342 1345,-1342 1345,-1324 1282,-1324"/>
+<text text-anchor="start" x="1286" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#0f766e" points="1345,-1324 1345,-1342 1390,-1342 1390,-1324 1345,-1324"/>
+<text text-anchor="start" x="1349" y="-1330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#0f766e" points="1282,-1306 1282,-1324 1345,-1324 1345,-1306 1282,-1306"/>
+<text text-anchor="start" x="1286" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">query_type</text>
+<polygon fill="none" stroke="#0f766e" points="1345,-1306 1345,-1324 1390,-1324 1390,-1306 1345,-1306"/>
+<text text-anchor="start" x="1349" y="-1312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1282,-1288 1282,-1306 1345,-1306 1345,-1288 1282,-1288"/>
+<text text-anchor="start" x="1286" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">query_text</text>
+<polygon fill="none" stroke="#0f766e" points="1345,-1288 1345,-1306 1390,-1306 1390,-1288 1345,-1288"/>
+<text text-anchor="start" x="1349" y="-1294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#0f766e" points="1282,-1270 1282,-1288 1345,-1288 1345,-1270 1282,-1270"/>
+<text text-anchor="start" x="1286" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">result_count</text>
+<polygon fill="none" stroke="#0f766e" points="1345,-1270 1345,-1288 1390,-1288 1390,-1270 1345,-1270"/>
+<text text-anchor="start" x="1349" y="-1276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int</text>
+</g>
+<!-- discovery_queries&#45;&gt;discovery_results -->
+<g id="edge5" class="edge">
+<title>discovery_queries&#45;&gt;discovery_results</title>
+<path fill="none" stroke="#94a3b8" d="M1376.53,-1269.93C1397.15,-1242.94 1422.25,-1210.08 1443.41,-1182.37"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1443.55,-1182.19 1449.53,-1178.96 1445.43,-1179.73 1447.32,-1177.26 1447.32,-1177.26 1447.32,-1177.26 1445.43,-1179.73 1445.1,-1175.57 1443.55,-1182.19 1443.55,-1182.19"/>
+</g>
+<!-- discovery_queries&#45;&gt;content_selections -->
+<g id="edge7" class="edge">
+<title>discovery_queries&#45;&gt;content_selections</title>
+<path fill="none" stroke="#94a3b8" d="M1334.93,-1269.93C1334.51,-1248.99 1334.02,-1224.51 1333.56,-1201.65"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1333.56,-1201.44 1336.22,-1195.19 1333.49,-1198.34 1333.43,-1195.24 1333.43,-1195.24 1333.43,-1195.24 1333.49,-1198.34 1330.64,-1195.3 1333.56,-1201.44 1333.56,-1201.44"/>
+</g>
+<!-- speakers -->
+<g id="node12" class="node">
+<title>speakers</title>
+<path fill="#fffbeb" stroke="transparent" d="M783,-868C783,-868 859,-868 859,-868 865,-868 871,-874 871,-880 871,-880 871,-964 871,-964 871,-970 865,-976 859,-976 859,-976 783,-976 783,-976 777,-976 771,-970 771,-964 771,-964 771,-880 771,-880 771,-874 777,-868 783,-868"/>
+<polygon fill="#b45309" stroke="transparent" points="771,-958 771,-976 871,-976 871,-958 771,-958"/>
+<polygon fill="none" stroke="#b45309" points="771,-958 771,-976 871,-976 871,-958 771,-958"/>
+<text text-anchor="start" x="801" y="-965.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">speakers</text>
+<polygon fill="none" stroke="#b45309" points="771,-940 771,-958 830,-958 830,-940 771,-940"/>
+<text text-anchor="start" x="775" y="-946.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="830,-940 830,-958 871,-958 871,-940 830,-940"/>
+<text text-anchor="start" x="834" y="-946.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="771,-922 771,-940 830,-940 830,-922 771,-922"/>
+<text text-anchor="start" x="775" y="-928.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="830,-922 830,-940 871,-940 871,-922 830,-922"/>
+<text text-anchor="start" x="834" y="-928.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="771,-904 771,-922 830,-922 830,-904 771,-904"/>
+<text text-anchor="start" x="775" y="-910.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">label</text>
+<polygon fill="none" stroke="#b45309" points="830,-904 830,-922 871,-922 871,-904 830,-904"/>
+<text text-anchor="start" x="834" y="-910.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#b45309" points="771,-886 771,-904 830,-904 830,-886 771,-886"/>
+<text text-anchor="start" x="775" y="-892.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">role</text>
+<polygon fill="none" stroke="#b45309" points="830,-886 830,-904 871,-904 871,-886 830,-886"/>
+<text text-anchor="start" x="834" y="-892.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="771,-868 771,-886 830,-886 830,-868 771,-868"/>
+<text text-anchor="start" x="775" y="-874.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">color</text>
+<polygon fill="none" stroke="#b45309" points="830,-868 830,-886 871,-886 871,-868 830,-868"/>
+<text text-anchor="start" x="834" y="-874.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- segments&#45;&gt;speakers -->
+<g id="edge10" class="edge">
+<title>segments&#45;&gt;speakers</title>
+<path fill="none" stroke="#94a3b8" d="M873.27,-1059.85C863.79,-1035.04 852.93,-1006.61 843.57,-982.11"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="843.57,-982.09 843.96,-975.3 842.46,-979.19 841.35,-976.3 841.35,-976.3 841.35,-976.3 842.46,-979.19 838.75,-977.29 843.57,-982.09 843.57,-982.09"/>
+</g>
+<!-- utterances -->
+<g id="node13" class="node">
+<title>utterances</title>
+<path fill="#fffbeb" stroke="transparent" d="M881.5,-651C881.5,-651 992.5,-651 992.5,-651 998.5,-651 1004.5,-657 1004.5,-663 1004.5,-663 1004.5,-783 1004.5,-783 1004.5,-789 998.5,-795 992.5,-795 992.5,-795 881.5,-795 881.5,-795 875.5,-795 869.5,-789 869.5,-783 869.5,-783 869.5,-663 869.5,-663 869.5,-657 875.5,-651 881.5,-651"/>
+<polygon fill="#b45309" stroke="transparent" points="870,-777 870,-795 1005,-795 1005,-777 870,-777"/>
+<polygon fill="none" stroke="#b45309" points="870,-777 870,-795 1005,-795 1005,-777 870,-777"/>
+<text text-anchor="start" x="913" y="-784.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">utterances</text>
+<polygon fill="none" stroke="#b45309" points="870,-759 870,-777 945,-777 945,-759 870,-759"/>
+<text text-anchor="start" x="874" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="945,-759 945,-777 1005,-777 1005,-759 945,-759"/>
+<text text-anchor="start" x="949" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="870,-741 870,-759 945,-759 945,-741 870,-741"/>
+<text text-anchor="start" x="874" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="945,-741 945,-759 1005,-759 1005,-741 945,-741"/>
+<text text-anchor="start" x="949" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="870,-723 870,-741 945,-741 945,-723 870,-723"/>
+<text text-anchor="start" x="874" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">speaker_id</text>
+<polygon fill="none" stroke="#b45309" points="945,-723 945,-741 1005,-741 1005,-723 945,-723"/>
+<text text-anchor="start" x="949" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="870,-705 870,-723 945,-723 945,-705 870,-705"/>
+<text text-anchor="start" x="874" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">idx</text>
+<polygon fill="none" stroke="#b45309" points="945,-705 945,-723 1005,-723 1005,-705 945,-705"/>
+<text text-anchor="start" x="949" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int UQ</text>
+<polygon fill="none" stroke="#b45309" points="870,-687 870,-705 945,-705 945,-687 870,-687"/>
+<text text-anchor="start" x="874" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">text</text>
+<polygon fill="none" stroke="#b45309" points="945,-687 945,-705 1005,-705 1005,-687 945,-687"/>
+<text text-anchor="start" x="949" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="870,-669 870,-687 945,-687 945,-669 870,-669"/>
+<text text-anchor="start" x="874" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">text_tsv</text>
+<polygon fill="none" stroke="#b45309" points="945,-669 945,-687 1005,-687 1005,-669 945,-669"/>
+<text text-anchor="start" x="949" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">tsvector GIN</text>
+<polygon fill="none" stroke="#b45309" points="870,-651 870,-669 945,-669 945,-651 870,-651"/>
+<text text-anchor="start" x="874" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">confidence_avg</text>
+<polygon fill="none" stroke="#b45309" points="945,-651 945,-669 1005,-669 1005,-651 945,-651"/>
+<text text-anchor="start" x="949" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- segments&#45;&gt;utterances -->
+<g id="edge11" class="edge">
+<title>segments&#45;&gt;utterances</title>
+<path fill="none" stroke="#94a3b8" d="M824.22,-1084.07C798.74,-1066.72 773.01,-1043.58 759,-1015 726.73,-949.15 721.95,-913.28 759,-850 784.24,-806.9 816.31,-823.97 857,-795 859.43,-793.27 861.86,-791.48 864.29,-789.65"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="864.37,-789.59 870.99,-788.03 866.83,-787.7 869.29,-785.82 869.29,-785.82 869.29,-785.82 866.83,-787.7 867.59,-783.6 864.37,-789.59 864.37,-789.59"/>
+</g>
+<!-- word_occurrences -->
+<g id="node15" class="node">
+<title>word_occurrences</title>
+<path fill="#fffbeb" stroke="transparent" d="M897,-434C897,-434 977,-434 977,-434 983,-434 989,-440 989,-446 989,-446 989,-584 989,-584 989,-590 983,-596 977,-596 977,-596 897,-596 897,-596 891,-596 885,-590 885,-584 885,-584 885,-446 885,-446 885,-440 891,-434 897,-434"/>
+<polygon fill="#b45309" stroke="transparent" points="885,-578 885,-596 989,-596 989,-578 885,-578"/>
+<polygon fill="none" stroke="#b45309" points="885,-578 885,-596 989,-596 989,-578 885,-578"/>
+<text text-anchor="start" x="895.5" y="-585.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">word_occurrences</text>
+<polygon fill="none" stroke="#b45309" points="885,-560 885,-578 946,-578 946,-560 885,-560"/>
+<text text-anchor="start" x="889" y="-566.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="946,-560 946,-578 989,-578 989,-560 946,-560"/>
+<text text-anchor="start" x="950" y="-566.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="885,-542 885,-560 946,-560 946,-542 885,-542"/>
+<text text-anchor="start" x="889" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">word_id</text>
+<polygon fill="none" stroke="#b45309" points="946,-542 946,-560 989,-560 989,-542 946,-542"/>
+<text text-anchor="start" x="950" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="885,-524 885,-542 946,-542 946,-524 885,-524"/>
+<text text-anchor="start" x="889" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="946,-524 946,-542 989,-542 989,-524 946,-524"/>
+<text text-anchor="start" x="950" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="885,-506 885,-524 946,-524 946,-506 885,-506"/>
+<text text-anchor="start" x="889" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">utterance_id</text>
+<polygon fill="none" stroke="#b45309" points="946,-506 946,-524 989,-524 989,-506 946,-506"/>
+<text text-anchor="start" x="950" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="885,-488 885,-506 946,-506 946,-488 885,-488"/>
+<text text-anchor="start" x="889" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">speaker_id</text>
+<polygon fill="none" stroke="#b45309" points="946,-488 946,-506 989,-506 989,-488 946,-488"/>
+<text text-anchor="start" x="950" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="885,-470 885,-488 946,-488 946,-470 885,-470"/>
+<text text-anchor="start" x="889" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">idx</text>
+<polygon fill="none" stroke="#b45309" points="946,-470 946,-488 989,-488 989,-470 946,-470"/>
+<text text-anchor="start" x="950" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int UQ</text>
+<polygon fill="none" stroke="#b45309" points="885,-452 885,-470 946,-470 946,-452 885,-452"/>
+<text text-anchor="start" x="889" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">surface</text>
+<polygon fill="none" stroke="#b45309" points="946,-452 946,-470 989,-470 989,-452 946,-452"/>
+<text text-anchor="start" x="950" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="885,-434 885,-452 946,-452 946,-434 885,-434"/>
+<text text-anchor="start" x="889" y="-440.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">confidence</text>
+<polygon fill="none" stroke="#b45309" points="946,-434 946,-452 989,-452 989,-434 946,-434"/>
+<text text-anchor="start" x="950" y="-440.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- segments&#45;&gt;word_occurrences -->
+<g id="edge13" class="edge">
+<title>segments&#45;&gt;word_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M893.99,-1059.86C891.89,-989.91 892.91,-881.87 917,-850 938.11,-822.07 959.68,-838.65 991,-823 1011.4,-812.8 1023.13,-815.05 1034,-795 1066.2,-735.61 1055.64,-706.99 1034,-643 1025.44,-617.7 1009.6,-593.46 993.16,-573.07"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="993.14,-573.04 991.36,-566.47 991.17,-570.64 989.2,-568.24 989.2,-568.24 989.2,-568.24 991.17,-570.64 987.05,-570.01 993.14,-573.04 993.14,-573.04"/>
+</g>
+<!-- pauses -->
+<g id="node16" class="node">
+<title>pauses</title>
+<path fill="#fffbeb" stroke="transparent" d="M894.5,-225C894.5,-225 1015.5,-225 1015.5,-225 1021.5,-225 1027.5,-231 1027.5,-237 1027.5,-237 1027.5,-339 1027.5,-339 1027.5,-345 1021.5,-351 1015.5,-351 1015.5,-351 894.5,-351 894.5,-351 888.5,-351 882.5,-345 882.5,-339 882.5,-339 882.5,-237 882.5,-237 882.5,-231 888.5,-225 894.5,-225"/>
+<polygon fill="#b45309" stroke="transparent" points="883,-333 883,-351 1028,-351 1028,-333 883,-333"/>
+<polygon fill="none" stroke="#b45309" points="883,-333 883,-351 1028,-351 1028,-333 883,-333"/>
+<text text-anchor="start" x="939.5" y="-340.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">pauses</text>
+<polygon fill="none" stroke="#b45309" points="883,-315 883,-333 977,-333 977,-315 883,-315"/>
+<text text-anchor="start" x="887" y="-321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="977,-315 977,-333 1028,-333 1028,-315 977,-315"/>
+<text text-anchor="start" x="981" y="-321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="883,-297 883,-315 977,-315 977,-297 883,-297"/>
+<text text-anchor="start" x="887" y="-303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#b45309" points="977,-297 977,-315 1028,-315 1028,-297 977,-297"/>
+<text text-anchor="start" x="981" y="-303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#b45309" points="883,-279 883,-297 977,-297 977,-279 883,-279"/>
+<text text-anchor="start" x="887" y="-285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">after_occurrence_id</text>
+<polygon fill="none" stroke="#b45309" points="977,-279 977,-297 1028,-297 1028,-279 977,-279"/>
+<text text-anchor="start" x="981" y="-285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#b45309" points="883,-261 883,-279 977,-279 977,-261 883,-261"/>
+<text text-anchor="start" x="887" y="-267.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">start/end</text>
+<polygon fill="none" stroke="#b45309" points="977,-261 977,-279 1028,-279 1028,-261 977,-261"/>
+<text text-anchor="start" x="981" y="-267.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+<polygon fill="none" stroke="#b45309" points="883,-243 883,-261 977,-261 977,-243 883,-243"/>
+<text text-anchor="start" x="887" y="-249.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">duration</text>
+<polygon fill="none" stroke="#b45309" points="977,-243 977,-261 1028,-261 1028,-243 977,-243"/>
+<text text-anchor="start" x="981" y="-249.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">generated</text>
+<polygon fill="none" stroke="#b45309" points="883,-225 883,-243 977,-243 977,-225 883,-225"/>
+<text text-anchor="start" x="887" y="-231.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">kind</text>
+<polygon fill="none" stroke="#b45309" points="977,-225 977,-243 1028,-243 1028,-225 977,-225"/>
+<text text-anchor="start" x="981" y="-231.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- segments&#45;&gt;pauses -->
+<g id="edge17" class="edge">
+<title>segments&#45;&gt;pauses</title>
+<path fill="none" stroke="#94a3b8" d="M906,-1059.87C917.58,-980.23 936.41,-852.1 938,-850 971.75,-805.49 1022.17,-842.84 1051,-795 1085.87,-737.14 1058.76,-710.11 1051,-643 1039.25,-541.38 1004.44,-427.89 980.14,-357.45"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="980,-357.05 980.61,-350.28 978.99,-354.12 977.97,-351.19 977.97,-351.19 977.97,-351.19 978.99,-354.12 975.33,-352.11 980,-357.05 980,-357.05"/>
+</g>
+<!-- segments&#45;&gt;media_assets -->
+<g id="edge20" class="edge">
+<title>segments&#45;&gt;media_assets</title>
+<path fill="none" stroke="#94a3b8" d="M932.91,-1059.85C943.94,-1040.78 956.2,-1019.56 967.71,-999.63"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="967.84,-999.42 973.36,-995.45 969.39,-996.73 970.94,-994.05 970.94,-994.05 970.94,-994.05 969.39,-996.73 968.52,-992.65 967.84,-999.42 967.84,-999.42"/>
+</g>
+<!-- segments&#45;&gt;subtitle_versions -->
+<g id="edge24" class="edge">
+<title>segments&#45;&gt;subtitle_versions</title>
+<path fill="none" stroke="#94a3b8" d="M969.62,-1088.02C1006.33,-1069.12 1050.49,-1043.65 1086,-1015 1095.27,-1007.52 1104.39,-998.94 1112.98,-990.09"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1113.42,-989.64 1119.72,-987.08 1115.56,-987.39 1117.7,-985.15 1117.7,-985.15 1117.7,-985.15 1115.56,-987.39 1115.68,-983.23 1113.42,-989.64 1113.42,-989.64"/>
+</g>
+<!-- segments&#45;&gt;practice_sessions -->
+<g id="edge35" class="edge">
+<title>segments&#45;&gt;practice_sessions</title>
+<path fill="none" stroke="#94a3b8" d="M824.41,-1092.73C781.28,-1076.24 725.17,-1056.34 674,-1043 625.57,-1030.38 605.56,-1050.33 563,-1024 549.21,-1015.47 537.17,-1003.33 527.04,-990.42"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="526.86,-990.18 525.32,-983.55 524.98,-987.71 523.1,-985.24 523.1,-985.24 523.1,-985.24 524.98,-987.71 520.88,-986.93 526.86,-990.18 526.86,-990.18"/>
+</g>
+<!-- embeddings -->
+<g id="node30" class="node">
+<title>embeddings</title>
+<path fill="#f8fafc" stroke="transparent" d="M138.5,-216C138.5,-216 237.5,-216 237.5,-216 243.5,-216 249.5,-222 249.5,-228 249.5,-228 249.5,-348 249.5,-348 249.5,-354 243.5,-360 237.5,-360 237.5,-360 138.5,-360 138.5,-360 132.5,-360 126.5,-354 126.5,-348 126.5,-348 126.5,-228 126.5,-228 126.5,-222 132.5,-216 138.5,-216"/>
+<polygon fill="#475569" stroke="transparent" points="127,-342 127,-360 250,-360 250,-342 127,-342"/>
+<polygon fill="none" stroke="#475569" points="127,-342 127,-360 250,-360 250,-342 127,-342"/>
+<text text-anchor="start" x="160" y="-349.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">embeddings</text>
+<polygon fill="none" stroke="#475569" points="127,-324 127,-342 193,-342 193,-324 127,-324"/>
+<text text-anchor="start" x="131" y="-330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#475569" points="193,-324 193,-342 250,-342 250,-324 193,-324"/>
+<text text-anchor="start" x="197" y="-330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#475569" points="127,-306 127,-324 193,-324 193,-306 127,-306"/>
+<text text-anchor="start" x="131" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">owner_type</text>
+<polygon fill="none" stroke="#475569" points="193,-306 193,-324 250,-324 250,-306 193,-306"/>
+<text text-anchor="start" x="197" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#475569" points="127,-288 127,-306 193,-306 193,-288 127,-288"/>
+<text text-anchor="start" x="131" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">owner_id</text>
+<polygon fill="none" stroke="#475569" points="193,-288 193,-306 250,-306 250,-288 193,-288"/>
+<text text-anchor="start" x="197" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid</text>
+<polygon fill="none" stroke="#475569" points="127,-270 127,-288 193,-288 193,-270 127,-270"/>
+<text text-anchor="start" x="131" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">model</text>
+<polygon fill="none" stroke="#475569" points="193,-270 193,-288 250,-288 250,-270 193,-270"/>
+<text text-anchor="start" x="197" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#475569" points="127,-252 127,-270 193,-270 193,-252 127,-252"/>
+<text text-anchor="start" x="131" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">embedding</text>
+<polygon fill="none" stroke="#475569" points="193,-252 193,-270 250,-270 250,-252 193,-252"/>
+<text text-anchor="start" x="197" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">vector(384)</text>
+<polygon fill="none" stroke="#475569" points="127,-234 127,-252 193,-252 193,-234 127,-234"/>
+<text text-anchor="start" x="131" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">dim</text>
+<polygon fill="none" stroke="#475569" points="193,-234 193,-252 250,-252 250,-234 193,-234"/>
+<text text-anchor="start" x="197" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int</text>
+<polygon fill="none" stroke="#475569" points="127,-216 127,-234 193,-234 193,-216 127,-216"/>
+<text text-anchor="start" x="131" y="-222.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">content_hash</text>
+<polygon fill="none" stroke="#475569" points="193,-216 193,-234 250,-234 250,-216 193,-216"/>
+<text text-anchor="start" x="197" y="-222.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">char(64)</text>
+</g>
+<!-- segments&#45;&gt;embeddings -->
+<g id="edge44" class="edge">
+<title>segments&#45;&gt;embeddings</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M824.5,-1088.78C791.17,-1070.7 753.12,-1045.71 726,-1015 605.29,-878.34 703.91,-745.34 553,-643 478.05,-592.17 203.34,-678.9 147,-608 91.33,-537.95 121.42,-430.6 151.72,-360.1"/>
+<text text-anchor="middle" x="655.5" y="-721.1" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- speakers&#45;&gt;utterances -->
+<g id="edge12" class="edge">
+<title>speakers&#45;&gt;utterances</title>
+<path fill="none" stroke="#94a3b8" d="M852.24,-867.95C864.41,-847.27 878.61,-823.17 891.86,-800.67"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="891.88,-800.63 897.43,-796.7 893.45,-797.96 895.02,-795.29 895.02,-795.29 895.02,-795.29 893.45,-797.96 892.62,-793.87 891.88,-800.63 891.88,-800.63"/>
+</g>
+<!-- speakers&#45;&gt;word_occurrences -->
+<g id="edge15" class="edge">
+<title>speakers&#45;&gt;word_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M867.82,-867.99C874.88,-861.48 882.36,-855.27 890,-850 940.62,-815.06 983.24,-846.42 1017,-795 1054.08,-738.53 1035.74,-707.9 1017,-643 1011.61,-624.33 1002.57,-605.76 992.47,-588.82"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="992.23,-588.43 991.39,-581.69 990.62,-585.78 989.01,-583.14 989.01,-583.14 989.01,-583.14 990.62,-585.78 986.62,-584.59 992.23,-588.43 992.23,-588.43"/>
+</g>
+<!-- utterances&#45;&gt;word_occurrences -->
+<g id="edge14" class="edge">
+<title>utterances&#45;&gt;word_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M937,-650.82C937,-635.21 937,-618.53 937,-602.4"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="937,-602.21 939.79,-596.01 937,-599.11 937,-596.01 937,-596.01 937,-596.01 937,-599.11 934.21,-596.01 937,-602.21 937,-602.21"/>
+</g>
+<!-- grammar_occurrences -->
+<g id="node23" class="node">
+<title>grammar_occurrences</title>
+<path fill="#fff1f2" stroke="transparent" d="M621.5,-234C621.5,-234 708.5,-234 708.5,-234 714.5,-234 720.5,-240 720.5,-246 720.5,-246 720.5,-330 720.5,-330 720.5,-336 714.5,-342 708.5,-342 708.5,-342 621.5,-342 621.5,-342 615.5,-342 609.5,-336 609.5,-330 609.5,-330 609.5,-246 609.5,-246 609.5,-240 615.5,-234 621.5,-234"/>
+<polygon fill="#be123c" stroke="transparent" points="610,-324 610,-342 721,-342 721,-324 610,-324"/>
+<polygon fill="none" stroke="#be123c" points="610,-324 610,-342 721,-342 721,-324 610,-324"/>
+<text text-anchor="start" x="615" y="-331.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">grammar_occurrences</text>
+<polygon fill="none" stroke="#be123c" points="610,-306 610,-324 676,-324 676,-306 610,-306"/>
+<text text-anchor="start" x="614" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="676,-306 676,-324 721,-324 721,-306 676,-306"/>
+<text text-anchor="start" x="680" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="610,-288 610,-306 676,-306 676,-288 610,-288"/>
+<text text-anchor="start" x="614" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">pattern_id</text>
+<polygon fill="none" stroke="#be123c" points="676,-288 676,-306 721,-306 721,-288 676,-288"/>
+<text text-anchor="start" x="680" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="610,-270 610,-288 676,-288 676,-270 610,-270"/>
+<text text-anchor="start" x="614" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#be123c" points="676,-270 676,-288 721,-288 721,-270 676,-270"/>
+<text text-anchor="start" x="680" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="610,-252 610,-270 676,-270 676,-252 610,-252"/>
+<text text-anchor="start" x="614" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">utterance_id</text>
+<polygon fill="none" stroke="#be123c" points="676,-252 676,-270 721,-270 721,-252 676,-252"/>
+<text text-anchor="start" x="680" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#be123c" points="610,-234 610,-252 676,-252 676,-234 610,-234"/>
+<text text-anchor="start" x="614" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">start/end_occ</text>
+<polygon fill="none" stroke="#be123c" points="676,-234 676,-252 721,-252 721,-234 676,-234"/>
+<text text-anchor="start" x="680" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+</g>
+<!-- utterances&#45;&gt;grammar_occurrences -->
+<g id="edge28" class="edge">
+<title>utterances&#45;&gt;grammar_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M892.39,-650.98C839.26,-566.4 751.49,-426.68 701.97,-347.85"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="701.77,-347.53 700.83,-340.8 700.12,-344.91 698.47,-342.28 698.47,-342.28 698.47,-342.28 700.12,-344.91 696.11,-343.77 701.77,-347.53 701.77,-347.53"/>
+</g>
+<!-- utterances&#45;&gt;embeddings -->
+<g id="edge42" class="edge">
+<title>utterances&#45;&gt;embeddings</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M871.55,-650.91C866.85,-647.9 861.99,-645.22 857,-643 795.27,-615.55 300.52,-652.85 250,-608 220.63,-581.92 226.55,-472.54 219,-434 214.27,-409.87 208.76,-383.57 203.7,-360.07"/>
+<text text-anchor="middle" x="258.5" y="-513.1" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- lookup_events -->
+<g id="node35" class="node future">
+<title>lookup_events</title>
+<polygon fill="#f1f5f9" stroke="transparent" points="518,-25 518,-133 594,-133 594,-25 518,-25"/>
+<polygon fill="#64748b" stroke="transparent" points="518,-115 518,-133 594,-133 594,-115 518,-115"/>
+<polygon fill="none" stroke="#64748b" points="518,-115 518,-133 594,-133 594,-115 518,-115"/>
+<text text-anchor="start" x="522" y="-122.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">lookup_events</text>
+<polygon fill="none" stroke="#64748b" points="518,-97 518,-115 594,-115 594,-97 518,-97"/>
+<text text-anchor="start" x="522" y="-103.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id uuid</text>
+<polygon fill="none" stroke="#64748b" points="518,-79 518,-97 594,-97 594,-79 518,-79"/>
+<text text-anchor="start" x="522" y="-85.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">user_id</text>
+<polygon fill="none" stroke="#64748b" points="518,-61 518,-79 594,-79 594,-61 518,-61"/>
+<text text-anchor="start" x="522" y="-67.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">word_id</text>
+<polygon fill="none" stroke="#64748b" points="518,-43 518,-61 594,-61 594,-43 518,-43"/>
+<text text-anchor="start" x="522" y="-49.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">context</text>
+<polygon fill="none" stroke="#64748b" points="518,-25 518,-43 594,-43 594,-25 518,-25"/>
+<text text-anchor="start" x="522" y="-31.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">created_at</text>
+</g>
+<!-- utterances&#45;&gt;lookup_events -->
+<g id="edge48" class="edge future">
+<title>utterances&#45;&gt;lookup_events</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M1004.55,-668.18C1022.45,-650.76 1040.09,-630.16 1052,-608 1136.29,-451.14 1190.95,-343.15 1075,-208 1011.55,-134.05 702.96,-95.29 594.1,-83.75"/>
+<text text-anchor="middle" x="1146.5" y="-400.6" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- words -->
+<g id="node14" class="node">
+<title>words</title>
+<path fill="#fffbeb" stroke="transparent" d="M756,-651C756,-651 832,-651 832,-651 838,-651 844,-657 844,-663 844,-663 844,-783 844,-783 844,-789 838,-795 832,-795 832,-795 756,-795 756,-795 750,-795 744,-789 744,-783 744,-783 744,-663 744,-663 744,-657 750,-651 756,-651"/>
+<polygon fill="#b45309" stroke="transparent" points="744,-777 744,-795 844,-795 844,-777 744,-777"/>
+<polygon fill="none" stroke="#b45309" points="744,-777 744,-795 844,-795 844,-777 744,-777"/>
+<text text-anchor="start" x="780" y="-784.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">words</text>
+<polygon fill="none" stroke="#b45309" points="744,-759 744,-777 803,-777 803,-759 744,-759"/>
+<text text-anchor="start" x="748" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#b45309" points="803,-759 803,-777 844,-777 844,-759 803,-759"/>
+<text text-anchor="start" x="807" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#b45309" points="744,-741 744,-759 803,-759 803,-741 744,-741"/>
+<text text-anchor="start" x="748" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">language</text>
+<polygon fill="none" stroke="#b45309" points="803,-741 803,-759 844,-759 844,-741 803,-741"/>
+<text text-anchor="start" x="807" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="744,-723 744,-741 803,-741 803,-723 744,-723"/>
+<text text-anchor="start" x="748" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">lemma</text>
+<polygon fill="none" stroke="#b45309" points="803,-723 803,-741 844,-741 844,-723 803,-723"/>
+<text text-anchor="start" x="807" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#b45309" points="744,-705 744,-723 803,-723 803,-705 744,-705"/>
+<text text-anchor="start" x="748" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">normalized</text>
+<polygon fill="none" stroke="#b45309" points="803,-705 803,-723 844,-723 844,-705 803,-705"/>
+<text text-anchor="start" x="807" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#b45309" points="744,-687 744,-705 803,-705 803,-687 744,-687"/>
+<text text-anchor="start" x="748" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">frequency</text>
+<polygon fill="none" stroke="#b45309" points="803,-687 803,-705 844,-705 844,-687 803,-687"/>
+<text text-anchor="start" x="807" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int</text>
+<polygon fill="none" stroke="#b45309" points="744,-669 744,-687 803,-687 803,-669 744,-669"/>
+<text text-anchor="start" x="748" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">morphology</text>
+<polygon fill="none" stroke="#b45309" points="803,-669 803,-687 844,-687 844,-669 803,-669"/>
+<text text-anchor="start" x="807" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+<polygon fill="none" stroke="#b45309" points="744,-651 744,-669 803,-669 803,-651 744,-651"/>
+<text text-anchor="start" x="748" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">relations</text>
+<polygon fill="none" stroke="#b45309" points="803,-651 803,-669 844,-669 844,-651 803,-651"/>
+<text text-anchor="start" x="807" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+</g>
+<!-- words&#45;&gt;word_occurrences -->
+<g id="edge16" class="edge">
+<title>words&#45;&gt;word_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M843.41,-650.82C855.56,-633.32 868.64,-614.47 881.07,-596.57"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="881.37,-596.14 887.2,-592.63 883.14,-593.59 884.91,-591.04 884.91,-591.04 884.91,-591.04 883.14,-593.59 882.61,-589.45 881.37,-596.14 881.37,-596.14"/>
+</g>
+<!-- word_senses -->
+<g id="node24" class="node">
+<title>word_senses</title>
+<path fill="#fff1f2" stroke="transparent" d="M302.5,-461C302.5,-461 387.5,-461 387.5,-461 393.5,-461 399.5,-467 399.5,-473 399.5,-473 399.5,-557 399.5,-557 399.5,-563 393.5,-569 387.5,-569 387.5,-569 302.5,-569 302.5,-569 296.5,-569 290.5,-563 290.5,-557 290.5,-557 290.5,-473 290.5,-473 290.5,-467 296.5,-461 302.5,-461"/>
+<polygon fill="#be123c" stroke="transparent" points="291,-551 291,-569 400,-569 400,-551 291,-551"/>
+<polygon fill="none" stroke="#be123c" points="291,-551 291,-569 400,-569 400,-551 291,-551"/>
+<text text-anchor="start" x="316" y="-558.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">word_senses</text>
+<polygon fill="none" stroke="#be123c" points="291,-533 291,-551 359,-551 359,-533 291,-533"/>
+<text text-anchor="start" x="295" y="-539.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="359,-533 359,-551 400,-551 400,-533 359,-533"/>
+<text text-anchor="start" x="363" y="-539.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="291,-515 291,-533 359,-533 359,-515 291,-515"/>
+<text text-anchor="start" x="295" y="-521.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">word_id</text>
+<polygon fill="none" stroke="#be123c" points="359,-515 359,-533 400,-533 400,-515 359,-515"/>
+<text text-anchor="start" x="363" y="-521.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="291,-497 291,-515 359,-515 359,-497 291,-497"/>
+<text text-anchor="start" x="295" y="-503.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">sense_no</text>
+<polygon fill="none" stroke="#be123c" points="359,-497 359,-515 400,-515 400,-497 359,-497"/>
+<text text-anchor="start" x="363" y="-503.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int UQ</text>
+<polygon fill="none" stroke="#be123c" points="291,-479 291,-497 359,-497 359,-479 291,-479"/>
+<text text-anchor="start" x="295" y="-485.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">definition</text>
+<polygon fill="none" stroke="#be123c" points="359,-479 359,-497 400,-497 400,-479 359,-479"/>
+<text text-anchor="start" x="363" y="-485.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="291,-461 291,-479 359,-479 359,-461 291,-461"/>
+<text text-anchor="start" x="295" y="-467.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">review_status</text>
+<polygon fill="none" stroke="#be123c" points="359,-461 359,-479 400,-479 400,-461 359,-461"/>
+<text text-anchor="start" x="363" y="-467.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- words&#45;&gt;word_senses -->
+<g id="edge30" class="edge">
+<title>words&#45;&gt;word_senses</title>
+<path fill="none" stroke="#94a3b8" d="M743.75,-697.49C706.27,-680.09 653.42,-657.35 605,-643 521.84,-618.35 486.61,-653.88 413,-608 399.46,-599.56 387.72,-587.36 377.98,-574.59"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="377.9,-574.47 376.46,-567.82 376.06,-571.97 374.21,-569.48 374.21,-569.48 374.21,-569.48 376.06,-571.97 371.97,-571.13 377.9,-574.47 377.9,-574.47"/>
+</g>
+<!-- language_notes -->
+<g id="node25" class="node">
+<title>language_notes</title>
+<path fill="#fff1f2" stroke="transparent" d="M293.5,-216C293.5,-216 410.5,-216 410.5,-216 416.5,-216 422.5,-222 422.5,-228 422.5,-228 422.5,-348 422.5,-348 422.5,-354 416.5,-360 410.5,-360 410.5,-360 293.5,-360 293.5,-360 287.5,-360 281.5,-354 281.5,-348 281.5,-348 281.5,-228 281.5,-228 281.5,-222 287.5,-216 293.5,-216"/>
+<polygon fill="#be123c" stroke="transparent" points="282,-342 282,-360 423,-360 423,-342 282,-342"/>
+<polygon fill="none" stroke="#be123c" points="282,-342 282,-360 423,-360 423,-342 282,-342"/>
+<text text-anchor="start" x="316.5" y="-349.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">language_notes</text>
+<polygon fill="none" stroke="#be123c" points="282,-324 282,-342 378,-342 378,-324 282,-324"/>
+<text text-anchor="start" x="286" y="-330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="378,-324 378,-342 423,-342 423,-324 378,-324"/>
+<text text-anchor="start" x="382" y="-330.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="282,-306 282,-324 378,-324 378,-306 282,-306"/>
+<text text-anchor="start" x="286" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">note_type</text>
+<polygon fill="none" stroke="#be123c" points="378,-306 378,-324 423,-324 423,-306 378,-306"/>
+<text text-anchor="start" x="382" y="-312.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="282,-288 282,-306 378,-306 378,-288 282,-288"/>
+<text text-anchor="start" x="286" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">word_id</text>
+<polygon fill="none" stroke="#be123c" points="378,-288 378,-306 423,-306 423,-288 378,-288"/>
+<text text-anchor="start" x="382" y="-294.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#be123c" points="282,-270 282,-288 378,-288 378,-270 282,-270"/>
+<text text-anchor="start" x="286" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">phrase_id</text>
+<polygon fill="none" stroke="#be123c" points="378,-270 378,-288 423,-288 423,-270 378,-270"/>
+<text text-anchor="start" x="382" y="-276.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#be123c" points="282,-252 282,-270 378,-270 378,-252 282,-252"/>
+<text text-anchor="start" x="286" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">grammar_pattern_id</text>
+<polygon fill="none" stroke="#be123c" points="378,-252 378,-270 423,-270 423,-252 378,-252"/>
+<text text-anchor="start" x="382" y="-258.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK?</text>
+<polygon fill="none" stroke="#be123c" points="282,-234 282,-252 378,-252 378,-234 282,-234"/>
+<text text-anchor="start" x="286" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">review_status</text>
+<polygon fill="none" stroke="#be123c" points="378,-234 378,-252 423,-252 423,-234 378,-234"/>
+<text text-anchor="start" x="382" y="-240.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="282,-216 282,-234 378,-234 378,-216 282,-216"/>
+<text text-anchor="start" x="286" y="-222.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">visibility</text>
+<polygon fill="none" stroke="#be123c" points="378,-216 378,-234 423,-234 423,-216 378,-216"/>
+<text text-anchor="start" x="382" y="-222.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+</g>
+<!-- words&#45;&gt;language_notes -->
+<g id="edge31" class="edge">
+<title>words&#45;&gt;language_notes</title>
+<path fill="none" stroke="#94a3b8" d="M764.39,-650.87C730.26,-570.36 676.5,-448.44 658,-434 648.09,-426.26 446.81,-396.42 436,-390 424.61,-383.23 414.06,-374.33 404.56,-364.61"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="404.54,-364.59 402.3,-358.18 402.41,-362.35 400.27,-360.1 400.27,-360.1 400.27,-360.1 402.41,-362.35 398.25,-362.02 404.54,-364.59 404.54,-364.59"/>
+</g>
+<!-- words&#45;&gt;embeddings -->
+<g id="edge41" class="edge">
+<title>words&#45;&gt;embeddings</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M743.72,-695.94C706.46,-677.88 653.87,-655.01 605,-643 517.28,-621.43 262.31,-673.41 200,-608 138.08,-542.99 149.72,-432.51 166.62,-360.15"/>
+<text text-anchor="middle" x="208.5" y="-513.1" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- word_relations -->
+<g id="node34" class="node future">
+<title>word_relations</title>
+<polygon fill="#f1f5f9" stroke="transparent" points="415,-34 415,-124 493,-124 493,-34 415,-34"/>
+<polygon fill="#64748b" stroke="transparent" points="415,-106 415,-124 493,-124 493,-106 415,-106"/>
+<polygon fill="none" stroke="#64748b" points="415,-106 415,-124 493,-124 493,-106 415,-106"/>
+<text text-anchor="start" x="419" y="-113.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">word_relations</text>
+<polygon fill="none" stroke="#64748b" points="415,-88 415,-106 493,-106 493,-88 415,-88"/>
+<text text-anchor="start" x="419" y="-94.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">from_word_id</text>
+<polygon fill="none" stroke="#64748b" points="415,-70 415,-88 493,-88 493,-70 415,-70"/>
+<text text-anchor="start" x="419" y="-76.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">to_word_id</text>
+<polygon fill="none" stroke="#64748b" points="415,-52 415,-70 493,-70 493,-52 415,-52"/>
+<text text-anchor="start" x="419" y="-58.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">relation</text>
+<polygon fill="none" stroke="#64748b" points="415,-34 415,-52 493,-52 493,-34 415,-34"/>
+<text text-anchor="start" x="419" y="-40.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">weight</text>
+</g>
+<!-- words&#45;&gt;word_relations -->
+<g id="edge46" class="edge future">
+<title>words&#45;&gt;word_relations</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M844.23,-652.61C848.3,-649.08 852.56,-645.83 857,-643 912.91,-607.38 954.96,-654.71 1002,-608 1065.36,-545.08 1103,-271.27 1040,-208 956.08,-123.72 606.65,-235.36 506,-172 488.61,-161.05 476.48,-142.08 468.34,-124.19"/>
+<text text-anchor="middle" x="1077.5" y="-400.6" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- word_occurrences&#45;&gt;pauses -->
+<g id="edge18" class="edge">
+<title>word_occurrences&#45;&gt;pauses</title>
+<path fill="none" stroke="#94a3b8" d="M943.42,-433.72C945.41,-408.81 947.59,-381.6 949.51,-357.57"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="949.53,-357.39 952.8,-351.43 949.78,-354.3 950.02,-351.21 950.02,-351.21 950.02,-351.21 949.78,-354.3 947.24,-350.98 949.53,-357.39 949.53,-357.39"/>
+</g>
+<!-- phrase_occurrences -->
+<g id="node21" class="node">
+<title>phrase_occurrences</title>
+<path fill="#fff1f2" stroke="transparent" d="M460,-225C460,-225 572,-225 572,-225 578,-225 584,-231 584,-237 584,-237 584,-339 584,-339 584,-345 578,-351 572,-351 572,-351 460,-351 460,-351 454,-351 448,-345 448,-339 448,-339 448,-237 448,-237 448,-231 454,-225 460,-225"/>
+<polygon fill="#be123c" stroke="transparent" points="448,-333 448,-351 584,-351 584,-333 448,-333"/>
+<polygon fill="none" stroke="#be123c" points="448,-333 448,-351 584,-351 584,-333 448,-333"/>
+<text text-anchor="start" x="470.5" y="-340.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">phrase_occurrences</text>
+<polygon fill="none" stroke="#be123c" points="448,-315 448,-333 541,-333 541,-315 448,-315"/>
+<text text-anchor="start" x="452" y="-321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="541,-315 541,-333 584,-333 584,-315 541,-315"/>
+<text text-anchor="start" x="545" y="-321.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="448,-297 448,-315 541,-315 541,-297 448,-297"/>
+<text text-anchor="start" x="452" y="-303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">phrase_id</text>
+<polygon fill="none" stroke="#be123c" points="541,-297 541,-315 584,-315 584,-297 541,-297"/>
+<text text-anchor="start" x="545" y="-303.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="448,-279 448,-297 541,-297 541,-279 448,-279"/>
+<text text-anchor="start" x="452" y="-285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">segment_id</text>
+<polygon fill="none" stroke="#be123c" points="541,-279 541,-297 584,-297 584,-279 541,-279"/>
+<text text-anchor="start" x="545" y="-285.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="448,-261 448,-279 541,-279 541,-261 448,-261"/>
+<text text-anchor="start" x="452" y="-267.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">start_occurrence_id</text>
+<polygon fill="none" stroke="#be123c" points="541,-261 541,-279 584,-279 584,-261 541,-261"/>
+<text text-anchor="start" x="545" y="-267.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="448,-243 448,-261 541,-261 541,-243 448,-243"/>
+<text text-anchor="start" x="452" y="-249.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">end_occurrence_id</text>
+<polygon fill="none" stroke="#be123c" points="541,-243 541,-261 584,-261 584,-243 541,-243"/>
+<text text-anchor="start" x="545" y="-249.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#be123c" points="448,-225 448,-243 541,-243 541,-225 448,-225"/>
+<text text-anchor="start" x="452" y="-231.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">start/end</text>
+<polygon fill="none" stroke="#be123c" points="541,-225 541,-243 584,-243 584,-225 541,-225"/>
+<text text-anchor="start" x="545" y="-231.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- word_occurrences&#45;&gt;phrase_occurrences -->
+<g id="edge26" class="edge">
+<title>word_occurrences&#45;&gt;phrase_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M884.97,-480.88C839.04,-453.46 769.25,-416.18 703,-398 680.22,-391.75 617.9,-401.01 597,-390 581.59,-381.88 568.09,-369.42 556.75,-356"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="556.6,-355.81 554.84,-349.25 554.64,-353.41 552.68,-351.01 552.68,-351.01 552.68,-351.01 554.64,-353.41 550.52,-352.78 556.6,-355.81 556.6,-355.81"/>
+</g>
+<!-- word_occurrences&#45;&gt;grammar_occurrences -->
+<g id="edge29" class="edge">
+<title>word_occurrences&#45;&gt;grammar_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M896.86,-433.82C886.16,-419.66 873.24,-406.68 858,-398 833.23,-383.9 754.58,-404.42 730,-390 713.28,-380.19 700.13,-364.18 690.16,-347.77"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="690.03,-347.55 689.31,-340.78 688.47,-344.87 686.9,-342.19 686.9,-342.19 686.9,-342.19 688.47,-344.87 684.49,-343.6 690.03,-347.55 690.03,-347.55"/>
+</g>
+<!-- media_assets&#45;&gt;processing_jobs -->
+<g id="edge22" class="edge">
+<title>media_assets&#45;&gt;processing_jobs</title>
+<path fill="none" stroke="#94a3b8" d="M1070.49,-849.88C1083.79,-833.7 1097.98,-816.45 1111.45,-800.07"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="1111.66,-799.81 1117.76,-796.79 1113.63,-797.41 1115.6,-795.02 1115.6,-795.02 1115.6,-795.02 1113.63,-797.41 1113.45,-793.25 1111.66,-799.81 1111.66,-799.81"/>
+</g>
+<!-- phrases -->
+<g id="node20" class="node">
+<title>phrases</title>
+<path fill="#fff1f2" stroke="transparent" d="M437,-452C437,-452 515,-452 515,-452 521,-452 527,-458 527,-464 527,-464 527,-566 527,-566 527,-572 521,-578 515,-578 515,-578 437,-578 437,-578 431,-578 425,-572 425,-566 425,-566 425,-464 425,-464 425,-458 431,-452 437,-452"/>
+<polygon fill="#be123c" stroke="transparent" points="425,-560 425,-578 527,-578 527,-560 425,-560"/>
+<polygon fill="none" stroke="#be123c" points="425,-560 425,-578 527,-578 527,-560 425,-560"/>
+<text text-anchor="start" x="458" y="-567.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">phrases</text>
+<polygon fill="none" stroke="#be123c" points="425,-542 425,-560 486,-560 486,-542 425,-542"/>
+<text text-anchor="start" x="429" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="486,-542 486,-560 527,-560 527,-542 486,-542"/>
+<text text-anchor="start" x="490" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="425,-524 425,-542 486,-542 486,-524 425,-524"/>
+<text text-anchor="start" x="429" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">language</text>
+<polygon fill="none" stroke="#be123c" points="486,-524 486,-542 527,-542 527,-524 486,-524"/>
+<text text-anchor="start" x="490" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="425,-506 425,-524 486,-524 486,-506 425,-506"/>
+<text text-anchor="start" x="429" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">text</text>
+<polygon fill="none" stroke="#be123c" points="486,-506 486,-524 527,-524 527,-506 486,-506"/>
+<text text-anchor="start" x="490" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="425,-488 425,-506 486,-506 486,-488 425,-488"/>
+<text text-anchor="start" x="429" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">normalized</text>
+<polygon fill="none" stroke="#be123c" points="486,-488 486,-506 527,-506 527,-488 486,-488"/>
+<text text-anchor="start" x="490" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#be123c" points="425,-470 425,-488 486,-488 486,-470 425,-470"/>
+<text text-anchor="start" x="429" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">phrase_type</text>
+<polygon fill="none" stroke="#be123c" points="486,-470 486,-488 527,-488 527,-470 486,-470"/>
+<text text-anchor="start" x="490" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="425,-452 425,-470 486,-470 486,-452 425,-452"/>
+<text text-anchor="start" x="429" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">frequency</text>
+<polygon fill="none" stroke="#be123c" points="486,-452 486,-470 527,-470 527,-452 486,-452"/>
+<text text-anchor="start" x="490" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int</text>
+</g>
+<!-- phrases&#45;&gt;phrase_occurrences -->
+<g id="edge25" class="edge">
+<title>phrases&#45;&gt;phrase_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M487.04,-451.92C492.24,-422.66 498.46,-387.65 503.8,-357.6"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="503.85,-357.37 507.68,-351.75 504.39,-354.32 504.93,-351.27 504.93,-351.27 504.93,-351.27 504.39,-354.32 502.18,-350.78 503.85,-357.37 503.85,-357.37"/>
+</g>
+<!-- phrases&#45;&gt;language_notes -->
+<g id="edge32" class="edge">
+<title>phrases&#45;&gt;language_notes</title>
+<path fill="none" stroke="#94a3b8" d="M441.79,-451.92C427.07,-425.22 409.72,-393.73 394.21,-365.59"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="394.13,-365.44 393.58,-358.66 392.63,-362.73 391.14,-360.01 391.14,-360.01 391.14,-360.01 392.63,-362.73 388.69,-361.36 394.13,-365.44 394.13,-365.44"/>
+</g>
+<!-- phrases&#45;&gt;embeddings -->
+<g id="edge43" class="edge">
+<title>phrases&#45;&gt;embeddings</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M432.67,-451.65C426.29,-445.08 419.36,-438.99 412,-434 356.24,-396.23 322.55,-428.07 267,-390 255.06,-381.82 244.1,-371.28 234.37,-360.11"/>
+<text text-anchor="middle" x="308.5" y="-400.6" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- grammar_patterns -->
+<g id="node22" class="node">
+<title>grammar_patterns</title>
+<path fill="#fff1f2" stroke="transparent" d="M564.5,-452C564.5,-452 633.5,-452 633.5,-452 639.5,-452 645.5,-458 645.5,-464 645.5,-464 645.5,-566 645.5,-566 645.5,-572 639.5,-578 633.5,-578 633.5,-578 564.5,-578 564.5,-578 558.5,-578 552.5,-572 552.5,-566 552.5,-566 552.5,-464 552.5,-464 552.5,-458 558.5,-452 564.5,-452"/>
+<polygon fill="#be123c" stroke="transparent" points="553,-560 553,-578 646,-578 646,-560 553,-560"/>
+<polygon fill="none" stroke="#be123c" points="553,-560 553,-578 646,-578 646,-560 553,-560"/>
+<text text-anchor="start" x="557" y="-567.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">grammar_patterns</text>
+<polygon fill="none" stroke="#be123c" points="553,-542 553,-560 603,-560 603,-542 553,-542"/>
+<text text-anchor="start" x="557" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#be123c" points="603,-542 603,-560 646,-560 646,-542 603,-542"/>
+<text text-anchor="start" x="607" y="-548.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#be123c" points="553,-524 553,-542 603,-542 603,-524 553,-524"/>
+<text text-anchor="start" x="557" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">slug</text>
+<polygon fill="none" stroke="#be123c" points="603,-524 603,-542 646,-542 646,-524 603,-524"/>
+<text text-anchor="start" x="607" y="-530.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text UQ</text>
+<polygon fill="none" stroke="#be123c" points="553,-506 553,-524 603,-524 603,-506 553,-506"/>
+<text text-anchor="start" x="557" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">pattern</text>
+<polygon fill="none" stroke="#be123c" points="603,-506 603,-524 646,-524 646,-506 603,-506"/>
+<text text-anchor="start" x="607" y="-512.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#be123c" points="553,-488 553,-506 603,-506 603,-488 553,-488"/>
+<text text-anchor="start" x="557" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">level</text>
+<polygon fill="none" stroke="#be123c" points="603,-488 603,-506 646,-506 646,-488 603,-488"/>
+<text text-anchor="start" x="607" y="-494.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">CEFR</text>
+<polygon fill="none" stroke="#be123c" points="553,-470 553,-488 603,-488 603,-470 553,-470"/>
+<text text-anchor="start" x="557" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">tags</text>
+<polygon fill="none" stroke="#be123c" points="603,-470 603,-488 646,-488 646,-470 603,-470"/>
+<text text-anchor="start" x="607" y="-476.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text[]</text>
+<polygon fill="none" stroke="#be123c" points="553,-452 553,-470 603,-470 603,-452 553,-452"/>
+<text text-anchor="start" x="557" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">examples</text>
+<polygon fill="none" stroke="#be123c" points="603,-452 603,-470 646,-470 646,-452 603,-452"/>
+<text text-anchor="start" x="607" y="-458.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+</g>
+<!-- grammar_patterns&#45;&gt;grammar_occurrences -->
+<g id="edge27" class="edge">
+<title>grammar_patterns&#45;&gt;grammar_occurrences</title>
+<path fill="none" stroke="#94a3b8" d="M617.21,-451.92C626.69,-419.61 638.22,-380.29 647.58,-348.38"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="647.68,-348.05 652.1,-342.89 648.55,-345.08 649.42,-342.1 649.42,-342.1 649.42,-342.1 648.55,-345.08 646.75,-341.31 647.68,-348.05 647.68,-348.05"/>
+</g>
+<!-- grammar_patterns&#45;&gt;language_notes -->
+<g id="edge33" class="edge">
+<title>grammar_patterns&#45;&gt;language_notes</title>
+<path fill="none" stroke="#94a3b8" d="M558.68,-451.94C552.9,-445.4 546.64,-439.24 540,-434 500.59,-402.92 476.3,-419.92 436,-390 426.09,-382.64 416.61,-373.88 407.83,-364.63"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="407.79,-364.6 405.61,-358.16 405.68,-362.33 403.57,-360.06 403.57,-360.06 403.57,-360.06 405.68,-362.33 401.53,-361.96 407.79,-364.6 407.79,-364.6"/>
+</g>
+<!-- ai_generations -->
+<g id="node31" class="node future">
+<title>ai_generations</title>
+<polygon fill="#f1f5f9" stroke="transparent" points="314,-25 314,-133 390,-133 390,-25 314,-25"/>
+<polygon fill="#64748b" stroke="transparent" points="314,-115 314,-133 390,-133 390,-115 314,-115"/>
+<polygon fill="none" stroke="#64748b" points="314,-115 314,-133 390,-133 390,-115 314,-115"/>
+<text text-anchor="start" x="318" y="-122.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">ai_generations</text>
+<polygon fill="none" stroke="#64748b" points="314,-97 314,-115 390,-115 390,-97 314,-97"/>
+<text text-anchor="start" x="318" y="-103.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id uuid</text>
+<polygon fill="none" stroke="#64748b" points="314,-79 314,-97 390,-97 390,-79 314,-79"/>
+<text text-anchor="start" x="318" y="-85.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">target_type/id</text>
+<polygon fill="none" stroke="#64748b" points="314,-61 314,-79 390,-79 390,-61 314,-61"/>
+<text text-anchor="start" x="318" y="-67.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">model</text>
+<polygon fill="none" stroke="#64748b" points="314,-43 314,-61 390,-61 390,-43 314,-43"/>
+<text text-anchor="start" x="318" y="-49.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">prompt_hash</text>
+<polygon fill="none" stroke="#64748b" points="314,-25 314,-43 390,-43 390,-25 314,-25"/>
+<text text-anchor="start" x="318" y="-31.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">review_status</text>
+</g>
+<!-- language_notes&#45;&gt;ai_generations -->
+<g id="edge49" class="edge future">
+<title>language_notes&#45;&gt;ai_generations</title>
+<path fill="none" stroke="#94a3b8" stroke-dasharray="5,2" d="M352,-215.76C352,-188.63 352,-158.21 352,-133.06"/>
+<text text-anchor="middle" x="360.5" y="-182.6" font-family="Noto Sans CJK SC" font-size="8.00">多态</text>
+</g>
+<!-- practice_events -->
+<g id="node27" class="node">
+<title>practice_events</title>
+<path fill="#eff6ff" stroke="transparent" d="M400.5,-651C400.5,-651 519.5,-651 519.5,-651 525.5,-651 531.5,-657 531.5,-663 531.5,-663 531.5,-783 531.5,-783 531.5,-789 525.5,-795 519.5,-795 519.5,-795 400.5,-795 400.5,-795 394.5,-795 388.5,-789 388.5,-783 388.5,-783 388.5,-663 388.5,-663 388.5,-657 394.5,-651 400.5,-651"/>
+<polygon fill="#1d4ed8" stroke="transparent" points="389,-777 389,-795 532,-795 532,-777 389,-777"/>
+<polygon fill="none" stroke="#1d4ed8" points="389,-777 389,-795 532,-795 532,-777 389,-777"/>
+<text text-anchor="start" x="424.5" y="-784.8" font-family="Noto Sans CJK SC" font-weight="bold" font-size="9.00" fill="#ffffff">practice_events</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-759 389,-777 472,-777 472,-759 389,-759"/>
+<text text-anchor="start" x="393" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">id</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-759 472,-777 532,-777 532,-759 472,-759"/>
+<text text-anchor="start" x="476" y="-765.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid PK</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-741 389,-759 472,-759 472,-741 389,-741"/>
+<text text-anchor="start" x="393" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">session_id</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-741 472,-759 532,-759 532,-741 472,-741"/>
+<text text-anchor="start" x="476" y="-747.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">uuid FK</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-723 389,-741 472,-741 472,-723 389,-723"/>
+<text text-anchor="start" x="393" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">seq</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-723 472,-741 532,-741 532,-723 472,-723"/>
+<text text-anchor="start" x="476" y="-729.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">int UQ</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-705 389,-723 472,-723 472,-705 389,-705"/>
+<text text-anchor="start" x="393" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">event_type</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-705 472,-723 532,-723 532,-705 472,-705"/>
+<text text-anchor="start" x="476" y="-711.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">text</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-687 389,-705 472,-705 472,-687 389,-687"/>
+<text text-anchor="start" x="393" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">target</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-687 472,-705 532,-705 532,-687 472,-687"/>
+<text text-anchor="start" x="476" y="-693.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">one of 4 FKs</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-669 389,-687 472,-687 472,-669 389,-669"/>
+<text text-anchor="start" x="393" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">prompt/response</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-669 472,-687 532,-687 532,-669 472,-669"/>
+<text text-anchor="start" x="476" y="-675.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">jsonb</text>
+<polygon fill="none" stroke="#1d4ed8" points="389,-651 389,-669 472,-669 472,-651 389,-651"/>
+<text text-anchor="start" x="393" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#0f172a">score</text>
+<polygon fill="none" stroke="#1d4ed8" points="472,-651 472,-669 532,-669 532,-651 472,-651"/>
+<text text-anchor="start" x="476" y="-657.8" font-family="Noto Sans CJK SC" font-size="9.00" fill="#64748b">numeric</text>
+</g>
+<!-- practice_sessions&#45;&gt;practice_events -->
+<g id="edge36" class="edge">
+<title>practice_sessions&#45;&gt;practice_events</title>
+<path fill="none" stroke="#94a3b8" d="M479.86,-858.94C477.18,-840.7 474.21,-820.52 471.4,-801.45"/>
+<polygon fill="#94a3b8" stroke="#94a3b8" points="471.36,-801.16 473.22,-794.62 470.91,-798.09 470.46,-795.02 470.46,-795.02 470.46,-795.02 470.91,-798.09 467.7,-795.43 471.36,-801.16 471.36,-801.16"/>
+</g>
+</g>
+</svg>
+</div></div>
+    </div>
+    <aside class="panel info" id="info">
+      <h3>数据模型说明</h3>
+      <p class="muted">点击左侧任意表查看当前行数与关键列。实线表为 v0.1 已建；虚线表为规划，不在当前数据库。</p>
+      <table>
+        <tr><td>核心事实</td><td>视频、片段、cue、词级 occurrence、学习事件</td></tr>
+        <tr><td>关系</td><td>外键 + 唯一约束 + 多态 owner</td></tr>
+        <tr><td>搜索</td><td>utterances.text_tsv + GIN；trgm 辅助</td></tr>
+        <tr><td>向量</td><td>embeddings.vector(384) + HNSW（当前空）</td></tr>
+        <tr><td>对象</td><td>media_assets 只存 URI/sha256/bytes</td></tr>
+      </table>
+    </aside>
+  </div>
+  <footer>
+    数据快照：<code>langlab</code> · 生成脚本 <code>scripts/build_erd.py</code> · 结构以 <code>db/schema.sql</code> 为准 · 详细说明见 <code>docs/data-model.md</code>
+  </footer>
+</main>
+<script>
+const INFO = {"users": {"domain": "identity", "label": "身份与目标", "rows": 1, "columns": [["id", "uuid PK"], ["email", "citext UQ"], ["role", "text"], ["is_demo", "bool"], ["deleted_at", "timestamptz"]]}, "user_profiles": {"domain": "identity", "label": "身份与目标", "rows": 1, "columns": [["user_id", "uuid PK/FK"], ["level", "CEFR"], ["interests", "text[] GIN"], ["preferences", "jsonb"]]}, "learning_goals": {"domain": "identity", "label": "身份与目标", "rows": 0, "columns": [["id", "uuid PK"], ["user_id", "uuid FK"], ["goal_type", "text"], ["status", "text"], ["deleted_at", "timestamptz"]]}, "platforms": {"domain": "catalog", "label": "目录与发现", "rows": 1, "columns": [["id", "uuid PK"], ["slug", "text UQ"], ["name", "text"], ["base_url", "text"]]}, "video_sources": {"domain": "catalog", "label": "目录与发现", "rows": 1, "columns": [["id", "uuid PK"], ["platform_id", "uuid FK"], ["external_id", "text UQ"], ["title", "text"], ["license_status", "text"], ["retention_policy", "text"], ["deleted_at", "timestamptz"]]}, "topics": {"domain": "catalog", "label": "目录与发现", "rows": 4, "columns": [["id", "uuid PK"], ["slug", "text UQ"], ["name_en/zh", "text"], ["parent_id", "uuid FK"]]}, "video_topics": {"domain": "catalog", "label": "目录与发现", "rows": 4, "columns": [["video_source_id", "uuid PK/FK"], ["topic_id", "uuid PK/FK"], ["relevance", "numeric"]]}, "discovery_queries": {"domain": "catalog", "label": "目录与发现", "rows": 1, "columns": [["id", "uuid PK"], ["user_id", "uuid FK?"], ["query_type", "text"], ["query_text", "text"], ["result_count", "int"]]}, "discovery_results": {"domain": "catalog", "label": "目录与发现", "rows": 1, "columns": [["id", "uuid PK"], ["query_id", "uuid FK"], ["video_source_id", "uuid FK"], ["rank", "int"], ["score", "numeric"]]}, "content_selections": {"domain": "catalog", "label": "目录与发现", "rows": 1, "columns": [["id", "uuid PK"], ["user_id", "uuid FK"], ["video_source_id", "uuid FK"], ["query_id", "uuid FK?"], ["reason", "text"], ["status", "text"], ["deleted_at", "timestamptz"]]}, "segments": {"domain": "media", "label": "媒体与语料", "rows": 1, "columns": [["id", "uuid PK"], ["video_source_id", "uuid FK"], ["idx", "int UQ"], ["start/end", "numeric(10,3)"], ["duration", "generated"], ["status", "text"]]}, "speakers": {"domain": "media", "label": "媒体与语料", "rows": 2, "columns": [["id", "uuid PK"], ["segment_id", "uuid FK"], ["label", "text UQ"], ["role", "text"], ["color", "text"]]}, "utterances": {"domain": "media", "label": "媒体与语料", "rows": 66, "columns": [["id", "uuid PK"], ["segment_id", "uuid FK"], ["speaker_id", "uuid FK"], ["idx", "int UQ"], ["text", "text"], ["text_tsv", "tsvector GIN"], ["confidence_avg", "numeric"]]}, "words": {"domain": "media", "label": "媒体与语料", "rows": 275, "columns": [["id", "uuid PK"], ["language", "text"], ["lemma", "text"], ["normalized", "text UQ"], ["frequency", "int"], ["morphology", "jsonb"], ["relations", "jsonb"]]}, "word_occurrences": {"domain": "media", "label": "媒体与语料", "rows": 701, "columns": [["id", "uuid PK"], ["word_id", "uuid FK"], ["segment_id", "uuid FK"], ["utterance_id", "uuid FK"], ["speaker_id", "uuid FK"], ["idx", "int UQ"], ["surface", "text"], ["confidence", "numeric"]]}, "pauses": {"domain": "media", "label": "媒体与语料", "rows": 13, "columns": [["id", "uuid PK"], ["segment_id", "uuid FK"], ["after_occurrence_id", "uuid FK?"], ["start/end", "numeric"], ["duration", "generated"], ["kind", "text"]]}, "media_assets": {"domain": "media", "label": "媒体与语料", "rows": 8, "columns": [["id", "uuid PK"], ["video_source_id", "uuid FK"], ["segment_id", "uuid FK?"], ["asset_type", "text"], ["object_key", "text UQ"], ["sha256", "char(64)"], ["bytes", "bigint"]]}, "processing_jobs": {"domain": "media", "label": "媒体与语料", "rows": 6, "columns": [["id", "uuid PK"], ["video_source_id", "uuid FK"], ["job_type", "text"], ["status", "text"], ["input_asset_id", "uuid FK?"], ["output_asset_id", "uuid FK?"], ["params", "jsonb"]]}, "subtitle_versions": {"domain": "media", "label": "媒体与语料", "rows": 3, "columns": [["id", "uuid PK"], ["video_source_id", "uuid FK"], ["segment_id", "uuid FK?"], ["kind/format/version", "text"], ["content_sha256", "char(64)"], ["is_authoritative", "bool"]]}, "phrases": {"domain": "language", "label": "语言内容", "rows": 3, "columns": [["id", "uuid PK"], ["language", "text"], ["text", "text"], ["normalized", "text UQ"], ["phrase_type", "text"], ["frequency", "int"]]}, "phrase_occurrences": {"domain": "language", "label": "语言内容", "rows": 3, "columns": [["id", "uuid PK"], ["phrase_id", "uuid FK"], ["segment_id", "uuid FK"], ["start_occurrence_id", "uuid FK"], ["end_occurrence_id", "uuid FK"], ["start/end", "numeric"]]}, "grammar_patterns": {"domain": "language", "label": "语言内容", "rows": 3, "columns": [["id", "uuid PK"], ["slug", "text UQ"], ["pattern", "text"], ["level", "CEFR"], ["tags", "text[]"], ["examples", "jsonb"]]}, "grammar_occurrences": {"domain": "language", "label": "语言内容", "rows": 5, "columns": [["id", "uuid PK"], ["pattern_id", "uuid FK"], ["segment_id", "uuid FK"], ["utterance_id", "uuid FK?"], ["start/end_occ", "uuid FK?"]]}, "word_senses": {"domain": "language", "label": "语言内容", "rows": 3, "columns": [["id", "uuid PK"], ["word_id", "uuid FK"], ["sense_no", "int UQ"], ["definition", "text"], ["review_status", "text"]]}, "language_notes": {"domain": "language", "label": "语言内容", "rows": 4, "columns": [["id", "uuid PK"], ["note_type", "text"], ["word_id", "uuid FK?"], ["phrase_id", "uuid FK?"], ["grammar_pattern_id", "uuid FK?"], ["review_status", "text"], ["visibility", "text"]]}, "practice_sessions": {"domain": "learning", "label": "学习记录与经济", "rows": 0, "columns": [["id", "uuid PK"], ["user_id", "uuid FK"], ["segment_id", "uuid FK?"], ["mode", "text"], ["status", "text"], ["score", "numeric"]]}, "practice_events": {"domain": "learning", "label": "学习记录与经济", "rows": 0, "columns": [["id", "uuid PK"], ["session_id", "uuid FK"], ["seq", "int UQ"], ["event_type", "text"], ["target", "one of 4 FKs"], ["prompt/response", "jsonb"], ["score", "numeric"]]}, "mastery_states": {"domain": "learning", "label": "学习记录与经济", "rows": 0, "columns": [["id", "uuid PK"], ["user_id", "uuid FK"], ["item_type", "text"], ["item_id", "uuid"], ["mastery", "numeric"], ["next_review_at", "timestamptz"]]}, "point_ledger": {"domain": "learning", "label": "学习记录与经济", "rows": 0, "columns": [["id", "uuid PK"], ["user_id", "uuid FK"], ["delta", "int <> 0"], ["reason", "text"], ["idempotency_key", "text UQ"], ["created_at", "timestamptz"]]}, "embeddings": {"domain": "ai", "label": "AI 与检索", "rows": 0, "columns": [["id", "uuid PK"], ["owner_type", "text"], ["owner_id", "uuid"], ["model", "text UQ"], ["embedding", "vector(384)"], ["dim", "int"], ["content_hash", "char(64)"]]}, "ai_generations": {"domain": "future", "label": "v0.2+ 规划（未建表）", "rows": null, "columns": [["id uuid", ""], ["target_type/id", ""], ["model", ""], ["prompt_hash", ""], ["review_status", ""]]}, "audit_log": {"domain": "future", "label": "v0.2+ 规划（未建表）", "rows": null, "columns": [["id uuid", ""], ["actor_id", ""], ["action", ""], ["entity_type/id", ""], ["before/after", ""], ["created_at", ""]]}, "learning_paths": {"domain": "future", "label": "v0.2+ 规划（未建表）", "rows": null, "columns": [["id uuid", ""], ["slug", ""], ["steps jsonb", ""], ["level", ""]]}, "word_relations": {"domain": "future", "label": "v0.2+ 规划（未建表）", "rows": null, "columns": [["from_word_id", ""], ["to_word_id", ""], ["relation", ""], ["weight", ""]]}, "lookup_events": {"domain": "future", "label": "v0.2+ 规划（未建表）", "rows": null, "columns": [["id uuid", ""], ["user_id", ""], ["word_id", ""], ["context", ""], ["created_at", ""]]}};
+const erd = document.getElementById('erd');
+const svg = erd.querySelector('svg');
+const info = document.getElementById('info');
+let scale = 1;
+function applyScale() {
+  if (!svg) return;
+  svg.style.width = Math.round(scale * 100) + '%';
+  svg.style.maxWidth = 'none';
+}
+function fit() {
+  if (!svg) return;
+  const wrap = document.querySelector('.erd-wrap');
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  if (vb && vb.width) {
+    scale = Math.max(0.35, Math.min(1.6, (wrap.clientWidth - 24) / vb.width));
+    applyScale();
+  }
+}
+document.getElementById('fit').onclick = fit;
+document.getElementById('zoomIn').onclick = () => { scale = Math.min(3, scale * 1.2); applyScale(); };
+document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.25, scale / 1.2); applyScale(); };
+let futureOn = true;
+document.getElementById('toggleFuture').onclick = (e) => {
+  futureOn = !futureOn;
+  e.currentTarget.classList.toggle('on', futureOn);
+  document.querySelectorAll('#erd .node.future').forEach(n => n.style.display = futureOn ? '' : 'none');
+  const c = [...document.querySelectorAll('#erd g.cluster')].find(g => (g.querySelector('title')?.textContent || '').includes('future'));
+  if (c) c.style.display = futureOn ? '' : 'none';
+  document.querySelectorAll('#erd .edge').forEach(edge => {
+    if ((edge.getAttribute('class')||'').includes('future')) edge.style.display = futureOn ? '' : 'none';
+  });
+};
+document.getElementById('search').addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#erd .node').forEach(n => {
+    n.classList.remove('dim','hit');
+    if (!q) return;
+    const id = nodeName(n).toLowerCase();
+    if (id.includes(q)) n.classList.add('hit'); else n.classList.add('dim');
+  });
+});
+function nodeName(n) {
+  const t = n.querySelector('title');
+  return (t ? t.textContent : (n.id || '')).trim();
+}
+if (svg) {
+  svg.addEventListener('click', (e) => {
+    const g = e.target.closest('g.node');
+    if (!g) return;
+    const id = nodeName(g);
+    const d = INFO[id];
+    if (!d) return;
+    const rows = d.rows === null || d.rows === undefined ? '—（规划表）' : d.rows.toLocaleString();
+    const cols = (d.columns || []).map(c => `<tr><td>${escapeHtml(c[0])}</td><td>${escapeHtml(c[1]||'')}</td></tr>`).join('');
+    info.innerHTML = `<h3>${escapeHtml(id)}</h3><div class="muted">${escapeHtml(d.label)} · 当前行数 ${rows}</div>
+      <table>${cols || '<tr><td colspan="2" class="muted">v0.2+ 规划，未建表</td></tr>'}</table>
+      <p class="muted" style="margin-top:12px">实线表在 <code>db/schema.sql</code> 中存在；点击其他表继续查看。</p>`;
+  });
+  document.querySelectorAll('#erd .node.future').forEach(n => n.classList.add('future'));
+  setTimeout(fit, 50);
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+</script>
+</body>
+</html>

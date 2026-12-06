@@ -1,0 +1,19 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff check
+        entry: python3 -m ruff check
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: secret-scan
+        name: secret scan
+        entry: python3 scripts/scan_secrets.py --staged
+        language: system
+        pass_filenames: false
+      - id: health-manifest
+        name: manifest integrity
+        entry: python3 scripts/healthcheck.py --only manifest
+        language: system
+        pass_filenames: false

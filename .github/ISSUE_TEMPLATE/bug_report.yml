@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a reproducible defect (do not include secrets or personal data)
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste cookies, signed URLs, tokens, `.env` values, or personal data.
+        Security issues: follow SECURITY.md instead of a public issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Actual behavior, error message (redact secrets), screenshots if safe.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. make migrate && make seed
+        2. curl ...
+        3. see ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit / version
+      description: git rev-parse --short HEAD, APP_VERSION, migration revision
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - API
+        - Database/schema
+        - Data/corpus
+        - Migration
+        - Healthcheck/CI
+        - Docs/governance
+        - Prototype/UI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification already tried
+      description: Commands/output such as make lint/test/verify/health (redact secrets).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I did not include secrets, cookies, signed URLs, or personal data.
+          required: true
+        - label: This is not a security vulnerability (those follow SECURITY.md).
+          required: true

@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langlab"
+version = "0.1.0"
+description = "LangLab data foundation: time-aligned spoken-English corpus, API and governance gates."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "No license selected; all rights reserved" }
+authors = [{ name = "LangLab Project", email = "dev@local" }]
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.55.0",
+    "sqlalchemy==2.1.10",
+    "psycopg[binary]==3.3.9",
+    "pydantic==2.14.4",
+    "PyYAML==6.0.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "alembic==1.20.1",
+    "httpx==0.28.1",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.setuptools]
+packages = ["api"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["api", "db", "scripts", "tests", "migrations"]
+exclude = [".venv", ".git", "node_modules", "artifacts", "docs/console-data.json"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = [
+    "E501",   # line length is handled by the formatter; SQL strings are long
+    "E402",   # historical scripts set sys.path before imports
+    "B008",   # FastAPI Depends() in defaults is intentional
+    "B904",   # legacy raise-without-from is tracked separately
+    "UP035",  # typing imports kept for readability in legacy modules
+]
+
+[tool.ruff.lint.per-file-ignores]
+"db/seed_seg01.py" = ["E741", "F841"]
+"scripts/export_console_data.py" = ["E741", "F841"]
+"scripts/build_ledger.py" = ["E741"]
+"scripts/build_erd.py" = ["E741"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "api: API/HTTP tests",
+    "db: database/constraint tests",
+    "governance: docs/manifest/findings tests",
+]
+filterwarnings = [
+    "error::DeprecationWarning:api.*",
+    "error::DeprecationWarning:tests.*",
+]

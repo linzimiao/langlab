@@ -1,0 +1,187 @@
+"""Data-quality invariants for the seeded Segment 01 corpus."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+from sqlalchemy import text
+
+pytestmark = pytest.mark.db
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_baseline_counts(conn):
+    counts = conn.execute(
+        text(
+            """
+            SELECT
+              (SELECT count(*) FROM video_sources) AS videos,
+              (SELECT count(*) FROM segments) AS segments,
+              (SELECT count(*) FROM utterances) AS utterances,
+              (SELECT count(*) FROM words) AS words,
+              (SELECT count(*) FROM word_occurrences) AS occurrences,
+              (SELECT count(*) FROM speakers) AS speakers,
+              (SELECT count(*) FROM pauses) AS pauses,
+              (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) AS assets,
+              (SELECT count(*) FROM processing_jobs) AS jobs,
+              (SELECT count(*) FROM subtitle_versions WHERE deleted_at IS NULL) AS subtitles,
+              (SELECT count(*) FROM practice_sessions) AS sessions
+            """
+        )
+    ).mappings().one()
+    assert dict(counts) == {
+        "videos": 1,
+        "segments": 1,
+        "utterances": 66,
+        "words": 275,
+        "occurrences": 701,
+        "speakers": 2,
+        "pauses": 13,
+        "assets": 8,
+        "jobs": 6,
+        "subtitles": 3,
+        "sessions": 0,
+    }
+
+
+def test_segment_duration(conn):
+    duration = conn.execute(text("SELECT duration_seconds FROM segments")).scalar_one()
+    assert float(duration) == pytest.approx(224.6, abs=0.001)
+
+
+def test_utterances_inside_segment(conn):
+    bad = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM utterances u JOIN segments s ON s.id = u.segment_id
+            WHERE u.start_seconds < s.start_seconds OR u.end_seconds > s.end_seconds
+               OR u.start_seconds >= u.end_seconds
+            """
+        )
+    ).scalar_one()
+    assert bad == 0
+
+
+def test_words_inside_utterances(conn):
+    bad = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM word_occurrences wo
+            JOIN utterances u ON u.id = wo.utterance_id
+            WHERE wo.start_seconds < u.start_seconds - 0.001
+               OR wo.end_seconds > u.end_seconds + 0.001
+               OR wo.start_seconds >= wo.end_seconds
+            """
+        )
+    ).scalar_one()
+    assert bad == 0
+
+
+def test_utterance_word_counts_match(conn):
+    bad = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM utterances u
+            WHERE u.word_count <> (SELECT count(*) FROM word_occurrences wo WHERE wo.utterance_id = u.id)
+            """
+        )
+    ).scalar_one()
+    assert bad == 0
+
+
+def test_occurrence_speaker_matches_utterance(conn):
+    bad = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM word_occurrences wo
+            JOIN utterances u ON u.id = wo.utterance_id
+            WHERE wo.speaker_id <> u.speaker_id
+            """
+        )
+    ).scalar_one()
+    assert bad == 0
+
+
+def test_view_stats_matches_direct_counts(conn):
+    view = conn.execute(
+        text(
+            """
+            SELECT utterance_count, word_occurrence_count, distinct_word_count,
+                   speaker_count, pause_count
+            FROM v_segment_stats
+            """
+        )
+    ).mappings().one()
+    direct = conn.execute(
+        text(
+            """
+            SELECT
+              (SELECT count(*) FROM utterances) AS utterance_count,
+              (SELECT count(*) FROM word_occurrences) AS word_occurrence_count,
+              (SELECT count(DISTINCT word_id) FROM word_occurrences) AS distinct_word_count,
+              (SELECT count(*) FROM speakers) AS speaker_count,
+              (SELECT count(*) FROM pauses) AS pause_count
+            """
+        )
+    ).mappings().one()
+    assert dict(view) == dict(direct)
+
+
+def test_media_hashes_and_sizes(conn):
+    bad = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM media_assets
+            WHERE sha256 !~ '^[0-9a-f]{64}$' OR bytes <= 0
+            """
+        )
+    ).scalar_one()
+    assert bad == 0
+    authoritative = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM subtitle_versions
+            WHERE kind = 'verbatim' AND format = 'srt' AND is_authoritative
+            """
+        )
+    ).scalar_one()
+    assert authoritative == 1
+
+
+def test_full_text_search(conn):
+    rows = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM utterances
+            WHERE text_tsv @@ websearch_to_tsquery('english', 'commitment')
+            """
+        )
+    ).scalar_one()
+    assert rows >= 1
+
+
+def test_no_empty_utterances(conn):
+    blank = conn.execute(
+        text("SELECT count(*) FROM utterances WHERE length(btrim(text)) = 0")
+    ).scalar_one()
+    assert blank == 0
+
+
+def test_verify_sql_passes():
+    psql = shutil.which("psql")
+    if psql is None:
+        pytest.skip("psql client not installed")
+    url = os.environ.get("TEST_DATABASE_URL", "postgresql:///langlab_test")
+    url = url.replace("postgresql+psycopg://", "postgresql://", 1)
+    result = subprocess.run(
+        [psql, url, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db" / "verify.sql")],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "ALL CHECKS PASSED" in result.stdout

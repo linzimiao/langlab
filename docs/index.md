@@ -1,0 +1,102 @@
+# 文档地图
+
+> 状态：baseline · 最后校验：2026-12-06 · 负责人角色：项目负责人
+> 入口：先读本页，再按角色/任务跳转。所有路径相对仓库根 `/data/shared/langlab/`。
+
+## 1. 按角色
+
+### 项目负责人 / 产品
+
+1. `docs/product/vision.md`：目标用户、价值、成功指标、非目标。
+2. `docs/product/prd-v0.1.md`：用户故事、验收标准、范围/非功能。
+3. `docs/product/roadmap.md`：阶段、依赖、里程碑。
+4. `docs/product/risk-register.md`：风险/概率/影响/缓解。
+5. `docs/audit/2026-12-06-project-audit.md` + `remediation-plan.md`：现状与整改。
+6. `docs/legal/README.md`：许可证/隐私/条款/版权待办（不构成法律意见）。
+
+### 工程
+
+1. `docs/architecture/system-overview.md`：组件/数据流/信任边界。
+2. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
+3. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
+4. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+5. `docs/adr/0002`–`0007`：技术栈/数据库/对象存储/API/部署/测试决策。
+6. `tests/`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+
+### 数据
+
+1. `docs/data-architecture.md`：存储/检索/容量/取舍。
+2. `docs/data-model.md`：30 表/关系/约束/索引。
+3. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
+4. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/verify.sql`。
+5. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
+6. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
+
+### 运维
+
+1. `docs/operations/runbook.md`：启动/停止/故障/回滚。
+2. `docs/operations/backup-restore.md`：RPO/RTO/演练。
+3. `docs/operations/observability.md`：日志/指标/告警。
+4. `docs/operations/incident-response.md`：分级/止血/复盘。
+5. `docker-compose.yml`、`Makefile`、`scripts/backup_db.sh`、`restore_db.sh`。
+
+### 新人
+
+1. `docs/process/onboarding.md`：第一天路线（4–6 小时）。
+2. `README.md`：快速开始。
+3. `docs/process/definition-of-done.md`、`code-review-checklist.md`、`change-management.md`。
+4. `CONTRIBUTING.md`、`SECURITY.md`。
+
+## 2. 按任务
+
+| 我要… | 读/做 |
+| --- | --- |
+| 启动项目 | `README.md` §2；`make setup/db-create/migrate/seed/run` |
+| 跑测试/门禁 | `docs/engineering/testing-strategy.md`；`make test/lint/verify/health` |
+| 改数据库 | `docs/process/change-management.md` §3.1；新增 Alembic migration |
+| 加 API | `docs/architecture/api-conventions.md`；更新 OpenAPI/测试/PRD |
+| 加语料/文件 | `docs/data-governance.md`、`MANIFEST.yaml`；`make build-ledger` |
+| 处理敏感文件 | `docs/seg01-disposition.md`；`SECURITY.md`；不删除证据 |
+| 发布/回滚 | `docs/engineering/release-process.md`、`docs/operations/runbook.md` |
+| 处理故障 | `docs/operations/incident-response.md`、`runbook.md` |
+| 看当前健康度 | `make health`；`docs/health/health-snapshot.json`；`docs/audit/project-audit.html` |
+| 看未完成/blocked | `docs/audit/remediation-plan.md`、`docs/audit/findings.json`、`ROADMAP.md` |
+| 对外发布前 | `docs/legal/README.md`、`docs/architecture/security-architecture.md` §11 |
+
+## 3. 文档状态与维护
+
+| 标记 | 含义 |
+| --- | --- |
+| baseline | 当前有效，可作为评审依据 |
+| living | 持续更新（风险/路线图/台账） |
+| draft | 未评审，不得作为验收依据 |
+| archived | 历史参考，不再维护 |
+| blocked | 依赖用户/外部决策，未完成 |
+
+规则：
+
+- 每份文档头部标注状态/最后校验日期/负责人角色。
+- 行为/接口/配置变更时同步更新相关文档与 CHANGELOG。
+- 不复制长文；链接单一事实源（如数据分类以 `data-governance.md` 为准）。
+- 过期内容标 archived，不静默删除；保留决策历史。
+- `make health` 校验必需文档存在与本地链接可解析。
+
+## 4. 关键事实源
+
+| 事实 | 单一来源 |
+| --- | --- |
+| 文件清单/大小/校验/保留 | `MANIFEST.yaml`（`MANIFEST.md`/`file-ledger.html` 为生成物） |
+| 数据模型/约束 | `db/schema.sql` + `docs/data-model.md` + Alembic |
+| API 契约 | `api/openapi.json` + `docs/architecture/api-conventions.md` |
+| 整改状态 | `docs/audit/findings.json` |
+| 健康度/趋势 | `docs/health/health-snapshot.json` |
+| 版本变更 | `CHANGELOG.md` |
+| 路线图 | `docs/product/roadmap.md` |
+| 风险 | `docs/product/risk-register.md` |
+
+## 5. 不在本索引的内容
+
+- 媒体项目原始交付物：`/data/shared/media-lab/out/`（以 MANIFEST 为准）。
+- 模型缓存/环境依赖：不入库，见 `docs/engineering/environments.md`。
+- 一次性脚本/历史草稿：`docs/seg01-disposition.md` 标注；不作为规范。
+- 生产部署/法律文本：未建立/未审核，见对应 blocked 条目。

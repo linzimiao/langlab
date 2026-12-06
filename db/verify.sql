@@ -1,0 +1,159 @@
+-- LangLab v0.1 data verification.
+-- Run after schema.sql + seed_seg01.py:
+--   psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
+-- Any failed assertion raises an exception and exits non-zero.
+
+\echo '== schema'
+DO $$
+DECLARE
+    n integer;
+BEGIN
+    SELECT count(*) INTO n
+    FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+      AND table_name <> 'alembic_version';
+    IF n <> 30 THEN RAISE EXCEPTION 'expected 30 base tables, got %', n; END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
+        RAISE EXCEPTION 'pgvector extension missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'public' AND indexname = 'idx_embeddings_hnsw'
+          AND indexdef ILIKE '%hnsw%'
+    ) THEN
+        RAISE EXCEPTION 'HNSW index missing';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_views WHERE schemaname = 'public' AND viewname = 'v_segment_stats') THEN
+        RAISE EXCEPTION 'v_segment_stats missing';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_views WHERE schemaname = 'public' AND viewname = 'v_video_catalog') THEN
+        RAISE EXCEPTION 'v_video_catalog missing';
+    END IF;
+END $$;
+
+\echo '== segment corpus'
+DO $$
+DECLARE
+    s record;
+BEGIN
+    SELECT * INTO s FROM v_segment_stats;
+    IF s.utterance_count <> 66 THEN RAISE EXCEPTION 'utterances %, expected 66', s.utterance_count; END IF;
+    IF s.word_occurrence_count <> 701 THEN RAISE EXCEPTION 'occurrences %, expected 701', s.word_occurrence_count; END IF;
+    IF s.distinct_word_count <> 275 THEN RAISE EXCEPTION 'distinct words %, expected 275', s.distinct_word_count; END IF;
+    IF s.speaker_count <> 2 THEN RAISE EXCEPTION 'speakers %, expected 2', s.speaker_count; END IF;
+    IF s.pause_count <> 13 THEN RAISE EXCEPTION 'pauses %, expected 13', s.pause_count; END IF;
+    IF s.start_seconds <> 0 OR s.end_seconds <> 224.6 THEN
+        RAISE EXCEPTION 'unexpected segment bounds %-%', s.start_seconds, s.end_seconds;
+    END IF;
+END $$;
+
+\echo '== catalog / provenance'
+DO $$
+DECLARE
+    n integer;
+    title text;
+BEGIN
+    IF (SELECT count(*) FROM video_sources WHERE external_id = 'BV136HQ6WEY8') <> 1 THEN
+        RAISE EXCEPTION 'expected exactly one BV136HQ6WEY8';
+    END IF;
+    SELECT v.title INTO title
+    FROM video_sources v JOIN platforms p ON p.id = v.platform_id
+    WHERE p.slug = 'bilibili' AND v.external_id = 'BV136HQ6WEY8';
+    IF title IS NULL OR title NOT LIKE '%HQTS%' THEN
+        RAISE EXCEPTION 'unexpected video title %', title;
+    END IF;
+    SELECT count(*) INTO n FROM content_selections WHERE reason = '第1段字幕加工验证';
+    IF n <> 1 THEN RAISE EXCEPTION 'expected one selection reason, got %', n; END IF;
+    IF (SELECT count(*) FROM discovery_queries) < 1 THEN RAISE EXCEPTION 'discovery query missing'; END IF;
+    IF (SELECT count(*) FROM video_topics) <> 4 THEN RAISE EXCEPTION 'expected 4 video topics'; END IF;
+END $$;
+
+\echo '== assets / subtitles / jobs'
+DO $$
+DECLARE
+    n integer;
+BEGIN
+    IF (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) <> 8 THEN
+        RAISE EXCEPTION 'expected 8 assets';
+    END IF;
+    IF (SELECT count(*) FROM media_assets WHERE sha256 !~ '^[0-9a-f]{64}$') <> 0 THEN
+        RAISE EXCEPTION 'invalid sha256 value';
+    END IF;
+    IF (SELECT count(*) FROM subtitle_versions WHERE deleted_at IS NULL) <> 3 THEN
+        RAISE EXCEPTION 'expected 3 subtitle versions';
+    END IF;
+    IF (SELECT count(*) FROM subtitle_versions WHERE is_authoritative) <> 1 THEN
+        RAISE EXCEPTION 'expected one authoritative subtitle';
+    END IF;
+    IF (SELECT count(*) FROM processing_jobs WHERE status <> 'succeeded') <> 0 THEN
+        RAISE EXCEPTION 'unexpected non-succeeded job';
+    END IF;
+    IF (SELECT count(*) FROM processing_jobs) <> 6 THEN
+        RAISE EXCEPTION 'expected 6 processing jobs';
+    END IF;
+END $$;
+
+\echo '== language content'
+DO $$
+BEGIN
+    IF (SELECT count(*) FROM words WHERE normalized = 'commitment') <> 1 THEN
+        RAISE EXCEPTION 'commitment word missing/duplicated';
+    END IF;
+    IF (SELECT count(*) FROM word_occurrences wo JOIN words w ON w.id = wo.word_id WHERE w.normalized = 'commitment') <> 3 THEN
+        RAISE EXCEPTION 'commitment occurrence count mismatch';
+    END IF;
+    IF (SELECT count(*) FROM word_occurrences wo JOIN words w ON w.id = wo.word_id WHERE w.normalized = 'you') <> 11 THEN
+        RAISE EXCEPTION 'you occurrence count mismatch';
+    END IF;
+    IF (SELECT count(*) FROM word_occurrences wo JOIN words w ON w.id = wo.word_id WHERE w.normalized = 'sit') <> 1 THEN
+        RAISE EXCEPTION 'sit occurrence count mismatch';
+    END IF;
+    IF (SELECT count(*) FROM phrases) <> 3 THEN RAISE EXCEPTION 'expected 3 phrases'; END IF;
+    IF (SELECT count(*) FROM grammar_patterns) <> 3 THEN RAISE EXCEPTION 'expected 3 grammar patterns'; END IF;
+    IF (SELECT count(*) FROM word_senses) <> 3 THEN RAISE EXCEPTION 'expected 3 senses'; END IF;
+    IF (SELECT count(*) FROM language_notes WHERE review_status <> 'draft') <> 0 THEN
+        RAISE EXCEPTION 'seed notes must remain drafts';
+    END IF;
+END $$;
+
+\echo '== search'
+DO $$
+DECLARE
+    n integer;
+BEGIN
+    SELECT count(*) INTO n
+    FROM utterances
+    WHERE text_tsv @@ websearch_to_tsquery('english', 'commitment');
+    IF n <> 4 THEN RAISE EXCEPTION 'commitment FTS expected 4, got %', n; END IF;
+END $$;
+
+\echo '== empty-by-design tables'
+DO $$
+DECLARE
+    t text;
+    n integer;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['learning_goals','practice_sessions','practice_events','mastery_states','point_ledger','embeddings'] LOOP
+        EXECUTE format('SELECT count(*) FROM %I', t) INTO n;
+        IF n <> 0 THEN RAISE EXCEPTION '% must be empty, got %', t, n; END IF;
+    END LOOP;
+END $$;
+
+\echo '== summary'
+SELECT 'tables' AS metric, count(*)::text AS value
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+  AND table_name <> 'alembic_version'
+UNION ALL SELECT 'utterances', count(*)::text FROM utterances
+UNION ALL SELECT 'word_occurrences', count(*)::text FROM word_occurrences
+UNION ALL SELECT 'distinct_words', count(*)::text FROM words
+UNION ALL SELECT 'speakers', count(*)::text FROM speakers
+UNION ALL SELECT 'pauses', count(*)::text FROM pauses
+UNION ALL SELECT 'assets', count(*)::text FROM media_assets WHERE deleted_at IS NULL
+UNION ALL SELECT 'jobs', count(*)::text FROM processing_jobs
+UNION ALL SELECT 'subtitle_versions', count(*)::text FROM subtitle_versions
+UNION ALL SELECT 'commitment_hits', count(*)::text FROM utterances
+          WHERE text_tsv @@ websearch_to_tsquery('english', 'commitment');
+
+\echo 'ALL CHECKS PASSED'

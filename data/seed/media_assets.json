@@ -1,0 +1,38 @@
+{
+  "audio/seg01_16k_mono.wav": {
+    "bytes": 7187278,
+    "sha256": "4af99df42edcf858bf46ff4ef3e5345a516ac78499beab81621a510da37fb062"
+  },
+  "out/prototype_desktop.png": {
+    "bytes": 396239,
+    "height": 1388,
+    "sha256": "df3b7340aebbdf2477fc79a0fefa10d62e03e31a9d836db0849d671e7d3ec71a",
+    "width": 1440
+  },
+  "out/prototype_mobile.png": {
+    "bytes": 298409,
+    "height": 2184,
+    "sha256": "8e297e26485213a6d6954e78230e20a9e172e82596f5c7cc07f0289acc0d5fd7",
+    "width": 390
+  },
+  "out/seg01_cleaned_reference_only.srt": {
+    "bytes": 6530,
+    "sha256": "538b5e0c629a33dce3c7eaf298af0316e8ea98a68fb9b067aadf6358489e9472"
+  },
+  "out/seg01_prototype.html": {
+    "bytes": 7259279,
+    "sha256": "cd2b98710d799fe5a1b68e8482bc7f3a70c6f5a5e59fb2b67f69b0cc2084b103"
+  },
+  "out/seg01_verbatim.srt": {
+    "bytes": 6690,
+    "sha256": "ca9375ab724612443306ff570ac664386ec6724835d554d1c03a2507fc55a9b5"
+  },
+  "out/seg01_verbatim_words.json": {
+    "bytes": 151009,
+    "sha256": "702003340ebfe04e94b1dbbb43090c92ff847aee6d0caec2ff61517c5f170860"
+  },
+  "src/audio_raw.m4s": {
+    "bytes": 27043276,
+    "sha256": "64c7637cda93b39803e475b0983ce70f893c802e9213d77adb5ef4caec31db86"
+  }
+}

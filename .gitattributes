@@ -1,0 +1,30 @@
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.sql text eol=lf
+*.json text eol=lf
+Makefile text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.mp4 binary
+*.m4s binary
+*.wav binary
+*.mp3 binary
+*.onnx binary
+*.bin binary
+*.safetensors binary
+
+# Generated / large narrative artifacts
+MANIFEST.md linguist-generated=true
+file-ledger.html linguist-generated=true
+docs/health/health-snapshot.json linguist-generated=true
+docs/index.html linguist-generated=true

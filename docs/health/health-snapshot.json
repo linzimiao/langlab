@@ -1,0 +1,173 @@
+{
+  "schema": "langlab-health/v1",
+  "generated_at": "2026-12-06T03:17:23Z",
+  "environment": {
+    "python": "3.12.16",
+    "database": "postgresql:/langlab",
+    "git_commit": null
+  },
+  "baseline_score": 37,
+  "score": 62,
+  "status": "fail",
+  "checks_score": 54,
+  "findings_score": 82,
+  "checks": [
+    {
+      "id": "docs",
+      "title": "文档完整性 / Docs",
+      "weight": 8,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "38 required documents present",
+      "duration_ms": 0.9
+    },
+    {
+      "id": "lint",
+      "title": "静态检查 / Lint",
+      "weight": 8,
+      "status": "fail",
+      "score": 0.0,
+      "detail": "ruff exit 1: I001 [*] Import block is un-sorted or un-formatted",
+      "duration_ms": 29.9
+    },
+    {
+      "id": "tests",
+      "title": "自动测试 / Tests",
+      "weight": 16,
+      "status": "fail",
+      "score": 0.0,
+      "detail": "pytest exit 1: 4 failed, 86 passed in 1.45s",
+      "duration_ms": 2233.5
+    },
+    {
+      "id": "database",
+      "title": "数据库与迁移 / Database",
+      "weight": 10,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "verify.sql passed; 30 application tables; alembic 0001_baseline",
+      "duration_ms": 611.8
+    },
+    {
+      "id": "api",
+      "title": "API 冒烟 / API",
+      "weight": 10,
+      "status": "fail",
+      "score": 0.0,
+      "detail": "ModuleNotFoundError: No module named 'api'",
+      "duration_ms": 190.7
+    },
+    {
+      "id": "secrets",
+      "title": "密钥扫描 / Secrets",
+      "weight": 8,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "scanned 99 file(s); findings: 0",
+      "duration_ms": 155.2
+    },
+    {
+      "id": "dependencies",
+      "title": "依赖漏洞 / Dependencies",
+      "weight": 8,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "no known vulnerabilities across 23 dependencies",
+      "duration_ms": 6920.1
+    },
+    {
+      "id": "manifest",
+      "title": "文件台账 / Manifest",
+      "weight": 8,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "277 entries, sizes/checksums verified, no unregistered tracked files",
+      "duration_ms": 323.9
+    },
+    {
+      "id": "git",
+      "title": "版本库状态 / Git",
+      "weight": 6,
+      "status": "fail",
+      "score": 0.0,
+      "detail": "not a Git repository",
+      "duration_ms": 1.1
+    },
+    {
+      "id": "structure",
+      "title": "工程骨架 / Structure",
+      "weight": 6,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "19 engineering files and CI/pre-commit/compose wiring present",
+      "duration_ms": 0.9
+    },
+    {
+      "id": "security",
+      "title": "安全基线 / Security",
+      "weight": 6,
+      "status": "fail",
+      "score": 0.0,
+      "detail": "ModuleNotFoundError: No module named 'api'",
+      "duration_ms": 0.2
+    },
+    {
+      "id": "data",
+      "title": "数据质量 / Data",
+      "weight": 6,
+      "status": "pass",
+      "score": 1.0,
+      "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold",
+      "duration_ms": 8.7
+    }
+  ],
+  "findings": {
+    "total": 36,
+    "counts_by_severity": {
+      "P0": 10,
+      "P1": 16,
+      "P2": 10
+    },
+    "counts_by_status": {
+      "fixed": 24,
+      "blocked": 2,
+      "planned": 10
+    },
+    "score": 82,
+    "baseline_score": 37,
+    "blocked": [
+      {
+        "id": "P0-05",
+        "title": "无认证、授权、会话与租户/用户级隔离",
+        "reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。"
+      },
+      {
+        "id": "P0-10",
+        "title": "无许可证、隐私政策、服务条款与版权下架流程",
+        "reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。"
+      }
+    ],
+    "weights": {
+      "P0": 3,
+      "P1": 2,
+      "P2": 1
+    },
+    "values": {
+      "fixed": 1.0,
+      "blocked": 0.5,
+      "planned": 0.0
+    }
+  },
+  "history": [
+    {
+      "generated_at": "2026-12-06T00:00:00Z",
+      "score": 37,
+      "status": "baseline"
+    },
+    {
+      "generated_at": "2026-12-06T03:17:23Z",
+      "score": 62,
+      "status": "fail"
+    }
+  ]
+}

@@ -1,0 +1,9926 @@
+{
+ "source": {
+  "title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+  "bvid": "BV136HQ6WEY8",
+  "url": "https://www.bilibili.com/video/BV136HQ6WEY8",
+  "uploader": "汉斯曼集团_HQTS",
+  "duration_s": 1435.88,
+  "language": "en",
+  "speakers": [
+   "Ksenia (host)",
+   "Nick White (guest)"
+  ],
+  "video_quality_public": "480x640 (qn 32, no login)",
+  "audio_stream": "AAC 44.1 kHz stereo, 150 kbps (DASH id 30280)"
+ },
+ "segment": {
+  "index": 1,
+  "start": 0.0,
+  "end": 224.6,
+  "duration": 224.6,
+  "note": "intro + first two linked questions (what makes a good salesperson; personality/introversion); ends where host opens a new topic (Chinese sales teams' follow-up)"
+ },
+ "asr": {
+  "engine": "faster-whisper 1.2.1 / CTranslate2 4.9.2",
+  "model": "Systran/faster-whisper-large-v3 (int8, 4 CPU threads)",
+  "vad": "Silero VAD (min_silence 300 ms, pad 200 ms)",
+  "decode": "beam_size=5, temperature=0, condition_on_previous_text=False",
+  "word_timestamps": true
+ },
+ "words": [
+  {
+   "w": "Welcome",
+   "start": 0.066,
+   "end": 0.2,
+   "prob": 0.8305,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "back",
+   "start": 0.2,
+   "end": 0.56,
+   "prob": 0.9981,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "to",
+   "start": 0.56,
+   "end": 0.76,
+   "prob": 0.999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "the",
+   "start": 0.76,
+   "end": 0.86,
+   "prob": 0.6376,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Sit",
+   "start": 0.86,
+   "end": 1.04,
+   "prob": 0.4017,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Down,",
+   "start": 1.04,
+   "end": 1.28,
+   "prob": 0.6778,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "powered",
+   "start": 1.28,
+   "end": 1.58,
+   "prob": 0.8775,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "by",
+   "start": 1.58,
+   "end": 1.96,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "HQTS.",
+   "start": 1.96,
+   "end": 2.56,
+   "prob": 0.9853,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I'm",
+   "start": 2.84,
+   "end": 3.08,
+   "prob": 0.9988,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Ksenia",
+   "start": 3.08,
+   "end": 3.48,
+   "prob": 0.8517,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "and",
+   "start": 3.48,
+   "end": 3.78,
+   "prob": 0.8819,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I'm",
+   "start": 3.78,
+   "end": 4.02,
+   "prob": 0.9989,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "joined",
+   "start": 4.02,
+   "end": 4.18,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "today",
+   "start": 4.18,
+   "end": 4.48,
+   "prob": 0.999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "by",
+   "start": 4.48,
+   "end": 4.88,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Nick",
+   "start": 4.88,
+   "end": 5.16,
+   "prob": 0.9819,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "White.",
+   "start": 5.16,
+   "end": 5.4,
+   "prob": 0.9957,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Nick",
+   "start": 5.58,
+   "end": 6.04,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "is",
+   "start": 6.04,
+   "end": 6.28,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 6.28,
+   "end": 6.46,
+   "prob": 0.9984,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "B2B",
+   "start": 6.46,
+   "end": 6.74,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "sales",
+   "start": 6.74,
+   "end": 7.1,
+   "prob": 0.9995,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "coach",
+   "start": 7.1,
+   "end": 7.52,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "with",
+   "start": 7.52,
+   "end": 7.84,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "over",
+   "start": 7.84,
+   "end": 8.1,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "30",
+   "start": 8.1,
+   "end": 8.38,
+   "prob": 0.9996,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "years",
+   "start": 8.38,
+   "end": 8.64,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "of",
+   "start": 8.64,
+   "end": 8.88,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "experience.",
+   "start": 8.88,
+   "end": 9.2,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "He's",
+   "start": 9.54,
+   "end": 10.02,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "been",
+   "start": 10.02,
+   "end": 10.14,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "working",
+   "start": 10.14,
+   "end": 10.48,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "with",
+   "start": 10.48,
+   "end": 10.92,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Fortune",
+   "start": 10.92,
+   "end": 11.98,
+   "prob": 0.9675,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "500",
+   "start": 11.98,
+   "end": 12.48,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "companies",
+   "start": 12.48,
+   "end": 12.86,
+   "prob": 0.9935,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "and",
+   "start": 12.86,
+   "end": 13.46,
+   "prob": 0.9923,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "as",
+   "start": 13.46,
+   "end": 13.58,
+   "prob": 0.9939,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "well",
+   "start": 13.58,
+   "end": 13.9,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "he's",
+   "start": 13.9,
+   "end": 14.24,
+   "prob": 0.9706,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "been",
+   "start": 14.24,
+   "end": 14.38,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "helping",
+   "start": 14.38,
+   "end": 14.8,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Chinese",
+   "start": 14.8,
+   "end": 15.4,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "companies",
+   "start": 15.4,
+   "end": 15.94,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "to",
+   "start": 15.94,
+   "end": 16.3,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "improve",
+   "start": 16.3,
+   "end": 16.52,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "their",
+   "start": 16.52,
+   "end": 16.78,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "sales",
+   "start": 16.78,
+   "end": 17.14,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "process.",
+   "start": 17.14,
+   "end": 17.54,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Nick,",
+   "start": 17.76,
+   "end": 17.96,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "thank",
+   "start": 18.04,
+   "end": 18.5,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "you",
+   "start": 18.5,
+   "end": 18.68,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "for",
+   "start": 18.68,
+   "end": 18.8,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "joining",
+   "start": 18.8,
+   "end": 19.08,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "me",
+   "start": 19.08,
+   "end": 19.26,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "today.",
+   "start": 19.26,
+   "end": 19.5,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "It's",
+   "start": 19.74,
+   "end": 19.96,
+   "prob": 0.9984,
+   "speaker": "Nick"
+  },
+  {
+   "w": "my",
+   "start": 19.96,
+   "end": 20.04,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "pleasure",
+   "start": 20.04,
+   "end": 20.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 20.34,
+   "end": 20.48,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 20.48,
+   "end": 20.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "here.",
+   "start": 20.56,
+   "end": 20.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Let's",
+   "start": 21.06,
+   "end": 21.62,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "start",
+   "start": 21.62,
+   "end": 21.92,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "with",
+   "start": 21.92,
+   "end": 22.46,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 22.46,
+   "end": 22.72,
+   "prob": 0.9285,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "good",
+   "start": 22.72,
+   "end": 23.34,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "question:",
+   "start": 23.34,
+   "end": 24.24,
+   "prob": 0.9641,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "What",
+   "start": 24.28,
+   "end": 24.58,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "makes",
+   "start": 24.58,
+   "end": 24.98,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 24.98,
+   "end": 25.32,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "good",
+   "start": 25.32,
+   "end": 25.6,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "salesman?",
+   "start": 25.6,
+   "end": 26.18,
+   "prob": 0.9996,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Well,",
+   "start": 26.18,
+   "end": 27.04,
+   "prob": 0.8772,
+   "speaker": "Nick"
+  },
+  {
+   "w": "first",
+   "start": 27.04,
+   "end": 27.68,
+   "prob": 0.9977,
+   "speaker": "Nick"
+  },
+  {
+   "w": "thing",
+   "start": 27.68,
+   "end": 27.92,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "would",
+   "start": 27.92,
+   "end": 28.04,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 28.04,
+   "end": 28.16,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "commitment.",
+   "start": 28.16,
+   "end": 28.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "If",
+   "start": 28.82,
+   "end": 29.3,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "somebody's",
+   "start": 29.3,
+   "end": 29.74,
+   "prob": 0.7776,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 29.74,
+   "end": 29.82,
+   "prob": 0.8724,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 29.82,
+   "end": 29.94,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 29.94,
+   "end": 30.0,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "good",
+   "start": 30.0,
+   "end": 30.44,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "at",
+   "start": 30.44,
+   "end": 30.66,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "sales,",
+   "start": 30.66,
+   "end": 31.04,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they've",
+   "start": 31.24,
+   "end": 31.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "got",
+   "start": 31.46,
+   "end": 31.64,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 31.64,
+   "end": 31.9,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "commit",
+   "start": 31.9,
+   "end": 32.22,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 32.22,
+   "end": 32.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 32.52,
+   "end": 32.62,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "task",
+   "start": 32.62,
+   "end": 32.94,
+   "prob": 0.9947,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 32.94,
+   "end": 33.2,
+   "prob": 0.9863,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 33.2,
+   "end": 33.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 33.36,
+   "end": 33.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "best.",
+   "start": 33.52,
+   "end": 33.8,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "If",
+   "start": 34.53,
+   "end": 34.92,
+   "prob": 0.9975,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 34.92,
+   "end": 35.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "don't",
+   "start": 35.08,
+   "end": 35.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "have",
+   "start": 35.34,
+   "end": 35.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "commitment",
+   "start": 35.44,
+   "end": 35.84,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 35.84,
+   "end": 36.1,
+   "prob": 0.9924,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that's",
+   "start": 36.1,
+   "end": 36.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "missing,",
+   "start": 36.34,
+   "end": 36.74,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they're",
+   "start": 36.84,
+   "end": 37.0,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 37.0,
+   "end": 37.06,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 37.06,
+   "end": 37.18,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "try",
+   "start": 37.18,
+   "end": 37.48,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 37.48,
+   "end": 37.86,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "career",
+   "start": 37.86,
+   "end": 38.18,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in",
+   "start": 38.18,
+   "end": 38.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "sales.",
+   "start": 38.36,
+   "end": 38.7,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 38.84,
+   "end": 39.32,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "can",
+   "start": 39.32,
+   "end": 39.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "predict",
+   "start": 39.46,
+   "end": 39.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "already",
+   "start": 39.74,
+   "end": 40.06,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 40.06,
+   "end": 40.32,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they're",
+   "start": 40.32,
+   "end": 40.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 40.46,
+   "end": 40.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 40.52,
+   "end": 40.64,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "fail.",
+   "start": 40.64,
+   "end": 40.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "So",
+   "start": 41.538,
+   "end": 41.98,
+   "prob": 0.9815,
+   "speaker": "Nick"
+  },
+  {
+   "w": "commitment",
+   "start": 41.98,
+   "end": 42.28,
+   "prob": 0.9744,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 42.28,
+   "end": 42.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "number",
+   "start": 42.5,
+   "end": 42.64,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "one.",
+   "start": 42.64,
+   "end": 42.86,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Courage",
+   "start": 42.9,
+   "end": 43.36,
+   "prob": 0.9987,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 43.36,
+   "end": 43.54,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "number",
+   "start": 43.54,
+   "end": 43.72,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "two.",
+   "start": 43.72,
+   "end": 43.98,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They",
+   "start": 44.738,
+   "end": 45.2,
+   "prob": 0.9978,
+   "speaker": "Nick"
+  },
+  {
+   "w": "have",
+   "start": 45.2,
+   "end": 45.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 45.44,
+   "end": 45.7,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 45.7,
+   "end": 45.96,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "brave",
+   "start": 45.96,
+   "end": 46.54,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "enough",
+   "start": 46.54,
+   "end": 46.86,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 46.86,
+   "end": 47.2,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "try",
+   "start": 47.2,
+   "end": 47.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "new",
+   "start": 47.52,
+   "end": 47.84,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "strategies",
+   "start": 47.84,
+   "end": 48.42,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 48.42,
+   "end": 48.68,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "new",
+   "start": 48.68,
+   "end": 48.88,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "tactics.",
+   "start": 48.88,
+   "end": 49.42,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They",
+   "start": 49.66,
+   "end": 50.04,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "don't",
+   "start": 50.04,
+   "end": 50.2,
+   "prob": 0.9992,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 50.2,
+   "end": 50.26,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 50.26,
+   "end": 50.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "sound",
+   "start": 50.36,
+   "end": 50.7,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "like",
+   "start": 50.7,
+   "end": 50.92,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "every",
+   "start": 50.92,
+   "end": 51.26,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "other",
+   "start": 51.26,
+   "end": 51.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salesperson",
+   "start": 51.46,
+   "end": 52.08,
+   "prob": 0.9927,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that's",
+   "start": 52.08,
+   "end": 52.42,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "out",
+   "start": 52.42,
+   "end": 52.58,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "there.",
+   "start": 52.58,
+   "end": 52.82,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They",
+   "start": 52.94,
+   "end": 53.24,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 53.24,
+   "end": 53.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 53.36,
+   "end": 53.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 53.44,
+   "end": 53.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "different.",
+   "start": 53.52,
+   "end": 53.9,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They",
+   "start": 54.02,
+   "end": 54.14,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 54.14,
+   "end": 54.26,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 54.26,
+   "end": 54.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 54.34,
+   "end": 54.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "unique.",
+   "start": 54.44,
+   "end": 54.76,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They",
+   "start": 55.0,
+   "end": 55.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 55.12,
+   "end": 55.24,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 55.24,
+   "end": 55.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 55.36,
+   "end": 55.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "valuable",
+   "start": 55.46,
+   "end": 55.98,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "at",
+   "start": 56.18,
+   "end": 56.2,
+   "prob": 0.6883,
+   "speaker": "Nick"
+  },
+  {
+   "w": "their",
+   "start": 56.2,
+   "end": 56.34,
+   "prob": 0.9993,
+   "speaker": "Nick"
+  },
+  {
+   "w": "craft",
+   "start": 56.34,
+   "end": 56.78,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 56.78,
+   "end": 57.0,
+   "prob": 0.8248,
+   "speaker": "Nick"
+  },
+  {
+   "w": "at",
+   "start": 57.0,
+   "end": 57.08,
+   "prob": 0.9821,
+   "speaker": "Nick"
+  },
+  {
+   "w": "their",
+   "start": 57.08,
+   "end": 57.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "skill.",
+   "start": 57.22,
+   "end": 57.62,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 58.12,
+   "end": 58.44,
+   "prob": 0.8368,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 58.44,
+   "end": 58.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "would",
+   "start": 58.56,
+   "end": 58.64,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "say",
+   "start": 58.64,
+   "end": 58.78,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 58.78,
+   "end": 58.88,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "last",
+   "start": 58.88,
+   "end": 59.16,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "part",
+   "start": 59.16,
+   "end": 59.4,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 59.4,
+   "end": 59.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that,",
+   "start": 59.56,
+   "end": 59.72,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "what",
+   "start": 59.78,
+   "end": 59.9,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "makes",
+   "start": 59.9,
+   "end": 60.32,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "them",
+   "start": 60.32,
+   "end": 60.6,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 60.6,
+   "end": 60.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "good",
+   "start": 60.88,
+   "end": 61.06,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salesperson",
+   "start": 61.06,
+   "end": 61.64,
+   "prob": 0.9926,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 61.64,
+   "end": 61.9,
+   "prob": 0.9774,
+   "speaker": "Nick"
+  },
+  {
+   "w": "their",
+   "start": 61.9,
+   "end": 62.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "ability",
+   "start": 62.08,
+   "end": 62.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 62.5,
+   "end": 62.84,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "work",
+   "start": 62.84,
+   "end": 63.06,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "through",
+   "start": 63.06,
+   "end": 63.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "pain.",
+   "start": 63.34,
+   "end": 63.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "You",
+   "start": 64.386,
+   "end": 64.56,
+   "prob": 0.5106,
+   "speaker": "Nick"
+  },
+  {
+   "w": "know,",
+   "start": 64.56,
+   "end": 64.68,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "sales",
+   "start": 64.7,
+   "end": 65.0,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 65.0,
+   "end": 65.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "one",
+   "start": 65.22,
+   "end": 65.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 65.36,
+   "end": 65.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 65.44,
+   "end": 65.46,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "most",
+   "start": 65.46,
+   "end": 65.62,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "painful",
+   "start": 65.62,
+   "end": 66.02,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "careers",
+   "start": 66.02,
+   "end": 66.44,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 66.44,
+   "end": 66.66,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you",
+   "start": 66.66,
+   "end": 66.76,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "could",
+   "start": 66.76,
+   "end": 66.9,
+   "prob": 0.9988,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 66.9,
+   "end": 67.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in.",
+   "start": 67.08,
+   "end": 67.26,
+   "prob": 0.9385,
+   "speaker": "Nick"
+  },
+  {
+   "w": "It's",
+   "start": 67.3,
+   "end": 67.42,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "not",
+   "start": 67.42,
+   "end": 67.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "an",
+   "start": 67.56,
+   "end": 67.72,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "easy",
+   "start": 67.72,
+   "end": 68.02,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "career.",
+   "start": 68.02,
+   "end": 68.4,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "In",
+   "start": 69.02,
+   "end": 69.34,
+   "prob": 0.9884,
+   "speaker": "Nick"
+  },
+  {
+   "w": "fact,",
+   "start": 69.34,
+   "end": 69.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you've",
+   "start": 69.58,
+   "end": 69.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "never",
+   "start": 69.74,
+   "end": 69.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "heard",
+   "start": 69.88,
+   "end": 70.06,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 70.06,
+   "end": 70.16,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "CEO",
+   "start": 70.16,
+   "end": 70.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "say",
+   "start": 70.56,
+   "end": 70.96,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 70.96,
+   "end": 71.12,
+   "prob": 0.9986,
+   "speaker": "Nick"
+  },
+  {
+   "w": "someone,",
+   "start": 71.12,
+   "end": 71.42,
+   "prob": 0.998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 71.56,
+   "end": 71.98,
+   "prob": 0.9983,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 71.98,
+   "end": 72.3,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "my",
+   "start": 72.3,
+   "end": 72.42,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "children",
+   "start": 72.42,
+   "end": 72.7,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 72.7,
+   "end": 72.9,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "grow",
+   "start": 72.9,
+   "end": 73.02,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "up",
+   "start": 73.02,
+   "end": 73.16,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 73.16,
+   "end": 73.22,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 73.22,
+   "end": 73.34,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salespeople,",
+   "start": 73.34,
+   "end": 73.9,
+   "prob": 0.9962,
+   "speaker": "Nick"
+  },
+  {
+   "w": "right?",
+   "start": 73.96,
+   "end": 74.16,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "It's",
+   "start": 74.58,
+   "end": 74.9,
+   "prob": 0.9969,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 74.9,
+   "end": 74.98,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "tough",
+   "start": 74.98,
+   "end": 75.32,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "career.",
+   "start": 75.32,
+   "end": 75.7,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 75.92,
+   "end": 76.18,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "if",
+   "start": 77.04,
+   "end": 77.246,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "someone",
+   "start": 77.41,
+   "end": 77.68,
+   "prob": 0.9604,
+   "speaker": "Nick"
+  },
+  {
+   "w": "told",
+   "start": 77.68,
+   "end": 78.02,
+   "prob": 0.9992,
+   "speaker": "Nick"
+  },
+  {
+   "w": "me,",
+   "start": 78.02,
+   "end": 78.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "hey,",
+   "start": 78.64,
+   "end": 78.78,
+   "prob": 0.977,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 78.84,
+   "end": 78.94,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 78.94,
+   "end": 79.12,
+   "prob": 0.8895,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 79.12,
+   "end": 79.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "get",
+   "start": 79.22,
+   "end": 79.3,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "stronger.",
+   "start": 79.3,
+   "end": 79.66,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 79.86,
+   "end": 80.0,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 80.0,
+   "end": 80.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 80.12,
+   "end": 80.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "go",
+   "start": 80.22,
+   "end": 80.32,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 80.32,
+   "end": 80.4,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 80.4,
+   "end": 80.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "gym.",
+   "start": 80.5,
+   "end": 80.74,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 80.8,
+   "end": 80.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 80.88,
+   "end": 80.94,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 80.94,
+   "end": 81.02,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "get",
+   "start": 81.02,
+   "end": 81.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in",
+   "start": 81.12,
+   "end": 81.24,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "better",
+   "start": 81.24,
+   "end": 81.4,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "shape.",
+   "start": 81.4,
+   "end": 81.62,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "All",
+   "start": 81.66,
+   "end": 81.78,
+   "prob": 0.9964,
+   "speaker": "Nick"
+  },
+  {
+   "w": "right,",
+   "start": 81.78,
+   "end": 81.88,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "show",
+   "start": 81.92,
+   "end": 82.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "up",
+   "start": 82.08,
+   "end": 82.26,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "at",
+   "start": 82.26,
+   "end": 82.4,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 82.4,
+   "end": 82.48,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "gym",
+   "start": 82.48,
+   "end": 82.66,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "with",
+   "start": 82.66,
+   "end": 82.8,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "me.",
+   "start": 82.8,
+   "end": 82.96,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 83.22,
+   "end": 83.54,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "what",
+   "start": 83.54,
+   "end": 83.94,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 83.94,
+   "end": 84.04,
+   "prob": 0.8165,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 84.04,
+   "end": 84.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "first",
+   "start": 84.12,
+   "end": 84.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "thing",
+   "start": 84.34,
+   "end": 84.5,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I'm",
+   "start": 84.5,
+   "end": 84.68,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "gonna",
+   "start": 84.68,
+   "end": 84.72,
+   "prob": 0.9979,
+   "speaker": "Nick"
+  },
+  {
+   "w": "do?",
+   "start": 84.8,
+   "end": 84.92,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I'm",
+   "start": 84.94,
+   "end": 85.1,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "gonna",
+   "start": 85.1,
+   "end": 85.16,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "put",
+   "start": 85.16,
+   "end": 85.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you",
+   "start": 85.36,
+   "end": 85.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "through",
+   "start": 85.52,
+   "end": 85.78,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "pain.",
+   "start": 85.78,
+   "end": 86.2,
+   "prob": 0.7552,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I'm",
+   "start": 86.882,
+   "end": 87.1,
+   "prob": 0.999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 87.1,
+   "end": 87.18,
+   "prob": 0.9868,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 87.18,
+   "end": 87.22,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "make",
+   "start": 87.22,
+   "end": 87.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you",
+   "start": 87.52,
+   "end": 87.64,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "uncomfortable",
+   "start": 87.64,
+   "end": 87.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "temporarily",
+   "start": 87.88,
+   "end": 88.98,
+   "prob": 0.9873,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 88.98,
+   "end": 89.726,
+   "prob": 0.9943,
+   "speaker": "Nick"
+  },
+  {
+   "w": "make",
+   "start": 90.05,
+   "end": 90.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you",
+   "start": 90.34,
+   "end": 90.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "stronger.",
+   "start": 90.56,
+   "end": 90.96,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "So",
+   "start": 91.08,
+   "end": 91.2,
+   "prob": 0.9146,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you're",
+   "start": 91.2,
+   "end": 91.32,
+   "prob": 0.9764,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 91.32,
+   "end": 91.38,
+   "prob": 0.9914,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 91.38,
+   "end": 91.42,
+   "prob": 0.9983,
+   "speaker": "Nick"
+  },
+  {
+   "w": "hate",
+   "start": 91.42,
+   "end": 91.68,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "me",
+   "start": 91.68,
+   "end": 91.82,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "right",
+   "start": 91.82,
+   "end": 92.02,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "now",
+   "start": 92.02,
+   "end": 92.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "as",
+   "start": 92.22,
+   "end": 92.4,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 92.4,
+   "end": 92.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "coach.",
+   "start": 92.46,
+   "end": 92.8,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Later,",
+   "start": 93.41,
+   "end": 93.74,
+   "prob": 0.9976,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you're",
+   "start": 93.88,
+   "end": 94.06,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "going",
+   "start": 94.06,
+   "end": 94.12,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 94.12,
+   "end": 94.14,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "love",
+   "start": 94.14,
+   "end": 94.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "me",
+   "start": 94.34,
+   "end": 94.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "once",
+   "start": 94.5,
+   "end": 94.74,
+   "prob": 0.9981,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you",
+   "start": 94.74,
+   "end": 94.9,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "start",
+   "start": 94.9,
+   "end": 95.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 95.08,
+   "end": 95.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "see",
+   "start": 95.22,
+   "end": 95.42,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 95.42,
+   "end": 95.54,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "results.",
+   "start": 95.54,
+   "end": 95.98,
+   "prob": 0.999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 96.18,
+   "end": 96.42,
+   "prob": 0.9824,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you've",
+   "start": 96.42,
+   "end": 96.58,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "got",
+   "start": 96.58,
+   "end": 96.7,
+   "prob": 0.9989,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 96.7,
+   "end": 96.88,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 96.88,
+   "end": 96.96,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "able",
+   "start": 96.96,
+   "end": 97.08,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 97.08,
+   "end": 97.22,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "have",
+   "start": 97.22,
+   "end": 97.38,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 97.38,
+   "end": 97.52,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "courage",
+   "start": 97.52,
+   "end": 97.82,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 97.82,
+   "end": 98.04,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "work",
+   "start": 98.04,
+   "end": 98.28,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "through",
+   "start": 98.28,
+   "end": 98.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 98.5,
+   "end": 98.68,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "painful",
+   "start": 98.68,
+   "end": 99.04,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "process",
+   "start": 99.04,
+   "end": 99.94,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 99.94,
+   "end": 100.4,
+   "prob": 0.9969,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 100.4,
+   "end": 100.76,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "able",
+   "start": 100.76,
+   "end": 100.96,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 100.96,
+   "end": 101.14,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "talk",
+   "start": 101.14,
+   "end": 101.44,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 101.44,
+   "end": 101.7,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "your",
+   "start": 101.7,
+   "end": 102.34,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "prospective",
+   "start": 102.34,
+   "end": 102.98,
+   "prob": 0.9983,
+   "speaker": "Nick"
+  },
+  {
+   "w": "customers",
+   "start": 102.98,
+   "end": 103.6,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "about",
+   "start": 103.6,
+   "end": 104.32,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "their",
+   "start": 104.32,
+   "end": 104.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "pain",
+   "start": 104.74,
+   "end": 105.1,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "as",
+   "start": 105.1,
+   "end": 105.34,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "well.",
+   "start": 105.34,
+   "end": 105.58,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "That",
+   "start": 106.626,
+   "end": 106.68,
+   "prob": 0.9992,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "sounds",
+   "start": 106.68,
+   "end": 107.12,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "like",
+   "start": 107.12,
+   "end": 107.5,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 107.5,
+   "end": 107.66,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "very",
+   "start": 107.66,
+   "end": 107.86,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "interesting",
+   "start": 107.86,
+   "end": 108.32,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "process,",
+   "start": 108.32,
+   "end": 108.78,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "actually,",
+   "start": 108.88,
+   "end": 109.24,
+   "prob": 0.9937,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "after",
+   "start": 109.24,
+   "end": 110.06,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "you",
+   "start": 110.06,
+   "end": 110.34,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "mentioned",
+   "start": 110.34,
+   "end": 110.68,
+   "prob": 0.9982,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "that.",
+   "start": 110.68,
+   "end": 110.9,
+   "prob": 0.999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Do",
+   "start": 110.98,
+   "end": 111.34,
+   "prob": 0.9996,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "you",
+   "start": 111.34,
+   "end": 111.44,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "think",
+   "start": 111.48,
+   "end": 111.76,
+   "prob": 0.9981,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "that",
+   "start": 111.76,
+   "end": 112.02,
+   "prob": 0.9964,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "being",
+   "start": 112.02,
+   "end": 112.58,
+   "prob": 0.9982,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 112.58,
+   "end": 112.78,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "good",
+   "start": 112.78,
+   "end": 113.06,
+   "prob": 0.9995,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "salesman",
+   "start": 113.06,
+   "end": 113.76,
+   "prob": 0.9953,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "has",
+   "start": 113.76,
+   "end": 114.12,
+   "prob": 0.9994,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "something",
+   "start": 114.12,
+   "end": 114.72,
+   "prob": 0.9994,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "to",
+   "start": 114.72,
+   "end": 115.1,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "do",
+   "start": 115.1,
+   "end": 115.38,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "with",
+   "start": 115.38,
+   "end": 115.68,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "the",
+   "start": 115.68,
+   "end": 115.74,
+   "prob": 0.9744,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "personality?",
+   "start": 115.74,
+   "end": 116.36,
+   "prob": 0.9989,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Because",
+   "start": 116.58,
+   "end": 116.82,
+   "prob": 0.9887,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "we",
+   "start": 116.82,
+   "end": 117.4,
+   "prob": 0.9971,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "sometimes",
+   "start": 117.4,
+   "end": 117.68,
+   "prob": 0.9993,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "hear",
+   "start": 117.68,
+   "end": 118.08,
+   "prob": 0.9995,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "people",
+   "start": 118.08,
+   "end": 118.32,
+   "prob": 0.9995,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "say,",
+   "start": 118.32,
+   "end": 118.68,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I'm",
+   "start": 118.84,
+   "end": 119.62,
+   "prob": 0.9839,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "an",
+   "start": 119.62,
+   "end": 119.76,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "introvert.",
+   "start": 119.76,
+   "end": 120.5,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I",
+   "start": 120.54,
+   "end": 120.92,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "don't",
+   "start": 120.92,
+   "end": 121.18,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "like",
+   "start": 121.18,
+   "end": 121.32,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "pursuing.",
+   "start": 121.32,
+   "end": 121.7,
+   "prob": 0.9593,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I",
+   "start": 122.02,
+   "end": 122.18,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "think",
+   "start": 122.18,
+   "end": 122.42,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I'm",
+   "start": 122.42,
+   "end": 122.7,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "acting.",
+   "start": 122.7,
+   "end": 123.16,
+   "prob": 0.9992,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "I'm",
+   "start": 123.72,
+   "end": 124.2,
+   "prob": 0.9996,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "not",
+   "start": 124.2,
+   "end": 124.36,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "really",
+   "start": 124.36,
+   "end": 124.54,
+   "prob": 0.9875,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "made",
+   "start": 124.54,
+   "end": 125.26,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "for",
+   "start": 125.26,
+   "end": 125.58,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "sales.",
+   "start": 125.58,
+   "end": 126.0,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Do",
+   "start": 126.2,
+   "end": 126.66,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "you",
+   "start": 126.66,
+   "end": 126.78,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "think",
+   "start": 126.78,
+   "end": 127.1,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "that",
+   "start": 127.1,
+   "end": 127.4,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "is",
+   "start": 127.4,
+   "end": 127.6,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "true",
+   "start": 127.6,
+   "end": 128.16,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "or",
+   "start": 128.16,
+   "end": 128.44,
+   "prob": 0.9997,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "not?",
+   "start": 128.44,
+   "end": 128.7,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Do",
+   "start": 128.86,
+   "end": 129.14,
+   "prob": 0.7484,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "we",
+   "start": 129.14,
+   "end": 129.3,
+   "prob": 0.5427,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "need",
+   "start": 129.3,
+   "end": 129.5,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "to",
+   "start": 129.5,
+   "end": 129.66,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "have",
+   "start": 129.66,
+   "end": 129.9,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 129.9,
+   "end": 130.02,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "certain,",
+   "start": 130.02,
+   "end": 130.26,
+   "prob": 0.9887,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "like,",
+   "start": 130.26,
+   "end": 130.42,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "personality",
+   "start": 130.42,
+   "end": 130.7,
+   "prob": 0.6957,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "traits,",
+   "start": 130.7,
+   "end": 131.38,
+   "prob": 0.7151,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "that",
+   "start": 131.38,
+   "end": 131.52,
+   "prob": 0.9974,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "for",
+   "start": 131.52,
+   "end": 131.66,
+   "prob": 0.9989,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "some",
+   "start": 131.66,
+   "end": 131.88,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "people",
+   "start": 131.88,
+   "end": 132.12,
+   "prob": 0.9998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "it's",
+   "start": 132.12,
+   "end": 132.3,
+   "prob": 0.8955,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "easier,",
+   "start": 132.3,
+   "end": 132.58,
+   "prob": 0.7998,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "for",
+   "start": 132.6,
+   "end": 132.72,
+   "prob": 0.9918,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "some",
+   "start": 132.72,
+   "end": 132.88,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "people",
+   "start": 132.88,
+   "end": 133.08,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "it's",
+   "start": 133.08,
+   "end": 133.3,
+   "prob": 0.9995,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "harder?",
+   "start": 133.3,
+   "end": 133.54,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Yeah,",
+   "start": 133.8,
+   "end": 134.1,
+   "prob": 0.9876,
+   "speaker": "Nick"
+  },
+  {
+   "w": "it's",
+   "start": 134.24,
+   "end": 134.4,
+   "prob": 0.9816,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 134.4,
+   "end": 134.46,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "great",
+   "start": 134.46,
+   "end": 134.76,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "question.",
+   "start": 134.76,
+   "end": 135.2,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 135.4,
+   "end": 135.6,
+   "prob": 0.9723,
+   "speaker": "Nick"
+  },
+  {
+   "w": "it",
+   "start": 135.6,
+   "end": 135.82,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "definitely",
+   "start": 135.82,
+   "end": 136.16,
+   "prob": 0.9985,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 136.16,
+   "end": 136.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "easier",
+   "start": 136.56,
+   "end": 137.14,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "for",
+   "start": 137.14,
+   "end": 137.36,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "some",
+   "start": 137.36,
+   "end": 137.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "people,",
+   "start": 137.56,
+   "end": 137.9,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "harder",
+   "start": 137.98,
+   "end": 138.26,
+   "prob": 0.9989,
+   "speaker": "Nick"
+  },
+  {
+   "w": "for",
+   "start": 138.26,
+   "end": 138.5,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "other",
+   "start": 138.5,
+   "end": 138.7,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "people.",
+   "start": 138.7,
+   "end": 139.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "But",
+   "start": 139.24,
+   "end": 139.66,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "first",
+   "start": 139.66,
+   "end": 139.9,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "we",
+   "start": 139.9,
+   "end": 140.04,
+   "prob": 0.4364,
+   "speaker": "Nick"
+  },
+  {
+   "w": "have",
+   "start": 140.04,
+   "end": 140.14,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 140.14,
+   "end": 140.24,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "define",
+   "start": 140.28,
+   "end": 140.56,
+   "prob": 0.9949,
+   "speaker": "Nick"
+  },
+  {
+   "w": "what",
+   "start": 140.56,
+   "end": 141.2,
+   "prob": 0.9934,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 141.2,
+   "end": 141.38,
+   "prob": 0.9986,
+   "speaker": "Nick"
+  },
+  {
+   "w": "sales.",
+   "start": 141.38,
+   "end": 141.74,
+   "prob": 0.9971,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Salespeople",
+   "start": 142.78,
+   "end": 143.34,
+   "prob": 0.8981,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in",
+   "start": 143.34,
+   "end": 143.84,
+   "prob": 0.9985,
+   "speaker": "Nick"
+  },
+  {
+   "w": "China,",
+   "start": 143.84,
+   "end": 144.3,
+   "prob": 0.9987,
+   "speaker": "Nick"
+  },
+  {
+   "w": "most",
+   "start": 144.44,
+   "end": 144.98,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 144.98,
+   "end": 145.26,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "them",
+   "start": 145.26,
+   "end": 145.52,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "are",
+   "start": 145.52,
+   "end": 145.82,
+   "prob": 0.9637,
+   "speaker": "Nick"
+  },
+  {
+   "w": "not",
+   "start": 145.82,
+   "end": 146.12,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "true",
+   "start": 146.12,
+   "end": 146.46,
+   "prob": 0.9991,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salespeople",
+   "start": 146.46,
+   "end": 147.12,
+   "prob": 0.9901,
+   "speaker": "Nick"
+  },
+  {
+   "w": "like",
+   "start": 147.12,
+   "end": 147.44,
+   "prob": 0.8839,
+   "speaker": "Nick"
+  },
+  {
+   "w": "we",
+   "start": 147.44,
+   "end": 147.6,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "would",
+   "start": 147.6,
+   "end": 147.74,
+   "prob": 0.9963,
+   "speaker": "Nick"
+  },
+  {
+   "w": "call",
+   "start": 147.74,
+   "end": 147.94,
+   "prob": 0.9993,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in",
+   "start": 147.94,
+   "end": 148.24,
+   "prob": 0.9968,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 148.24,
+   "end": 148.38,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "West.",
+   "start": 148.38,
+   "end": 148.68,
+   "prob": 0.9437,
+   "speaker": "Nick"
+  },
+  {
+   "w": "They're",
+   "start": 149.0,
+   "end": 149.56,
+   "prob": 0.9566,
+   "speaker": "Nick"
+  },
+  {
+   "w": "more",
+   "start": 149.56,
+   "end": 149.84,
+   "prob": 0.9974,
+   "speaker": "Nick"
+  },
+  {
+   "w": "order",
+   "start": 149.84,
+   "end": 150.3,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "takers,",
+   "start": 150.3,
+   "end": 150.88,
+   "prob": 0.9806,
+   "speaker": "Nick"
+  },
+  {
+   "w": "meaning",
+   "start": 150.88,
+   "end": 151.68,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 151.68,
+   "end": 152.04,
+   "prob": 0.9988,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they're",
+   "start": 152.04,
+   "end": 152.36,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "in",
+   "start": 152.36,
+   "end": 152.48,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 152.48,
+   "end": 152.58,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "position",
+   "start": 152.58,
+   "end": 152.94,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "where",
+   "start": 152.94,
+   "end": 153.38,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "leads",
+   "start": 153.38,
+   "end": 153.7,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "are",
+   "start": 153.7,
+   "end": 153.92,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "constantly",
+   "start": 153.92,
+   "end": 154.4,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "coming",
+   "start": 154.4,
+   "end": 154.78,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "into",
+   "start": 154.78,
+   "end": 155.06,
+   "prob": 0.9475,
+   "speaker": "Nick"
+  },
+  {
+   "w": "them.",
+   "start": 155.06,
+   "end": 155.32,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Let's",
+   "start": 155.4,
+   "end": 155.66,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "say",
+   "start": 155.66,
+   "end": 155.76,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "through",
+   "start": 155.76,
+   "end": 155.94,
+   "prob": 0.9906,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 155.94,
+   "end": 156.12,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "company's",
+   "start": 156.12,
+   "end": 156.5,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "website,",
+   "start": 156.5,
+   "end": 156.88,
+   "prob": 0.9991,
+   "speaker": "Nick"
+  },
+  {
+   "w": "their",
+   "start": 157.08,
+   "end": 157.16,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Alibaba",
+   "start": 157.16,
+   "end": 157.74,
+   "prob": 0.9976,
+   "speaker": "Nick"
+  },
+  {
+   "w": "page",
+   "start": 157.74,
+   "end": 158.1,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "or",
+   "start": 158.1,
+   "end": 158.28,
+   "prob": 0.9109,
+   "speaker": "Nick"
+  },
+  {
+   "w": "something",
+   "start": 158.28,
+   "end": 158.48,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "like",
+   "start": 158.48,
+   "end": 158.8,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that.",
+   "start": 158.8,
+   "end": 159.08,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 159.2,
+   "end": 159.68,
+   "prob": 0.88,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they're",
+   "start": 159.68,
+   "end": 160.64,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "just",
+   "start": 160.64,
+   "end": 160.88,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "handling",
+   "start": 160.88,
+   "end": 161.42,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "those",
+   "start": 161.42,
+   "end": 161.76,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "leads",
+   "start": 161.76,
+   "end": 162.18,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 162.18,
+   "end": 162.44,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "people",
+   "start": 162.44,
+   "end": 162.74,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "who",
+   "start": 162.74,
+   "end": 163.0,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "have",
+   "start": 163.0,
+   "end": 163.1,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "already",
+   "start": 163.1,
+   "end": 163.34,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "said,",
+   "start": 163.34,
+   "end": 163.58,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I'm",
+   "start": 163.66,
+   "end": 163.94,
+   "prob": 0.9968,
+   "speaker": "Nick"
+  },
+  {
+   "w": "interested",
+   "start": 163.94,
+   "end": 164.3,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 164.3,
+   "end": 164.58,
+   "prob": 0.395,
+   "speaker": "Nick"
+  },
+  {
+   "w": "work",
+   "start": 164.58,
+   "end": 165.0,
+   "prob": 0.9477,
+   "speaker": "Nick"
+  },
+  {
+   "w": "with",
+   "start": 165.0,
+   "end": 165.18,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "you,",
+   "start": 165.18,
+   "end": 165.38,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 165.42,
+   "end": 165.58,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "learn",
+   "start": 165.58,
+   "end": 165.8,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "more",
+   "start": 165.8,
+   "end": 165.98,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "information.",
+   "start": 165.98,
+   "end": 166.44,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "But",
+   "start": 166.84,
+   "end": 167.28,
+   "prob": 0.9438,
+   "speaker": "Nick"
+  },
+  {
+   "w": "when",
+   "start": 167.28,
+   "end": 167.42,
+   "prob": 0.9975,
+   "speaker": "Nick"
+  },
+  {
+   "w": "it",
+   "start": 167.42,
+   "end": 167.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "comes",
+   "start": 167.56,
+   "end": 167.9,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 167.9,
+   "end": 168.32,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "true",
+   "start": 168.32,
+   "end": 169.1,
+   "prob": 0.9545,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salespeople,",
+   "start": 169.1,
+   "end": 169.9,
+   "prob": 0.9454,
+   "speaker": "Nick"
+  },
+  {
+   "w": "these",
+   "start": 170.08,
+   "end": 170.26,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "are",
+   "start": 170.26,
+   "end": 170.42,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "rainmakers.",
+   "start": 170.42,
+   "end": 170.94,
+   "prob": 0.9852,
+   "speaker": "Nick"
+  },
+  {
+   "w": "These",
+   "start": 171.34,
+   "end": 171.78,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "are",
+   "start": 171.78,
+   "end": 171.98,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "people",
+   "start": 171.98,
+   "end": 172.24,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 172.24,
+   "end": 172.48,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "can",
+   "start": 172.48,
+   "end": 172.62,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "go",
+   "start": 172.62,
+   "end": 172.78,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "online,",
+   "start": 172.78,
+   "end": 173.12,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "find",
+   "start": 173.38,
+   "end": 173.64,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 173.64,
+   "end": 173.8,
+   "prob": 0.9985,
+   "speaker": "Nick"
+  },
+  {
+   "w": "target",
+   "start": 173.8,
+   "end": 174.22,
+   "prob": 0.9987,
+   "speaker": "Nick"
+  },
+  {
+   "w": "company",
+   "start": 174.22,
+   "end": 174.6,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 174.6,
+   "end": 174.88,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 174.88,
+   "end": 175.02,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "want",
+   "start": 175.02,
+   "end": 175.16,
+   "prob": 0.8981,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 175.16,
+   "end": 175.24,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "do",
+   "start": 175.24,
+   "end": 175.34,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "business",
+   "start": 175.34,
+   "end": 175.62,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "with,",
+   "start": 175.62,
+   "end": 175.9,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "find",
+   "start": 176.0,
+   "end": 176.38,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 176.38,
+   "end": 176.58,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "right",
+   "start": 176.58,
+   "end": 176.86,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "buyer",
+   "start": 176.86,
+   "end": 177.28,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 177.28,
+   "end": 177.46,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 177.46,
+   "end": 177.6,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "need",
+   "start": 177.6,
+   "end": 177.76,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 177.76,
+   "end": 177.88,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "contact,",
+   "start": 177.88,
+   "end": 178.3,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "create",
+   "start": 178.5,
+   "end": 179.0,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "an",
+   "start": 179.0,
+   "end": 179.44,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "opportunity",
+   "start": 179.44,
+   "end": 180.08,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "out",
+   "start": 180.08,
+   "end": 180.76,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 180.76,
+   "end": 180.98,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 180.98,
+   "end": 181.24,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "so",
+   "start": 181.24,
+   "end": 181.92,
+   "prob": 0.964,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 181.92,
+   "end": 182.1,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 182.1,
+   "end": 182.24,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "can",
+   "start": 182.24,
+   "end": 182.4,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "move",
+   "start": 182.4,
+   "end": 182.66,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 182.66,
+   "end": 182.86,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "eventually",
+   "start": 182.86,
+   "end": 183.42,
+   "prob": 0.9991,
+   "speaker": "Nick"
+  },
+  {
+   "w": "into",
+   "start": 183.42,
+   "end": 183.9,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "an",
+   "start": 183.9,
+   "end": 184.12,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "order.",
+   "start": 184.12,
+   "end": 184.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "That's",
+   "start": 184.54,
+   "end": 184.78,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 184.78,
+   "end": 184.84,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "true",
+   "start": 184.84,
+   "end": 184.98,
+   "prob": 0.9992,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salesperson.",
+   "start": 184.98,
+   "end": 185.52,
+   "prob": 0.9991,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 185.66,
+   "end": 186.08,
+   "prob": 0.9624,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that's",
+   "start": 186.08,
+   "end": 186.46,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 186.46,
+   "end": 186.52,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "different",
+   "start": 186.52,
+   "end": 186.9,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "type",
+   "start": 186.9,
+   "end": 187.26,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 187.26,
+   "end": 187.56,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "person.",
+   "start": 187.56,
+   "end": 187.82,
+   "prob": 0.9864,
+   "speaker": "Nick"
+  },
+  {
+   "w": "That",
+   "start": 187.86,
+   "end": 188.02,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "is",
+   "start": 188.02,
+   "end": 188.18,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "a",
+   "start": 188.18,
+   "end": 188.28,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "different",
+   "start": 188.28,
+   "end": 188.48,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "type",
+   "start": 188.48,
+   "end": 188.7,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 188.7,
+   "end": 188.86,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "personality.",
+   "start": 188.86,
+   "end": 189.26,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "It's",
+   "start": 189.7,
+   "end": 190.12,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "got",
+   "start": 190.12,
+   "end": 190.24,
+   "prob": 0.9656,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 190.24,
+   "end": 190.4,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "be",
+   "start": 190.4,
+   "end": 190.48,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "someone",
+   "start": 190.48,
+   "end": 190.74,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that's",
+   "start": 190.74,
+   "end": 190.96,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "comfortable",
+   "start": 190.96,
+   "end": 191.28,
+   "prob": 0.9992,
+   "speaker": "Nick"
+  },
+  {
+   "w": "doing",
+   "start": 191.28,
+   "end": 191.68,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 191.68,
+   "end": 191.94,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "type",
+   "start": 191.94,
+   "end": 192.18,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "of",
+   "start": 192.18,
+   "end": 192.34,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "work.",
+   "start": 192.34,
+   "end": 192.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I'll",
+   "start": 192.66,
+   "end": 192.82,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "say",
+   "start": 192.82,
+   "end": 193.08,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "this,",
+   "start": 193.08,
+   "end": 193.32,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "though.",
+   "start": 193.4,
+   "end": 193.6,
+   "prob": 0.9993,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I've",
+   "start": 193.6,
+   "end": 194.2,
+   "prob": 0.5008,
+   "speaker": "Nick"
+  },
+  {
+   "w": "seen",
+   "start": 194.2,
+   "end": 194.44,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "introverts",
+   "start": 194.44,
+   "end": 195.16,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that",
+   "start": 195.16,
+   "end": 195.88,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "we've",
+   "start": 195.88,
+   "end": 196.44,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "trained",
+   "start": 196.44,
+   "end": 196.92,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 196.92,
+   "end": 197.26,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "given",
+   "start": 197.26,
+   "end": 197.56,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "them",
+   "start": 197.56,
+   "end": 197.78,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 197.78,
+   "end": 198.02,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "scripts,",
+   "start": 198.02,
+   "end": 198.44,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 198.44,
+   "end": 198.78,
+   "prob": 0.996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "phone",
+   "start": 198.78,
+   "end": 199.08,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "scripts,",
+   "start": 199.08,
+   "end": 199.34,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 199.34,
+   "end": 199.6,
+   "prob": 0.9986,
+   "speaker": "Nick"
+  },
+  {
+   "w": "voicemail",
+   "start": 199.6,
+   "end": 200.08,
+   "prob": 0.9987,
+   "speaker": "Nick"
+  },
+  {
+   "w": "scripts,",
+   "start": 200.08,
+   "end": 200.3,
+   "prob": 0.9995,
+   "speaker": "Nick"
+  },
+  {
+   "w": "the",
+   "start": 200.3,
+   "end": 200.58,
+   "prob": 0.9974,
+   "speaker": "Nick"
+  },
+  {
+   "w": "email",
+   "start": 200.58,
+   "end": 200.88,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "campaigns,",
+   "start": 200.88,
+   "end": 201.42,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "to",
+   "start": 201.42,
+   "end": 201.76,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "use,",
+   "start": 201.76,
+   "end": 202.1,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "uh,",
+   "start": 202.1,
+   "end": 202.62,
+   "prob": 0.7481,
+   "speaker": "Nick"
+  },
+  {
+   "w": "taught",
+   "start": 202.62,
+   "end": 203.08,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "them",
+   "start": 203.08,
+   "end": 203.42,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "about",
+   "start": 203.42,
+   "end": 203.68,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "buyer",
+   "start": 203.68,
+   "end": 204.06,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "psychology,",
+   "start": 204.06,
+   "end": 204.5,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "so",
+   "start": 204.5,
+   "end": 205.02,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 205.02,
+   "end": 205.18,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "understood",
+   "start": 205.18,
+   "end": 205.48,
+   "prob": 0.9992,
+   "speaker": "Nick"
+  },
+  {
+   "w": "why",
+   "start": 205.48,
+   "end": 205.8,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "buyers",
+   "start": 205.8,
+   "end": 206.28,
+   "prob": 0.9994,
+   "speaker": "Nick"
+  },
+  {
+   "w": "say",
+   "start": 206.28,
+   "end": 206.56,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "and",
+   "start": 206.56,
+   "end": 206.8,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "do",
+   "start": 206.8,
+   "end": 206.98,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "certain",
+   "start": 206.98,
+   "end": 207.3,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "things.",
+   "start": 207.3,
+   "end": 207.76,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "And",
+   "start": 207.76,
+   "end": 208.5,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "once",
+   "start": 208.5,
+   "end": 208.92,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they",
+   "start": 208.92,
+   "end": 209.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "got",
+   "start": 209.12,
+   "end": 209.38,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "that,",
+   "start": 209.38,
+   "end": 209.76,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "these",
+   "start": 209.76,
+   "end": 210.06,
+   "prob": 0.9996,
+   "speaker": "Nick"
+  },
+  {
+   "w": "introverts",
+   "start": 210.06,
+   "end": 210.68,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "turned",
+   "start": 210.68,
+   "end": 211.04,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "into",
+   "start": 211.04,
+   "end": 211.26,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "top",
+   "start": 211.26,
+   "end": 211.5,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salespeople.",
+   "start": 211.5,
+   "end": 212.12,
+   "prob": 0.7505,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 212.12,
+   "end": 212.72,
+   "prob": 0.9967,
+   "speaker": "Nick"
+  },
+  {
+   "w": "don't",
+   "start": 212.72,
+   "end": 213.12,
+   "prob": 1.0,
+   "speaker": "Nick"
+  },
+  {
+   "w": "believe",
+   "start": 213.12,
+   "end": 213.36,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "salespeople",
+   "start": 213.36,
+   "end": 213.92,
+   "prob": 0.9537,
+   "speaker": "Nick"
+  },
+  {
+   "w": "are",
+   "start": 213.92,
+   "end": 214.18,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "born.",
+   "start": 214.18,
+   "end": 214.58,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "I",
+   "start": 214.58,
+   "end": 215.038,
+   "prob": 0.9998,
+   "speaker": "Nick"
+  },
+  {
+   "w": "believe",
+   "start": 215.234,
+   "end": 215.44,
+   "prob": 0.9999,
+   "speaker": "Nick"
+  },
+  {
+   "w": "they're",
+   "start": 215.44,
+   "end": 215.64,
+   "prob": 0.9997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "trained.",
+   "start": 215.64,
+   "end": 215.98,
+   "prob": 0.997,
+   "speaker": "Nick"
+  },
+  {
+   "w": "Wow,",
+   "start": 215.98,
+   "end": 217.24,
+   "prob": 0.9365,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "that's",
+   "start": 217.24,
+   "end": 217.6,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "a",
+   "start": 217.6,
+   "end": 217.68,
+   "prob": 0.9762,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "very",
+   "start": 217.68,
+   "end": 217.86,
+   "prob": 0.9992,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "good",
+   "start": 217.86,
+   "end": 218.08,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "one",
+   "start": 218.08,
+   "end": 218.28,
+   "prob": 0.9978,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "so...",
+   "start": 218.28,
+   "end": 218.8,
+   "prob": 0.9999,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "So",
+   "start": 218.8,
+   "end": 218.98,
+   "prob": 0.7533,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "then",
+   "start": 218.98,
+   "end": 219.34,
+   "prob": 0.805,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "all",
+   "start": 219.34,
+   "end": 220.18,
+   "prob": 0.8713,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "these,",
+   "start": 220.18,
+   "end": 220.52,
+   "prob": 0.8193,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "actually,",
+   "start": 220.52,
+   "end": 220.78,
+   "prob": 0.4777,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "like,",
+   "start": 220.78,
+   "end": 221.16,
+   "prob": 0.8834,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "traits,",
+   "start": 221.16,
+   "end": 221.42,
+   "prob": 1.0,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "they",
+   "start": 221.58,
+   "end": 221.88,
+   "prob": 0.9887,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "can",
+   "start": 221.88,
+   "end": 222.18,
+   "prob": 0.9986,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "be",
+   "start": 222.18,
+   "end": 222.52,
+   "prob": 0.9857,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "trained,",
+   "start": 222.52,
+   "end": 223.32,
+   "prob": 0.9903,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "right?",
+   "start": 223.54,
+   "end": 223.84,
+   "prob": 0.9982,
+   "speaker": "Ksenia"
+  },
+  {
+   "w": "Yes.",
+   "start": 223.98,
+   "end": 224.16,
+   "prob": 0.8076,
+   "speaker": "Nick"
+  }
+ ],
+ "cues": [
+  {
+   "id": 1,
+   "start": 0.066,
+   "end": 2.56,
+   "speaker": "Ksenia",
+   "text": "Welcome back to the Sit Down, powered by HQTS.",
+   "words": [
+    {
+     "w": "Welcome",
+     "start": 0.066,
+     "end": 0.2,
+     "prob": 0.8305
+    },
+    {
+     "w": "back",
+     "start": 0.2,
+     "end": 0.56,
+     "prob": 0.9981
+    },
+    {
+     "w": "to",
+     "start": 0.56,
+     "end": 0.76,
+     "prob": 0.999
+    },
+    {
+     "w": "the",
+     "start": 0.76,
+     "end": 0.86,
+     "prob": 0.6376
+    },
+    {
+     "w": "Sit",
+     "start": 0.86,
+     "end": 1.04,
+     "prob": 0.4017
+    },
+    {
+     "w": "Down,",
+     "start": 1.04,
+     "end": 1.28,
+     "prob": 0.6778
+    },
+    {
+     "w": "powered",
+     "start": 1.28,
+     "end": 1.58,
+     "prob": 0.8775
+    },
+    {
+     "w": "by",
+     "start": 1.58,
+     "end": 1.96,
+     "prob": 0.9998
+    },
+    {
+     "w": "HQTS.",
+     "start": 1.96,
+     "end": 2.56,
+     "prob": 0.9853
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start": 2.84,
+   "end": 5.4,
+   "speaker": "Ksenia",
+   "text": "I'm Ksenia and I'm joined today by Nick White.",
+   "words": [
+    {
+     "w": "I'm",
+     "start": 2.84,
+     "end": 3.08,
+     "prob": 0.9988
+    },
+    {
+     "w": "Ksenia",
+     "start": 3.08,
+     "end": 3.48,
+     "prob": 0.8517
+    },
+    {
+     "w": "and",
+     "start": 3.48,
+     "end": 3.78,
+     "prob": 0.8819
+    },
+    {
+     "w": "I'm",
+     "start": 3.78,
+     "end": 4.02,
+     "prob": 0.9989
+    },
+    {
+     "w": "joined",
+     "start": 4.02,
+     "end": 4.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "today",
+     "start": 4.18,
+     "end": 4.48,
+     "prob": 0.999
+    },
+    {
+     "w": "by",
+     "start": 4.48,
+     "end": 4.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "Nick",
+     "start": 4.88,
+     "end": 5.16,
+     "prob": 0.9819
+    },
+    {
+     "w": "White.",
+     "start": 5.16,
+     "end": 5.4,
+     "prob": 0.9957
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "start": 5.58,
+   "end": 9.2,
+   "speaker": "Ksenia",
+   "text": "Nick is a B2B sales coach with over 30 years of experience.",
+   "words": [
+    {
+     "w": "Nick",
+     "start": 5.58,
+     "end": 6.04,
+     "prob": 0.9998
+    },
+    {
+     "w": "is",
+     "start": 6.04,
+     "end": 6.28,
+     "prob": 0.9999
+    },
+    {
+     "w": "a",
+     "start": 6.28,
+     "end": 6.46,
+     "prob": 0.9984
+    },
+    {
+     "w": "B2B",
+     "start": 6.46,
+     "end": 6.74,
+     "prob": 0.9997
+    },
+    {
+     "w": "sales",
+     "start": 6.74,
+     "end": 7.1,
+     "prob": 0.9995
+    },
+    {
+     "w": "coach",
+     "start": 7.1,
+     "end": 7.52,
+     "prob": 1.0
+    },
+    {
+     "w": "with",
+     "start": 7.52,
+     "end": 7.84,
+     "prob": 0.9999
+    },
+    {
+     "w": "over",
+     "start": 7.84,
+     "end": 8.1,
+     "prob": 0.9999
+    },
+    {
+     "w": "30",
+     "start": 8.1,
+     "end": 8.38,
+     "prob": 0.9996
+    },
+    {
+     "w": "years",
+     "start": 8.38,
+     "end": 8.64,
+     "prob": 0.9999
+    },
+    {
+     "w": "of",
+     "start": 8.64,
+     "end": 8.88,
+     "prob": 0.9997
+    },
+    {
+     "w": "experience.",
+     "start": 8.88,
+     "end": 9.2,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "start": 9.54,
+   "end": 17.54,
+   "speaker": "Ksenia",
+   "text": "He's been working with Fortune 500 companies and as well he's been helping Chinese companies to improve their sales process.",
+   "words": [
+    {
+     "w": "He's",
+     "start": 9.54,
+     "end": 10.02,
+     "prob": 0.9997
+    },
+    {
+     "w": "been",
+     "start": 10.02,
+     "end": 10.14,
+     "prob": 0.9999
+    },
+    {
+     "w": "working",
+     "start": 10.14,
+     "end": 10.48,
+     "prob": 1.0
+    },
+    {
+     "w": "with",
+     "start": 10.48,
+     "end": 10.92,
+     "prob": 0.9999
+    },
+    {
+     "w": "Fortune",
+     "start": 10.92,
+     "end": 11.98,
+     "prob": 0.9675
+    },
+    {
+     "w": "500",
+     "start": 11.98,
+     "end": 12.48,
+     "prob": 0.9999
+    },
+    {
+     "w": "companies",
+     "start": 12.48,
+     "end": 12.86,
+     "prob": 0.9935
+    },
+    {
+     "w": "and",
+     "start": 12.86,
+     "end": 13.46,
+     "prob": 0.9923
+    },
+    {
+     "w": "as",
+     "start": 13.46,
+     "end": 13.58,
+     "prob": 0.9939
+    },
+    {
+     "w": "well",
+     "start": 13.58,
+     "end": 13.9,
+     "prob": 0.9999
+    },
+    {
+     "w": "he's",
+     "start": 13.9,
+     "end": 14.24,
+     "prob": 0.9706
+    },
+    {
+     "w": "been",
+     "start": 14.24,
+     "end": 14.38,
+     "prob": 1.0
+    },
+    {
+     "w": "helping",
+     "start": 14.38,
+     "end": 14.8,
+     "prob": 1.0
+    },
+    {
+     "w": "Chinese",
+     "start": 14.8,
+     "end": 15.4,
+     "prob": 0.9999
+    },
+    {
+     "w": "companies",
+     "start": 15.4,
+     "end": 15.94,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 15.94,
+     "end": 16.3,
+     "prob": 1.0
+    },
+    {
+     "w": "improve",
+     "start": 16.3,
+     "end": 16.52,
+     "prob": 1.0
+    },
+    {
+     "w": "their",
+     "start": 16.52,
+     "end": 16.78,
+     "prob": 0.9998
+    },
+    {
+     "w": "sales",
+     "start": 16.78,
+     "end": 17.14,
+     "prob": 1.0
+    },
+    {
+     "w": "process.",
+     "start": 17.14,
+     "end": 17.54,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "start": 17.76,
+   "end": 19.5,
+   "speaker": "Ksenia",
+   "text": "Nick, thank you for joining me today.",
+   "words": [
+    {
+     "w": "Nick,",
+     "start": 17.76,
+     "end": 17.96,
+     "prob": 0.9999
+    },
+    {
+     "w": "thank",
+     "start": 18.04,
+     "end": 18.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "you",
+     "start": 18.5,
+     "end": 18.68,
+     "prob": 1.0
+    },
+    {
+     "w": "for",
+     "start": 18.68,
+     "end": 18.8,
+     "prob": 1.0
+    },
+    {
+     "w": "joining",
+     "start": 18.8,
+     "end": 19.08,
+     "prob": 1.0
+    },
+    {
+     "w": "me",
+     "start": 19.08,
+     "end": 19.26,
+     "prob": 1.0
+    },
+    {
+     "w": "today.",
+     "start": 19.26,
+     "end": 19.5,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "start": 19.74,
+   "end": 20.74,
+   "speaker": "Nick",
+   "text": "It's my pleasure to be here.",
+   "words": [
+    {
+     "w": "It's",
+     "start": 19.74,
+     "end": 19.96,
+     "prob": 0.9984
+    },
+    {
+     "w": "my",
+     "start": 19.96,
+     "end": 20.04,
+     "prob": 1.0
+    },
+    {
+     "w": "pleasure",
+     "start": 20.04,
+     "end": 20.34,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 20.34,
+     "end": 20.48,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 20.48,
+     "end": 20.56,
+     "prob": 1.0
+    },
+    {
+     "w": "here.",
+     "start": 20.56,
+     "end": 20.74,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "start": 21.06,
+   "end": 24.24,
+   "speaker": "Ksenia",
+   "text": "Let's start with a good question:",
+   "words": [
+    {
+     "w": "Let's",
+     "start": 21.06,
+     "end": 21.62,
+     "prob": 1.0
+    },
+    {
+     "w": "start",
+     "start": 21.62,
+     "end": 21.92,
+     "prob": 1.0
+    },
+    {
+     "w": "with",
+     "start": 21.92,
+     "end": 22.46,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 22.46,
+     "end": 22.72,
+     "prob": 0.9285
+    },
+    {
+     "w": "good",
+     "start": 22.72,
+     "end": 23.34,
+     "prob": 0.9999
+    },
+    {
+     "w": "question:",
+     "start": 23.34,
+     "end": 24.24,
+     "prob": 0.9641
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "start": 24.28,
+   "end": 26.18,
+   "speaker": "Ksenia",
+   "text": "What makes a good salesman?",
+   "words": [
+    {
+     "w": "What",
+     "start": 24.28,
+     "end": 24.58,
+     "prob": 1.0
+    },
+    {
+     "w": "makes",
+     "start": 24.58,
+     "end": 24.98,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 24.98,
+     "end": 25.32,
+     "prob": 1.0
+    },
+    {
+     "w": "good",
+     "start": 25.32,
+     "end": 25.6,
+     "prob": 1.0
+    },
+    {
+     "w": "salesman?",
+     "start": 25.6,
+     "end": 26.18,
+     "prob": 0.9996
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "start": 26.18,
+   "end": 28.52,
+   "speaker": "Nick",
+   "text": "Well, first thing would be commitment.",
+   "words": [
+    {
+     "w": "Well,",
+     "start": 26.18,
+     "end": 27.04,
+     "prob": 0.8772
+    },
+    {
+     "w": "first",
+     "start": 27.04,
+     "end": 27.68,
+     "prob": 0.9977
+    },
+    {
+     "w": "thing",
+     "start": 27.68,
+     "end": 27.92,
+     "prob": 1.0
+    },
+    {
+     "w": "would",
+     "start": 27.92,
+     "end": 28.04,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 28.04,
+     "end": 28.16,
+     "prob": 1.0
+    },
+    {
+     "w": "commitment.",
+     "start": 28.16,
+     "end": 28.52,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "start": 28.82,
+   "end": 33.8,
+   "speaker": "Nick",
+   "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best. [pause 0.7s]",
+   "words": [
+    {
+     "w": "If",
+     "start": 28.82,
+     "end": 29.3,
+     "prob": 0.9999
+    },
+    {
+     "w": "somebody's",
+     "start": 29.3,
+     "end": 29.74,
+     "prob": 0.7776
+    },
+    {
+     "w": "going",
+     "start": 29.74,
+     "end": 29.82,
+     "prob": 0.8724
+    },
+    {
+     "w": "to",
+     "start": 29.82,
+     "end": 29.94,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 29.94,
+     "end": 30.0,
+     "prob": 1.0
+    },
+    {
+     "w": "good",
+     "start": 30.0,
+     "end": 30.44,
+     "prob": 0.9998
+    },
+    {
+     "w": "at",
+     "start": 30.44,
+     "end": 30.66,
+     "prob": 1.0
+    },
+    {
+     "w": "sales,",
+     "start": 30.66,
+     "end": 31.04,
+     "prob": 1.0
+    },
+    {
+     "w": "they've",
+     "start": 31.24,
+     "end": 31.46,
+     "prob": 1.0
+    },
+    {
+     "w": "got",
+     "start": 31.46,
+     "end": 31.64,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 31.64,
+     "end": 31.9,
+     "prob": 1.0
+    },
+    {
+     "w": "commit",
+     "start": 31.9,
+     "end": 32.22,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 32.22,
+     "end": 32.52,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 32.52,
+     "end": 32.62,
+     "prob": 0.9999
+    },
+    {
+     "w": "task",
+     "start": 32.62,
+     "end": 32.94,
+     "prob": 0.9947
+    },
+    {
+     "w": "to",
+     "start": 32.94,
+     "end": 33.2,
+     "prob": 0.9863
+    },
+    {
+     "w": "be",
+     "start": 33.2,
+     "end": 33.36,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 33.36,
+     "end": 33.52,
+     "prob": 1.0
+    },
+    {
+     "w": "best.",
+     "start": 33.52,
+     "end": 33.8,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "start": 34.53,
+   "end": 38.7,
+   "speaker": "Nick",
+   "text": "If they don't have commitment and that's missing, they're going to try a career in sales.",
+   "words": [
+    {
+     "w": "If",
+     "start": 34.53,
+     "end": 34.92,
+     "prob": 0.9975
+    },
+    {
+     "w": "they",
+     "start": 34.92,
+     "end": 35.08,
+     "prob": 1.0
+    },
+    {
+     "w": "don't",
+     "start": 35.08,
+     "end": 35.34,
+     "prob": 1.0
+    },
+    {
+     "w": "have",
+     "start": 35.34,
+     "end": 35.44,
+     "prob": 1.0
+    },
+    {
+     "w": "commitment",
+     "start": 35.44,
+     "end": 35.84,
+     "prob": 1.0
+    },
+    {
+     "w": "and",
+     "start": 35.84,
+     "end": 36.1,
+     "prob": 0.9924
+    },
+    {
+     "w": "that's",
+     "start": 36.1,
+     "end": 36.34,
+     "prob": 1.0
+    },
+    {
+     "w": "missing,",
+     "start": 36.34,
+     "end": 36.74,
+     "prob": 0.9999
+    },
+    {
+     "w": "they're",
+     "start": 36.84,
+     "end": 37.0,
+     "prob": 0.9999
+    },
+    {
+     "w": "going",
+     "start": 37.0,
+     "end": 37.06,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 37.06,
+     "end": 37.18,
+     "prob": 1.0
+    },
+    {
+     "w": "try",
+     "start": 37.18,
+     "end": 37.48,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 37.48,
+     "end": 37.86,
+     "prob": 1.0
+    },
+    {
+     "w": "career",
+     "start": 37.86,
+     "end": 38.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "in",
+     "start": 38.18,
+     "end": 38.36,
+     "prob": 1.0
+    },
+    {
+     "w": "sales.",
+     "start": 38.36,
+     "end": 38.7,
+     "prob": 0.9998
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "start": 38.84,
+   "end": 40.88,
+   "speaker": "Nick",
+   "text": "I can predict already that they're going to fail. [pause 0.7s]",
+   "words": [
+    {
+     "w": "I",
+     "start": 38.84,
+     "end": 39.32,
+     "prob": 0.9998
+    },
+    {
+     "w": "can",
+     "start": 39.32,
+     "end": 39.46,
+     "prob": 1.0
+    },
+    {
+     "w": "predict",
+     "start": 39.46,
+     "end": 39.74,
+     "prob": 1.0
+    },
+    {
+     "w": "already",
+     "start": 39.74,
+     "end": 40.06,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 40.06,
+     "end": 40.32,
+     "prob": 1.0
+    },
+    {
+     "w": "they're",
+     "start": 40.32,
+     "end": 40.46,
+     "prob": 1.0
+    },
+    {
+     "w": "going",
+     "start": 40.46,
+     "end": 40.52,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 40.52,
+     "end": 40.64,
+     "prob": 1.0
+    },
+    {
+     "w": "fail.",
+     "start": 40.64,
+     "end": 40.88,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "start": 41.538,
+   "end": 42.86,
+   "speaker": "Nick",
+   "text": "So commitment is number one.",
+   "words": [
+    {
+     "w": "So",
+     "start": 41.538,
+     "end": 41.98,
+     "prob": 0.9815
+    },
+    {
+     "w": "commitment",
+     "start": 41.98,
+     "end": 42.28,
+     "prob": 0.9744
+    },
+    {
+     "w": "is",
+     "start": 42.28,
+     "end": 42.5,
+     "prob": 1.0
+    },
+    {
+     "w": "number",
+     "start": 42.5,
+     "end": 42.64,
+     "prob": 0.9999
+    },
+    {
+     "w": "one.",
+     "start": 42.64,
+     "end": 42.86,
+     "prob": 0.9998
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "start": 42.9,
+   "end": 43.98,
+   "speaker": "Nick",
+   "text": "Courage is number two. [pause 0.8s]",
+   "words": [
+    {
+     "w": "Courage",
+     "start": 42.9,
+     "end": 43.36,
+     "prob": 0.9987
+    },
+    {
+     "w": "is",
+     "start": 43.36,
+     "end": 43.54,
+     "prob": 1.0
+    },
+    {
+     "w": "number",
+     "start": 43.54,
+     "end": 43.72,
+     "prob": 1.0
+    },
+    {
+     "w": "two.",
+     "start": 43.72,
+     "end": 43.98,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "start": 44.738,
+   "end": 49.42,
+   "speaker": "Nick",
+   "text": "They have to be brave enough to try new strategies and new tactics.",
+   "words": [
+    {
+     "w": "They",
+     "start": 44.738,
+     "end": 45.2,
+     "prob": 0.9978
+    },
+    {
+     "w": "have",
+     "start": 45.2,
+     "end": 45.44,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 45.44,
+     "end": 45.7,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 45.7,
+     "end": 45.96,
+     "prob": 1.0
+    },
+    {
+     "w": "brave",
+     "start": 45.96,
+     "end": 46.54,
+     "prob": 1.0
+    },
+    {
+     "w": "enough",
+     "start": 46.54,
+     "end": 46.86,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 46.86,
+     "end": 47.2,
+     "prob": 1.0
+    },
+    {
+     "w": "try",
+     "start": 47.2,
+     "end": 47.52,
+     "prob": 1.0
+    },
+    {
+     "w": "new",
+     "start": 47.52,
+     "end": 47.84,
+     "prob": 1.0
+    },
+    {
+     "w": "strategies",
+     "start": 47.84,
+     "end": 48.42,
+     "prob": 1.0
+    },
+    {
+     "w": "and",
+     "start": 48.42,
+     "end": 48.68,
+     "prob": 1.0
+    },
+    {
+     "w": "new",
+     "start": 48.68,
+     "end": 48.88,
+     "prob": 0.9998
+    },
+    {
+     "w": "tactics.",
+     "start": 48.88,
+     "end": 49.42,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "start": 49.66,
+   "end": 52.82,
+   "speaker": "Nick",
+   "text": "They don't want to sound like every other salesperson that's out there.",
+   "words": [
+    {
+     "w": "They",
+     "start": 49.66,
+     "end": 50.04,
+     "prob": 0.9999
+    },
+    {
+     "w": "don't",
+     "start": 50.04,
+     "end": 50.2,
+     "prob": 0.9992
+    },
+    {
+     "w": "want",
+     "start": 50.2,
+     "end": 50.26,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 50.26,
+     "end": 50.36,
+     "prob": 1.0
+    },
+    {
+     "w": "sound",
+     "start": 50.36,
+     "end": 50.7,
+     "prob": 0.9999
+    },
+    {
+     "w": "like",
+     "start": 50.7,
+     "end": 50.92,
+     "prob": 0.9999
+    },
+    {
+     "w": "every",
+     "start": 50.92,
+     "end": 51.26,
+     "prob": 0.9999
+    },
+    {
+     "w": "other",
+     "start": 51.26,
+     "end": 51.46,
+     "prob": 1.0
+    },
+    {
+     "w": "salesperson",
+     "start": 51.46,
+     "end": 52.08,
+     "prob": 0.9927
+    },
+    {
+     "w": "that's",
+     "start": 52.08,
+     "end": 52.42,
+     "prob": 0.9999
+    },
+    {
+     "w": "out",
+     "start": 52.42,
+     "end": 52.58,
+     "prob": 1.0
+    },
+    {
+     "w": "there.",
+     "start": 52.58,
+     "end": 52.82,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "start": 52.94,
+   "end": 53.9,
+   "speaker": "Nick",
+   "text": "They want to be different.",
+   "words": [
+    {
+     "w": "They",
+     "start": 52.94,
+     "end": 53.24,
+     "prob": 1.0
+    },
+    {
+     "w": "want",
+     "start": 53.24,
+     "end": 53.36,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 53.36,
+     "end": 53.44,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 53.44,
+     "end": 53.52,
+     "prob": 1.0
+    },
+    {
+     "w": "different.",
+     "start": 53.52,
+     "end": 53.9,
+     "prob": 0.9996
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "start": 54.02,
+   "end": 54.76,
+   "speaker": "Nick",
+   "text": "They want to be unique.",
+   "words": [
+    {
+     "w": "They",
+     "start": 54.02,
+     "end": 54.14,
+     "prob": 1.0
+    },
+    {
+     "w": "want",
+     "start": 54.14,
+     "end": 54.26,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 54.26,
+     "end": 54.34,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 54.34,
+     "end": 54.44,
+     "prob": 1.0
+    },
+    {
+     "w": "unique.",
+     "start": 54.44,
+     "end": 54.76,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "start": 55.0,
+   "end": 57.62,
+   "speaker": "Nick",
+   "text": "They want to be valuable at their craft and at their skill. [pause 0.5s]",
+   "words": [
+    {
+     "w": "They",
+     "start": 55.0,
+     "end": 55.12,
+     "prob": 1.0
+    },
+    {
+     "w": "want",
+     "start": 55.12,
+     "end": 55.24,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 55.24,
+     "end": 55.36,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 55.36,
+     "end": 55.46,
+     "prob": 1.0
+    },
+    {
+     "w": "valuable",
+     "start": 55.46,
+     "end": 55.98,
+     "prob": 0.9998
+    },
+    {
+     "w": "at",
+     "start": 56.18,
+     "end": 56.2,
+     "prob": 0.6883
+    },
+    {
+     "w": "their",
+     "start": 56.2,
+     "end": 56.34,
+     "prob": 0.9993
+    },
+    {
+     "w": "craft",
+     "start": 56.34,
+     "end": 56.78,
+     "prob": 0.9997
+    },
+    {
+     "w": "and",
+     "start": 56.78,
+     "end": 57.0,
+     "prob": 0.8248
+    },
+    {
+     "w": "at",
+     "start": 57.0,
+     "end": 57.08,
+     "prob": 0.9821
+    },
+    {
+     "w": "their",
+     "start": 57.08,
+     "end": 57.22,
+     "prob": 1.0
+    },
+    {
+     "w": "skill.",
+     "start": 57.22,
+     "end": 57.62,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "start": 58.12,
+   "end": 63.74,
+   "speaker": "Nick",
+   "text": "And I would say the last part of that, what makes them a good salesperson is their ability to work through pain. [pause 0.7s]",
+   "words": [
+    {
+     "w": "And",
+     "start": 58.12,
+     "end": 58.44,
+     "prob": 0.8368
+    },
+    {
+     "w": "I",
+     "start": 58.44,
+     "end": 58.56,
+     "prob": 0.9999
+    },
+    {
+     "w": "would",
+     "start": 58.56,
+     "end": 58.64,
+     "prob": 0.9999
+    },
+    {
+     "w": "say",
+     "start": 58.64,
+     "end": 58.78,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 58.78,
+     "end": 58.88,
+     "prob": 0.9997
+    },
+    {
+     "w": "last",
+     "start": 58.88,
+     "end": 59.16,
+     "prob": 1.0
+    },
+    {
+     "w": "part",
+     "start": 59.16,
+     "end": 59.4,
+     "prob": 1.0
+    },
+    {
+     "w": "of",
+     "start": 59.4,
+     "end": 59.56,
+     "prob": 1.0
+    },
+    {
+     "w": "that,",
+     "start": 59.56,
+     "end": 59.72,
+     "prob": 0.9999
+    },
+    {
+     "w": "what",
+     "start": 59.78,
+     "end": 59.9,
+     "prob": 0.9999
+    },
+    {
+     "w": "makes",
+     "start": 59.9,
+     "end": 60.32,
+     "prob": 1.0
+    },
+    {
+     "w": "them",
+     "start": 60.32,
+     "end": 60.6,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 60.6,
+     "end": 60.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "good",
+     "start": 60.88,
+     "end": 61.06,
+     "prob": 0.9996
+    },
+    {
+     "w": "salesperson",
+     "start": 61.06,
+     "end": 61.64,
+     "prob": 0.9926
+    },
+    {
+     "w": "is",
+     "start": 61.64,
+     "end": 61.9,
+     "prob": 0.9774
+    },
+    {
+     "w": "their",
+     "start": 61.9,
+     "end": 62.08,
+     "prob": 1.0
+    },
+    {
+     "w": "ability",
+     "start": 62.08,
+     "end": 62.5,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 62.5,
+     "end": 62.84,
+     "prob": 1.0
+    },
+    {
+     "w": "work",
+     "start": 62.84,
+     "end": 63.06,
+     "prob": 0.9999
+    },
+    {
+     "w": "through",
+     "start": 63.06,
+     "end": 63.34,
+     "prob": 1.0
+    },
+    {
+     "w": "pain.",
+     "start": 63.34,
+     "end": 63.74,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "start": 64.386,
+   "end": 67.26,
+   "speaker": "Nick",
+   "text": "You know, sales is one of the most painful careers that you could be in.",
+   "words": [
+    {
+     "w": "You",
+     "start": 64.386,
+     "end": 64.56,
+     "prob": 0.5106
+    },
+    {
+     "w": "know,",
+     "start": 64.56,
+     "end": 64.68,
+     "prob": 0.9999
+    },
+    {
+     "w": "sales",
+     "start": 64.7,
+     "end": 65.0,
+     "prob": 0.9999
+    },
+    {
+     "w": "is",
+     "start": 65.0,
+     "end": 65.22,
+     "prob": 1.0
+    },
+    {
+     "w": "one",
+     "start": 65.22,
+     "end": 65.36,
+     "prob": 1.0
+    },
+    {
+     "w": "of",
+     "start": 65.36,
+     "end": 65.44,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 65.44,
+     "end": 65.46,
+     "prob": 0.9999
+    },
+    {
+     "w": "most",
+     "start": 65.46,
+     "end": 65.62,
+     "prob": 0.9996
+    },
+    {
+     "w": "painful",
+     "start": 65.62,
+     "end": 66.02,
+     "prob": 0.9995
+    },
+    {
+     "w": "careers",
+     "start": 66.02,
+     "end": 66.44,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 66.44,
+     "end": 66.66,
+     "prob": 0.9997
+    },
+    {
+     "w": "you",
+     "start": 66.66,
+     "end": 66.76,
+     "prob": 0.9996
+    },
+    {
+     "w": "could",
+     "start": 66.76,
+     "end": 66.9,
+     "prob": 0.9988
+    },
+    {
+     "w": "be",
+     "start": 66.9,
+     "end": 67.08,
+     "prob": 1.0
+    },
+    {
+     "w": "in.",
+     "start": 67.08,
+     "end": 67.26,
+     "prob": 0.9385
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "start": 67.3,
+   "end": 68.4,
+   "speaker": "Nick",
+   "text": "It's not an easy career. [pause 0.6s]",
+   "words": [
+    {
+     "w": "It's",
+     "start": 67.3,
+     "end": 67.42,
+     "prob": 0.9997
+    },
+    {
+     "w": "not",
+     "start": 67.42,
+     "end": 67.56,
+     "prob": 0.9999
+    },
+    {
+     "w": "an",
+     "start": 67.56,
+     "end": 67.72,
+     "prob": 1.0
+    },
+    {
+     "w": "easy",
+     "start": 67.72,
+     "end": 68.02,
+     "prob": 1.0
+    },
+    {
+     "w": "career.",
+     "start": 68.02,
+     "end": 68.4,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "start": 69.02,
+   "end": 74.16,
+   "speaker": "Nick",
+   "text": "In fact, you've never heard a CEO say to someone, I want my children to grow up and be salespeople, right?",
+   "words": [
+    {
+     "w": "In",
+     "start": 69.02,
+     "end": 69.34,
+     "prob": 0.9884
+    },
+    {
+     "w": "fact,",
+     "start": 69.34,
+     "end": 69.56,
+     "prob": 1.0
+    },
+    {
+     "w": "you've",
+     "start": 69.58,
+     "end": 69.74,
+     "prob": 1.0
+    },
+    {
+     "w": "never",
+     "start": 69.74,
+     "end": 69.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "heard",
+     "start": 69.88,
+     "end": 70.06,
+     "prob": 0.9999
+    },
+    {
+     "w": "a",
+     "start": 70.06,
+     "end": 70.16,
+     "prob": 0.9997
+    },
+    {
+     "w": "CEO",
+     "start": 70.16,
+     "end": 70.56,
+     "prob": 0.9999
+    },
+    {
+     "w": "say",
+     "start": 70.56,
+     "end": 70.96,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 70.96,
+     "end": 71.12,
+     "prob": 0.9986
+    },
+    {
+     "w": "someone,",
+     "start": 71.12,
+     "end": 71.42,
+     "prob": 0.998
+    },
+    {
+     "w": "I",
+     "start": 71.56,
+     "end": 71.98,
+     "prob": 0.9983
+    },
+    {
+     "w": "want",
+     "start": 71.98,
+     "end": 72.3,
+     "prob": 1.0
+    },
+    {
+     "w": "my",
+     "start": 72.3,
+     "end": 72.42,
+     "prob": 1.0
+    },
+    {
+     "w": "children",
+     "start": 72.42,
+     "end": 72.7,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 72.7,
+     "end": 72.9,
+     "prob": 1.0
+    },
+    {
+     "w": "grow",
+     "start": 72.9,
+     "end": 73.02,
+     "prob": 0.9999
+    },
+    {
+     "w": "up",
+     "start": 73.02,
+     "end": 73.16,
+     "prob": 0.9999
+    },
+    {
+     "w": "and",
+     "start": 73.16,
+     "end": 73.22,
+     "prob": 0.9999
+    },
+    {
+     "w": "be",
+     "start": 73.22,
+     "end": 73.34,
+     "prob": 0.9999
+    },
+    {
+     "w": "salespeople,",
+     "start": 73.34,
+     "end": 73.9,
+     "prob": 0.9962
+    },
+    {
+     "w": "right?",
+     "start": 73.96,
+     "end": 74.16,
+     "prob": 0.9995
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "start": 74.58,
+   "end": 75.7,
+   "speaker": "Nick",
+   "text": "It's a tough career.",
+   "words": [
+    {
+     "w": "It's",
+     "start": 74.58,
+     "end": 74.9,
+     "prob": 0.9969
+    },
+    {
+     "w": "a",
+     "start": 74.9,
+     "end": 74.98,
+     "prob": 1.0
+    },
+    {
+     "w": "tough",
+     "start": 74.98,
+     "end": 75.32,
+     "prob": 0.9999
+    },
+    {
+     "w": "career.",
+     "start": 75.32,
+     "end": 75.7,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "start": 75.92,
+   "end": 79.66,
+   "speaker": "Nick",
+   "text": "And [pause 0.9s] if someone told me, hey, I want to get stronger.",
+   "words": [
+    {
+     "w": "And",
+     "start": 75.92,
+     "end": 76.18,
+     "prob": 0.9994
+    },
+    {
+     "w": "if",
+     "start": 77.04,
+     "end": 77.246,
+     "prob": 1.0
+    },
+    {
+     "w": "someone",
+     "start": 77.41,
+     "end": 77.68,
+     "prob": 0.9604
+    },
+    {
+     "w": "told",
+     "start": 77.68,
+     "end": 78.02,
+     "prob": 0.9992
+    },
+    {
+     "w": "me,",
+     "start": 78.02,
+     "end": 78.56,
+     "prob": 1.0
+    },
+    {
+     "w": "hey,",
+     "start": 78.64,
+     "end": 78.78,
+     "prob": 0.977
+    },
+    {
+     "w": "I",
+     "start": 78.84,
+     "end": 78.94,
+     "prob": 1.0
+    },
+    {
+     "w": "want",
+     "start": 78.94,
+     "end": 79.12,
+     "prob": 0.8895
+    },
+    {
+     "w": "to",
+     "start": 79.12,
+     "end": 79.22,
+     "prob": 1.0
+    },
+    {
+     "w": "get",
+     "start": 79.22,
+     "end": 79.3,
+     "prob": 1.0
+    },
+    {
+     "w": "stronger.",
+     "start": 79.3,
+     "end": 79.66,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "start": 79.86,
+   "end": 80.74,
+   "speaker": "Nick",
+   "text": "I want to go to the gym.",
+   "words": [
+    {
+     "w": "I",
+     "start": 79.86,
+     "end": 80.0,
+     "prob": 1.0
+    },
+    {
+     "w": "want",
+     "start": 80.0,
+     "end": 80.12,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 80.12,
+     "end": 80.22,
+     "prob": 1.0
+    },
+    {
+     "w": "go",
+     "start": 80.22,
+     "end": 80.32,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 80.32,
+     "end": 80.4,
+     "prob": 0.9999
+    },
+    {
+     "w": "the",
+     "start": 80.4,
+     "end": 80.5,
+     "prob": 1.0
+    },
+    {
+     "w": "gym.",
+     "start": 80.5,
+     "end": 80.74,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "start": 80.8,
+   "end": 81.62,
+   "speaker": "Nick",
+   "text": "I want to get in better shape.",
+   "words": [
+    {
+     "w": "I",
+     "start": 80.8,
+     "end": 80.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "want",
+     "start": 80.88,
+     "end": 80.94,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 80.94,
+     "end": 81.02,
+     "prob": 1.0
+    },
+    {
+     "w": "get",
+     "start": 81.02,
+     "end": 81.12,
+     "prob": 1.0
+    },
+    {
+     "w": "in",
+     "start": 81.12,
+     "end": 81.24,
+     "prob": 0.9999
+    },
+    {
+     "w": "better",
+     "start": 81.24,
+     "end": 81.4,
+     "prob": 1.0
+    },
+    {
+     "w": "shape.",
+     "start": 81.4,
+     "end": 81.62,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "start": 81.66,
+   "end": 82.96,
+   "speaker": "Nick",
+   "text": "All right, show up at the gym with me.",
+   "words": [
+    {
+     "w": "All",
+     "start": 81.66,
+     "end": 81.78,
+     "prob": 0.9964
+    },
+    {
+     "w": "right,",
+     "start": 81.78,
+     "end": 81.88,
+     "prob": 1.0
+    },
+    {
+     "w": "show",
+     "start": 81.92,
+     "end": 82.08,
+     "prob": 1.0
+    },
+    {
+     "w": "up",
+     "start": 82.08,
+     "end": 82.26,
+     "prob": 1.0
+    },
+    {
+     "w": "at",
+     "start": 82.26,
+     "end": 82.4,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 82.4,
+     "end": 82.48,
+     "prob": 1.0
+    },
+    {
+     "w": "gym",
+     "start": 82.48,
+     "end": 82.66,
+     "prob": 0.9997
+    },
+    {
+     "w": "with",
+     "start": 82.66,
+     "end": 82.8,
+     "prob": 0.9999
+    },
+    {
+     "w": "me.",
+     "start": 82.8,
+     "end": 82.96,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "start": 83.22,
+   "end": 84.92,
+   "speaker": "Nick",
+   "text": "And what is the first thing I'm gonna do?",
+   "words": [
+    {
+     "w": "And",
+     "start": 83.22,
+     "end": 83.54,
+     "prob": 0.9999
+    },
+    {
+     "w": "what",
+     "start": 83.54,
+     "end": 83.94,
+     "prob": 1.0
+    },
+    {
+     "w": "is",
+     "start": 83.94,
+     "end": 84.04,
+     "prob": 0.8165
+    },
+    {
+     "w": "the",
+     "start": 84.04,
+     "end": 84.12,
+     "prob": 1.0
+    },
+    {
+     "w": "first",
+     "start": 84.12,
+     "end": 84.34,
+     "prob": 1.0
+    },
+    {
+     "w": "thing",
+     "start": 84.34,
+     "end": 84.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "I'm",
+     "start": 84.5,
+     "end": 84.68,
+     "prob": 1.0
+    },
+    {
+     "w": "gonna",
+     "start": 84.68,
+     "end": 84.72,
+     "prob": 0.9979
+    },
+    {
+     "w": "do?",
+     "start": 84.8,
+     "end": 84.92,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "start": 84.94,
+   "end": 86.2,
+   "speaker": "Nick",
+   "text": "I'm gonna put you through pain. [pause 0.7s]",
+   "words": [
+    {
+     "w": "I'm",
+     "start": 84.94,
+     "end": 85.1,
+     "prob": 0.9999
+    },
+    {
+     "w": "gonna",
+     "start": 85.1,
+     "end": 85.16,
+     "prob": 1.0
+    },
+    {
+     "w": "put",
+     "start": 85.16,
+     "end": 85.36,
+     "prob": 1.0
+    },
+    {
+     "w": "you",
+     "start": 85.36,
+     "end": 85.52,
+     "prob": 1.0
+    },
+    {
+     "w": "through",
+     "start": 85.52,
+     "end": 85.78,
+     "prob": 1.0
+    },
+    {
+     "w": "pain.",
+     "start": 85.78,
+     "end": 86.2,
+     "prob": 0.7552
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "start": 86.882,
+   "end": 90.96,
+   "speaker": "Nick",
+   "text": "I'm going to make you uncomfortable temporarily to make you stronger.",
+   "words": [
+    {
+     "w": "I'm",
+     "start": 86.882,
+     "end": 87.1,
+     "prob": 0.999
+    },
+    {
+     "w": "going",
+     "start": 87.1,
+     "end": 87.18,
+     "prob": 0.9868
+    },
+    {
+     "w": "to",
+     "start": 87.18,
+     "end": 87.22,
+     "prob": 0.9999
+    },
+    {
+     "w": "make",
+     "start": 87.22,
+     "end": 87.52,
+     "prob": 1.0
+    },
+    {
+     "w": "you",
+     "start": 87.52,
+     "end": 87.64,
+     "prob": 1.0
+    },
+    {
+     "w": "uncomfortable",
+     "start": 87.64,
+     "end": 87.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "temporarily",
+     "start": 87.88,
+     "end": 88.98,
+     "prob": 0.9873
+    },
+    {
+     "w": "to",
+     "start": 88.98,
+     "end": 89.726,
+     "prob": 0.9943
+    },
+    {
+     "w": "make",
+     "start": 90.05,
+     "end": 90.34,
+     "prob": 1.0
+    },
+    {
+     "w": "you",
+     "start": 90.34,
+     "end": 90.56,
+     "prob": 1.0
+    },
+    {
+     "w": "stronger.",
+     "start": 90.56,
+     "end": 90.96,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "start": 91.08,
+   "end": 92.8,
+   "speaker": "Nick",
+   "text": "So you're going to hate me right now as a coach. [pause 0.6s]",
+   "words": [
+    {
+     "w": "So",
+     "start": 91.08,
+     "end": 91.2,
+     "prob": 0.9146
+    },
+    {
+     "w": "you're",
+     "start": 91.2,
+     "end": 91.32,
+     "prob": 0.9764
+    },
+    {
+     "w": "going",
+     "start": 91.32,
+     "end": 91.38,
+     "prob": 0.9914
+    },
+    {
+     "w": "to",
+     "start": 91.38,
+     "end": 91.42,
+     "prob": 0.9983
+    },
+    {
+     "w": "hate",
+     "start": 91.42,
+     "end": 91.68,
+     "prob": 0.9996
+    },
+    {
+     "w": "me",
+     "start": 91.68,
+     "end": 91.82,
+     "prob": 1.0
+    },
+    {
+     "w": "right",
+     "start": 91.82,
+     "end": 92.02,
+     "prob": 0.9998
+    },
+    {
+     "w": "now",
+     "start": 92.02,
+     "end": 92.22,
+     "prob": 1.0
+    },
+    {
+     "w": "as",
+     "start": 92.22,
+     "end": 92.4,
+     "prob": 0.9994
+    },
+    {
+     "w": "a",
+     "start": 92.4,
+     "end": 92.46,
+     "prob": 1.0
+    },
+    {
+     "w": "coach.",
+     "start": 92.46,
+     "end": 92.8,
+     "prob": 0.9997
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "start": 93.41,
+   "end": 95.98,
+   "speaker": "Nick",
+   "text": "Later, you're going to love me once you start to see the results.",
+   "words": [
+    {
+     "w": "Later,",
+     "start": 93.41,
+     "end": 93.74,
+     "prob": 0.9976
+    },
+    {
+     "w": "you're",
+     "start": 93.88,
+     "end": 94.06,
+     "prob": 1.0
+    },
+    {
+     "w": "going",
+     "start": 94.06,
+     "end": 94.12,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 94.12,
+     "end": 94.14,
+     "prob": 1.0
+    },
+    {
+     "w": "love",
+     "start": 94.14,
+     "end": 94.34,
+     "prob": 1.0
+    },
+    {
+     "w": "me",
+     "start": 94.34,
+     "end": 94.5,
+     "prob": 1.0
+    },
+    {
+     "w": "once",
+     "start": 94.5,
+     "end": 94.74,
+     "prob": 0.9981
+    },
+    {
+     "w": "you",
+     "start": 94.74,
+     "end": 94.9,
+     "prob": 1.0
+    },
+    {
+     "w": "start",
+     "start": 94.9,
+     "end": 95.08,
+     "prob": 1.0
+    },
+    {
+     "w": "to",
+     "start": 95.08,
+     "end": 95.22,
+     "prob": 1.0
+    },
+    {
+     "w": "see",
+     "start": 95.22,
+     "end": 95.42,
+     "prob": 0.9999
+    },
+    {
+     "w": "the",
+     "start": 95.42,
+     "end": 95.54,
+     "prob": 0.9999
+    },
+    {
+     "w": "results.",
+     "start": 95.54,
+     "end": 95.98,
+     "prob": 0.999
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "start": 96.18,
+   "end": 99.94,
+   "speaker": "Nick",
+   "text": "And you've got to be able to have the courage to work through that painful process",
+   "words": [
+    {
+     "w": "And",
+     "start": 96.18,
+     "end": 96.42,
+     "prob": 0.9824
+    },
+    {
+     "w": "you've",
+     "start": 96.42,
+     "end": 96.58,
+     "prob": 0.9998
+    },
+    {
+     "w": "got",
+     "start": 96.58,
+     "end": 96.7,
+     "prob": 0.9989
+    },
+    {
+     "w": "to",
+     "start": 96.7,
+     "end": 96.88,
+     "prob": 1.0
+    },
+    {
+     "w": "be",
+     "start": 96.88,
+     "end": 96.96,
+     "prob": 0.9995
+    },
+    {
+     "w": "able",
+     "start": 96.96,
+     "end": 97.08,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 97.08,
+     "end": 97.22,
+     "prob": 1.0
+    },
+    {
+     "w": "have",
+     "start": 97.22,
+     "end": 97.38,
+     "prob": 0.9999
+    },
+    {
+     "w": "the",
+     "start": 97.38,
+     "end": 97.52,
+     "prob": 1.0
+    },
+    {
+     "w": "courage",
+     "start": 97.52,
+     "end": 97.82,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 97.82,
+     "end": 98.04,
+     "prob": 1.0
+    },
+    {
+     "w": "work",
+     "start": 98.04,
+     "end": 98.28,
+     "prob": 1.0
+    },
+    {
+     "w": "through",
+     "start": 98.28,
+     "end": 98.5,
+     "prob": 1.0
+    },
+    {
+     "w": "that",
+     "start": 98.5,
+     "end": 98.68,
+     "prob": 1.0
+    },
+    {
+     "w": "painful",
+     "start": 98.68,
+     "end": 99.04,
+     "prob": 0.9999
+    },
+    {
+     "w": "process",
+     "start": 99.04,
+     "end": 99.94,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "start": 99.94,
+   "end": 105.58,
+   "speaker": "Nick",
+   "text": "and be able to talk to your prospective customers about their pain as well. [pause 1.1s]",
+   "words": [
+    {
+     "w": "and",
+     "start": 99.94,
+     "end": 100.4,
+     "prob": 0.9969
+    },
+    {
+     "w": "be",
+     "start": 100.4,
+     "end": 100.76,
+     "prob": 1.0
+    },
+    {
+     "w": "able",
+     "start": 100.76,
+     "end": 100.96,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 100.96,
+     "end": 101.14,
+     "prob": 1.0
+    },
+    {
+     "w": "talk",
+     "start": 101.14,
+     "end": 101.44,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 101.44,
+     "end": 101.7,
+     "prob": 0.9997
+    },
+    {
+     "w": "your",
+     "start": 101.7,
+     "end": 102.34,
+     "prob": 0.9999
+    },
+    {
+     "w": "prospective",
+     "start": 102.34,
+     "end": 102.98,
+     "prob": 0.9983
+    },
+    {
+     "w": "customers",
+     "start": 102.98,
+     "end": 103.6,
+     "prob": 0.9999
+    },
+    {
+     "w": "about",
+     "start": 103.6,
+     "end": 104.32,
+     "prob": 1.0
+    },
+    {
+     "w": "their",
+     "start": 104.32,
+     "end": 104.74,
+     "prob": 1.0
+    },
+    {
+     "w": "pain",
+     "start": 104.74,
+     "end": 105.1,
+     "prob": 1.0
+    },
+    {
+     "w": "as",
+     "start": 105.1,
+     "end": 105.34,
+     "prob": 0.9996
+    },
+    {
+     "w": "well.",
+     "start": 105.34,
+     "end": 105.58,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "start": 106.626,
+   "end": 110.9,
+   "speaker": "Ksenia",
+   "text": "That sounds like a very interesting process, actually, after you mentioned that.",
+   "words": [
+    {
+     "w": "That",
+     "start": 106.626,
+     "end": 106.68,
+     "prob": 0.9992
+    },
+    {
+     "w": "sounds",
+     "start": 106.68,
+     "end": 107.12,
+     "prob": 1.0
+    },
+    {
+     "w": "like",
+     "start": 107.12,
+     "end": 107.5,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 107.5,
+     "end": 107.66,
+     "prob": 1.0
+    },
+    {
+     "w": "very",
+     "start": 107.66,
+     "end": 107.86,
+     "prob": 1.0
+    },
+    {
+     "w": "interesting",
+     "start": 107.86,
+     "end": 108.32,
+     "prob": 1.0
+    },
+    {
+     "w": "process,",
+     "start": 108.32,
+     "end": 108.78,
+     "prob": 0.9999
+    },
+    {
+     "w": "actually,",
+     "start": 108.88,
+     "end": 109.24,
+     "prob": 0.9937
+    },
+    {
+     "w": "after",
+     "start": 109.24,
+     "end": 110.06,
+     "prob": 0.9998
+    },
+    {
+     "w": "you",
+     "start": 110.06,
+     "end": 110.34,
+     "prob": 1.0
+    },
+    {
+     "w": "mentioned",
+     "start": 110.34,
+     "end": 110.68,
+     "prob": 0.9982
+    },
+    {
+     "w": "that.",
+     "start": 110.68,
+     "end": 110.9,
+     "prob": 0.999
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "start": 110.98,
+   "end": 116.36,
+   "speaker": "Ksenia",
+   "text": "Do you think that being a good salesman has something to do with the personality?",
+   "words": [
+    {
+     "w": "Do",
+     "start": 110.98,
+     "end": 111.34,
+     "prob": 0.9996
+    },
+    {
+     "w": "you",
+     "start": 111.34,
+     "end": 111.44,
+     "prob": 1.0
+    },
+    {
+     "w": "think",
+     "start": 111.48,
+     "end": 111.76,
+     "prob": 0.9981
+    },
+    {
+     "w": "that",
+     "start": 111.76,
+     "end": 112.02,
+     "prob": 0.9964
+    },
+    {
+     "w": "being",
+     "start": 112.02,
+     "end": 112.58,
+     "prob": 0.9982
+    },
+    {
+     "w": "a",
+     "start": 112.58,
+     "end": 112.78,
+     "prob": 0.9997
+    },
+    {
+     "w": "good",
+     "start": 112.78,
+     "end": 113.06,
+     "prob": 0.9995
+    },
+    {
+     "w": "salesman",
+     "start": 113.06,
+     "end": 113.76,
+     "prob": 0.9953
+    },
+    {
+     "w": "has",
+     "start": 113.76,
+     "end": 114.12,
+     "prob": 0.9994
+    },
+    {
+     "w": "something",
+     "start": 114.12,
+     "end": 114.72,
+     "prob": 0.9994
+    },
+    {
+     "w": "to",
+     "start": 114.72,
+     "end": 115.1,
+     "prob": 0.9999
+    },
+    {
+     "w": "do",
+     "start": 115.1,
+     "end": 115.38,
+     "prob": 0.9998
+    },
+    {
+     "w": "with",
+     "start": 115.38,
+     "end": 115.68,
+     "prob": 0.9998
+    },
+    {
+     "w": "the",
+     "start": 115.68,
+     "end": 115.74,
+     "prob": 0.9744
+    },
+    {
+     "w": "personality?",
+     "start": 115.74,
+     "end": 116.36,
+     "prob": 0.9989
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "start": 116.58,
+   "end": 120.5,
+   "speaker": "Ksenia",
+   "text": "Because we sometimes hear people say, I'm an introvert.",
+   "words": [
+    {
+     "w": "Because",
+     "start": 116.58,
+     "end": 116.82,
+     "prob": 0.9887
+    },
+    {
+     "w": "we",
+     "start": 116.82,
+     "end": 117.4,
+     "prob": 0.9971
+    },
+    {
+     "w": "sometimes",
+     "start": 117.4,
+     "end": 117.68,
+     "prob": 0.9993
+    },
+    {
+     "w": "hear",
+     "start": 117.68,
+     "end": 118.08,
+     "prob": 0.9995
+    },
+    {
+     "w": "people",
+     "start": 118.08,
+     "end": 118.32,
+     "prob": 0.9995
+    },
+    {
+     "w": "say,",
+     "start": 118.32,
+     "end": 118.68,
+     "prob": 0.9998
+    },
+    {
+     "w": "I'm",
+     "start": 118.84,
+     "end": 119.62,
+     "prob": 0.9839
+    },
+    {
+     "w": "an",
+     "start": 119.62,
+     "end": 119.76,
+     "prob": 0.9999
+    },
+    {
+     "w": "introvert.",
+     "start": 119.76,
+     "end": 120.5,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "start": 120.54,
+   "end": 121.7,
+   "speaker": "Ksenia",
+   "text": "I don't like pursuing.",
+   "words": [
+    {
+     "w": "I",
+     "start": 120.54,
+     "end": 120.92,
+     "prob": 1.0
+    },
+    {
+     "w": "don't",
+     "start": 120.92,
+     "end": 121.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "like",
+     "start": 121.18,
+     "end": 121.32,
+     "prob": 0.9998
+    },
+    {
+     "w": "pursuing.",
+     "start": 121.32,
+     "end": 121.7,
+     "prob": 0.9593
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "start": 122.02,
+   "end": 123.16,
+   "speaker": "Ksenia",
+   "text": "I think I'm acting. [pause 0.6s]",
+   "words": [
+    {
+     "w": "I",
+     "start": 122.02,
+     "end": 122.18,
+     "prob": 1.0
+    },
+    {
+     "w": "think",
+     "start": 122.18,
+     "end": 122.42,
+     "prob": 0.9999
+    },
+    {
+     "w": "I'm",
+     "start": 122.42,
+     "end": 122.7,
+     "prob": 1.0
+    },
+    {
+     "w": "acting.",
+     "start": 122.7,
+     "end": 123.16,
+     "prob": 0.9992
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "start": 123.72,
+   "end": 126.0,
+   "speaker": "Ksenia",
+   "text": "I'm not really made for sales.",
+   "words": [
+    {
+     "w": "I'm",
+     "start": 123.72,
+     "end": 124.2,
+     "prob": 0.9996
+    },
+    {
+     "w": "not",
+     "start": 124.2,
+     "end": 124.36,
+     "prob": 0.9997
+    },
+    {
+     "w": "really",
+     "start": 124.36,
+     "end": 124.54,
+     "prob": 0.9875
+    },
+    {
+     "w": "made",
+     "start": 124.54,
+     "end": 125.26,
+     "prob": 0.9999
+    },
+    {
+     "w": "for",
+     "start": 125.26,
+     "end": 125.58,
+     "prob": 1.0
+    },
+    {
+     "w": "sales.",
+     "start": 125.58,
+     "end": 126.0,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "start": 126.2,
+   "end": 128.7,
+   "speaker": "Ksenia",
+   "text": "Do you think that is true or not?",
+   "words": [
+    {
+     "w": "Do",
+     "start": 126.2,
+     "end": 126.66,
+     "prob": 0.9999
+    },
+    {
+     "w": "you",
+     "start": 126.66,
+     "end": 126.78,
+     "prob": 1.0
+    },
+    {
+     "w": "think",
+     "start": 126.78,
+     "end": 127.1,
+     "prob": 1.0
+    },
+    {
+     "w": "that",
+     "start": 127.1,
+     "end": 127.4,
+     "prob": 1.0
+    },
+    {
+     "w": "is",
+     "start": 127.4,
+     "end": 127.6,
+     "prob": 0.9999
+    },
+    {
+     "w": "true",
+     "start": 127.6,
+     "end": 128.16,
+     "prob": 1.0
+    },
+    {
+     "w": "or",
+     "start": 128.16,
+     "end": 128.44,
+     "prob": 0.9997
+    },
+    {
+     "w": "not?",
+     "start": 128.44,
+     "end": 128.7,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "start": 128.86,
+   "end": 133.54,
+   "speaker": "Ksenia",
+   "text": "Do we need to have a certain, like, personality traits, that for some people it's easier, for some people it's harder?",
+   "words": [
+    {
+     "w": "Do",
+     "start": 128.86,
+     "end": 129.14,
+     "prob": 0.7484
+    },
+    {
+     "w": "we",
+     "start": 129.14,
+     "end": 129.3,
+     "prob": 0.5427
+    },
+    {
+     "w": "need",
+     "start": 129.3,
+     "end": 129.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 129.5,
+     "end": 129.66,
+     "prob": 1.0
+    },
+    {
+     "w": "have",
+     "start": 129.66,
+     "end": 129.9,
+     "prob": 1.0
+    },
+    {
+     "w": "a",
+     "start": 129.9,
+     "end": 130.02,
+     "prob": 0.9999
+    },
+    {
+     "w": "certain,",
+     "start": 130.02,
+     "end": 130.26,
+     "prob": 0.9887
+    },
+    {
+     "w": "like,",
+     "start": 130.26,
+     "end": 130.42,
+     "prob": 1.0
+    },
+    {
+     "w": "personality",
+     "start": 130.42,
+     "end": 130.7,
+     "prob": 0.6957
+    },
+    {
+     "w": "traits,",
+     "start": 130.7,
+     "end": 131.38,
+     "prob": 0.7151
+    },
+    {
+     "w": "that",
+     "start": 131.38,
+     "end": 131.52,
+     "prob": 0.9974
+    },
+    {
+     "w": "for",
+     "start": 131.52,
+     "end": 131.66,
+     "prob": 0.9989
+    },
+    {
+     "w": "some",
+     "start": 131.66,
+     "end": 131.88,
+     "prob": 1.0
+    },
+    {
+     "w": "people",
+     "start": 131.88,
+     "end": 132.12,
+     "prob": 0.9998
+    },
+    {
+     "w": "it's",
+     "start": 132.12,
+     "end": 132.3,
+     "prob": 0.8955
+    },
+    {
+     "w": "easier,",
+     "start": 132.3,
+     "end": 132.58,
+     "prob": 0.7998
+    },
+    {
+     "w": "for",
+     "start": 132.6,
+     "end": 132.72,
+     "prob": 0.9918
+    },
+    {
+     "w": "some",
+     "start": 132.72,
+     "end": 132.88,
+     "prob": 1.0
+    },
+    {
+     "w": "people",
+     "start": 132.88,
+     "end": 133.08,
+     "prob": 0.9999
+    },
+    {
+     "w": "it's",
+     "start": 133.08,
+     "end": 133.3,
+     "prob": 0.9995
+    },
+    {
+     "w": "harder?",
+     "start": 133.3,
+     "end": 133.54,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "start": 133.8,
+   "end": 135.2,
+   "speaker": "Nick",
+   "text": "Yeah, it's a great question.",
+   "words": [
+    {
+     "w": "Yeah,",
+     "start": 133.8,
+     "end": 134.1,
+     "prob": 0.9876
+    },
+    {
+     "w": "it's",
+     "start": 134.24,
+     "end": 134.4,
+     "prob": 0.9816
+    },
+    {
+     "w": "a",
+     "start": 134.4,
+     "end": 134.46,
+     "prob": 1.0
+    },
+    {
+     "w": "great",
+     "start": 134.46,
+     "end": 134.76,
+     "prob": 1.0
+    },
+    {
+     "w": "question.",
+     "start": 134.76,
+     "end": 135.2,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "start": 135.4,
+   "end": 139.08,
+   "speaker": "Nick",
+   "text": "And it definitely is easier for some people, harder for other people.",
+   "words": [
+    {
+     "w": "And",
+     "start": 135.4,
+     "end": 135.6,
+     "prob": 0.9723
+    },
+    {
+     "w": "it",
+     "start": 135.6,
+     "end": 135.82,
+     "prob": 0.9999
+    },
+    {
+     "w": "definitely",
+     "start": 135.82,
+     "end": 136.16,
+     "prob": 0.9985
+    },
+    {
+     "w": "is",
+     "start": 136.16,
+     "end": 136.56,
+     "prob": 1.0
+    },
+    {
+     "w": "easier",
+     "start": 136.56,
+     "end": 137.14,
+     "prob": 0.9998
+    },
+    {
+     "w": "for",
+     "start": 137.14,
+     "end": 137.36,
+     "prob": 1.0
+    },
+    {
+     "w": "some",
+     "start": 137.36,
+     "end": 137.56,
+     "prob": 0.9999
+    },
+    {
+     "w": "people,",
+     "start": 137.56,
+     "end": 137.9,
+     "prob": 1.0
+    },
+    {
+     "w": "harder",
+     "start": 137.98,
+     "end": 138.26,
+     "prob": 0.9989
+    },
+    {
+     "w": "for",
+     "start": 138.26,
+     "end": 138.5,
+     "prob": 1.0
+    },
+    {
+     "w": "other",
+     "start": 138.5,
+     "end": 138.7,
+     "prob": 0.9998
+    },
+    {
+     "w": "people.",
+     "start": 138.7,
+     "end": 139.08,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "start": 139.24,
+   "end": 141.74,
+   "speaker": "Nick",
+   "text": "But first we have to define what is sales. [pause 1.0s]",
+   "words": [
+    {
+     "w": "But",
+     "start": 139.24,
+     "end": 139.66,
+     "prob": 0.9997
+    },
+    {
+     "w": "first",
+     "start": 139.66,
+     "end": 139.9,
+     "prob": 0.9999
+    },
+    {
+     "w": "we",
+     "start": 139.9,
+     "end": 140.04,
+     "prob": 0.4364
+    },
+    {
+     "w": "have",
+     "start": 140.04,
+     "end": 140.14,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 140.14,
+     "end": 140.24,
+     "prob": 1.0
+    },
+    {
+     "w": "define",
+     "start": 140.28,
+     "end": 140.56,
+     "prob": 0.9949
+    },
+    {
+     "w": "what",
+     "start": 140.56,
+     "end": 141.2,
+     "prob": 0.9934
+    },
+    {
+     "w": "is",
+     "start": 141.2,
+     "end": 141.38,
+     "prob": 0.9986
+    },
+    {
+     "w": "sales.",
+     "start": 141.38,
+     "end": 141.74,
+     "prob": 0.9971
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "start": 142.78,
+   "end": 148.68,
+   "speaker": "Nick",
+   "text": "Salespeople in China, most of them are not true salespeople like we would call in the West.",
+   "words": [
+    {
+     "w": "Salespeople",
+     "start": 142.78,
+     "end": 143.34,
+     "prob": 0.8981
+    },
+    {
+     "w": "in",
+     "start": 143.34,
+     "end": 143.84,
+     "prob": 0.9985
+    },
+    {
+     "w": "China,",
+     "start": 143.84,
+     "end": 144.3,
+     "prob": 0.9987
+    },
+    {
+     "w": "most",
+     "start": 144.44,
+     "end": 144.98,
+     "prob": 0.9994
+    },
+    {
+     "w": "of",
+     "start": 144.98,
+     "end": 145.26,
+     "prob": 0.9999
+    },
+    {
+     "w": "them",
+     "start": 145.26,
+     "end": 145.52,
+     "prob": 0.9998
+    },
+    {
+     "w": "are",
+     "start": 145.52,
+     "end": 145.82,
+     "prob": 0.9637
+    },
+    {
+     "w": "not",
+     "start": 145.82,
+     "end": 146.12,
+     "prob": 0.9998
+    },
+    {
+     "w": "true",
+     "start": 146.12,
+     "end": 146.46,
+     "prob": 0.9991
+    },
+    {
+     "w": "salespeople",
+     "start": 146.46,
+     "end": 147.12,
+     "prob": 0.9901
+    },
+    {
+     "w": "like",
+     "start": 147.12,
+     "end": 147.44,
+     "prob": 0.8839
+    },
+    {
+     "w": "we",
+     "start": 147.44,
+     "end": 147.6,
+     "prob": 0.9995
+    },
+    {
+     "w": "would",
+     "start": 147.6,
+     "end": 147.74,
+     "prob": 0.9963
+    },
+    {
+     "w": "call",
+     "start": 147.74,
+     "end": 147.94,
+     "prob": 0.9993
+    },
+    {
+     "w": "in",
+     "start": 147.94,
+     "end": 148.24,
+     "prob": 0.9968
+    },
+    {
+     "w": "the",
+     "start": 148.24,
+     "end": 148.38,
+     "prob": 0.9997
+    },
+    {
+     "w": "West.",
+     "start": 148.38,
+     "end": 148.68,
+     "prob": 0.9437
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "start": 149.0,
+   "end": 155.32,
+   "speaker": "Nick",
+   "text": "They're more order takers, meaning that they're in a position where leads are constantly coming into them.",
+   "words": [
+    {
+     "w": "They're",
+     "start": 149.0,
+     "end": 149.56,
+     "prob": 0.9566
+    },
+    {
+     "w": "more",
+     "start": 149.56,
+     "end": 149.84,
+     "prob": 0.9974
+    },
+    {
+     "w": "order",
+     "start": 149.84,
+     "end": 150.3,
+     "prob": 0.9995
+    },
+    {
+     "w": "takers,",
+     "start": 150.3,
+     "end": 150.88,
+     "prob": 0.9806
+    },
+    {
+     "w": "meaning",
+     "start": 150.88,
+     "end": 151.68,
+     "prob": 0.9998
+    },
+    {
+     "w": "that",
+     "start": 151.68,
+     "end": 152.04,
+     "prob": 0.9988
+    },
+    {
+     "w": "they're",
+     "start": 152.04,
+     "end": 152.36,
+     "prob": 0.9997
+    },
+    {
+     "w": "in",
+     "start": 152.36,
+     "end": 152.48,
+     "prob": 0.9999
+    },
+    {
+     "w": "a",
+     "start": 152.48,
+     "end": 152.58,
+     "prob": 0.9998
+    },
+    {
+     "w": "position",
+     "start": 152.58,
+     "end": 152.94,
+     "prob": 0.9998
+    },
+    {
+     "w": "where",
+     "start": 152.94,
+     "end": 153.38,
+     "prob": 0.9997
+    },
+    {
+     "w": "leads",
+     "start": 153.38,
+     "end": 153.7,
+     "prob": 0.9997
+    },
+    {
+     "w": "are",
+     "start": 153.7,
+     "end": 153.92,
+     "prob": 0.9999
+    },
+    {
+     "w": "constantly",
+     "start": 153.92,
+     "end": 154.4,
+     "prob": 0.9995
+    },
+    {
+     "w": "coming",
+     "start": 154.4,
+     "end": 154.78,
+     "prob": 1.0
+    },
+    {
+     "w": "into",
+     "start": 154.78,
+     "end": 155.06,
+     "prob": 0.9475
+    },
+    {
+     "w": "them.",
+     "start": 155.06,
+     "end": 155.32,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "start": 155.4,
+   "end": 159.08,
+   "speaker": "Nick",
+   "text": "Let's say through a company's website, their Alibaba page or something like that.",
+   "words": [
+    {
+     "w": "Let's",
+     "start": 155.4,
+     "end": 155.66,
+     "prob": 0.9998
+    },
+    {
+     "w": "say",
+     "start": 155.66,
+     "end": 155.76,
+     "prob": 0.9999
+    },
+    {
+     "w": "through",
+     "start": 155.76,
+     "end": 155.94,
+     "prob": 0.9906
+    },
+    {
+     "w": "a",
+     "start": 155.94,
+     "end": 156.12,
+     "prob": 0.9999
+    },
+    {
+     "w": "company's",
+     "start": 156.12,
+     "end": 156.5,
+     "prob": 0.9998
+    },
+    {
+     "w": "website,",
+     "start": 156.5,
+     "end": 156.88,
+     "prob": 0.9991
+    },
+    {
+     "w": "their",
+     "start": 157.08,
+     "end": 157.16,
+     "prob": 0.9996
+    },
+    {
+     "w": "Alibaba",
+     "start": 157.16,
+     "end": 157.74,
+     "prob": 0.9976
+    },
+    {
+     "w": "page",
+     "start": 157.74,
+     "end": 158.1,
+     "prob": 0.9997
+    },
+    {
+     "w": "or",
+     "start": 158.1,
+     "end": 158.28,
+     "prob": 0.9109
+    },
+    {
+     "w": "something",
+     "start": 158.28,
+     "end": 158.48,
+     "prob": 0.9998
+    },
+    {
+     "w": "like",
+     "start": 158.48,
+     "end": 158.8,
+     "prob": 0.9998
+    },
+    {
+     "w": "that.",
+     "start": 158.8,
+     "end": 159.08,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "start": 159.2,
+   "end": 166.44,
+   "speaker": "Nick",
+   "text": "And they're just handling those leads of people who have already said, I'm interested to work with you, to learn more information.",
+   "words": [
+    {
+     "w": "And",
+     "start": 159.2,
+     "end": 159.68,
+     "prob": 0.88
+    },
+    {
+     "w": "they're",
+     "start": 159.68,
+     "end": 160.64,
+     "prob": 0.9995
+    },
+    {
+     "w": "just",
+     "start": 160.64,
+     "end": 160.88,
+     "prob": 0.9997
+    },
+    {
+     "w": "handling",
+     "start": 160.88,
+     "end": 161.42,
+     "prob": 0.9999
+    },
+    {
+     "w": "those",
+     "start": 161.42,
+     "end": 161.76,
+     "prob": 1.0
+    },
+    {
+     "w": "leads",
+     "start": 161.76,
+     "end": 162.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "of",
+     "start": 162.18,
+     "end": 162.44,
+     "prob": 0.9998
+    },
+    {
+     "w": "people",
+     "start": 162.44,
+     "end": 162.74,
+     "prob": 1.0
+    },
+    {
+     "w": "who",
+     "start": 162.74,
+     "end": 163.0,
+     "prob": 0.9999
+    },
+    {
+     "w": "have",
+     "start": 163.0,
+     "end": 163.1,
+     "prob": 0.9999
+    },
+    {
+     "w": "already",
+     "start": 163.1,
+     "end": 163.34,
+     "prob": 0.9999
+    },
+    {
+     "w": "said,",
+     "start": 163.34,
+     "end": 163.58,
+     "prob": 0.9999
+    },
+    {
+     "w": "I'm",
+     "start": 163.66,
+     "end": 163.94,
+     "prob": 0.9968
+    },
+    {
+     "w": "interested",
+     "start": 163.94,
+     "end": 164.3,
+     "prob": 0.9998
+    },
+    {
+     "w": "to",
+     "start": 164.3,
+     "end": 164.58,
+     "prob": 0.395
+    },
+    {
+     "w": "work",
+     "start": 164.58,
+     "end": 165.0,
+     "prob": 0.9477
+    },
+    {
+     "w": "with",
+     "start": 165.0,
+     "end": 165.18,
+     "prob": 0.9994
+    },
+    {
+     "w": "you,",
+     "start": 165.18,
+     "end": 165.38,
+     "prob": 0.9994
+    },
+    {
+     "w": "to",
+     "start": 165.42,
+     "end": 165.58,
+     "prob": 0.9994
+    },
+    {
+     "w": "learn",
+     "start": 165.58,
+     "end": 165.8,
+     "prob": 0.9998
+    },
+    {
+     "w": "more",
+     "start": 165.8,
+     "end": 165.98,
+     "prob": 0.9999
+    },
+    {
+     "w": "information.",
+     "start": 165.98,
+     "end": 166.44,
+     "prob": 0.9998
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "start": 166.84,
+   "end": 170.94,
+   "speaker": "Nick",
+   "text": "But when it comes to true salespeople, these are rainmakers.",
+   "words": [
+    {
+     "w": "But",
+     "start": 166.84,
+     "end": 167.28,
+     "prob": 0.9438
+    },
+    {
+     "w": "when",
+     "start": 167.28,
+     "end": 167.42,
+     "prob": 0.9975
+    },
+    {
+     "w": "it",
+     "start": 167.42,
+     "end": 167.56,
+     "prob": 1.0
+    },
+    {
+     "w": "comes",
+     "start": 167.56,
+     "end": 167.9,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 167.9,
+     "end": 168.32,
+     "prob": 0.9998
+    },
+    {
+     "w": "true",
+     "start": 168.32,
+     "end": 169.1,
+     "prob": 0.9545
+    },
+    {
+     "w": "salespeople,",
+     "start": 169.1,
+     "end": 169.9,
+     "prob": 0.9454
+    },
+    {
+     "w": "these",
+     "start": 170.08,
+     "end": 170.26,
+     "prob": 0.9994
+    },
+    {
+     "w": "are",
+     "start": 170.26,
+     "end": 170.42,
+     "prob": 0.9998
+    },
+    {
+     "w": "rainmakers.",
+     "start": 170.42,
+     "end": 170.94,
+     "prob": 0.9852
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "start": 171.34,
+   "end": 175.9,
+   "speaker": "Nick",
+   "text": "These are people that can go online, find the target company that they want to do business with,",
+   "words": [
+    {
+     "w": "These",
+     "start": 171.34,
+     "end": 171.78,
+     "prob": 0.9997
+    },
+    {
+     "w": "are",
+     "start": 171.78,
+     "end": 171.98,
+     "prob": 0.9999
+    },
+    {
+     "w": "people",
+     "start": 171.98,
+     "end": 172.24,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 172.24,
+     "end": 172.48,
+     "prob": 0.9997
+    },
+    {
+     "w": "can",
+     "start": 172.48,
+     "end": 172.62,
+     "prob": 0.9998
+    },
+    {
+     "w": "go",
+     "start": 172.62,
+     "end": 172.78,
+     "prob": 0.9999
+    },
+    {
+     "w": "online,",
+     "start": 172.78,
+     "end": 173.12,
+     "prob": 0.9996
+    },
+    {
+     "w": "find",
+     "start": 173.38,
+     "end": 173.64,
+     "prob": 0.9998
+    },
+    {
+     "w": "the",
+     "start": 173.64,
+     "end": 173.8,
+     "prob": 0.9985
+    },
+    {
+     "w": "target",
+     "start": 173.8,
+     "end": 174.22,
+     "prob": 0.9987
+    },
+    {
+     "w": "company",
+     "start": 174.22,
+     "end": 174.6,
+     "prob": 0.9998
+    },
+    {
+     "w": "that",
+     "start": 174.6,
+     "end": 174.88,
+     "prob": 0.9995
+    },
+    {
+     "w": "they",
+     "start": 174.88,
+     "end": 175.02,
+     "prob": 0.9998
+    },
+    {
+     "w": "want",
+     "start": 175.02,
+     "end": 175.16,
+     "prob": 0.8981
+    },
+    {
+     "w": "to",
+     "start": 175.16,
+     "end": 175.24,
+     "prob": 0.9998
+    },
+    {
+     "w": "do",
+     "start": 175.24,
+     "end": 175.34,
+     "prob": 0.9994
+    },
+    {
+     "w": "business",
+     "start": 175.34,
+     "end": 175.62,
+     "prob": 0.9998
+    },
+    {
+     "w": "with,",
+     "start": 175.62,
+     "end": 175.9,
+     "prob": 0.9998
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "start": 176.0,
+   "end": 184.44,
+   "speaker": "Nick",
+   "text": "find the right buyer that they need to contact, create an opportunity out of that so that they can move that eventually into an order.",
+   "words": [
+    {
+     "w": "find",
+     "start": 176.0,
+     "end": 176.38,
+     "prob": 0.9997
+    },
+    {
+     "w": "the",
+     "start": 176.38,
+     "end": 176.58,
+     "prob": 1.0
+    },
+    {
+     "w": "right",
+     "start": 176.58,
+     "end": 176.86,
+     "prob": 1.0
+    },
+    {
+     "w": "buyer",
+     "start": 176.86,
+     "end": 177.28,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 177.28,
+     "end": 177.46,
+     "prob": 0.9998
+    },
+    {
+     "w": "they",
+     "start": 177.46,
+     "end": 177.6,
+     "prob": 0.9999
+    },
+    {
+     "w": "need",
+     "start": 177.6,
+     "end": 177.76,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 177.76,
+     "end": 177.88,
+     "prob": 0.9998
+    },
+    {
+     "w": "contact,",
+     "start": 177.88,
+     "end": 178.3,
+     "prob": 0.9994
+    },
+    {
+     "w": "create",
+     "start": 178.5,
+     "end": 179.0,
+     "prob": 0.9996
+    },
+    {
+     "w": "an",
+     "start": 179.0,
+     "end": 179.44,
+     "prob": 0.9999
+    },
+    {
+     "w": "opportunity",
+     "start": 179.44,
+     "end": 180.08,
+     "prob": 1.0
+    },
+    {
+     "w": "out",
+     "start": 180.08,
+     "end": 180.76,
+     "prob": 0.9998
+    },
+    {
+     "w": "of",
+     "start": 180.76,
+     "end": 180.98,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 180.98,
+     "end": 181.24,
+     "prob": 0.9999
+    },
+    {
+     "w": "so",
+     "start": 181.24,
+     "end": 181.92,
+     "prob": 0.964
+    },
+    {
+     "w": "that",
+     "start": 181.92,
+     "end": 182.1,
+     "prob": 0.9995
+    },
+    {
+     "w": "they",
+     "start": 182.1,
+     "end": 182.24,
+     "prob": 1.0
+    },
+    {
+     "w": "can",
+     "start": 182.24,
+     "end": 182.4,
+     "prob": 1.0
+    },
+    {
+     "w": "move",
+     "start": 182.4,
+     "end": 182.66,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 182.66,
+     "end": 182.86,
+     "prob": 0.9999
+    },
+    {
+     "w": "eventually",
+     "start": 182.86,
+     "end": 183.42,
+     "prob": 0.9991
+    },
+    {
+     "w": "into",
+     "start": 183.42,
+     "end": 183.9,
+     "prob": 0.9997
+    },
+    {
+     "w": "an",
+     "start": 183.9,
+     "end": 184.12,
+     "prob": 0.9999
+    },
+    {
+     "w": "order.",
+     "start": 184.12,
+     "end": 184.44,
+     "prob": 1.0
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "start": 184.54,
+   "end": 185.52,
+   "speaker": "Nick",
+   "text": "That's a true salesperson.",
+   "words": [
+    {
+     "w": "That's",
+     "start": 184.54,
+     "end": 184.78,
+     "prob": 0.9996
+    },
+    {
+     "w": "a",
+     "start": 184.78,
+     "end": 184.84,
+     "prob": 0.9998
+    },
+    {
+     "w": "true",
+     "start": 184.84,
+     "end": 184.98,
+     "prob": 0.9992
+    },
+    {
+     "w": "salesperson.",
+     "start": 184.98,
+     "end": 185.52,
+     "prob": 0.9991
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "start": 185.66,
+   "end": 187.82,
+   "speaker": "Nick",
+   "text": "And that's a different type of person.",
+   "words": [
+    {
+     "w": "And",
+     "start": 185.66,
+     "end": 186.08,
+     "prob": 0.9624
+    },
+    {
+     "w": "that's",
+     "start": 186.08,
+     "end": 186.46,
+     "prob": 0.9998
+    },
+    {
+     "w": "a",
+     "start": 186.46,
+     "end": 186.52,
+     "prob": 0.9996
+    },
+    {
+     "w": "different",
+     "start": 186.52,
+     "end": 186.9,
+     "prob": 0.9999
+    },
+    {
+     "w": "type",
+     "start": 186.9,
+     "end": 187.26,
+     "prob": 0.9999
+    },
+    {
+     "w": "of",
+     "start": 187.26,
+     "end": 187.56,
+     "prob": 1.0
+    },
+    {
+     "w": "person.",
+     "start": 187.56,
+     "end": 187.82,
+     "prob": 0.9864
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "start": 187.86,
+   "end": 189.26,
+   "speaker": "Nick",
+   "text": "That is a different type of personality.",
+   "words": [
+    {
+     "w": "That",
+     "start": 187.86,
+     "end": 188.02,
+     "prob": 0.9997
+    },
+    {
+     "w": "is",
+     "start": 188.02,
+     "end": 188.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "a",
+     "start": 188.18,
+     "end": 188.28,
+     "prob": 0.9999
+    },
+    {
+     "w": "different",
+     "start": 188.28,
+     "end": 188.48,
+     "prob": 0.9996
+    },
+    {
+     "w": "type",
+     "start": 188.48,
+     "end": 188.7,
+     "prob": 0.9998
+    },
+    {
+     "w": "of",
+     "start": 188.7,
+     "end": 188.86,
+     "prob": 0.9999
+    },
+    {
+     "w": "personality.",
+     "start": 188.86,
+     "end": 189.26,
+     "prob": 0.9998
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "start": 189.7,
+   "end": 192.56,
+   "speaker": "Nick",
+   "text": "It's got to be someone that's comfortable doing that type of work.",
+   "words": [
+    {
+     "w": "It's",
+     "start": 189.7,
+     "end": 190.12,
+     "prob": 0.9999
+    },
+    {
+     "w": "got",
+     "start": 190.12,
+     "end": 190.24,
+     "prob": 0.9656
+    },
+    {
+     "w": "to",
+     "start": 190.24,
+     "end": 190.4,
+     "prob": 0.9998
+    },
+    {
+     "w": "be",
+     "start": 190.4,
+     "end": 190.48,
+     "prob": 0.9998
+    },
+    {
+     "w": "someone",
+     "start": 190.48,
+     "end": 190.74,
+     "prob": 0.9994
+    },
+    {
+     "w": "that's",
+     "start": 190.74,
+     "end": 190.96,
+     "prob": 0.9998
+    },
+    {
+     "w": "comfortable",
+     "start": 190.96,
+     "end": 191.28,
+     "prob": 0.9992
+    },
+    {
+     "w": "doing",
+     "start": 191.28,
+     "end": 191.68,
+     "prob": 0.9998
+    },
+    {
+     "w": "that",
+     "start": 191.68,
+     "end": 191.94,
+     "prob": 1.0
+    },
+    {
+     "w": "type",
+     "start": 191.94,
+     "end": 192.18,
+     "prob": 0.9995
+    },
+    {
+     "w": "of",
+     "start": 192.18,
+     "end": 192.34,
+     "prob": 1.0
+    },
+    {
+     "w": "work.",
+     "start": 192.34,
+     "end": 192.56,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "start": 192.66,
+   "end": 193.6,
+   "speaker": "Nick",
+   "text": "I'll say this, though.",
+   "words": [
+    {
+     "w": "I'll",
+     "start": 192.66,
+     "end": 192.82,
+     "prob": 0.9998
+    },
+    {
+     "w": "say",
+     "start": 192.82,
+     "end": 193.08,
+     "prob": 0.9998
+    },
+    {
+     "w": "this,",
+     "start": 193.08,
+     "end": 193.32,
+     "prob": 0.9999
+    },
+    {
+     "w": "though.",
+     "start": 193.4,
+     "end": 193.6,
+     "prob": 0.9993
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "start": 193.6,
+   "end": 200.3,
+   "speaker": "Nick",
+   "text": "I've seen introverts that we've trained and given them the scripts, the phone scripts, the voicemail scripts,",
+   "words": [
+    {
+     "w": "I've",
+     "start": 193.6,
+     "end": 194.2,
+     "prob": 0.5008
+    },
+    {
+     "w": "seen",
+     "start": 194.2,
+     "end": 194.44,
+     "prob": 1.0
+    },
+    {
+     "w": "introverts",
+     "start": 194.44,
+     "end": 195.16,
+     "prob": 0.9999
+    },
+    {
+     "w": "that",
+     "start": 195.16,
+     "end": 195.88,
+     "prob": 0.9994
+    },
+    {
+     "w": "we've",
+     "start": 195.88,
+     "end": 196.44,
+     "prob": 0.9996
+    },
+    {
+     "w": "trained",
+     "start": 196.44,
+     "end": 196.92,
+     "prob": 0.9999
+    },
+    {
+     "w": "and",
+     "start": 196.92,
+     "end": 197.26,
+     "prob": 0.9996
+    },
+    {
+     "w": "given",
+     "start": 197.26,
+     "end": 197.56,
+     "prob": 0.9998
+    },
+    {
+     "w": "them",
+     "start": 197.56,
+     "end": 197.78,
+     "prob": 1.0
+    },
+    {
+     "w": "the",
+     "start": 197.78,
+     "end": 198.02,
+     "prob": 1.0
+    },
+    {
+     "w": "scripts,",
+     "start": 198.02,
+     "end": 198.44,
+     "prob": 0.9998
+    },
+    {
+     "w": "the",
+     "start": 198.44,
+     "end": 198.78,
+     "prob": 0.996
+    },
+    {
+     "w": "phone",
+     "start": 198.78,
+     "end": 199.08,
+     "prob": 0.9999
+    },
+    {
+     "w": "scripts,",
+     "start": 199.08,
+     "end": 199.34,
+     "prob": 0.9997
+    },
+    {
+     "w": "the",
+     "start": 199.34,
+     "end": 199.6,
+     "prob": 0.9986
+    },
+    {
+     "w": "voicemail",
+     "start": 199.6,
+     "end": 200.08,
+     "prob": 0.9987
+    },
+    {
+     "w": "scripts,",
+     "start": 200.08,
+     "end": 200.3,
+     "prob": 0.9995
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "start": 200.3,
+   "end": 207.76,
+   "speaker": "Nick",
+   "text": "the email campaigns, to use, uh, taught them about buyer psychology, so they understood why buyers say and do certain things.",
+   "words": [
+    {
+     "w": "the",
+     "start": 200.3,
+     "end": 200.58,
+     "prob": 0.9974
+    },
+    {
+     "w": "email",
+     "start": 200.58,
+     "end": 200.88,
+     "prob": 0.9999
+    },
+    {
+     "w": "campaigns,",
+     "start": 200.88,
+     "end": 201.42,
+     "prob": 0.9999
+    },
+    {
+     "w": "to",
+     "start": 201.42,
+     "end": 201.76,
+     "prob": 0.9999
+    },
+    {
+     "w": "use,",
+     "start": 201.76,
+     "end": 202.1,
+     "prob": 0.9998
+    },
+    {
+     "w": "uh,",
+     "start": 202.1,
+     "end": 202.62,
+     "prob": 0.7481
+    },
+    {
+     "w": "taught",
+     "start": 202.62,
+     "end": 203.08,
+     "prob": 0.9996
+    },
+    {
+     "w": "them",
+     "start": 203.08,
+     "end": 203.42,
+     "prob": 1.0
+    },
+    {
+     "w": "about",
+     "start": 203.42,
+     "end": 203.68,
+     "prob": 0.9999
+    },
+    {
+     "w": "buyer",
+     "start": 203.68,
+     "end": 204.06,
+     "prob": 0.9998
+    },
+    {
+     "w": "psychology,",
+     "start": 204.06,
+     "end": 204.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "so",
+     "start": 204.5,
+     "end": 205.02,
+     "prob": 0.9999
+    },
+    {
+     "w": "they",
+     "start": 205.02,
+     "end": 205.18,
+     "prob": 0.9999
+    },
+    {
+     "w": "understood",
+     "start": 205.18,
+     "end": 205.48,
+     "prob": 0.9992
+    },
+    {
+     "w": "why",
+     "start": 205.48,
+     "end": 205.8,
+     "prob": 0.9999
+    },
+    {
+     "w": "buyers",
+     "start": 205.8,
+     "end": 206.28,
+     "prob": 0.9994
+    },
+    {
+     "w": "say",
+     "start": 206.28,
+     "end": 206.56,
+     "prob": 0.9999
+    },
+    {
+     "w": "and",
+     "start": 206.56,
+     "end": 206.8,
+     "prob": 0.9996
+    },
+    {
+     "w": "do",
+     "start": 206.8,
+     "end": 206.98,
+     "prob": 0.9998
+    },
+    {
+     "w": "certain",
+     "start": 206.98,
+     "end": 207.3,
+     "prob": 1.0
+    },
+    {
+     "w": "things.",
+     "start": 207.3,
+     "end": 207.76,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "start": 207.76,
+   "end": 212.12,
+   "speaker": "Nick",
+   "text": "And once they got that, these introverts turned into top salespeople.",
+   "words": [
+    {
+     "w": "And",
+     "start": 207.76,
+     "end": 208.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "once",
+     "start": 208.5,
+     "end": 208.92,
+     "prob": 0.9999
+    },
+    {
+     "w": "they",
+     "start": 208.92,
+     "end": 209.12,
+     "prob": 1.0
+    },
+    {
+     "w": "got",
+     "start": 209.12,
+     "end": 209.38,
+     "prob": 1.0
+    },
+    {
+     "w": "that,",
+     "start": 209.38,
+     "end": 209.76,
+     "prob": 0.9999
+    },
+    {
+     "w": "these",
+     "start": 209.76,
+     "end": 210.06,
+     "prob": 0.9996
+    },
+    {
+     "w": "introverts",
+     "start": 210.06,
+     "end": 210.68,
+     "prob": 1.0
+    },
+    {
+     "w": "turned",
+     "start": 210.68,
+     "end": 211.04,
+     "prob": 0.9999
+    },
+    {
+     "w": "into",
+     "start": 211.04,
+     "end": 211.26,
+     "prob": 0.9997
+    },
+    {
+     "w": "top",
+     "start": 211.26,
+     "end": 211.5,
+     "prob": 0.9999
+    },
+    {
+     "w": "salespeople.",
+     "start": 211.5,
+     "end": 212.12,
+     "prob": 0.7505
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "start": 212.12,
+   "end": 214.58,
+   "speaker": "Nick",
+   "text": "I don't believe salespeople are born.",
+   "words": [
+    {
+     "w": "I",
+     "start": 212.12,
+     "end": 212.72,
+     "prob": 0.9967
+    },
+    {
+     "w": "don't",
+     "start": 212.72,
+     "end": 213.12,
+     "prob": 1.0
+    },
+    {
+     "w": "believe",
+     "start": 213.12,
+     "end": 213.36,
+     "prob": 0.9999
+    },
+    {
+     "w": "salespeople",
+     "start": 213.36,
+     "end": 213.92,
+     "prob": 0.9537
+    },
+    {
+     "w": "are",
+     "start": 213.92,
+     "end": 214.18,
+     "prob": 0.9998
+    },
+    {
+     "w": "born.",
+     "start": 214.18,
+     "end": 214.58,
+     "prob": 0.9997
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "start": 214.58,
+   "end": 215.98,
+   "speaker": "Nick",
+   "text": "I believe they're trained.",
+   "words": [
+    {
+     "w": "I",
+     "start": 214.58,
+     "end": 215.038,
+     "prob": 0.9998
+    },
+    {
+     "w": "believe",
+     "start": 215.234,
+     "end": 215.44,
+     "prob": 0.9999
+    },
+    {
+     "w": "they're",
+     "start": 215.44,
+     "end": 215.64,
+     "prob": 0.9997
+    },
+    {
+     "w": "trained.",
+     "start": 215.64,
+     "end": 215.98,
+     "prob": 0.997
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "start": 215.98,
+   "end": 218.8,
+   "speaker": "Ksenia",
+   "text": "Wow, [pause 1.0s] that's a very good one so...",
+   "words": [
+    {
+     "w": "Wow,",
+     "start": 215.98,
+     "end": 217.24,
+     "prob": 0.9365
+    },
+    {
+     "w": "that's",
+     "start": 217.24,
+     "end": 217.6,
+     "prob": 0.9999
+    },
+    {
+     "w": "a",
+     "start": 217.6,
+     "end": 217.68,
+     "prob": 0.9762
+    },
+    {
+     "w": "very",
+     "start": 217.68,
+     "end": 217.86,
+     "prob": 0.9992
+    },
+    {
+     "w": "good",
+     "start": 217.86,
+     "end": 218.08,
+     "prob": 0.9999
+    },
+    {
+     "w": "one",
+     "start": 218.08,
+     "end": 218.28,
+     "prob": 0.9978
+    },
+    {
+     "w": "so...",
+     "start": 218.28,
+     "end": 218.8,
+     "prob": 0.9999
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "start": 218.8,
+   "end": 223.84,
+   "speaker": "Ksenia",
+   "text": "So then all these, actually, like, traits, they can be trained, right?",
+   "words": [
+    {
+     "w": "So",
+     "start": 218.8,
+     "end": 218.98,
+     "prob": 0.7533
+    },
+    {
+     "w": "then",
+     "start": 218.98,
+     "end": 219.34,
+     "prob": 0.805
+    },
+    {
+     "w": "all",
+     "start": 219.34,
+     "end": 220.18,
+     "prob": 0.8713
+    },
+    {
+     "w": "these,",
+     "start": 220.18,
+     "end": 220.52,
+     "prob": 0.8193
+    },
+    {
+     "w": "actually,",
+     "start": 220.52,
+     "end": 220.78,
+     "prob": 0.4777
+    },
+    {
+     "w": "like,",
+     "start": 220.78,
+     "end": 221.16,
+     "prob": 0.8834
+    },
+    {
+     "w": "traits,",
+     "start": 221.16,
+     "end": 221.42,
+     "prob": 1.0
+    },
+    {
+     "w": "they",
+     "start": 221.58,
+     "end": 221.88,
+     "prob": 0.9887
+    },
+    {
+     "w": "can",
+     "start": 221.88,
+     "end": 222.18,
+     "prob": 0.9986
+    },
+    {
+     "w": "be",
+     "start": 222.18,
+     "end": 222.52,
+     "prob": 0.9857
+    },
+    {
+     "w": "trained,",
+     "start": 222.52,
+     "end": 223.32,
+     "prob": 0.9903
+    },
+    {
+     "w": "right?",
+     "start": 223.54,
+     "end": 223.84,
+     "prob": 0.9982
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "start": 223.98,
+   "end": 224.16,
+   "speaker": "Nick",
+   "text": "Yes.",
+   "words": [
+    {
+     "w": "Yes.",
+     "start": 223.98,
+     "end": 224.16,
+     "prob": 0.8076
+    }
+   ]
+  }
+ ],
+ "pauses": [
+  {
+   "start": 33.8,
+   "end": 34.53,
+   "dur": 0.73,
+   "kind": "between_words",
+   "after": 98
+  },
+  {
+   "start": 40.88,
+   "end": 41.54,
+   "dur": 0.66,
+   "kind": "between_words",
+   "after": 123
+  },
+  {
+   "start": 43.98,
+   "end": 44.74,
+   "dur": 0.76,
+   "kind": "between_words",
+   "after": 132
+  },
+  {
+   "start": 57.62,
+   "end": 58.12,
+   "dur": 0.5,
+   "kind": "between_words",
+   "after": 179
+  },
+  {
+   "start": 63.74,
+   "end": 64.39,
+   "dur": 0.65,
+   "kind": "between_words",
+   "after": 201
+  },
+  {
+   "start": 68.4,
+   "end": 69.02,
+   "dur": 0.62,
+   "kind": "between_words",
+   "after": 221
+  },
+  {
+   "start": 76.18,
+   "end": 77.04,
+   "dur": 0.86,
+   "kind": "between_words",
+   "after": 247
+  },
+  {
+   "start": 86.2,
+   "end": 86.88,
+   "dur": 0.68,
+   "kind": "between_words",
+   "after": 295
+  },
+  {
+   "start": 92.8,
+   "end": 93.41,
+   "dur": 0.61,
+   "kind": "between_words",
+   "after": 317
+  },
+  {
+   "start": 105.58,
+   "end": 106.63,
+   "dur": 1.05,
+   "kind": "between_words",
+   "after": 360
+  },
+  {
+   "start": 123.16,
+   "end": 123.72,
+   "dur": 0.56,
+   "kind": "between_words",
+   "after": 404
+  },
+  {
+   "start": 141.74,
+   "end": 142.78,
+   "dur": 1.04,
+   "kind": "between_words",
+   "after": 465
+  },
+  {
+   "start": 216.25,
+   "end": 217.22,
+   "dur": 0.96,
+   "kind": "inside_word_span",
+   "after": 681
+  }
+ ],
+ "corrections": [
+  {
+   "start": 0.86,
+   "end": 1.28,
+   "from_": "C-Down",
+   "to": "Sit Down",
+   "reason": "burned-in subtitle / on-screen show title"
+  },
+  {
+   "start": 23.34,
+   "end": 24.24,
+   "from_": "hitter.",
+   "to": "question:",
+   "reason": "burned-in subtitle"
+  },
+  {
+   "start": 84.68,
+   "end": 84.8,
+   "from_": "going to",
+   "to": "gonna",
+   "reason": "burned-in subtitle uses 'gonna'"
+  },
+  {
+   "start": 84.94,
+   "end": 86.2,
+   "from_": "[missing]",
+   "to": "I'm gonna put you through pain.",
+   "reason": "phrase dropped by the no-VAD decode; restored from VAD decode + subtitle"
+  },
+  {
+   "start": 111.44,
+   "end": 111.48,
+   "from_": "you (duplicate)",
+   "to": "[removed]",
+   "reason": "duplicate token"
+  },
+  {
+   "start": 129.9,
+   "end": 130.42,
+   "from_": "[missing]",
+   "to": "like,",
+   "reason": "burned-in subtitle: 'certain, like, personality traits'"
+  },
+  {
+   "start": 130.62,
+   "end": 131.38,
+   "from_": "trait",
+   "to": "traits",
+   "reason": "burned-in subtitle: plural"
+  },
+  {
+   "start": 140.24,
+   "end": 140.28,
+   "from_": "to (duplicate)",
+   "to": "[removed]",
+   "reason": "30 s window-boundary duplication; subtitle and medium.en have a single 'to'"
+  },
+  {
+   "start": 220.18,
+   "end": 221.42,
+   "from_": "these actual threats,",
+   "to": "these, actually, like, traits,",
+   "reason": "burned-in subtitle is decisive; both ASR models misheard"
+  },
+  {
+   "start": 0.0,
+   "end": 224.6,
+   "from_": "lowercase i",
+   "to": "I",
+   "reason": "orthography only"
+  }
+ ],
+ "uncertain": [
+  {
+   "start": 64.24,
+   "end": 64.68,
+   "text": "You know,",
+   "note": "present in 2/4 ASR runs, omitted by burned-in subtitle; kept as filler"
+  },
+  {
+   "start": 129.9,
+   "end": 131.38,
+   "text": "a certain, like, personality traits",
+   "note": "burned-in subtitle: 'certain, like, personality traits' (no 'a'); ASR inserted 'a'; 'like' inserted per subtitle"
+  },
+  {
+   "start": 202.1,
+   "end": 202.62,
+   "text": "uh",
+   "note": "filler kept from both large-v3 passes; burned-in subtitle omits it"
+  }
+ ]
+}

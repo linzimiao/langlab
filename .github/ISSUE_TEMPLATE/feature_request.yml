@@ -1,0 +1,50 @@
+name: Feature request
+description: Propose a change with scope, acceptance criteria and impact
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / user need
+      description: Who is affected, what are they trying to do, why current behavior is insufficient.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Scope and explicit non-goals.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable statements; include edge cases and error paths.
+      placeholder: |
+        - GET /api/v1/... returns ...
+        - Unknown id returns 404; invalid id returns 422
+        - make test / make health pass
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Data / API / security impact
+      description: Schema migration? API version? auth/RLS? PII? third-party content/license?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I checked docs/product/prd-v0.1.md and docs/product/roadmap.md.
+          required: true
+        - label: This request does not require me to choose a license or identity provider on the user's behalf.
+          required: true

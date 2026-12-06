@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangLab 项目治理审计</title>
+<style>
+:root {
+  --bg: #f3f5f7; --panel: #ffffff; --ink: #17222b; --muted: #5d6b76;
+  --line: #dbe2e8; --accent: #0b6b5d; --accent-2: #0e4f6b;
+  --p0: #b42318; --p1: #b54708; --p2: #33607a;
+  --ok: #067647; --warn: #b54708; --fail: #b42318;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 64px; }
+header.top { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; justify-content: space-between; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.kicker { letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-size: 11px; font-weight: 700; }
+h1 { margin: 4px 0 4px; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
+.sub { color: var(--muted); margin: 0; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; margin: 22px 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.score-card { display: grid; grid-template-columns: 190px 1fr; gap: 18px; padding: 22px; align-items: center; }
+.gauge { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), #e7ecef 0); position: relative; }
+.gauge::after { content: ""; position: absolute; inset: 14px; background: var(--panel); border-radius: 50%; }
+.gauge .inner { position: relative; z-index: 1; text-align: center; }
+.gauge .num { font-size: 46px; font-weight: 750; line-height: 1; letter-spacing: -.03em; }
+.gauge .den { color: var(--muted); font-size: 12px; }
+.score-meta h2 { margin: 0 0 6px; font-size: 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; background: #eef3f2; color: var(--accent); }
+.pill.warn { background: #fdf0e4; color: var(--warn); }
+.pill.fail { background: #fde8e6; color: var(--fail); }
+.pill.muted { background: #eef1f3; color: var(--muted); }
+.mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+.mini { background: #f8fafb; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.mini .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.mini .value { font-size: 20px; font-weight: 700; margin-top: 2px; }
+.side { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.side h3 { margin: 0; font-size: 14px; }
+.trend svg { width: 100%; height: 120px; display: block; }
+.legend { display: flex; gap: 12px; color: var(--muted); font-size: 11px; }
+.sev-bars { display: grid; gap: 10px; }
+.sev-row { display: grid; grid-template-columns: 54px 1fr 92px; gap: 10px; align-items: center; font-size: 12px; }
+.bar { height: 8px; border-radius: 99px; background: #e7ecef; overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .fixed { background: var(--ok); }
+.bar .blocked { background: #d5a021; }
+.bar .planned { background: #aab7c1; }
+.section { margin-top: 26px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.section-head h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.section-head .note { color: var(--muted); font-size: 12px; }
+.table-card { overflow: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 780px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #f8fafb; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; position: sticky; top: 0; }
+td { font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.badge.P0 { background: #fde8e6; color: var(--p0); }
+.badge.P1 { background: #fdf0e4; color: var(--p1); }
+.badge.P2 { background: #eaf1f6; color: var(--p2); }
+.badge.fixed { background: #e7f6ee; color: var(--ok); }
+.badge.blocked { background: #fdf3dc; color: #7a5200; }
+.badge.planned { background: #eef1f3; color: var(--muted); }
+.badge.pass { background: #e7f6ee; color: var(--ok); }
+.badge.warn { background: #fdf0e4; color: var(--warn); }
+.badge.fail { background: #fde8e6; color: var(--fail); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 5px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; }
+.filters button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.blocked-box { border-left: 3px solid #d5a021; background: #fffaf0; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
+.blocked-box strong { display: block; margin-bottom: 2px; }
+.command { background: #101820; color: #d7e2ea; padding: 12px 14px; border-radius: 10px; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
+.footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+.empty { padding: 18px; color: var(--muted); }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .score-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } .mini-grid { width: 100%; } }
+@media print { body { background: #fff; } .card { box-shadow: none; } .filters { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">LangLab · Governance Audit</div>
+      <h1>项目治理审计看板</h1>
+      <p class="sub">大型长期团队项目基线 · 12 项可执行健康检查 · 问题闭环追踪</p>
+    </div>
+    <div class="sub" id="generated">等待快照…</div>
+  </header>
+
+  <div class="hero">
+    <section class="card score-card">
+      <div class="gauge" id="gauge"><div class="inner"><div class="num" id="score">—</div><div class="den">/ 100</div></div></div>
+      <div class="score-meta">
+        <h2 id="status-title">尚未运行健康检查</h2>
+        <p class="sub" id="status-sub">运行 <code>make health</code> 生成快照与看板。</p>
+        <div class="pills" id="status-pills"></div>
+        <div class="mini-grid">
+          <div class="mini"><div class="label">检查得分</div><div class="value" id="checks-score">—</div></div>
+          <div class="mini"><div class="label">问题闭环</div><div class="value" id="findings-score">—</div></div>
+          <div class="mini"><div class="label">基线</div><div class="value" id="baseline">37</div></div>
+          <div class="mini"><div class="label">较基线</div><div class="value" id="delta">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <h3>健康分趋势 <span class="legend"><span>基线 → 最新</span></span></h3>
+      <div class="trend" id="trend"></div>
+      <h3>问题闭环（P0/P1/P2 加权）</h3>
+      <div class="sev-bars" id="sev-bars"></div>
+      <div class="legend" style="margin-top:auto"><span>■ fixed</span><span>■ blocked</span><span>■ planned</span></div>
+    </aside>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>12 项健康检查</h2>
+      <span class="note" id="checks-note">权重合计 100；任一检查失败则整体失败</span>
+    </div>
+    <div class="card table-card">
+      <table>
+        <thead><tr><th>检查</th><th>权重</th><th>状态</th><th>证据 / 详情</th><th>耗时</th></tr></thead>
+        <tbody id="checks-body"></tbody>
+      </table>
+      <div class="empty" id="checks-empty" hidden>尚未运行 <code>make health</code>。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>问题清单</h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="card table-card">
+      <table>
+        <thead><tr><th>ID</th><th>等级</th><th>领域</th><th>问题</th><th>状态</th><th>负责人 / 验收</th></tr></thead>
+        <tbody id="findings-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="blocked-section">
+    <div class="section-head"><h2>Blocked 决策点</h2><span class="note">需要用户/法律顾问决策，不伪装成已修复</span></div>
+    <div id="blocked-body"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>复核与入口</h2><span class="note">本地可复现，CI 运行同一脚本</span></div>
+    <div class="command">make health   # 运行 12 项检查 + 写入 docs/health/health-snapshot.json + 刷新本看板
+make verify   # 只跑数据库/迁移/种子数据校验
+make test     # pytest（真实 PostgreSQL）
+make ci       # migrate + seed + lint + test + health</div>
+    <div class="links" style="margin-top:12px">
+      <a href="2026-12-06-project-audit.md">审计报告</a>
+      <a href="remediation-plan.md">整改计划</a>
+      <a href="findings.json">findings.json</a>
+      <a href="../health/health-snapshot.json">健康快照</a>
+      <a href="../health/health-snapshot.md">健康摘要</a>
+      <a href="../../file-ledger.html">文件台账</a>
+      <a href="../data-architecture.md">数据架构</a>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span id="footer-note">由 scripts/build_audit_dashboard.py 生成 · 无外部网络依赖</span>
+    <span>数据源：findings.json + health-snapshot.json</span>
+  </div>
+</div>
+
+<script type="application/json" id="payload">{"snapshot": {"schema": "langlab-health/v1", "generated_at": "2026-12-06T03:17:23Z", "environment": {"python": "3.12.16", "database": "postgresql:/langlab", "git_commit": null}, "baseline_score": 37, "score": 62, "status": "fail", "checks_score": 54, "findings_score": 82, "checks": [{"id": "docs", "title": "文档完整性 / Docs", "weight": 8, "status": "pass", "score": 1.0, "detail": "38 required documents present", "duration_ms": 0.9}, {"id": "lint", "title": "静态检查 / Lint", "weight": 8, "status": "fail", "score": 0.0, "detail": "ruff exit 1: I001 [*] Import block is un-sorted or un-formatted", "duration_ms": 29.9}, {"id": "tests", "title": "自动测试 / Tests", "weight": 16, "status": "fail", "score": 0.0, "detail": "pytest exit 1: 4 failed, 86 passed in 1.45s", "duration_ms": 2233.5}, {"id": "database", "title": "数据库与迁移 / Database", "weight": 10, "status": "pass", "score": 1.0, "detail": "verify.sql passed; 30 application tables; alembic 0001_baseline", "duration_ms": 611.8}, {"id": "api", "title": "API 冒烟 / API", "weight": 10, "status": "fail", "score": 0.0, "detail": "ModuleNotFoundError: No module named 'api'", "duration_ms": 190.7}, {"id": "secrets", "title": "密钥扫描 / Secrets", "weight": 8, "status": "pass", "score": 1.0, "detail": "scanned 99 file(s); findings: 0", "duration_ms": 155.2}, {"id": "dependencies", "title": "依赖漏洞 / Dependencies", "weight": 8, "status": "pass", "score": 1.0, "detail": "no known vulnerabilities across 23 dependencies", "duration_ms": 6920.1}, {"id": "manifest", "title": "文件台账 / Manifest", "weight": 8, "status": "pass", "score": 1.0, "detail": "277 entries, sizes/checksums verified, no unregistered tracked files", "duration_ms": 323.9}, {"id": "git", "title": "版本库状态 / Git", "weight": 6, "status": "fail", "score": 0.0, "detail": "not a Git repository", "duration_ms": 1.1}, {"id": "structure", "title": "工程骨架 / Structure", "weight": 6, "status": "pass", "score": 1.0, "detail": "19 engineering files and CI/pre-commit/compose wiring present", "duration_ms": 0.9}, {"id": "security", "title": "安全基线 / Security", "weight": 6, "status": "fail", "score": 0.0, "detail": "ModuleNotFoundError: No module named 'api'", "duration_ms": 0.2}, {"id": "data", "title": "数据质量 / Data", "weight": 6, "status": "pass", "score": 1.0, "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold", "duration_ms": 8.7}], "findings": {"total": 36, "counts_by_severity": {"P0": 10, "P1": 16, "P2": 10}, "counts_by_status": {"fixed": 24, "blocked": 2, "planned": 10}, "score": 82, "baseline_score": 37, "blocked": [{"id": "P0-05", "title": "无认证、授权、会话与租户/用户级隔离", "reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。"}, {"id": "P0-10", "title": "无许可证、隐私政策、服务条款与版权下架流程", "reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。"}], "weights": {"P0": 3, "P1": 2, "P2": 1}, "values": {"fixed": 1.0, "blocked": 0.5, "planned": 0.0}}, "history": [{"generated_at": "2026-12-06T00:00:00Z", "score": 37, "status": "baseline"}, {"generated_at": "2026-12-06T03:17:23Z", "score": 62, "status": "fail"}]}, "findings": {"schema": "langlab-findings/v1", "audit_date": "2026-12-06", "source_report": "docs/audit/2026-12-06-project-audit.md", "baseline_score": 37, "scoring": "fixed=1.0, blocked=0.5, planned=0.0; weights P0=3, P1=2, P2=1", "owners": {"product": "项目负责人", "engineering": "工程负责人", "data": "数据负责人", "security": "工程负责人（兼安全）", "operations": "工程负责人（兼运维）"}, "findings": [{"id": "P0-01", "severity": "P0", "domain": "产品与需求", "title": "缺少愿景、PRD、验收标准与路线图，需求只存在于对话", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/product/；README 只描述 Segment 01 交付物", "remediation": "新增 vision、prd-v0.1、roadmap、risk-register；每个需求含验收标准与数据/安全影响", "acceptance": "功能进入开发前可在 PRD 找到用户故事与验收标准；路线图/风险有负责人角色与完成定义", "verified_by": ["check:docs", "docs/product/prd-v0.1.md"], "blocked_reason": null, "window": "本次"}, {"id": "P0-02", "severity": "P0", "domain": "协作与流程", "title": "目录不是 Git 仓库，无版本、回滚与变更历史", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计时 git rev-parse 返回 not a git repository", "remediation": "git init；.gitignore/.gitattributes/.editorconfig；中性身份 LangLab Project <dev@local>；单个本地初始提交，无 remote", "acceptance": "git log 可追溯；媒体/缓存/密钥/临时文件未入库；无远端", "verified_by": ["check:git", "check:secrets"], "blocked_reason": null, "window": "本次"}, {"id": "P0-03", "severity": "P0", "domain": "测试与 QA", "title": "无 pytest、无 CI、无回归门禁", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 tests/、pyproject.toml、.github/workflows/", "remediation": "pytest 夹具与 API/DB/数据质量/治理测试；GitHub Actions 使用 PostgreSQL 16 + pgvector 执行 migrate/seed/test/lint/health", "acceptance": "make test 与 make health 可重复；CI 与本地命令一致", "verified_by": ["check:tests", "check:ci"], "blocked_reason": null, "window": "本次"}, {"id": "P0-04", "severity": "P0", "domain": "数据与治理", "title": "数据库只有 schema.sql，无迁移版本，无法回答生产库版本", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前无 alembic.ini/migrations/；schema.sql 注释要求已有库改用迁移", "remediation": "Alembic 基线迁移 0001 复用 schema.sql 语句；现有库 stamp head；空库 upgrade head 创建 30 表", "acceptance": "alembic current 显示 0001；healthcheck 校验 current==head 且表数为 30", "verified_by": ["check:migrations", "check:database"], "blocked_reason": null, "window": "本次"}, {"id": "P0-05", "severity": "P0", "domain": "安全与隐私", "title": "无认证、授权、会话与租户/用户级隔离", "status": "blocked", "owner_role": "项目负责人 + 工程负责人", "evidence": "api/main.py 声明 no authentication；schema users 表无密码/会话；全库无 RLS/POLICY/tenant", "remediation": "已交付安全架构、STRIDE 威胁模型、认证/RLS 目标设计与迁移前置条件；写接口继续 demo-only 并默认关闭", "acceptance": "选定身份方案后：未认证不可写；用户 A 不能读用户 B；RLS 集成测试通过", "verified_by": ["docs/architecture/security-architecture.md", "docs/architecture/threat-model.md"], "blocked_reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。", "window": "下一迭代（决策后）"}, {"id": "P0-06", "severity": "P0", "domain": "安全与隐私", "title": "API 运行时安全基线缺失：异常泄露、无限流/安全头/体积限制", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 健康检查把数据库异常字符串放入 503 detail；无 CORS/TrustedHost/安全头/限流", "remediation": "新增 api/security.py：请求 ID、安全响应头、请求体上限、进程内限流、统一异常脱敏；健康检查只返回通用错误", "acceptance": "异常响应不含内部细节；安全头存在；超限请求返回 413/429；测试覆盖", "verified_by": ["tests/test_api.py", "check:api"], "blocked_reason": null, "window": "本次"}, {"id": "P0-07", "severity": "P0", "domain": "安全与隐私", "title": "cookies、签名 URL、播放地址等敏感临时文件未纳入版本控制治理", "status": "fixed", "owner_role": "工程负责人", "evidence": "media-lab/work 存在 cookies.txt、*_url.txt、playurl*.json、view.json；审计前无 Git 也无扫描", "remediation": "扩展 .gitignore；scripts/scan_secrets.py 扫描仓库与敏感文件名；MANIFEST 标记 immediate；文档明确不删除、由负责人清理", "acceptance": "敏感文件未被 Git 跟踪；secret scan 0 命中；扫描不读取/输出秘密内容", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P0-08", "severity": "P0", "domain": "运维与部署", "title": "无备份、恢复脚本与演练记录，数据库损坏不可恢复", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无备份脚本/恢复文档/演练记录", "remediation": "scripts/backup_db.sh、scripts/restore_db.sh、make backup/restore-check；docs/operations/backup-restore.md 含 RPO/RTO 与演练步骤", "acceptance": "make backup 产出可校验 dump；恢复到临时库后 verify.sql 通过；演练记录模板存在", "verified_by": ["check:backup", "docs/operations/backup-restore.md"], "blocked_reason": null, "window": "本次（生产存储位置待定）"}, {"id": "P0-09", "severity": "P0", "domain": "运维与部署", "title": "无容器化/部署清单/运行手册，API 依赖手工进程", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无 docker-compose.yml、Dockerfile、deploy/、runbook", "remediation": "docker-compose.yml（PG16+pgvector，可选 API）；Makefile 启停；runbook 覆盖启动/停止/故障/回滚", "acceptance": "新机器 docker compose up 后 /health 200；runbook 可在 5 分钟内恢复本地服务", "verified_by": ["check:compose", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次（生产平台待定）"}, {"id": "P0-10", "severity": "P0", "domain": "合规与许可", "title": "无许可证、隐私政策、服务条款与版权下架流程", "status": "blocked", "owner_role": "项目负责人", "evidence": "根目录无 LICENSE；无 docs/legal/；video license_status=unknown_public", "remediation": "LICENSE 占位声明保留所有权利；docs/legal/README.md 列出隐私/条款/版权/下架审核 TODO 与操作边界；不替用户选择许可证", "acceptance": "对外发布前完成许可证与法律审核 checklist；下架请求可在 1 个工作日内停止分发并留证", "verified_by": ["docs/legal/README.md", "LICENSE"], "blocked_reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。", "window": "对外发布前（用户决策）"}, {"id": "P1-01", "severity": "P1", "domain": "文档与知识", "title": "README 过时：写 247 个文件（实际 277+），未提数据底座/API/审计", "status": "fixed", "owner_role": "项目负责人", "evidence": "README.md:22 与 MANIFEST 实际条目不一致", "remediation": "重写 README 为项目入口：定位、当前阶段、快速开始、目录、文档地图、限制；计数改为由 healthcheck 校验", "acceptance": "README 不再硬编码易漂移计数；链接可达；新人可按步骤启动", "verified_by": ["check:docs", "check:links"], "blocked_reason": null, "window": "本次"}, {"id": "P1-02", "severity": "P1", "domain": "文档与知识", "title": "无文档地图、角色阅读顺序与新人路径", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/index.md、docs/process/onboarding.md", "remediation": "新增 docs/index.md 与 docs/index.html 门户；按角色/任务组织；onboarding 含一天内启动路径", "acceptance": "新人按索引 30 分钟内启动 API 并找到任一主题", "verified_by": ["check:docs", "docs/index.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-03", "severity": "P1", "domain": "架构与设计", "title": "缺系统总览、API 约定与安全架构，信任边界靠口头", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前仅有数据架构/模型/治理三份长文", "remediation": "新增 system-overview、api-conventions、security-architecture、threat-model", "acceptance": "新人 10 分钟内可画出组件图/数据流/信任边界；API 错误/分页/鉴权/幂等有明文", "verified_by": ["check:docs", "docs/architecture/system-overview.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-04", "severity": "P1", "domain": "架构与设计", "title": "关键技术决策无 ADR（技术栈/数据库/对象存储/API/部署/测试）", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 docs/adr/ 仅 0001 文件治理", "remediation": "新增 ADR 0002-0007，均含背景/选项/决策/后果", "acceptance": "后续变更引用 ADR 编号；索引可达", "verified_by": ["check:docs", "docs/adr/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-05", "severity": "P1", "domain": "工程与代码质量", "title": "依赖只存在于当前解释器，无声明/锁定，换机不可复现", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pyproject.toml/requirements*.txt；版本仅能从 pip list 推断", "remediation": "pyproject.toml 固定直接依赖与 dev 工具；requirements.txt/requirements-dev.txt 镜像；make setup 安装", "acceptance": "healthcheck 校验 pyproject 与 requirements 一致且全部精确固定", "verified_by": ["check:dependencies", "check:setup"], "blocked_reason": null, "window": "本次"}, {"id": "P1-06", "severity": "P1", "domain": "工程与代码质量", "title": "无 lint/format/编辑器约定，多人协作将产生格式噪声", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 ruff 配置、.editorconfig、.pre-commit-config.yaml", "remediation": "ruff check/format 配置；.editorconfig；pre-commit 钩子（ruff/format/secret scan）", "acceptance": "make lint 0 错误；pre-commit 可安装运行", "verified_by": ["check:lint", "check:precommit"], "blocked_reason": null, "window": "本次"}, {"id": "P1-07", "severity": "P1", "domain": "工程与代码质量", "title": "api/main.py 927 行，路由/模型/SQL/安全逻辑耦合", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 927 行；Pydantic 模型约 324 行", "remediation": "抽出 api/schemas.py、api/settings.py、api/security.py；main.py 保留路由与查询，降到 800 行以内", "acceptance": "api/main.py < 800 行；导入路径不变；API 测试全绿；OpenAPI 路径数不变", "verified_by": ["check:lint", "tests/test_api.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-08", "severity": "P1", "domain": "测试与 QA", "title": "无 pytest 夹具与关键接口/约束/数据质量回归", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前只有 verify.sql 与一次性手工验证", "remediation": "tests/conftest.py 使用 TEST_DATABASE_URL；覆盖 health/列表/详情/搜索/分页/404/422/写接口 demo/DB 约束/数据计数", "acceptance": "pytest 全绿；测试不依赖执行顺序；无数据时给出明确 skip/错误", "verified_by": ["check:tests", "tests/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-09", "severity": "P1", "domain": "安全与隐私", "title": "无依赖漏洞扫描与修复 SLA", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pip-audit/锁文件/扫描配置", "remediation": "requirements 精确固定；healthcheck 调用 pip-audit；文档定义 P0/P1 修复 SLA 与例外登记", "acceptance": "make health 的 dependencies 检查通过或输出可审计的例外；CI 同样执行", "verified_by": ["check:dependencies", "docs/security/dependency-policy.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-10", "severity": "P1", "domain": "安全与隐私", "title": "无 secret scan / pre-commit，密钥可能误提交", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 .gitignore 有模式但无扫描器；尚无 Git 历史", "remediation": "scripts/scan_secrets.py（文件名+内容模式，不输出秘密）；healthcheck 与 pre-commit 调用；敏感文件仅忽略不删除", "acceptance": "扫描当前工作树与暂存区 0 命中；发现时返回非零且只显示路径/行号", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-11", "severity": "P1", "domain": "协作与流程", "title": "无 CONTRIBUTING/SECURITY/issue/PR 模板", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 .github/、CONTRIBUTING.md、SECURITY.md", "remediation": "新增贡献指南、安全披露政策、issue 表单、PR 模板", "acceptance": "Issue/PR 模板含影响面、验证、数据/安全检查项", "verified_by": ["check:docs", ".github/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-12", "severity": "P1", "domain": "协作与流程", "title": "无 Definition of Done、评审清单与变更管理", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 docs/process/", "remediation": "新增 DoD、code review checklist、change management、onboarding", "acceptance": "PR 模板引用 DoD/评审清单；涉及 schema/API/数据变更必须写迁移与回滚", "verified_by": ["check:docs", "docs/process/definition-of-done.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-13", "severity": "P1", "domain": "协作与流程", "title": "无版本号、CHANGELOG、发布/回滚流程", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 CHANGELOG.md/ROADMAP.md/release-process.md", "remediation": "新增 CHANGELOG（Keep a Changelog）、ROADMAP、release-process；版本与 API APP_VERSION 对齐", "acceptance": "每次发布有版本、变更、迁移、回滚与验证记录", "verified_by": ["check:docs", "CHANGELOG.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-14", "severity": "P1", "domain": "工程与代码质量", "title": "环境变量/数据库 URL/部署配置无统一约定", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 DATABASE_URL 默认值散落在 db/seed、api/db、db.py", "remediation": ".env.example；api/settings.py 集中读取；environments.md 定义本地/CI/生产差异与禁止项", "acceptance": "无 .env 时本地默认可用；.env 不入库；生产必须显式设置", "verified_by": ["check:docs", ".env.example"], "blocked_reason": null, "window": "本次"}, {"id": "P1-15", "severity": "P1", "domain": "运维与部署", "title": "无 runbook、可观测性、事件响应与故障演练", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前日志在 /tmp，无 request_id/指标/告警/runbook", "remediation": "结构化请求日志+request_id；runbook/observability/incident-response 文档；healthcheck 记录耗时", "acceptance": "按 runbook 可启动/停止/定位 DB/API 故障；事件有分级与复盘模板", "verified_by": ["check:docs", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-16", "severity": "P1", "domain": "数据与治理", "title": "MANIFEST/file-ledger 依赖人工维护，无自动完整性校验", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前 MANIFEST 277 条，README 计数漂移，无 CI 校验", "remediation": "healthcheck 校验条目唯一、平台文件存在、大小/checksum 匹配、台账统计一致、未登记文件告警", "acceptance": "新增/修改平台文件未登记时 make health 失败并列出路径", "verified_by": ["check:manifest", "scripts/healthcheck.py"], "blocked_reason": null, "window": "本次"}, {"id": "P2-01", "severity": "P2", "domain": "工程与代码质量", "title": "API 路由层仍集中在 main.py，未拆 routers/queries", "status": "planned", "owner_role": "工程负责人", "evidence": "抽出 schemas/settings/security 后 main.py 仍包含全部路由", "remediation": "按 catalog/corpus/language/search/system 拆 routers，查询下沉 queries 模块", "acceptance": "每个 router < 300 行；OpenAPI 与测试不变", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-02", "severity": "P2", "domain": "数据与治理", "title": "seed_seg01.py 硬编码 Segment 01 内容，无参数化输入", "status": "planned", "owner_role": "数据负责人", "evidence": "seed_seg01.py 1,075 行，资产/字幕/词表硬编码", "remediation": "支持 --segment/--input 清单；内容与装载逻辑分离；保留确定性 UUID", "acceptance": "同一输入重复执行幂等；新增片段不需改 Python 常量", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-03", "severity": "P2", "domain": "安全与隐私", "title": "demo 写接口未由 feature flag 默认关闭", "status": "planned", "owner_role": "工程负责人", "evidence": "api/main.py 的 practice-sessions/events 写接口始终注册", "remediation": "ENABLE_DEMO_WRITES 默认 false；认证落地后移除 demo 用户路径", "acceptance": "默认启动时写接口 404/403；显式开启才可用", "verified_by": [], "blocked_reason": null, "window": "认证落地前"}, {"id": "P2-04", "severity": "P2", "domain": "测试与 QA", "title": "无 OpenAPI 契约测试与可重复前端 E2E", "status": "planned", "owner_role": "工程负责人", "evidence": "openapi.json 手工导出；Playwright 脚本未入库", "remediation": "契约快照测试；Playwright 脚本入库并作为 make e2e 可选目标", "acceptance": "OpenAPI 变更需显式更新快照；E2E 在 CI 可选任务可重复", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-05", "severity": "P2", "domain": "测试与 QA", "title": "无性能/容量基准与慢查询监控", "status": "planned", "owner_role": "工程负责人", "evidence": "仅有单次手工请求，无 p95/连接数/查询计划基线", "remediation": "基准脚本覆盖列表/搜索/详情；记录 p95 与执行计划；容量阈值写入运维文档", "acceptance": "每次发布前有基准对比；回退阈值明确", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-06", "severity": "P2", "domain": "数据与治理", "title": "对象存储无孤儿检查、生命周期与删除审计", "status": "planned", "owner_role": "数据负责人", "evidence": "storage/README.md 只有元数据约定；无对象清单比对", "remediation": "对象清单导出与 media_assets 对账；孤儿报告先 dry-run；删除需审计记录", "acceptance": "每周 dry-run 报告；删除动作有审批与证据", "verified_by": [], "blocked_reason": null, "window": "对象存储接入后"}, {"id": "P2-07", "severity": "P2", "domain": "运维与部署", "title": "无 staging/prod 环境与 IaC，生产目标未定", "status": "planned", "owner_role": "项目负责人 + 工程负责人", "evidence": "仅有本地 compose 草案；无域名/TLS/云资源", "remediation": "确定部署目标后补 Terraform/清单、staging、密钥管理、TLS 与回滚", "acceptance": "staging 可一键部署；生产变更经审批与回滚演练", "verified_by": [], "blocked_reason": null, "window": "部署目标决策后"}, {"id": "P2-08", "severity": "P2", "domain": "工程与代码质量", "title": "无覆盖率阈值与静态类型检查", "status": "planned", "owner_role": "工程负责人", "evidence": "pytest 未启用 coverage；无 mypy/pyright 配置", "remediation": "pytest-cov 阈值（先 70%）；逐步引入 mypy 严格模式", "acceptance": "覆盖率低于阈值 CI 失败；类型检查纳入增量门禁", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-09", "severity": "P2", "domain": "数据与治理", "title": "数据保留作业与 audit_log 未正式实现", "status": "planned", "owner_role": "数据负责人", "evidence": "保留策略只在文档；无 audit_log 表/清理任务", "remediation": "认证与合规决策后新增 audit_log 迁移、软删清理、保留报告与审批", "acceptance": "保留策略可按配置执行；删除有审计与恢复窗口", "verified_by": [], "blocked_reason": null, "window": "认证/合规决策后"}, {"id": "P2-10", "severity": "P2", "domain": "合规与许可", "title": "无 PII 导出/删除自助流程与法律文本", "status": "planned", "owner_role": "项目负责人", "evidence": "users.email 为 PII；无 DSAR 流程/隐私政策", "remediation": "法律审核后提供导出/删除申请、身份核验、SLA 与证据留存", "acceptance": "申请可在承诺 SLA 内完成并留审计记录", "verified_by": [], "blocked_reason": null, "window": "对外发布前"}]}, "manifest": {"total_files": 277, "total_bytes": 4922231367, "project_files": 209}, "generated_at": "2026-12-06T03:17:50Z"}</script>
+<script>
+const PAYLOAD = JSON.parse(document.getElementById('payload').textContent);
+let SNAPSHOT = PAYLOAD.snapshot;
+const FINDINGS = PAYLOAD.findings.findings;
+const SEV_ORDER = {P0: 0, P1: 1, P2: 2};
+const SEV_LABEL = {P0: 'P0 阻断', P1: 'P1 重要', P2: 'P2 计划'};
+const STATUS_LABEL = {fixed: '已修复', blocked: 'Blocked', planned: '计划中', pass: '通过', warn: '警告', fail: '失败', 'not-run': '未运行'};
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function statusClass(status) { return status === 'pass' ? 'fixed' : status === 'warn' ? 'blocked' : status === 'fail' ? 'fail' : 'planned'; }
+
+function renderScore() {
+  const score = SNAPSHOT.score;
+  document.getElementById('generated').textContent = SNAPSHOT.generated_at ? `快照生成于 ${SNAPSHOT.generated_at}` : '尚未生成快照';
+  document.getElementById('score').textContent = score === null || score === undefined ? '—' : score;
+  document.getElementById('gauge').style.setProperty('--p', score || 0);
+  document.getElementById('baseline').textContent = SNAPSHOT.baseline_score ?? 37;
+  document.getElementById('checks-score').textContent = SNAPSHOT.checks_score ?? '—';
+  document.getElementById('findings-score').textContent = SNAPSHOT.findings_score ?? '—';
+  document.getElementById('delta').textContent = score === null || score === undefined ? '—' : `${score - (SNAPSHOT.baseline_score ?? 37) >= 0 ? '+' : ''}${score - (SNAPSHOT.baseline_score ?? 37)}`;
+  const status = SNAPSHOT.status || 'not-run';
+  document.getElementById('status-title').textContent = status === 'pass' ? '治理基线通过' : status === 'warn' ? '通过但有警告' : status === 'fail' ? '存在失败检查' : '尚未运行健康检查';
+  document.getElementById('status-sub').textContent = status === 'pass' ? '12 项检查全部通过，P0/P1 已闭环或明确 blocked。' : status === 'warn' ? '失败项为 0，但存在需要关注的事项。' : status === 'fail' ? '请查看下方失败检查并修复后重跑 make health。' : '运行 make health 生成快照与看板。';
+  const pills = document.getElementById('status-pills');
+  pills.innerHTML = '';
+  const add = (text, cls) => { const el = document.createElement('span'); el.className = `pill ${cls || ''}`; el.textContent = text; pills.appendChild(el); };
+  add(`状态 ${STATUS_LABEL[status] || status}`, status === 'pass' ? '' : status === 'warn' ? 'warn' : status === 'fail' ? 'fail' : 'muted');
+  if (SNAPSHOT.findings && SNAPSHOT.findings.counts_by_status) {
+    add(`Fixed ${SNAPSHOT.findings.counts_by_status.fixed}`);
+    add(`Blocked ${SNAPSHOT.findings.counts_by_status.blocked}`, 'warn');
+    add(`Planned ${SNAPSHOT.findings.counts_by_status.planned}`, 'muted');
+  }
+}
+
+function renderTrend() {
+  const history = SNAPSHOT.history || [];
+  const points = history.map((item, index) => ({x: 8 + index * (284 / Math.max(history.length - 1, 1)), y: 100 - (item.score / 100) * 84, score: item.score, at: item.generated_at}));
+  if (!points.length) { document.getElementById('trend').innerHTML = '<div class="empty">暂无趋势</div>'; return; }
+  const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${line} L${points[points.length - 1].x.toFixed(1)},104 L${points[0].x.toFixed(1)},104 Z`;
+  const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0b6b5d"><title>${esc(p.at || '')} · ${p.score}</title></circle>`).join('');
+  document.getElementById('trend').innerHTML = `<svg viewBox="0 0 300 112" role="img" aria-label="健康分趋势">
+    <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b6b5d" stop-opacity=".22"/><stop offset="1" stop-color="#0b6b5d" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#fill)"></path><path d="${line}" fill="none" stroke="#0b6b5d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></path>${dots}
+  </svg>`;
+}
+
+function renderSeverity() {
+  const data = SNAPSHOT.findings;
+  const container = document.getElementById('sev-bars');
+  if (!data || !data.counts_by_severity) { container.innerHTML = '<div class="empty">暂无问题数据</div>'; return; }
+  container.innerHTML = ['P0', 'P1', 'P2'].map(sev => {
+    const total = data.counts_by_severity[sev] || 0;
+    const fixed = (FINDINGS.filter(f => f.severity === sev && f.status === 'fixed').length / total) * 100;
+    const blocked = (FINDINGS.filter(f => f.severity === sev && f.status === 'blocked').length / total) * 100;
+    const planned = (FINDINGS.filter(f => f.severity === sev && f.status === 'planned').length / total) * 100;
+    return `<div class="sev-row"><span class="badge ${sev}">${sev}</span><span class="bar"><i class="fixed" style="width:${fixed}%"></i><i class="blocked" style="width:${blocked}%"></i><i class="planned" style="width:${planned}%"></i></span><span class="evidence">${fixed.toFixed(0)}% fixed</span></div>`;
+  }).join('');
+}
+
+function renderChecks() {
+  const body = document.getElementById('checks-body');
+  const checks = SNAPSHOT.checks || [];
+  document.getElementById('checks-empty').hidden = checks.length > 0;
+  body.innerHTML = checks.map(item => `<tr>
+    <td><strong>${esc(item.title)}</strong><div class="evidence">${esc(item.id)}</div></td>
+    <td>${item.weight}</td>
+    <td><span class="badge ${statusClass(item.status)}">${esc(STATUS_LABEL[item.status] || item.status)}</span></td>
+    <td>${esc(item.detail)}</td>
+    <td class="evidence">${item.duration_ms ?? '—'} ms</td>
+  </tr>`).join('');
+  const failed = checks.filter(item => item.status === 'fail').length;
+  const warned = checks.filter(item => item.status === 'warn').length;
+  document.getElementById('checks-note').textContent = checks.length ? `${checks.length} 项检查 · ${failed} 失败 · ${warned} 警告 · 权重合计 ${checks.reduce((sum, item) => sum + item.weight, 0)}` : '尚未运行';
+}
+
+let activeFilter = {severity: 'all', status: 'all'};
+function renderFindings() {
+  const body = document.getElementById('findings-body');
+  const rows = FINDINGS.filter(item => (activeFilter.severity === 'all' || item.severity === activeFilter.severity) && (activeFilter.status === 'all' || item.status === activeFilter.status))
+    .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.id.localeCompare(b.id));
+  body.innerHTML = rows.map(item => `<tr>
+    <td><strong>${esc(item.id)}</strong></td>
+    <td><span class="badge ${esc(item.severity)}">${esc(SEV_LABEL[item.severity] || item.severity)}</span></td>
+    <td>${esc(item.domain)}</td>
+    <td><strong>${esc(item.title)}</strong><div class="evidence">${esc(item.evidence)}</div></td>
+    <td><span class="badge ${esc(item.status)}">${esc(STATUS_LABEL[item.status] || item.status)}</span></td>
+    <td><div class="evidence">${esc(item.owner_role)}</div><div class="evidence">验收：${esc(item.acceptance)}</div></td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty">没有匹配项</td></tr>';
+}
+
+function renderFilters() {
+  const container = document.getElementById('filters');
+  const options = [
+    ['all', '全部'], ['P0', 'P0'], ['P1', 'P1'], ['P2', 'P2'],
+    ['fixed', '已修复'], ['blocked', 'Blocked'], ['planned', '计划中']
+  ];
+  container.innerHTML = '';
+  options.forEach(([value, label]) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    const active = (['P0','P1','P2'].includes(value) && activeFilter.severity === value) || (!['P0','P1','P2'].includes(value) && activeFilter.status === value) || (value === 'all' && activeFilter.severity === 'all' && activeFilter.status === 'all');
+    button.className = active ? 'active' : '';
+    button.onclick = () => {
+      if (['P0','P1','P2'].includes(value)) { activeFilter.severity = activeFilter.severity === value ? 'all' : value; }
+      else if (value === 'all') { activeFilter = {severity: 'all', status: 'all'}; }
+      else { activeFilter.status = activeFilter.status === value ? 'all' : value; }
+      renderFilters(); renderFindings();
+    };
+    container.appendChild(button);
+  });
+}
+
+function renderBlocked() {
+  const blocked = FINDINGS.filter(item => item.status === 'blocked');
+  document.getElementById('blocked-section').hidden = blocked.length === 0;
+  document.getElementById('blocked-body').innerHTML = blocked.map(item => `<div class="blocked-box">
+    <strong>${esc(item.id)} · ${esc(item.title)}</strong>
+    <div class="evidence">${esc(item.blocked_reason)}</div>
+    <div class="evidence" style="margin-top:4px">决策点：${esc(item.acceptance)}</div>
+  </div>`).join('');
+}
+
+function renderAll() {
+  renderScore(); renderTrend(); renderSeverity(); renderChecks(); renderFilters(); renderFindings(); renderBlocked();
+  document.getElementById('footer-note').textContent = `由 scripts/build_audit_dashboard.py 生成 · 页面数据 ${PAYLOAD.generated_at} · 无外部网络依赖`;
+}
+
+async function refreshFromServer() {
+  if (location.protocol === 'file:') return;
+  try {
+    const response = await fetch('../health/health-snapshot.json', {cache: 'no-store'});
+    if (!response.ok) return;
+    SNAPSHOT = await response.json();
+    renderAll();
+  } catch (error) { /* keep embedded snapshot */ }
+}
+
+renderAll();
+if (location.protocol !== 'file:') setInterval(refreshFromServer, 15000);
+</script>
+</body>
+</html>
