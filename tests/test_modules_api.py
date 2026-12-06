@@ -49,6 +49,9 @@ def test_modules_manifest_has_six_modules(client):
     assert listening["status"] == "mvp"
     assert listening["enabled"] is True
     assert listening["capabilities_url"] == "/api/v1/listening/capabilities"
+    speaking = next(item for item in body["modules"] if item["id"] == "speaking")
+    assert speaking["status"] == "mvp"
+    assert speaking["capabilities_url"] == "/api/v1/speaking/capabilities"
     guidance = next(item for item in body["modules"] if item["id"] == "guidance")
     assert guidance["status"] == "placeholder"
     assert guidance["capabilities_url"] is None

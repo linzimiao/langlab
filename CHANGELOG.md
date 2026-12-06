@@ -46,6 +46,16 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
+- v0.3 阶段 3：口语尝试与评分 MVP。Migration `0005_speaking_scoring` 新增 `speaking.segments/attempts/attempt_scores/feedback_items/attempt_actions`，扩展 9 个口语事件类型；`public` 35 张应用表不变。
+- 口语 API：practice 目标、特征评分、尝试详情/历史、学习动作、显式音频保留与事件批量写入；OpenAPI 扩展到 46 条路径。
+- 浏览器 16 kHz 特征提取（25 ms 帧 / 10 ms 步长、16 频带、RMS、F0）与 `feat-1.0` 契约；服务端同算法缓存参考特征，DTW 对齐后输出音段/韵律/流利/完整四维分、总分与质量置信度。
+- 反馈节流：首次立即给一条改进点，之后每 4 次汇总；低置信度抑制建议。自评 1–5 后才能打开波形/音高叠放与词级热图；重试/采纳/跳过/自评/对比动作幂等落库。
+- 正放/倒放共用 `speech-1.0` rubric；倒放为 `VITE_SPEAKING_REVERSE` 控制的实验模式，Web Audio 反转播放，服务端只做帧序归一化。
+- 默认只上传派生特征、不保存原始录音；显式选择保留时按 octet-stream 上传到本地对象目录，限制 10 MiB 并只存不透明对象键。
+- 评分标定脚本与报告：`artifacts/v0.3/speaking-calibration.json`（MAE 3.7、Spearman 0.952、27 对排序 0.963、静音置信度 0.25）。
+- 阶段 3 前端测试 11 项（特征提取/重采样/裁剪/摘要）与后端评分/API 测试 14 项；Playwright `capture_stage3.py` 覆盖正放、倒放、录音、评分、反馈、自评、对比、历史与 390 px 移动端，无 pageerror。
+- 文档与证据：`docs/architecture/v0.3-stage3-implementation.md`、五张 `stage3-*.png` 截图与标定 JSON。
+
 - v0.3 阶段 0–2：`api/platform/` 模块注册表、`ModuleSpec`/`ModuleContext`、端口（`language.pack`/`transcript.source`/`event.sink`）与 `GET /api/v1/modules`；六模块依赖/启停/降级；OpenAPI 扩展到 40 条路径。
 - 前端模块宿主：`ModuleDefinition`、`ModuleHost` 错误边界、`Slot` 插槽、注册表导航；听力页迁入 `web/src/modules/listening/`，其余五个模块注册为骨架/占位。
 - 字幕独立包 `@langlab/subtitles@1.0.0`：`RenderDocument v1.0.0` TypeScript 类型 + JSON Schema、数据-only token/锚点/折叠组、七种视觉编码、四模式；听力播放器接入 token 精确 seek、折叠、层切换与标准/口语模式，阅读页接入忠实/清洗/书面改写三层占位。
@@ -74,7 +84,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Changed
 
-- `AppShell` 由注册表生成六模块导航与状态徽章；听力/阅读/字幕页面共用独立字幕包，不再各自实现渲染。
+- README/ROADMAP/数据模型/API 契约文档更新到 v0.3 阶段 3；阶段 0–2 记录保留为历史。
+- `AppShell` 由注册表生成六模块导航与状态徽章；听力/阅读/字幕页面共用独立字幕包，不再各自实现渲染。口语徽章与导航状态推进为 MVP。
 - 事件契约补齐研究字段并保持 append-only；`on conflict do nothing` 按模块幂等。
 - README/ROADMAP/数据模型/API 契约文档更新到 v0.3 阶段 0–2。
 - README rewritten as project entry (no hard-coded drifting counts).

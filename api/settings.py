@@ -40,6 +40,7 @@ class Settings:
     cors_origins: tuple[str, ...]
     rate_limit_per_minute: int
     max_request_bytes: int
+    max_audio_bytes: int
     log_level: str
     app_base_url: str
     email_adapter: str
@@ -74,6 +75,7 @@ class Settings:
             cors_origins=origins,
             rate_limit_per_minute=_int("RATE_LIMIT_PER_MINUTE", 120),
             max_request_bytes=_int("MAX_REQUEST_BYTES", 1_048_576),
+            max_audio_bytes=_int("MAX_AUDIO_BYTES", 10 * 1024 * 1024),
             log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
             app_base_url=os.environ.get("APP_BASE_URL", "http://127.0.0.1:8000").rstrip("/"),
             email_adapter=os.environ.get("EMAIL_ADAPTER", "console").strip().lower(),

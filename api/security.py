@@ -121,6 +121,7 @@ class SecurityMiddleware:
             return
 
         content_length = headers.get("content-length")
+        max_bytes = self._body_limit(path)
         if content_length is not None:
             try:
                 declared = int(content_length)
@@ -129,7 +130,7 @@ class SecurityMiddleware:
                     send, 400, error_body("bad_request", "invalid content-length", request_id), request_id, path
                 )
                 return
-            if declared > self.settings.max_request_bytes:
+            if declared > max_bytes:
                 await self._send_json(
                     send,
                     413,
@@ -147,7 +148,7 @@ class SecurityMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 total += len(message.get("body", b""))
-                if total > self.settings.max_request_bytes:
+                if total > max_bytes:
                     raise BodyTooLarge
             return message
 
@@ -185,6 +186,11 @@ class SecurityMiddleware:
     def _request_id(headers: Headers) -> str:
         incoming = headers.get("x-request-id", "")
         return incoming if REQUEST_ID_RE.match(incoming) else uuid4().hex
+
+    def _body_limit(self, path: str) -> int:
+        if path.startswith("/api/v1/speaking/attempts/") and path.endswith("/audio"):
+            return self.settings.max_audio_bytes
+        return self.settings.max_request_bytes
 
     def _apply_headers(self, headers: MutableHeaders, request_id: str, path: str) -> None:
         headers["x-request-id"] = request_id

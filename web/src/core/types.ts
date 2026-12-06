@@ -268,7 +268,202 @@ export interface SpeakingPrompt {
   duration_seconds: number;
   speaker: string;
   level: string;
+  is_verified?: boolean;
 }
+
+export type SpeakingDirection = "forward" | "reverse";
+export type SpeakingRetention = "ephemeral" | "saved";
+export type SpeakingDimension = "segmental" | "prosody" | "fluency" | "completeness";
+
+export interface SpeakingPracticeTarget {
+  unit_id: string;
+  level: Level;
+  text: string;
+  spoken_text: string | null;
+  start_ms: number;
+  end_ms: number;
+  duration_ms: number;
+  audio_url: string;
+  is_verified: boolean;
+  verification: string;
+}
+
+export interface SpeakingWord {
+  text: string;
+  start_ms: number;
+  end_ms: number;
+}
+
+export interface SpeakingRubricDimension {
+  id: SpeakingDimension;
+  weight: number;
+  label: string;
+}
+
+export interface SpeakingReferenceFrame {
+  t_ms: number;
+  rms: number;
+  f0: number;
+  bands: number[];
+}
+
+export interface SpeakingReferenceSummary {
+  voiced_ratio: number;
+  pause_count: number;
+  pause_ratio: number;
+  syllable_rate: number;
+  f0_mean: number;
+  f0_std: number;
+  energy_peak: number;
+}
+
+export interface SpeakingReferencePreview {
+  feature_version: string;
+  frame_hop_ms: number;
+  duration_ms: number;
+  frames: SpeakingReferenceFrame[];
+  summary: SpeakingReferenceSummary;
+}
+
+export interface SpeakingPractice {
+  segment_id: string;
+  target: SpeakingPracticeTarget;
+  words: SpeakingWord[];
+  direction: SpeakingDirection;
+  playback: { min: number; max: number; step: number; default: number };
+  rubric: {
+    version: string;
+    dimensions: SpeakingRubricDimension[];
+    direction_note: string;
+  };
+  feature_version: string;
+  model_version: string;
+  reference: SpeakingReferencePreview | null;
+  scoring_available: boolean;
+  reverse_experimental: boolean;
+  verification_warning: string | null;
+}
+
+export interface SpeakingVoiceFeatures {
+  feature_version: string;
+  sample_rate: number;
+  duration_ms: number;
+  frame_hop_ms: number;
+  rms: number[];
+  f0: number[];
+  bands: number[][];
+}
+
+export interface SpeakingDimensionScore {
+  dimension: SpeakingDimension;
+  score: number;
+  weight: number;
+  confidence: number;
+  evidence: Record<string, unknown>;
+}
+
+export interface SpeakingFeedback {
+  id: string;
+  dimension: SpeakingDimension;
+  severity: string;
+  start_ms: number | null;
+  end_ms: number | null;
+  token_ref: string | null;
+  message_key: string;
+  params: Record<string, unknown>;
+  suggestion: string;
+  status: string;
+}
+
+export interface SpeakingWordHeat {
+  text: string;
+  start_ms: number;
+  end_ms: number;
+  score: number;
+}
+
+export interface SpeakingComparePoint {
+  t: number;
+  ref_rms: number;
+  user_rms: number;
+  ref_f0: number;
+  user_f0: number;
+}
+
+export interface SpeakingAttempt {
+  id: string;
+  session_id: string;
+  client_attempt_id: string;
+  target_id: string;
+  target_unit_id: string;
+  direction: SpeakingDirection;
+  playback_rate: number;
+  duration_ms: number;
+  status: string;
+  rubric_version: string;
+  model_version: string;
+  feature_version: string;
+  feedback_version: string;
+  overall: number | null;
+  confidence: number | null;
+  low_confidence: boolean;
+  scores: SpeakingDimensionScore[];
+  feedback: SpeakingFeedback[];
+  feedback_due: boolean;
+  feedback_hold_message: string | null;
+  next_feedback_in: number;
+  attempts_in_session: number;
+  word_heatmap: SpeakingWordHeat[];
+  compare: { points: SpeakingComparePoint[] };
+  retention: SpeakingRetention;
+  audio_saved: boolean;
+  duplicate: boolean;
+  created_at: string;
+}
+
+export interface SpeakingAttemptSummary {
+  id: string;
+  direction: SpeakingDirection;
+  playback_rate: number;
+  duration_ms: number;
+  overall: number | null;
+  confidence: number | null;
+  low_confidence: boolean;
+  feedback_due: boolean;
+  retention: SpeakingRetention;
+  created_at: string;
+}
+
+export interface SpeakingAttemptHistory {
+  target_unit_id: string;
+  count: number;
+  items: SpeakingAttemptSummary[];
+}
+
+export type SpeakingActionType = "retry" | "accept" | "dismiss" | "skip" | "self_rate" | "compare_open";
+
+export interface SpeakingAction {
+  id: string;
+  attempt_id: string;
+  feedback_id: string | null;
+  action: string;
+  self_rating: number | null;
+  new_attempt_id: string | null;
+  client_action_id: string;
+  duplicate: boolean;
+  created_at: string;
+}
+
+export type SpeakingEventType =
+  | "speaking_practice_open"
+  | "speaking_target_select"
+  | "speaking_direction_change"
+  | "speaking_record_start"
+  | "speaking_record_stop"
+  | "speaking_attempt_scored"
+  | "speaking_self_assess"
+  | "speaking_compare_open"
+  | "speaking_feedback_action";
 
 export interface LanguageInfo {
   tag: string;

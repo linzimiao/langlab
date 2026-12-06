@@ -21,14 +21,15 @@
 2. `docs/architecture/four-domain-architecture.md`：v0.2 四域模块化单体、schema/目录边界、请求链路。
 3. `docs/architecture/v0.3-module-architecture.md`：v0.3 六模块（听说读写引导字幕）注册表、端口/插槽、语言包、迁移路线。
 4. `docs/architecture/v0.3-stage0-2-implementation.md`：阶段 0–2 已实现的契约、模块宿主、字幕独立包、事件研究字段与证据。
-5. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
-6. `docs/architecture/domain-api-contracts.md`：v0.2 四域 16 条路由 / 12 个业务端点、错误包络、幂等。
-7. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
-8. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
-9. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
-10. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
-11. `docs/adr/0002`–`0015`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务决策。
-12. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+5. `docs/architecture/v0.3-stage3-implementation.md`：阶段 3 已实现的口语尝试、特征提取、四维评分基线、反馈节流、自评对比与证据。
+6. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
+7. `docs/architecture/domain-api-contracts.md`：v0.2 四域 16 条路由 / 12 个业务端点、错误包络、幂等。
+8. `docs/architecture/domain-api-contracts-v0.3.md`：v0.3 模块/字幕/引导/口语/阅读/输出/语言 API 增量。
+9. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
+10. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
+11. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+12. `docs/adr/0002`–`0015`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务决策。
+13. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
 13. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
 14. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
 
@@ -69,6 +70,7 @@
 | 看四域边界 | `docs/architecture/four-domain-architecture.md`；ADR 0010 |
 | 看 v0.3 六模块架构 | `docs/architecture/v0.3-module-architecture.md`；ADR 0012–0015 |
 | 看 v0.3 阶段 0–2 实现 | `docs/architecture/v0.3-stage0-2-implementation.md`；`contracts/subtitles/render-document.v1.json`；`artifacts/v0.3/` |
+| 看 v0.3 阶段 3 口语评分 | `docs/architecture/v0.3-stage3-implementation.md`；`artifacts/v0.3/speaking-calibration.json`；`artifacts/v0.3/capture_stage3.py` |
 | 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |

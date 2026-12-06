@@ -1,23 +1,17 @@
 # 数据模型 v0.3：六模块、语言包与输出组合
 
-> 状态：draft v0.3 · 最后校验：2026-12-06 · 负责人角色：数据负责人
-> 本轮只做设计，不建表、不写迁移。v0.2 结构见 `docs/data-model-v0.2.md`；本文只描述增量与兼容策略。
-> 关联：`docs/architecture/v0.3-module-architecture.md`、`docs/architecture/domain-api-contracts-v0.3.md`。
+> 状态：partial implementation · 最后校验：2026-12-06 · 负责人角色：数据负责人
+> 阶段 0–3 已落地 `core.activity_events` 与 `speaking` 5 张评分表（迁移 `0004`、`0005`）；其余语言/字幕/阅读/引导/输出结构仍为设计稿，尚未建表。v0.2 结构见 `docs/data-model-v0.2.md`。
+> 关联：`docs/architecture/v0.3-module-architecture.md`、`docs/architecture/domain-api-contracts-v0.3.md`、`docs/architecture/v0.3-stage3-implementation.md`。
 
 ## 0. 结论
 
-v0.3 在 v0.2 的 `public + core + listening/speaking/reading/writing` 之上，新增：
+v0.3 在 v0.2 的 `public + core + listening/speaking/reading/writing` 之上，规划新增并已部分落地：
 
-- **平台语言层**：语言、语言包、学习者 repertoire；
-- **学习者与输出层**：兴趣/目标、已学条目、说写共用草稿；
-- **呈现层**：跨字幕/阅读的折叠组；
-- **事件层**：跨六模块的 append-only 账本；
-- **字幕 schema**：独立文档、token、偏好；
-- **阅读增量**：忠实文档、行、标注、改写、对照 span；
-- **口语增量**：尝试、四维评分、反馈、采纳；
-- **引导 schema**：会话、轮次、主动提示、反馈、知识条目、偏好。
+- **已落地（阶段 0–3）**：跨六模块 append-only 事件账本 `core.activity_events`；口语目标、尝试、四维评分、反馈与学习动作 5 张表。
+- **待实现（设计稿）**：平台语言层；学习者与输出层；跨字幕/阅读折叠组；字幕 schema；阅读增量；引导 schema。
 
-合计约 **29 张新表 + 8 个字段增量**；`public` 35 张应用表一张不删、不改名。所有新结构通过 6 个增量迁移落地，旧表只回填、不重写。
+原设计约 **29 张新表 + 8 个字段增量**；当前实际落地 6 张新表（1 事件 + 5 口语），均已通过 `0004`、`0005` 迁移。`public` 35 张应用表一张不删、不改名。
 
 ## 1. 设计原则
 
@@ -41,7 +35,7 @@ v0.3 在 v0.2 的 `public + core + listening/speaking/reading/writing` 之上，
 | `public` | 遗留 | 35 张旧表；只加 `language_tag` 列 | 旧接口/回填脚本 |
 | `core` | 平台内核 | v0.2 3 表 + 7 视图；v0.3 新增 11 张平台表 | 平台服务 |
 | `listening` | 听力 | v0.2 4 表 | 听力模块 |
-| `speaking` | 口语 | v0.2 1 表 + 4 张新表 | 口语模块 |
+| `speaking` | 口语 | v0.2 1 表 + 5 张新表（已落地） | 口语模块 |
 | `reading` | 阅读 | v0.2 2 表 + 5 张新表 | 阅读模块 |
 | `writing` | 写作 | v0.2 2 表；字段增量 | 写作模块 |
 | `subtitles` | 字幕 | 3 张新表 | 字幕模块 |
@@ -67,10 +61,10 @@ erDiagram
   reading_lines ||--o{ reading_annotations : "annotates"
   reading_documents ||--o{ reading_rewrites : "has"
   reading_rewrites ||--o{ reading_rewrite_spans : "maps"
-  speaking_sessions ||--o{ speaking_attempts : "has"
+  speaking_segments ||--o{ speaking_attempts : "target of"
   speaking_attempts ||--o{ speaking_attempt_scores : "scored"
   speaking_attempts ||--o{ speaking_feedback_items : "feedback"
-  speaking_feedback_items ||--o{ speaking_feedback_adoptions : "adopted"
+  speaking_attempts ||--o{ speaking_attempt_actions : "actions"
   guidance_sessions ||--o{ guidance_turns : "contains"
   guidance_sessions ||--o{ guidance_suggestions : "suggests"
   guidance_turns ||--o{ guidance_feedback : "rated"
@@ -406,44 +400,75 @@ erDiagram
 
 ## 9. 口语模块
 
-### 9.1 `speaking.attempts`
+阶段 3 已按实际实现落表（`migrations/versions/0005_speaking_scoring.py`），与原 v0.3 设计草案的差异在 9.1–9.4 直接以实现为准；旧 `speaking.sessions` 保留，但新尝试不依赖它。
+
+### 9.1 `speaking.segments`
+
+练习目标与参考特征缓存；一个对齐单元一行。
+
+| 列 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | uuid PK | 目标 |
+| `segment_id` | uuid FK → `segments` | 素材；级联删除 |
+| `target_unit_id` | uuid UNIQUE FK → `core.alignment_units` | 对齐单元；级联删除 |
+| `level` | text | `word` / `chunk` / `sentence` / `phenomenon` |
+| `text` / `spoken_text` | text | 标准文本与口语形式 |
+| `start_ms` / `end_ms` | int | 片段区间；`end_ms > start_ms` |
+| `audio_url` | text | 素材音频路径 |
+| `language_tag` | text | 默认 `en` |
+| `is_verified` | boolean | 是否人工校对；当前演示数据为 false |
+| `reference_features` | jsonb | `feat-1.0` 参考特征缓存 |
+| `feature_version` / `rubric_version` | text | 版本；变化时失效重算 |
+| `created_at` / `updated_at` | timestamptz | 更新时间触发器 |
+
+索引：`(segment_id, level, start_ms)`；`target_unit_id` 唯一。
+
+### 9.2 `speaking.attempts`
+
+一次录音尝试与评分摘要。
 
 | 列 | 类型 | 说明 |
 | --- | --- | --- |
 | `id` | uuid PK | 尝试 |
-| `session_id` | uuid FK → `speaking.sessions` | 级联删除 |
-| `user_id` / `anonymous_id` | uuid | 二选一 |
-| `target_unit_id` | uuid | 目标句/词/现象 |
-| `target_segment_id` | uuid | 素材 |
+| `session_id` | uuid | 客户端会话 ID；不对旧 `speaking.sessions` 建外键 |
+| `client_attempt_id` | text | 8–80 字符；与 session 组成幂等键 |
+| `user_id` / `anonymous_id` | uuid | owner 二选一；认证用户 `user_id` 派生 |
+| `target_id` | uuid FK → `speaking.segments` | 目标；禁止删除有尝试的目标 |
+| `target_unit_id` / `target_segment_id` | uuid | 冗余锚点，便于按单元/素材查询 |
 | `direction` | text | `forward` / `reverse` |
-| `playback_rate` | numeric(4,2) | 0.25–4.0 |
-| `audio_asset_id` | uuid | 对象存储引用；可空（默认不存原音） |
-| `duration_ms` | int | 录音时长 |
+| `playback_rate` | numeric(4,2) | 0.25–2.0；反向由应用层限制 ≤1.0 |
+| `duration_ms` | int | 300–20,000 ms |
 | `status` | text | `recorded` / `scored` / `failed` |
-| `rubric_version` | text | 评分标准版本 |
-| `output_draft_id` | uuid FK → `core.output_drafts` | 可空；自由表达时关联草稿 |
+| `rubric_version` / `model_version` / `feature_version` / `feedback_version` | text | 评分可回放与可比较 |
+| `features` | jsonb | 派生特征；不是原始音频 |
+| `overall_score` | numeric(5,2) | 0–100，可空 |
+| `confidence` | numeric(4,3) | 0–1，可空 |
+| `feedback_due` | boolean | 本次是否生成反馈 |
+| `result` | jsonb | 四维分、词热图、对比点与指标的完整快照 |
+| `retention` | text | `ephemeral`（默认）/ `saved` |
+| `audio_asset_id` / `audio_object_key` | uuid / text | 仅显式保留时写入；不暴露下载 URL |
+| `experiment_id` / `variant` | text | 研究字段，可空 |
+| `client_meta` | jsonb | 客户端补充信息 |
 | `created_at` | timestamptz | — |
 
-约束：`CHECK (direction IN ('forward','reverse'))`；`CHECK (playback_rate BETWEEN 0.25 AND 4.0)`；`CHECK (status IN ('recorded','scored','failed'))`。索引：`(session_id, created_at DESC)`、`(target_unit_id, created_at DESC)`、`(user_id, created_at DESC)`。
+约束：`UNIQUE (session_id, client_attempt_id)`；owner 二选一；方向/状态/保留策略 CHECK；`playback_rate 0.25–2.0`；`duration_ms 300–20000`；总分/置信度范围 CHECK。索引：`(session_id, created_at DESC)`、`(target_unit_id, created_at DESC)`、部分索引 `(user_id, created_at DESC)`、`(anonymous_id, created_at DESC)`。
 
-### 9.2 `speaking.attempt_scores`
+### 9.3 `speaking.attempt_scores`
 
 | 列 | 类型 | 说明 |
 | --- | --- | --- |
 | `id` | uuid PK | 分数 |
 | `attempt_id` | uuid FK → `speaking.attempts` | 级联删除 |
-| `dimension` | text | `segmental`（音段）/ `prosody`（韵律）/ `fluency`（流利度）/ `completeness`（完整度） |
+| `dimension` | text | `segmental` / `prosody` / `fluency` / `completeness` |
 | `score` | numeric(5,2) | 0–100 |
 | `weight` | numeric(4,3) | 0–1；同一 rubric 内权重和=1 |
-| `confidence` | numeric(4,3) | 0–1，评分器置信度 |
-| `evidence` | jsonb | 音素/词/时间段证据，便于可视化 |
+| `confidence` | numeric(4,3) | 0–1 |
+| `evidence` | jsonb | 频率/音高/时长等证据 |
 | `created_at` | timestamptz | — |
 
-约束：`UNIQUE (attempt_id, dimension)`；`CHECK (dimension IN ('segmental','prosody','fluency','completeness'))`；`CHECK (score BETWEEN 0 AND 100)`；`CHECK (confidence BETWEEN 0 AND 1)`。
+约束：`UNIQUE (attempt_id, dimension)`；维度 CHECK；分/权重/置信度范围 CHECK。总分同时冗余在 `attempts.overall_score`，由同一评分事务写入，避免查询时重新加权。
 
-总分不单独存一列，由 `SUM(score*weight)` 计算，避免“总分与维度分不一致”。如性能需要，可在 `attempts` 加冗余 `overall_score`，但必须由同一事务写入并校验。
-
-### 9.3 `speaking.feedback_items`
+### 9.4 `speaking.feedback_items`
 
 | 列 | 类型 | 说明 |
 | --- | --- | --- |
@@ -452,28 +477,32 @@ erDiagram
 | `dimension` | text | 四维之一 |
 | `severity` | text | `info` / `warn` / `block` |
 | `start_ms` / `end_ms` | int | 问题时间段，可空 |
-| `token_ref` | text | 词/音素引用，可空 |
+| `token_ref` | text | 词/片段引用，可空 |
 | `message_key` | text | 语言包消息 key |
-| `params` | jsonb | 填充参数（音素、词、分数） |
-| `suggestion` | text | 通俗建议 |
-| `status` | text | `active` / `dismissed` |
+| `params` | jsonb | 建议参数 |
+| `suggestion` | text | 一条可执行中文建议 |
+| `status` | text | `active` / `accepted` / `dismissed` |
 | `created_at` | timestamptz | — |
 
-约束：`CHECK (severity IN ('info','warn','block'))`；`CHECK (start_ms IS NULL OR end_ms > start_ms)`。索引：`(attempt_id, dimension)`。
+约束：维度/严重度/状态 CHECK；`start_ms IS NULL OR end_ms IS NULL OR end_ms > start_ms`。索引：`(attempt_id, dimension)`。反馈节流由服务端控制：位置 1、5、9… 生成，其余尝试不写行。
 
-### 9.4 `speaking.feedback_adoptions`
+### 9.5 `speaking.attempt_actions`
+
+替代设计草案中的 `feedback_adoptions`，统一记录学习动作。
 
 | 列 | 类型 | 说明 |
 | --- | --- | --- |
-| `id` | uuid PK | 采纳记录 |
-| `feedback_id` | uuid FK → `speaking.feedback_items` | 级联删除 |
-| `attempt_id` | uuid FK → `speaking.attempts` | 原尝试 |
-| `action` | text | `retry` / `accept` / `dismiss` |
-| `new_attempt_id` | uuid FK → `speaking.attempts` | 可空；重试后的新尝试 |
-| `client_adoption_id` | text | 客户端幂等键 |
+| `id` | uuid PK | 动作 |
+| `attempt_id` | uuid FK → `speaking.attempts` | 级联删除 |
+| `feedback_id` | uuid FK → `speaking.feedback_items` | 可空；删除置空 |
+| `action` | text | `retry` / `accept` / `dismiss` / `skip` / `self_rate` / `compare_open` |
+| `self_rating` | smallint | 1–5，仅 `self_rate` |
+| `new_attempt_id` | uuid FK → `speaking.attempts` | 可空；重试后的尝试 |
+| `client_action_id` | text | 8–80 字符；与 attempt 组成幂等键 |
+| `metadata` | jsonb | 动作补充信息 |
 | `created_at` | timestamptz | — |
 
-约束：`UNIQUE (feedback_id, client_adoption_id)`；`CHECK (action IN ('retry','accept','dismiss'))`；`CHECK (action <> 'retry' OR new_attempt_id IS NOT NULL)`。索引：`(attempt_id)`、`(new_attempt_id)`。
+约束：`UNIQUE (attempt_id, client_action_id)`；动作 CHECK；自评范围 CHECK。索引：`(attempt_id, created_at)`、部分索引 `(new_attempt_id)`。
 
 ## 10. 引导模块
 
@@ -653,14 +682,11 @@ erDiagram
 
 | 迁移 | 内容 | 依赖 | 回滚 |
 | --- | --- | --- | --- |
-| `0004_platform_language` | `core.languages`、`language_packs`、`learner_languages`、`topics`、`learner_topics`、`learner_items` | 0003 | 删除新表；旧表不变 |
-| `0005_subtitles` | `subtitles.documents/tokens/preferences`、`core.fold_groups/members` | 0004 | 删除新表 |
-| `0006_speaking_scoring` | `speaking.attempts/scores/feedback/adoptions` + 字段 | 0004 | 删除新表/列 |
-| `0007_reading_modes` | `reading.documents/lines/annotations/rewrites/spans` + 字段 | 0005 | 删除新表/列 |
-| `0008_guidance` | `guidance.sessions/turns/suggestions/feedback/knowledge_items/preferences` | 0004 | 删除新表 |
-| `0009_output_compat` | `core.output_drafts/items`、`core.activity_events`、语言字段回填/双写触发器 | 0004–0008 | 删除新表/列；保留旧数据 |
+| `0004_platform_activity_events` | `core.activity_events`、幂等键、append-only 触发器、研究字段 | 0003 | 删除事件表 |
+| `0005_speaking_scoring` | `speaking.segments/attempts/attempt_scores/feedback_items/attempt_actions`；9 个口语事件类型 | 0004 | 删除口语表；恢复旧事件 CHECK |
+| 后续（未实现） | `subtitles`、`reading`、`guidance`、`output_drafts`、语言字段回填 | 0005 | 按表/列分批回滚 |
 
-执行顺序：先加表/列（可空）→ 回填（分批）→ 加约束/索引（`NOT VALID` 后 `VALIDATE`，减少锁）→ 切换读写 → 观察 → 清理临时触发器。每一步可单独回滚。
+执行顺序（后续迁移沿用）：先加表/列（可空）→ 回填（分批）→ 加约束/索引（`NOT VALID` 后 `VALIDATE`，减少锁）→ 切换读写 → 观察 → 清理临时触发器。每一步可单独回滚。阶段 3 只实现 `0005`，口语表未引用旧 `speaking.sessions`，避免把 v0.2 会话结构变成新评分的前置条件。
 
 ### 14.1 回填规则
 
@@ -674,8 +700,8 @@ erDiagram
 
 ### 14.2 兼容性检查
 
-- `public` 表数量仍 35；`/health` 不变。
-- v0.2 16 条路由保持；新增端点只增不改。
+- `public` 应用表数量仍 35（不含 `alembic_version`）；`/health` 不变。
+- v0.2 16 条路由保持；新增端点只增不改；阶段 3 后 OpenAPI 为 46 条路径。
 - `listening.events` 行数只增；双写对账 `COUNT(*)` 与幂等键一致。
 - 旧 `reading.passages`、`writing.submissions` 仍可读。
 - `core.materials` 视图新增列不破坏旧 SELECT。

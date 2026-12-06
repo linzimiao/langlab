@@ -110,14 +110,14 @@
 {
   "domain": "speaking",
   "status": "mvp",
-  "maturity": "beta",
-  "tables": ["speaking.sessions", "speaking.attempts"],
-  "endpoints": ["GET /api/v1/speaking/prompts", "..."],
-  "features": ["forward/reverse imitation", "four-dimension scoring"],
-  "next_steps": ["pronunciation model calibration"],
+  "maturity": "scoring-baseline",
+  "tables": ["speaking.segments", "speaking.attempts", "speaking.attempt_scores", "speaking.feedback_items", "speaking.attempt_actions", "core.activity_events"],
+  "endpoints": ["GET /api/v1/speaking/segments/{segment_id}/practice", "POST /api/v1/speaking/attempts", "..."],
+  "features": ["any-range forward/reverse imitation", "feature-only scoring baseline", "throttled one-point feedback", "attempt history"],
+  "next_steps": ["forced-aligner phoneme timings", "calibrated ASR adapter", "larger calibration corpus"],
   "module_version": "0.3.0",
   "contract_version": "1.0",
-  "degraded": ["assessment.scoring: local baseline only"]
+  "degraded": []
 }
 ```
 
@@ -478,7 +478,16 @@
 
 ## 6. 口语模块
 
-### 6.1 `GET /api/v1/speaking/segments/{segment_id}/practice?direction=forward|reverse&level=sentence`
+阶段 3 已落地，详见 `docs/architecture/v0.3-stage3-implementation.md`。以下为实际接口，旧草案中的 uploads/sessions/rubrics 端点未实现。
+
+### 6.1 `GET /api/v1/speaking/capabilities` / `GET /api/v1/speaking/prompts`
+
+- `capabilities`：`status="mvp"`、`maturity="scoring-baseline"`、表/端点/特性/下一步。
+- `prompts`：兼容旧只读提示列表（句级），不是当前练习页的主数据源。
+
+### 6.2 `GET /api/v1/speaking/segments/{segment_id}/practice`
+
+查询参数：`direction=forward|reverse`、`level=word|chunk|sentence|phenomenon`、可选 `target_unit_id`。
 
 ```json
 {
@@ -490,112 +499,143 @@
     "spoken_text": "I'm Ksenia and I'm joined today by Nick White.",
     "start_ms": 2840,
     "end_ms": 5400,
-    "audio_url": "/media/demo/seg01/seg01_16k_mono.wav"
+    "duration_ms": 2560,
+    "audio_url": "/media/demo/seg01/seg01_16k_mono.wav",
+    "is_verified": false,
+    "verification": "auto_demo"
   },
-  "direction": "reverse",
-  "playback": {"min": 0.25, "max": 1.0, "step": 0.25},
-  "rubric_version": "speech-1.0",
-  "dimensions": ["segmental","prosody","fluency","completeness"]
+  "words": [{"text": "I", "start_ms": 2840, "end_ms": 2920}],
+  "direction": "forward",
+  "playback": {"min": 0.25, "max": 2.0, "step": 0.25, "default": 0.75},
+  "rubric": {
+    "version": "speech-1.0",
+    "dimensions": [
+      {"id": "segmental", "weight": 0.35, "label": "音段"},
+      {"id": "prosody", "weight": 0.25, "label": "韵律"},
+      {"id": "fluency", "weight": 0.2, "label": "流利"},
+      {"id": "completeness", "weight": 0.2, "label": "完整"}
+    ],
+    "direction_note": "正放与倒放共用同一 rubric；倒放只做帧序归一化，属于实验模式……"
+  },
+  "feature_version": "feat-1.0",
+  "model_version": "local-baseline-1.0",
+  "reference": {"feature_version": "feat-1.0", "frame_hop_ms": 10, "duration_ms": 2560, "frames": [], "summary": {}},
+  "scoring_available": true,
+  "reverse_experimental": true,
+  "verification_warning": "该片段来自自动对齐，尚未人工校对；评分仅用于本地演示与回归。"
 }
 ```
 
 规则：
 
-- 倒放只支持 0.25–1.0 倍速（倒放加速无意义且易失真）；正放 0.25–2.0。
-- 倒放音频由客户端从已解码 buffer 生成，不上传服务端；服务端只返回原始音频 URL 与方向语义。
-- 目标必须是已校对（`is_verified=true`）的句/词/现象，避免拿错误对齐评分。
+- 未指定单元时按 `segment_id + level + start_ms` 取第一个；可选单元必须属于该段与层级。
+- 倒放只支持 0.25–1.0 倍速；正放 0.25–2.0。
+- 倒放音频由客户端从已解码 buffer 反转，不上传服务端。
+- 参考特征是 `feat-1.0` 预览（约 180 帧），不是完整评分输入。
+- 当前演示目标都是 `is_verified=false`，接口明确返回 `verification="auto_demo"` 与警告。
 
-### 6.2 `POST /api/v1/speaking/uploads`
+### 6.3 `POST /api/v1/speaking/attempts`
 
-`multipart/form-data`：`file`（音频）、`duration_ms`、`anonymous_id`。限制：
-
-- 10 MiB；`audio/wav|webm|mpeg|mp4`；时长 ≤120 秒；
-- 默认 `retention=ephemeral`：评分后删除原始文件，只留 `audio_asset_id` 墓碑；
-- 返回 `201 {"audio_asset_id":"…","duration_ms":3200,"retention":"ephemeral"}`。
-
-匿名允许；登录用户带 CSRF。上传不计入 1 MiB JSON 限制，但单独限流 10 次/分钟。
-
-### 6.3 `POST /api/v1/speaking/sessions`
+只接收派生特征，不接收原始音频：
 
 ```json
 {
-  "anonymous_id": "8d1f0f8e-...",
-  "segment_id": "…",
-  "target_unit_id": "…",
-  "mode": "imitation",
-  "target_language_tag": "en",
-  "native_language_tag": "zh"
-}
-```
-
-响应 `201` 会话；`mode` ∈ `shadow|imitation|free|reverse`。
-
-### 6.4 `POST /api/v1/speaking/sessions/{session_id}/attempts`
-
-```json
-{
+  "session_id": "…",
   "client_attempt_id": "attempt-20261206-0001",
+  "anonymous_id": "8d1f0f8e-...",
   "target_unit_id": "…",
-  "direction": "reverse",
+  "direction": "forward",
   "playback_rate": 0.75,
-  "audio_asset_id": "…",
-  "duration_ms": 3200,
+  "duration_ms": 2560,
   "rubric_version": "speech-1.0",
-  "output_draft_id": null
+  "retention": "ephemeral",
+  "experiment_id": "exp-speaking-shadow",
+  "variant": "forward",
+  "features": {
+    "feature_version": "feat-1.0",
+    "sample_rate": 16000,
+    "duration_ms": 2560,
+    "frame_hop_ms": 10,
+    "rms": [0.0036, 0.0345],
+    "f0": [0.0, 231.9],
+    "bands": [[0.21, 0.21, 0.348, 0.14, 0.03, 0.015, 0.004, 0.018, 0.002, 0.003, 0.002, 0.001, 0.002, 0.001, 0.002, 0.002]]
+  }
 }
 ```
 
-同步评分（MVP）响应 `201`：
+响应 `201`（节选）：
 
 ```json
 {
-  "attempt_id": "…",
-  "status": "scored",
-  "direction": "reverse",
-  "rubric_version": "speech-1.0",
-  "scores": [
-    {"dimension":"segmental","score":72.0,"weight":0.35,"confidence":0.78},
-    {"dimension":"prosody","score":64.0,"weight":0.25,"confidence":0.66},
-    {"dimension":"fluency","score":81.0,"weight":0.20,"confidence":0.82},
-    {"dimension":"completeness","score":93.0,"weight":0.20,"confidence":0.91}
-  ],
+  "id": "…",
+  "direction": "forward",
   "overall": 75.5,
-  "feedback": [
-    {"id":"…","dimension":"prosody","severity":"warn","start_ms":120,"end_ms":480,
-     "message_key":"speaking.feedback.stress","suggestion":"重音落在 MIT 上，再明显一点。"}
-  ]
+  "confidence": 0.78,
+  "low_confidence": false,
+  "scores": [
+    {"dimension": "segmental", "score": 72.0, "weight": 0.35, "confidence": 0.78, "evidence": {}},
+    {"dimension": "prosody", "score": 64.0, "weight": 0.25, "confidence": 0.66, "evidence": {}},
+    {"dimension": "fluency", "score": 81.0, "weight": 0.2, "confidence": 0.82, "evidence": {}},
+    {"dimension": "completeness", "score": 93.0, "weight": 0.2, "confidence": 0.91, "evidence": {}}
+  ],
+  "feedback": [{"id": "…", "dimension": "prosody", "severity": "warn", "suggestion": "先标出重音词……"}],
+  "feedback_due": true,
+  "feedback_hold_message": null,
+  "next_feedback_in": 0,
+  "attempts_in_session": 1,
+  "word_heatmap": [{"text": "I", "start_ms": 2840, "end_ms": 2920, "score": 88.0}],
+  "compare": {"points": [{"t": 0.0, "ref_rms": 0.1, "user_rms": 0.12, "ref_f0": 120.0, "user_f0": 125.0}]},
+  "retention": "ephemeral",
+  "audio_saved": false,
+  "duplicate": false,
+  "created_at": "…"
 }
 ```
 
 规则：
 
-- `client_attempt_id` 会话内唯一；重复返回已有结果（`duplicate=true`），不重复扣费/评分。
-- 四个维度必须齐全；权重和=1；总分由服务端计算，客户端不传。
-- 评分器不可用返回 `503 scoring_unavailable`，`attempt.status="recorded"`，稍后可重试。
-- 正放/倒放使用同一 `rubric_version`；评分器内部做方向归一化，响应带 `direction` 便于审计。
-- 原始录音默认不返回 URL；如需复盘，用户显式开启保存。
+- `(session_id, client_attempt_id)` 幂等；重复返回已有结果并带 `duplicate=true`，不重复评分或写事件。
+- 四维必须齐全；权重和=1；总分由服务端计算，客户端不传。
+- `duration_ms` 需与特征时长相差 ≤500 ms；`sample_rate` 固定 16000；每帧 16 个频带。
+- `features.rms/f0/bands` 帧数一致，最多 2001 帧。
+- 正放/倒放共用 `speech-1.0`，服务端对倒放做帧序归一化；响应保留 `direction`。
+- 第一次尝试立即返回反馈；之后每 4 次一次，其余返回 `feedback_hold_message` 与 `next_feedback_in`。
+- 低置信度（<0.45）返回 `low_confidence=true`，不写反馈建议。
+- 原始录音默认不保存；`retention="saved"` 只表示允许随后上传。
 
-### 6.5 `GET /api/v1/speaking/attempts/{attempt_id}`
+### 6.4 `GET /api/v1/speaking/attempts` / `GET /api/v1/speaking/attempts/{attempt_id}`
 
-返回 §6.4 结构 + `created_at`、`audio_retention`。匿名需 `?anonymous_id=`；越权 404。
+- 历史：`?target_unit_id=…&anonymous_id=…&limit=…`，按 owner + 目标返回摘要，最新在前。
+- 详情：匿名读需 `?anonymous_id=`；认证用户从会话派生 owner；越权返回 404。
+- 详情包含 §6.3 的完整结构、`created_at`、`retention`、`audio_saved`。
 
-### 6.6 `POST /api/v1/speaking/feedback/{feedback_id}/adoption`
+### 6.5 `POST /api/v1/speaking/attempts/{attempt_id}/actions`
 
 ```json
 {
-  "client_adoption_id": "adopt-20261206-0001",
-  "action": "retry",
-  "new_attempt_id": "…"
+  "client_action_id": "action-20261206-0001",
+  "action": "self_rate",
+  "feedback_id": "…",
+  "self_rating": 4
 }
 ```
 
-- `retry` 必须带 `new_attempt_id`；`accept`/`dismiss` 不带。
-- 幂等：`(feedback_id, client_adoption_id)` 唯一；重复返回原记录。
-- 采纳数据用于“建议是否有效”，不改变历史分数。
+- `action` ∈ `retry|accept|dismiss|skip|self_rate|compare_open`。
+- `(attempt_id, client_action_id)` 唯一；重复返回原记录。
+- `self_rate` 必须带 1–5 的 `self_rating`；其他动作不带或忽略。
+- 采纳/跳过会更新对应反馈状态；动作不改变历史分数。
+- 匿名需 `?anonymous_id=`；owner 不匹配返回 404。
 
-### 6.7 `GET /api/v1/speaking/rubrics/{version}`
+### 6.6 `POST /api/v1/speaking/attempts/{attempt_id}/audio`
 
-返回四维定义、权重、描述符、方向归一化说明；供前端展示“评分标准一致”。
+- 原始 body（`Content-Type: audio/webm|audio/mp4|audio/ogg|audio/wav`），限制 10 MiB；单独放宽请求体上限。
+- 仅 `retention="saved"` 的尝试可上传，否则 409；MIME 不在白名单返回 415。
+- 落盘到 `SPEAKING_AUDIO_DIR`（默认 `data/speaking_audio`），返回 `{"audio_asset_id","object_key","bytes","retention":"saved"}`；不返回可下载 URL。
+- 匿名需 `?anonymous_id=`；跨 owner 返回 404。
+
+### 6.7 `POST /api/v1/speaking/events`
+
+批量 1–100 条口语事件，`module_id` 固定 `speaking`；幂等键 `(module_id, session_id, client_event_id)`；研究字段与字幕事件一致。
 
 ## 7. 阅读模块
 
@@ -750,10 +790,11 @@
 | `POST /guidance/sessions` | 可选 | Cookie 时必须 | 同一 `client_session_id` 可复用 |
 | `POST /guidance/sessions/{id}/turns` | 可选 | Cookie 时必须 | `client_turn_id` |
 | `POST /guidance/feedback`、`suggestions/{id}/feedback` | 可选 | Cookie 时必须 | 一次反馈，重复覆盖 |
-| `POST /speaking/uploads` | 可选 | Cookie 时必须 | 文件 SHA-256 可去重 |
-| `POST /speaking/sessions` | 可选 | Cookie 时必须 | 每次新会话；前端防抖 |
-| `POST /speaking/.../attempts` | 可选 | Cookie 时必须 | `client_attempt_id` |
-| `POST /speaking/feedback/{id}/adoption` | 可选 | Cookie 时必须 | `client_adoption_id` |
+| `GET /speaking/.../practice`、`GET /speaking/attempts` | 可选（匿名 query） | 无 | — |
+| `POST /speaking/attempts` | 可选 | Cookie 时必须 | `(session_id, client_attempt_id)` |
+| `POST /speaking/attempts/{id}/actions` | 可选 | Cookie 时必须 | `(attempt_id, client_action_id)` |
+| `POST /speaking/attempts/{id}/audio` | 可选 | Cookie 时必须 | 每次上传生成对象键；仅 `retention="saved"` |
+| `POST /speaking/events` | 可选 | Cookie 时必须 | `(module_id, session_id, client_event_id)` |
 | `POST /reading/sessions` | 可选 | Cookie 时必须 | 每次新会话 |
 | `GET/POST/PATCH /output/drafts` | 可选 | Cookie 时必须（写） | `version` 乐观锁 |
 | `POST /output/drafts/{id}/items` | 可选 | Cookie 时必须 | `(draft_id, ordinal)` |
@@ -810,19 +851,19 @@ curl -fsS -X POST $BASE/api/v1/output/drafts \
   -d '{"modality":"writing","target_language_tag":"en","native_language_tag":"zh","stage":"mixed","content":{"blocks":[]}}'
 ```
 
-音频上传示例：
+音频上传示例（仅显式保留）：
 
 ```bash
-curl -fsS -X POST $BASE/api/v1/speaking/uploads \
-  -F "file=@sample.webm;type=audio/webm" \
-  -F "duration_ms=3200"
+curl -fsS -X POST "$BASE/api/v1/speaking/attempts/$ATTEMPT/audio?anonymous_id=$ANON" \
+  -H 'content-type: audio/webm' \
+  --data-binary @sample.webm
 ```
 
 ## 12. 已知限制
 
 1. 引导默认本地规则；LLM 适配器可选，未配置时回答覆盖面有限。
-2. 口语评分同步执行，长录音可能超时；MVP 限制 120 秒。
-3. 倒放评分的一致性需要固定测试集校准，API 只保证同一 rubric/方向字段。
+2. 口语评分同步执行；单次录音 MVP 限制 20 秒，长录音/并发需队列化。
+3. 倒放评分只做帧序归一化；8 个变体的小标定集显示 1.9 分差，不足以证明与正放严格等价。
 4. 字幕 render 一次返回整段 token；多段/长内容需分页或分块（v0.4）。
 5. 阅读对照基于字符偏移；多语言组合字符/emoji 需按 grapheme 处理（P1）。
 6. 输出草稿的乐观锁 v0.3 可选，v0.4 强制。

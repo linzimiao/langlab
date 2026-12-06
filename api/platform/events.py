@@ -15,6 +15,15 @@ ActivityEventType = Literal[
     "subtitle_anchor_click",
     "subtitle_mode",
     "module_open",
+    "speaking_practice_open",
+    "speaking_target_select",
+    "speaking_direction_change",
+    "speaking_record_start",
+    "speaking_record_stop",
+    "speaking_attempt_scored",
+    "speaking_self_assess",
+    "speaking_compare_open",
+    "speaking_feedback_action",
 ]
 
 

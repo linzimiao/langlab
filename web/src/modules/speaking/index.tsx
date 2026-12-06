@@ -9,7 +9,7 @@ export const speakingModule: ModuleDefinition = {
   id: "speaking",
   version: "0.3.0",
   kind: "learning",
-  status: "skeleton",
+  status: "mvp",
   nav: { label: "口语", english: "Speaking", order: 20 },
   requires: ["listening"],
   Component: SpeakingModulePage,

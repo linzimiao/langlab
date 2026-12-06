@@ -16,7 +16,7 @@ export function CapabilityCard({ capability, title, description }: Props) {
           <p className="cap-description">{description}</p>
         </div>
         <span className={capability?.status === "mvp" ? "status-pill mvp" : "status-pill"}>
-          {capability?.status === "mvp" ? "MVP 可用" : capability ? "阶段 2 骨架" : "加载中"}
+          {capability?.status === "mvp" ? "MVP 可用" : capability ? "骨架占位" : "加载中"}
         </span>
       </div>
       {capability ? (

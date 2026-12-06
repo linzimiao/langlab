@@ -361,7 +361,7 @@ def check_database() -> tuple[str, str]:
     proc = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if proc.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(proc.stderr)}")
-    if not re.search(r"000[1-4]_", proc.stdout):
+    if not re.search(r"000[1-5]_", proc.stdout):
         return result("fail", f"database is not stamped at a known migration: {first_line(proc.stdout)}")
     EVIDENCE["database"] = {"status": "pass", "tables": tables, "alembic": first_line(proc.stdout)}
     return result("pass", f"verify.sql passed; {tables} application tables; {first_line(proc.stdout)}")
@@ -414,7 +414,7 @@ def check_api() -> tuple[str, str]:
             domain: client.get(f"/api/v1/{domain}/capabilities").json().get("status")
             for domain in ("listening", "speaking", "reading", "writing")
         }
-        if statuses != {"listening": "mvp", "speaking": "skeleton", "reading": "skeleton", "writing": "skeleton"}:
+        if statuses != {"listening": "mvp", "speaking": "mvp", "reading": "skeleton", "writing": "skeleton"}:
             return result("fail", f"domain capability statuses unexpected: {statuses}")
     EVIDENCE["api"] = {
         "status": "pass",

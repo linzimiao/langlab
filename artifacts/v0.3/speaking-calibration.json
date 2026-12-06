@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-12-06T08:27:32Z",
+  "feature_version": "feat-1.0",
+  "rubric_version": "speech-1.0",
+  "model_version": "local-baseline-1.0",
+  "weights": {
+    "segmental": 0.35,
+    "prosody": 0.25,
+    "fluency": 0.2,
+    "completeness": 0.2
+  },
+  "reference": {
+    "file": "web/public/media/demo/seg01/seg01_16k_mono.wav",
+    "start_ms": 2840,
+    "end_ms": 5400,
+    "text": "I am Ksenia and I am joined today by Nick White.",
+    "duration_ms": 2560
+  },
+  "variants": [
+    {
+      "name": "exact",
+      "direction": "forward",
+      "note": "extracted reference features",
+      "overall": 100.0,
+      "confidence": 0.867,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 100.0,
+        "prosody": 100.0,
+        "fluency": 100.0,
+        "completeness": 100.0
+      },
+      "latency_ms": 288.8
+    },
+    {
+      "name": "tempo_080",
+      "direction": "forward",
+      "note": "slower tempo, same content",
+      "overall": 92.4,
+      "confidence": 0.86,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 100.0,
+        "prosody": 98.3,
+        "fluency": 64.2,
+        "completeness": 100.0
+      },
+      "latency_ms": 339.6
+    },
+    {
+      "name": "pitch_up",
+      "direction": "forward",
+      "note": "+6% pitch, duration restored",
+      "overall": 98.2,
+      "confidence": 0.851,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 97.9,
+        "prosody": 99.6,
+        "fluency": 95.0,
+        "completeness": 100.0
+      },
+      "latency_ms": 281.2
+    },
+    {
+      "name": "noise",
+      "direction": "forward",
+      "note": "white noise, sigma=0.06",
+      "overall": 91.4,
+      "confidence": 0.826,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 92.9,
+        "prosody": 99.2,
+        "fluency": 94.3,
+        "completeness": 91.0
+      },
+      "latency_ms": 274.6
+    },
+    {
+      "name": "truncated",
+      "direction": "forward",
+      "note": "first 70% of the clip",
+      "overall": 73.5,
+      "confidence": 0.827,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 83.5,
+        "prosody": 92.4,
+        "fluency": 68.8,
+        "completeness": 73.9
+      },
+      "latency_ms": 193.5
+    },
+    {
+      "name": "different_sentence",
+      "direction": "forward",
+      "note": "another verified sentence in the same segment",
+      "overall": 56.7,
+      "confidence": 0.859,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 47.6,
+        "prosody": 77.9,
+        "fluency": 73.3,
+        "completeness": 100.0
+      },
+      "latency_ms": 370.9
+    },
+    {
+      "name": "reversed_imitation",
+      "direction": "reverse",
+      "note": "time-reversed clip scored as a reverse attempt",
+      "overall": 98.1,
+      "confidence": 0.867,
+      "low_confidence": false,
+      "scores": {
+        "segmental": 100.0,
+        "prosody": 97.6,
+        "fluency": 97.0,
+        "completeness": 98.7
+      },
+      "latency_ms": 277.4
+    },
+    {
+      "name": "silent",
+      "direction": "forward",
+      "note": "negative control",
+      "overall": 14.4,
+      "confidence": 0.25,
+      "low_confidence": true,
+      "scores": {
+        "segmental": 0.0,
+        "prosody": 32.5,
+        "fluency": 70.0,
+        "completeness": 0.0
+      },
+      "latency_ms": 232.3
+    }
+  ],
+  "metrics": {
+    "baseline_error_vs_design_anchors": 3.7,
+    "mean_absolute_error": 3.7,
+    "max_absolute_error": 8.5,
+    "spearman_vs_design_anchors": 0.952,
+    "pairwise_order_accuracy": 0.963,
+    "pairs": 27,
+    "exact_vs_truncated_gap": 26.5,
+    "exact_vs_different_gap": 43.3,
+    "reverse_normalisation_gap": 1.9,
+    "silent_confidence": 0.25
+  },
+  "asr": {
+    "used": false,
+    "faster_whisper_installed": true,
+    "torch_installed": false,
+    "reason": "No local ASR model is pinned for the MVP; scoring uses acoustic features only so the environment stays lightweight and reproducible."
+  },
+  "limitations": [
+    "Design-target anchors are not human ratings; baseline_error is a regression check.",
+    "No phoneme recognition, forced alignment or text comparison is used in this MVP.",
+    "Different voices, accents, microphone gain and background noise shift the acoustic features.",
+    "Reverse scoring reverses frame order only; it is an experimental normalisation, not validated equivalence.",
+    "Confidence is a heuristic quality gate, not a calibrated probability."
+  ]
+}
