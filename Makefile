@@ -5,13 +5,14 @@ DATABASE_URL ?= postgresql:///langlab
 TEST_DATABASE_URL ?= postgresql:///langlab_test
 API_HOST ?= 127.0.0.1
 API_PORT ?= 8000
+MEDIA_LAB ?= ../media-lab
 export DATABASE_URL
 export TEST_DATABASE_URL
 export API_HOST
 export API_PORT
 
 .DEFAULT_GOAL := help
-.PHONY: help setup db-create migrate seed verify test test-api test-db lint format run health health-full mutation dashboard check-checker review performance backup-verify license secrets backup restore-check build-ledger ci
+.PHONY: help setup db-create migrate seed seed-listening seed-domains demo-media verify test test-api test-db lint format run health health-full mutation dashboard check-checker review performance backup-verify license secrets backup restore-check build-ledger web-setup web-dev web-build web-test ci
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -22,11 +23,25 @@ setup: ## Install pinned runtime + dev dependencies
 db-create: ## Create the local langlab database if it does not exist
 	@psql "$$DATABASE_URL" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='langlab'" | grep -q 1 || createdb langlab
 
-migrate: ## Apply Alembic migrations (0001 baseline + 0002 auth = 35 tables)
+migrate: ## Apply Alembic migrations (0001 baseline + 0002 auth + 0003 four domains)
 	$(PYTHON) -m alembic upgrade head
 
-seed: ## Load Segment 01 data (idempotent)
+seed: ## Load Segment 01 corpus + listening alignment + reading/writing demo items
 	$(PYTHON) db/seed_seg01.py
+	$(PYTHON) db/seed_listening.py
+	$(PYTHON) db/seed_domains.py
+
+seed-listening: ## Build preview + word/chunk/sentence/phenomenon anchors for Segment 01
+	$(PYTHON) db/seed_listening.py
+
+seed-domains: ## Seed one reading passage and one writing prompt from Segment 01
+	$(PYTHON) db/seed_domains.py
+
+demo-media: ## Copy local demo audio/video/poster into web/public/media (not committed)
+	mkdir -p web/public/media/demo/seg01
+	cp "$(MEDIA_LAB)/audio/seg01_16k_mono.wav" web/public/media/demo/seg01/
+	cp "$(MEDIA_LAB)/work/proto_media.mp4" web/public/media/demo/seg01/
+	cp "$(MEDIA_LAB)/work/poster.jpg" web/public/media/demo/seg01/
 
 verify: ## Verify DB counts/constraints/FTS and migration state
 	$(PYTHON) scripts/healthcheck.py --only database
@@ -91,6 +106,18 @@ restore-check: ## Restore latest dump into a temporary DB and run verify.sql
 
 build-ledger: ## Regenerate MANIFEST.md and file-ledger.html
 	$(PYTHON) scripts/build_ledger.py
+
+web-setup: ## Install frontend dependencies
+	cd web && npm install
+
+web-dev: ## Start the Vite dev server (proxies /api and /media to :8000)
+	cd web && npm run dev
+
+web-build: ## Type-check and build the frontend
+	cd web && npm run build
+
+web-test: ## Run frontend unit tests
+	cd web && npm test
 
 ci: ## CI-equivalent local gate (migrate/seed/lint/test/health-full)
 	$(MAKE) migrate

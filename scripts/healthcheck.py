@@ -361,7 +361,7 @@ def check_database() -> tuple[str, str]:
     proc = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if proc.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(proc.stderr)}")
-    if not re.search(r"000[12]_", proc.stdout):
+    if not re.search(r"000[1-3]_", proc.stdout):
         return result("fail", f"database is not stamped at a known migration: {first_line(proc.stdout)}")
     EVIDENCE["database"] = {"status": "pass", "tables": tables, "alembic": first_line(proc.stdout)}
     return result("pass", f"verify.sql passed; {tables} application tables; {first_line(proc.stdout)}")
@@ -404,6 +404,18 @@ def check_api() -> tuple[str, str]:
         missing = client.get("/api/v1/videos/00000000-0000-0000-0000-000000000000")
         if missing.status_code != 404 or missing.json().get("error", {}).get("code") != "not_found":
             return result("fail", "error envelope missing")
+        player = client.get(f"/api/v1/listening/segments/{segment_id}/player")
+        if player.status_code != 200:
+            return result("fail", f"listening player -> {player.status_code}")
+        player_body = player.json()
+        if len(player_body.get("cues", [])) != 66 or player_body.get("levels", {}).get("phenomenon", 0) < 1:
+            return result("fail", "listening player is missing cues or phenomenon anchors")
+        statuses = {
+            domain: client.get(f"/api/v1/{domain}/capabilities").json().get("status")
+            for domain in ("listening", "speaking", "reading", "writing")
+        }
+        if statuses != {"listening": "mvp", "speaking": "skeleton", "reading": "skeleton", "writing": "skeleton"}:
+            return result("fail", f"domain capability statuses unexpected: {statuses}")
     EVIDENCE["api"] = {
         "status": "pass",
         "paths": [
@@ -415,9 +427,11 @@ def check_api() -> tuple[str, str]:
             "cues",
             "search",
             "404",
+            "/api/v1/listening/segments/{id}/player",
+            "/api/v1/{domain}/capabilities",
         ],
     }
-    return result("pass", "health, auth 401, videos, segment cues, search, 404 envelope OK")
+    return result("pass", "health, auth 401, videos, cues, search, listening player, 4 domains, 404 envelope OK")
 
 
 def check_secrets() -> tuple[str, str]:

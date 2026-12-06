@@ -101,11 +101,24 @@ def _run_alembic(*args: str) -> None:
 
 
 def _migrate_database() -> None:
-    revision = _current_revision()
-    if revision is None:
+    if _current_revision() is None:
         _run_alembic("stamp", "0001_baseline")
-    if revision != "0002_auth_identity":
-        _run_alembic("upgrade", "head")
+    _run_alembic("upgrade", "head")
+
+
+def _run_seed(script: str) -> None:
+    env = dict(os.environ)
+    env["DATABASE_URL"] = PLAIN_URL
+    env.setdefault("LANG_LAB_MEDIA_ROOT", "/tmp/langlab-media-unavailable")
+    result = subprocess.run(
+        [sys.executable, str(ROOT / script)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"{script} failed:\n{result.stdout}\n{result.stderr}")
 
 
 def _prepare_database() -> None:
@@ -114,19 +127,12 @@ def _prepare_database() -> None:
         schema = (ROOT / "db" / "schema.sql").read_text(encoding="utf-8")
         with psycopg.connect(PLAIN_URL, autocommit=True) as conn:
             conn.execute(schema)
-        env = dict(os.environ)
-        env["DATABASE_URL"] = PLAIN_URL
-        env.setdefault("LANG_LAB_MEDIA_ROOT", "/tmp/langlab-media-unavailable")
-        result = subprocess.run(
-            [sys.executable, str(ROOT / "db" / "seed_seg01.py")],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            raise RuntimeError(f"seed failed:\n{result.stdout}\n{result.stderr}")
+        _run_seed("db/seed_seg01.py")
     _migrate_database()
+    # Domain seeds need the 0003 schemas, so they run after migrations. Both are
+    # idempotent and preserve human-verified alignment units.
+    _run_seed("db/seed_listening.py")
+    _run_seed("db/seed_domains.py")
 
 
 @pytest.fixture(scope="session", autouse=True)

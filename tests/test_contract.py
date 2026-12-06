@@ -43,7 +43,7 @@ def assert_matches(path: str, method: str, status: int, body: dict) -> None:
 
 def test_openapi_document_is_valid():
     validate_openapi(DOC)
-    assert len(DOC["paths"]) == 16
+    assert len(DOC["paths"]) == 31
     assert "ErrorEnvelope" in DOC["components"]["schemas"]
     assert "ErrorDetail" in DOC["components"]["schemas"]
 

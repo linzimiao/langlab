@@ -12,11 +12,13 @@ import logging
 import os
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
@@ -25,6 +27,10 @@ from .auth import AuthContext, require_csrf
 from .auth import pages as auth_pages
 from .auth import router as auth_router
 from .db import get_conn
+from .domains.listening.router import router as listening_router
+from .domains.reading.router import router as reading_router
+from .domains.speaking.router import router as speaking_router
+from .domains.writing.router import router as writing_router
 from .schemas import (
     AssetOut,
     CueOut,
@@ -83,6 +89,15 @@ if settings.cors_origins:
 install_error_handlers(app)
 app.include_router(auth_router)
 app.include_router(auth_pages)
+app.include_router(listening_router)
+app.include_router(speaking_router)
+app.include_router(reading_router)
+app.include_router(writing_router)
+
+MEDIA_DIR = Path(__file__).resolve().parents[1] / "web" / "public" / "media"
+if MEDIA_DIR.is_dir():
+    # Local demo media only; production should redirect to signed object-store URLs.
+    app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
 
 
 # ---------------------------------------------------------------------------
@@ -645,6 +660,7 @@ ERROR_RESPONSES = {
 PROTECTED_OPERATIONS = {
     ("/api/v1/practice-sessions", "post"),
     ("/api/v1/practice-sessions/{session_id}/events", "post"),
+    ("/api/v1/listening/alignments/{unit_id}", "patch"),
     ("/api/v1/auth/logout", "post"),
     ("/api/v1/auth/me", "get"),
     ("/api/v1/auth/me", "patch"),
@@ -705,6 +721,8 @@ def custom_openapi() -> dict:
                 responses.setdefault("404", _error_response("Resource not found"))
             if path == "/api/v1/practice-sessions/{session_id}/events":
                 responses.setdefault("409", _error_response("Event conflict"))
+            if path.endswith("/player") or path.endswith("/events"):
+                responses.setdefault("409", _error_response("State conflict"))
             if path == "/health":
                 responses.setdefault("503", _error_response("Database unavailable"))
             if path == "/api/v1/auth/magic-link/verify":
