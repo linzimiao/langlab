@@ -3,314 +3,475 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LangLab 项目治理审计</title>
+<title>LangLab 质量证据看板</title>
 <style>
 :root {
-  --bg: #f3f5f7; --panel: #ffffff; --ink: #17222b; --muted: #5d6b76;
-  --line: #dbe2e8; --accent: #0b6b5d; --accent-2: #0e4f6b;
-  --p0: #b42318; --p1: #b54708; --p2: #33607a;
-  --ok: #067647; --warn: #b54708; --fail: #b42318;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+  --bg:#f2f5f7; --panel:#fff; --ink:#15222c; --muted:#5c6b77;
+  --line:#dbe3e8; --accent:#0b6b5d; --accent2:#1f5f8b;
+  --ok:#067647; --warn:#b54708; --fail:#b42318; --info:#33607a;
+  --e0:#8a97a3; --e1:#b54708; --e2:#1f5f8b; --e3:#0b6b5d; --e4:#067647;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
-a { color: var(--accent-2); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 64px; }
-header.top { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; justify-content: space-between; padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
-.kicker { letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-size: 11px; font-weight: 700; }
-h1 { margin: 4px 0 4px; font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
-.sub { color: var(--muted); margin: 0; }
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; margin: 22px 0; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
-.score-card { display: grid; grid-template-columns: 190px 1fr; gap: 18px; padding: 22px; align-items: center; }
-.gauge { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--p) * 1%), #e7ecef 0); position: relative; }
-.gauge::after { content: ""; position: absolute; inset: 14px; background: var(--panel); border-radius: 50%; }
-.gauge .inner { position: relative; z-index: 1; text-align: center; }
-.gauge .num { font-size: 46px; font-weight: 750; line-height: 1; letter-spacing: -.03em; }
-.gauge .den { color: var(--muted); font-size: 12px; }
-.score-meta h2 { margin: 0 0 6px; font-size: 20px; }
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; background: #eef3f2; color: var(--accent); }
-.pill.warn { background: #fdf0e4; color: var(--warn); }
-.pill.fail { background: #fde8e6; color: var(--fail); }
-.pill.muted { background: #eef1f3; color: var(--muted); }
-.mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
-.mini { background: #f8fafb; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.mini .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
-.mini .value { font-size: 20px; font-weight: 700; margin-top: 2px; }
-.side { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
-.side h3 { margin: 0; font-size: 14px; }
-.trend svg { width: 100%; height: 120px; display: block; }
-.legend { display: flex; gap: 12px; color: var(--muted); font-size: 11px; }
-.sev-bars { display: grid; gap: 10px; }
-.sev-row { display: grid; grid-template-columns: 54px 1fr 92px; gap: 10px; align-items: center; font-size: 12px; }
-.bar { height: 8px; border-radius: 99px; background: #e7ecef; overflow: hidden; display: flex; }
-.bar i { display: block; height: 100%; }
-.bar .fixed { background: var(--ok); }
-.bar .blocked { background: #d5a021; }
-.bar .planned { background: #aab7c1; }
-.section { margin-top: 26px; }
-.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.section-head h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
-.section-head .note { color: var(--muted); font-size: 12px; }
-.table-card { overflow: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 780px; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { background: #f8fafb; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; position: sticky; top: 0; }
-td { font-size: 13px; }
-tr:last-child td { border-bottom: 0; }
-.badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
-.badge.P0 { background: #fde8e6; color: var(--p0); }
-.badge.P1 { background: #fdf0e4; color: var(--p1); }
-.badge.P2 { background: #eaf1f6; color: var(--p2); }
-.badge.fixed { background: #e7f6ee; color: var(--ok); }
-.badge.blocked { background: #fdf3dc; color: #7a5200; }
-.badge.planned { background: #eef1f3; color: var(--muted); }
-.badge.pass { background: #e7f6ee; color: var(--ok); }
-.badge.warn { background: #fdf0e4; color: var(--warn); }
-.badge.fail { background: #fde8e6; color: var(--fail); }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 5px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; }
-.filters button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
-.blocked-box { border-left: 3px solid #d5a021; background: #fffaf0; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
-.blocked-box strong { display: block; margin-bottom: 2px; }
-.command { background: #101820; color: #d7e2ea; padding: 12px 14px; border-radius: 10px; font: 12px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: auto; }
-.footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-.links { display: flex; flex-wrap: wrap; gap: 8px; }
-.links a { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
-.empty { padding: 18px; color: var(--muted); }
-@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .score-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } .mini-grid { width: 100%; } }
-@media print { body { background: #fff; } .card { box-shadow: none; } .filters { display: none; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+code{background:#eef2f4;padding:1px 5px;border-radius:4px;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;padding:18px 0 20px;border-bottom:1px solid var(--line)}
+.kicker{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:11px;font-weight:700}
+h1{margin:4px 0;font-size:30px;line-height:1.2;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0}
+.top-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.kpi{padding:18px;min-height:190px;display:flex;flex-direction:column;gap:8px}
+.kpi .label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi .big{font-size:44px;line-height:1;font-weight:780;letter-spacing:-.04em}
+.kpi .big small{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:0}
+.kpi .desc{color:var(--muted);font-size:12px}
+.kpi.gate-pass{border-top:4px solid var(--ok)}.kpi.gate-fail{border-top:4px solid var(--fail)}
+.kpi.conf{border-top:4px solid var(--accent2)}.kpi.prod{border-top:4px solid var(--warn)}.kpi.blind{border-top:4px solid var(--e0)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#eef3f2;color:var(--accent)}
+.pill.ok{background:#e7f6ee;color:var(--ok)}.pill.warn{background:#fdf0e4;color:var(--warn)}.pill.fail{background:#fde8e6;color:var(--fail)}.pill.muted{background:#eef1f3;color:var(--muted)}.pill.blue{background:#eaf1f6;color:var(--info)}
+.dim{display:grid;grid-template-columns:1fr 34px;gap:4px 8px;align-items:center;font-size:11px;margin-top:6px}
+.dim span{color:var(--muted)}.dim b{text-align:right}.dim i{grid-column:1/3;height:6px;border-radius:99px;background:#e7ecef;overflow:hidden;display:block}.dim em{display:block;height:100%;background:var(--accent2)}
+.dim small{grid-column:1/3;color:var(--muted);font-size:10px}
+.fail-list{margin:0;padding-left:16px;color:var(--fail);font-size:12px}
+.section{margin-top:26px}
+.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.section-head h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.section-head .note{color:var(--muted);font-size:12px}
+.panel{padding:18px}
+.layer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.layer{padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+.layer h3{margin:0 0 4px;font-size:14px}.layer .q{color:var(--muted);font-size:11px;min-height:30px}
+.layer .status{font-weight:750;font-size:15px;margin-top:6px}
+.layer .meta{color:var(--muted);font-size:11px;margin-top:2px}
+.attr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.attr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.attr h3{margin:0 0 4px;font-size:13px}
+.attr .counts{color:var(--muted);font-size:11px}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.badge.ok,.badge.pass,.badge.verified,.badge.fixed{background:#e7f6ee;color:var(--ok)}
+.badge.warn,.badge.partial,.badge.blocked{background:#fdf0e4;color:var(--warn)}
+.badge.fail{background:#fde8e6;color:var(--fail)}
+.badge.muted,.badge.not_verifiable,.badge.planned{background:#eef1f3;color:var(--muted)}
+.badge.P0{background:#fde8e6;color:var(--fail)}.badge.P1{background:#fdf0e4;color:var(--warn)}.badge.P2{background:#eaf1f6;color:var(--info)}
+.badge.E0{background:#eef1f3;color:var(--e0)}.badge.E1{background:#fdf0e4;color:var(--e1)}.badge.E2{background:#eaf1f6;color:var(--e2)}.badge.E3{background:#e7f6ee;color:var(--e3)}.badge.E4{background:#dff3e8;color:var(--e4)}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.metric-card .label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.metric-card .value{font-size:24px;font-weight:760;margin-top:2px}.metric-card .value small{font-size:11px;color:var(--muted);font-weight:500}
+.metric-card .desc{color:var(--muted);font-size:11px;margin-top:4px}
+.bar{height:9px;border-radius:99px;background:#e7ecef;position:relative;overflow:hidden;margin:10px 0 6px}
+.bar em{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.bar .threshold,.bar .target{position:absolute;top:-3px;bottom:-3px;width:2px;background:#b42318}.bar .target{background:var(--ok)}
+.bar-legend{display:flex;gap:14px;color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f8fafb;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;position:sticky;top:0}
+td{font-size:12.5px}tr:last-child td{border-bottom:0}
+.table-card{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.empty{padding:16px;color:var(--muted);font-size:12px}
+.note-box{border-left:3px solid var(--warn);background:#fffaf0;padding:12px 14px;border-radius:8px;color:#6b4a00;font-size:12px;margin-top:10px}
+.info-box{border-left:3px solid var(--accent2);background:#f2f7fa;padding:12px 14px;border-radius:8px;font-size:12px;margin-top:10px}
+.survivors{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.survivors code{font-size:10px;background:#fde8e6;color:#8a1c13;padding:2px 5px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:5px 10px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px}
+.filters button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.blocked-box{border-left:3px solid #d5a021;background:#fffaf0;padding:12px 14px;border-radius:8px;margin-bottom:10px}
+.blocked-box strong{display:block;margin-bottom:2px}
+.command{background:#101820;color:#d7e2ea;padding:12px 14px;border-radius:10px;font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;font-size:12px}
+.footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.trend svg{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;color:var(--muted);font-size:11px;margin-top:6px}
+@media(max-width:1050px){.top-grid{grid-template-columns:repeat(2,1fr)}.layer-grid{grid-template-columns:repeat(2,1fr)}.attr-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.top-grid,.layer-grid,.attr-grid,.two,.three{grid-template-columns:1fr}.wrap{padding:18px 14px 48px}}
+@media print{body{background:#fff}.card{box-shadow:none}.filters{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="kicker">LangLab · Governance Audit</div>
-      <h1>项目治理审计看板</h1>
-      <p class="sub">大型长期团队项目基线 · 12 项可执行健康检查 · 问题闭环追踪</p>
+      <div class="kicker">LangLab · Quality Evidence</div>
+      <h1>质量证据看板</h1>
+      <p class="sub">Gate · Quality Confidence · Production Evidence · Known Blind Spots · 多层证据，不设单一总分</p>
     </div>
     <div class="sub" id="generated">等待快照…</div>
   </header>
 
-  <div class="hero">
-    <section class="card score-card">
-      <div class="gauge" id="gauge"><div class="inner"><div class="num" id="score">—</div><div class="den">/ 100</div></div></div>
-      <div class="score-meta">
-        <h2 id="status-title">尚未运行健康检查</h2>
-        <p class="sub" id="status-sub">运行 <code>make health</code> 生成快照与看板。</p>
-        <div class="pills" id="status-pills"></div>
-        <div class="mini-grid">
-          <div class="mini"><div class="label">检查得分</div><div class="value" id="checks-score">—</div></div>
-          <div class="mini"><div class="label">问题闭环</div><div class="value" id="findings-score">—</div></div>
-          <div class="mini"><div class="label">基线</div><div class="value" id="baseline">37</div></div>
-          <div class="mini"><div class="label">较基线</div><div class="value" id="delta">—</div></div>
-        </div>
-      </div>
+  <div class="top-grid">
+    <section class="card kpi" id="gate-card">
+      <div class="label">L0 Gate · 放行结论</div>
+      <div class="big" id="gate-status">—</div>
+      <div class="desc" id="gate-desc">运行 make health 生成结论</div>
+      <div id="gate-pills"></div>
+      <ul class="fail-list" id="gate-fails"></ul>
     </section>
-
-    <aside class="card side">
-      <h3>健康分趋势 <span class="legend"><span>基线 → 最新</span></span></h3>
-      <div class="trend" id="trend"></div>
-      <h3>问题闭环（P0/P1/P2 加权）</h3>
-      <div class="sev-bars" id="sev-bars"></div>
-      <div class="legend" style="margin-top:auto"><span>■ fixed</span><span>■ blocked</span><span>■ planned</span></div>
-    </aside>
+    <section class="card kpi conf">
+      <div class="label">Quality Confidence · 证据置信度</div>
+      <div class="big" id="conf-score">—<small> /100</small></div>
+      <div class="desc" id="conf-desc">这不是产品质量分，而是“证据够不够支撑判断”。</div>
+      <div id="conf-pills"></div>
+      <div id="conf-dims"></div>
+    </section>
+    <section class="card kpi prod">
+      <div class="label">Production Evidence · 真实世界</div>
+      <div class="big" id="prod-status">—</div>
+      <div class="desc" id="prod-desc">生产部署 / 真实用户 / SLO / 学习效果</div>
+      <div id="prod-items"></div>
+    </section>
+    <section class="card kpi blind">
+      <div class="label">Known Blind Spots · 显式未知</div>
+      <div class="big" id="blind-count">—</div>
+      <div class="desc" id="blind-desc">未知不扣分，但限制置信度并必须有关闭计划。</div>
+      <div id="blind-top"></div>
+    </section>
   </div>
 
   <section class="section">
-    <div class="section-head">
-      <h2>12 项健康检查</h2>
-      <span class="note" id="checks-note">权重合计 100；任一检查失败则整体失败</span>
-    </div>
-    <div class="card table-card">
-      <table>
-        <thead><tr><th>检查</th><th>权重</th><th>状态</th><th>证据 / 详情</th><th>耗时</th></tr></thead>
-        <tbody id="checks-body"></tbody>
-      </table>
-      <div class="empty" id="checks-empty" hidden>尚未运行 <code>make health</code>。</div>
+    <div class="section-head"><h2>六层证据</h2><span class="note">L0 放行 → L1 行为 → L2 质量属性 → L3 运行 → L4 产品 → L5 对抗/独立</span></div>
+    <div class="layer-grid" id="layers"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>ISO/IEC 25010 质量属性</h2><span class="note">Verified / Partial / Not verifiable；本地 E2 不等于生产</span></div>
+    <div class="attr-grid" id="attributes"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>测试有效性：变异优先，覆盖率仅参考</h2><span class="note">门槛 60% · 目标 75% · 幸存变异体公开</span></div>
+    <div class="two">
+      <div class="card panel">
+        <div class="three">
+          <div class="metric-card"><div class="label">Mutation score</div><div class="value" id="mut-score">—<small>%</small></div><div class="desc" id="mut-threshold">threshold —</div></div>
+          <div class="metric-card"><div class="label">Killed / Survived</div><div class="value" id="mut-killed">—</div><div class="desc" id="mut-timeout">timeouts —</div></div>
+          <div class="metric-card"><div class="label">Line coverage（参考）</div><div class="value" id="cov-percent">—<small>%</small></div><div class="desc">不得单独作为结论</div></div>
+        </div>
+        <div class="bar" id="mut-bar"><em id="mut-fill" style="width:0"></em><span class="threshold" style="left:60%"></span><span class="target" style="left:75%"></span></div>
+        <div class="bar-legend"><span>0</span><span>门槛 60</span><span>目标 75</span><span>100</span></div>
+        <div class="desc" style="margin-top:8px" id="mut-source">核心模块：api/security.py + db/seed_core.py</div>
+        <div class="survivors" id="mut-survivors"></div>
+      </div>
+      <div class="card panel">
+        <h3 style="margin:0 0 8px;font-size:14px">行为测试套件</h3>
+        <div class="table-card"><table><thead><tr><th>Suite</th><th>Tests</th><th>Fail</th><th>Skip</th></tr></thead><tbody id="suite-body"></tbody></table></div>
+        <div class="desc" style="margin-top:8px" id="hypothesis-note">Hypothesis max_examples —</div>
+      </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="section-head">
-      <h2>问题清单</h2>
-      <div class="filters" id="filters"></div>
+    <div class="section-head"><h2>安全与供应链</h2><span class="note">密钥、漏洞、注入、许可证；认证/授权缺口单独标注</span></div>
+    <div class="three" id="security-cards"></div>
+    <div class="note-box" id="authz-note"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>运行、性能与恢复</h2><span class="note">本地 p50/p95 与恢复演练；没有生产 SLO</span></div>
+    <div class="card panel">
+      <div class="table-card"><table><thead><tr><th>Endpoint</th><th>Samples</th><th>p50</th><th>p95</th><th>Max</th><th>Throughput</th><th>Budget p95</th><th>Status</th></tr></thead><tbody id="perf-body"></tbody></table></div>
+      <div class="info-box" id="slo-note">SLO readiness：只有本地预算，没有生产 SLI / 错误预算 / on-call。</div>
     </div>
-    <div class="card table-card">
-      <table>
-        <thead><tr><th>ID</th><th>等级</th><th>领域</th><th>问题</th><th>状态</th><th>负责人 / 验收</th></tr></thead>
-        <tbody id="findings-body"></tbody>
-      </table>
-    </div>
+    <div class="three" style="margin-top:12px" id="backup-cards"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>DORA 代理指标</h2><span class="note">无生产部署时全部 N/A；不用本地 commit 数冒充</span></div>
+    <div class="attr-grid" id="dora"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>产品与学习</h2><span class="note">L4 当前为 NONE；这是最重要的未验证区域</span></div>
+    <div class="card panel" id="product-panel"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>盲区清单</h2><span class="note">每条都有风险、关闭计划、负责人角色</span></div>
+    <div class="table-card"><table><thead><tr><th>ID</th><th>领域</th><th>证据</th><th>风险</th><th>关闭计划</th><th>负责人</th></tr></thead><tbody id="blind-body"></tbody></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>证据台账</h2><span class="note">每个结论都可追溯到 JSON / 命令；独立复核会复算</span></div>
+    <div class="table-card"><table><thead><tr><th>Evidence</th><th>Status</th><th>Value</th></tr></thead><tbody id="evidence-body"></tbody></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Gate 检查</h2><span class="note">二值放行；异常/无法执行按失败处理</span></div>
+    <div class="table-card"><table><thead><tr><th>检查</th><th>层</th><th>Gate</th><th>状态</th><th>证据 / 详情</th><th>耗时</th></tr></thead><tbody id="checks-body"></tbody></table></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>置信度趋势</h2><span class="note">只画证据置信度，不画单一评分</span></div>
+    <div class="card panel"><div class="trend" id="trend"></div><div class="legend"><span>● 绿=Gate PASS</span><span>● 红=Gate FAIL</span><span>虚线=60 参考线</span></div></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>问题清单</h2><div class="filters" id="filters"></div></div>
+    <div class="table-card"><table><thead><tr><th>ID</th><th>等级</th><th>领域</th><th>问题</th><th>状态</th><th>负责人 / 验收</th></tr></thead><tbody id="findings-body"></tbody></table></div>
   </section>
 
   <section class="section" id="blocked-section">
-    <div class="section-head"><h2>Blocked 决策点</h2><span class="note">需要用户/法律顾问决策，不伪装成已修复</span></div>
+    <div class="section-head"><h2>Blocked 决策点</h2><span class="note">需要用户/法务决策，不伪装成已修复</span></div>
     <div id="blocked-body"></div>
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>复核与入口</h2><span class="note">本地可复现，CI 运行同一脚本</span></div>
-    <div class="command">make health   # 运行 12 项检查 + 写入 docs/health/health-snapshot.json + 刷新本看板
-make verify   # 只跑数据库/迁移/种子数据校验
-make test     # pytest（真实 PostgreSQL）
-make ci       # migrate + seed + lint + test + health</div>
-    <div class="links" style="margin-top:12px">
+    <div class="section-head"><h2>命令与入口</h2><span class="note">本地可复现，CI 运行同一 healthcheck</span></div>
+    <div class="command">make health       # 复用新鲜变异报告 + Gate/证据 + 快照 + 看板
+make health-full  # 强制重跑变异测试 + 全部证据
+make mutation     # 核心模块变异测试
+make check-checker# 注入缺陷，验证检查会失败
+make review       # 脚本化独立复核（复算 + 抽样）
+make performance  # 本地 p50/p95/吞吐
+make backup-verify# dump/restore + 行数/校验和对比</div>
+    <div class="links">
+      <a href="../quality/health-framework-v2.md">健康框架 v2</a>
+      <a href="../quality/metrics-catalog.md">指标目录</a>
+      <a href="../quality/quality-attribute-scenarios.md">质量属性场景</a>
+      <a href="../quality/blind-spots.md">盲区清单</a>
+      <a href="../health/health-snapshot.json">健康快照</a>
+      <a href="../health/health-snapshot.md">人读摘要</a>
       <a href="2026-12-06-project-audit.md">审计报告</a>
       <a href="remediation-plan.md">整改计划</a>
       <a href="findings.json">findings.json</a>
-      <a href="../health/health-snapshot.json">健康快照</a>
-      <a href="../health/health-snapshot.md">健康摘要</a>
       <a href="../../file-ledger.html">文件台账</a>
-      <a href="../data-architecture.md">数据架构</a>
     </div>
   </section>
 
   <div class="footer">
     <span id="footer-note">由 scripts/build_audit_dashboard.py 生成 · 无外部网络依赖</span>
-    <span>数据源：findings.json + health-snapshot.json</span>
+    <span>数据源：health-snapshot.json + findings.json · 不提供单一总分</span>
   </div>
 </div>
 
-<script type="application/json" id="payload">{"snapshot": {"schema": "langlab-health/v1", "generated_at": "2026-12-06T03:25:26Z", "environment": {"python": "3.12.16", "database": "postgresql:/langlab", "git_commit": "8ac1a9c"}, "baseline_score": 37, "score": 95, "status": "pass", "checks_score": 100, "findings_score": 82, "checks": [{"id": "docs", "title": "文档完整性 / Docs", "weight": 8, "status": "pass", "score": 1.0, "detail": "38 required documents present", "duration_ms": 0.9}, {"id": "lint", "title": "静态检查 / Lint", "weight": 8, "status": "pass", "score": 1.0, "detail": "All checks passed!", "duration_ms": 37.2}, {"id": "tests", "title": "自动测试 / Tests", "weight": 16, "status": "pass", "score": 1.0, "detail": "90 passed in 1.49s", "duration_ms": 2122.4}, {"id": "database", "title": "数据库与迁移 / Database", "weight": 10, "status": "pass", "score": 1.0, "detail": "verify.sql passed; 30 application tables; alembic 0001_baseline", "duration_ms": 592.5}, {"id": "api", "title": "API 冒烟 / API", "weight": 10, "status": "pass", "score": 1.0, "detail": "health, videos, segment cues, search, 404 envelope OK", "duration_ms": 410.4}, {"id": "secrets", "title": "密钥扫描 / Secrets", "weight": 8, "status": "pass", "score": 1.0, "detail": "scanned 103 file(s); findings: 0", "duration_ms": 188.0}, {"id": "dependencies", "title": "依赖漏洞 / Dependencies", "weight": 8, "status": "pass", "score": 1.0, "detail": "no known vulnerabilities across 23 dependencies", "duration_ms": 8640.0}, {"id": "manifest", "title": "文件台账 / Manifest", "weight": 8, "status": "pass", "score": 1.0, "detail": "356 entries (314 hashes), scope totals, no unregistered tracked files", "duration_ms": 485.0}, {"id": "git", "title": "版本库状态 / Git", "weight": 6, "status": "pass", "score": 1.0, "detail": "clean tree; last commit 8ac1a9c ci: build and import-check the runtime container image", "duration_ms": 11.3}, {"id": "structure", "title": "工程骨架 / Structure", "weight": 6, "status": "pass", "score": 1.0, "detail": "19 engineering files and CI/pre-commit/compose wiring present", "duration_ms": 0.9}, {"id": "security", "title": "安全基线 / Security", "weight": 6, "status": "pass", "score": 1.0, "detail": "headers, request id, error envelope, 1 MiB body cap verified", "duration_ms": 12.0}, {"id": "data", "title": "数据质量 / Data", "weight": 6, "status": "pass", "score": 1.0, "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold", "duration_ms": 9.4}], "findings": {"total": 36, "counts_by_severity": {"P0": 10, "P1": 16, "P2": 10}, "counts_by_status": {"fixed": 24, "blocked": 2, "planned": 10}, "score": 82, "baseline_score": 37, "blocked": [{"id": "P0-05", "title": "无认证、授权、会话与租户/用户级隔离", "reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。"}, {"id": "P0-10", "title": "无许可证、隐私政策、服务条款与版权下架流程", "reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。"}], "weights": {"P0": 3, "P1": 2, "P2": 1}, "values": {"fixed": 1.0, "blocked": 0.5, "planned": 0.0}}, "history": [{"generated_at": "2026-12-06T00:00:00Z", "score": 37, "status": "baseline"}, {"generated_at": "2026-12-06T03:17:23Z", "score": 62, "status": "fail"}, {"generated_at": "2026-12-06T03:21:18Z", "score": 92, "status": "warn"}, {"generated_at": "2026-12-06T03:23:01Z", "score": 95, "status": "pass"}, {"generated_at": "2026-12-06T03:25:26Z", "score": 95, "status": "pass"}]}, "findings": {"schema": "langlab-findings/v1", "audit_date": "2026-12-06", "source_report": "docs/audit/2026-12-06-project-audit.md", "baseline_score": 37, "scoring": "fixed=1.0, blocked=0.5, planned=0.0; weights P0=3, P1=2, P2=1", "owners": {"product": "项目负责人", "engineering": "工程负责人", "data": "数据负责人", "security": "工程负责人（兼安全）", "operations": "工程负责人（兼运维）"}, "findings": [{"id": "P0-01", "severity": "P0", "domain": "产品与需求", "title": "缺少愿景、PRD、验收标准与路线图，需求只存在于对话", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/product/；README 只描述 Segment 01 交付物", "remediation": "新增 vision、prd-v0.1、roadmap、risk-register；每个需求含验收标准与数据/安全影响", "acceptance": "功能进入开发前可在 PRD 找到用户故事与验收标准；路线图/风险有负责人角色与完成定义", "verified_by": ["check:docs", "docs/product/prd-v0.1.md"], "blocked_reason": null, "window": "本次"}, {"id": "P0-02", "severity": "P0", "domain": "协作与流程", "title": "目录不是 Git 仓库，无版本、回滚与变更历史", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计时 git rev-parse 返回 not a git repository", "remediation": "git init；.gitignore/.gitattributes/.editorconfig；中性身份 LangLab Project <dev@local>；单个本地初始提交，无 remote", "acceptance": "git log 可追溯；媒体/缓存/密钥/临时文件未入库；无远端", "verified_by": ["check:git", "check:secrets"], "blocked_reason": null, "window": "本次"}, {"id": "P0-03", "severity": "P0", "domain": "测试与 QA", "title": "无 pytest、无 CI、无回归门禁", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 tests/、pyproject.toml、.github/workflows/", "remediation": "pytest 夹具与 API/DB/数据质量/治理测试；GitHub Actions 使用 PostgreSQL 16 + pgvector 执行 migrate/seed/test/lint/health", "acceptance": "make test 与 make health 可重复；CI 与本地命令一致", "verified_by": ["check:tests", "check:ci"], "blocked_reason": null, "window": "本次"}, {"id": "P0-04", "severity": "P0", "domain": "数据与治理", "title": "数据库只有 schema.sql，无迁移版本，无法回答生产库版本", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前无 alembic.ini/migrations/；schema.sql 注释要求已有库改用迁移", "remediation": "Alembic 基线迁移 0001 复用 schema.sql 语句；现有库 stamp head；空库 upgrade head 创建 30 表", "acceptance": "alembic current 显示 0001；healthcheck 校验 current==head 且表数为 30", "verified_by": ["check:migrations", "check:database"], "blocked_reason": null, "window": "本次"}, {"id": "P0-05", "severity": "P0", "domain": "安全与隐私", "title": "无认证、授权、会话与租户/用户级隔离", "status": "blocked", "owner_role": "项目负责人 + 工程负责人", "evidence": "api/main.py 声明 no authentication；schema users 表无密码/会话；全库无 RLS/POLICY/tenant", "remediation": "已交付安全架构、STRIDE 威胁模型、认证/RLS 目标设计与迁移前置条件；写接口继续 demo-only 并默认关闭", "acceptance": "选定身份方案后：未认证不可写；用户 A 不能读用户 B；RLS 集成测试通过", "verified_by": ["docs/architecture/security-architecture.md", "docs/architecture/threat-model.md"], "blocked_reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。", "window": "下一迭代（决策后）"}, {"id": "P0-06", "severity": "P0", "domain": "安全与隐私", "title": "API 运行时安全基线缺失：异常泄露、无限流/安全头/体积限制", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 健康检查把数据库异常字符串放入 503 detail；无 CORS/TrustedHost/安全头/限流", "remediation": "新增 api/security.py：请求 ID、安全响应头、请求体上限、进程内限流、统一异常脱敏；健康检查只返回通用错误", "acceptance": "异常响应不含内部细节；安全头存在；超限请求返回 413/429；测试覆盖", "verified_by": ["tests/test_api.py", "check:api"], "blocked_reason": null, "window": "本次"}, {"id": "P0-07", "severity": "P0", "domain": "安全与隐私", "title": "cookies、签名 URL、播放地址等敏感临时文件未纳入版本控制治理", "status": "fixed", "owner_role": "工程负责人", "evidence": "media-lab/work 存在 cookies.txt、*_url.txt、playurl*.json、view.json；审计前无 Git 也无扫描", "remediation": "扩展 .gitignore；scripts/scan_secrets.py 扫描仓库与敏感文件名；MANIFEST 标记 immediate；文档明确不删除、由负责人清理", "acceptance": "敏感文件未被 Git 跟踪；secret scan 0 命中；扫描不读取/输出秘密内容", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P0-08", "severity": "P0", "domain": "运维与部署", "title": "无备份、恢复脚本与演练记录，数据库损坏不可恢复", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无备份脚本/恢复文档/演练记录", "remediation": "scripts/backup_db.sh、scripts/restore_db.sh、make backup/restore-check；docs/operations/backup-restore.md 含 RPO/RTO 与演练步骤", "acceptance": "make backup 产出可校验 dump；恢复到临时库后 verify.sql 通过；演练记录模板存在", "verified_by": ["check:backup", "docs/operations/backup-restore.md"], "blocked_reason": null, "window": "本次（生产存储位置待定）"}, {"id": "P0-09", "severity": "P0", "domain": "运维与部署", "title": "无容器化/部署清单/运行手册，API 依赖手工进程", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无 docker-compose.yml、Dockerfile、deploy/、runbook", "remediation": "docker-compose.yml（PG16+pgvector，可选 API）；Makefile 启停；runbook 覆盖启动/停止/故障/回滚", "acceptance": "新机器 docker compose up 后 /health 200；runbook 可在 5 分钟内恢复本地服务", "verified_by": ["check:compose", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次（生产平台待定）"}, {"id": "P0-10", "severity": "P0", "domain": "合规与许可", "title": "无许可证、隐私政策、服务条款与版权下架流程", "status": "blocked", "owner_role": "项目负责人", "evidence": "根目录无 LICENSE；无 docs/legal/；video license_status=unknown_public", "remediation": "LICENSE 占位声明保留所有权利；docs/legal/README.md 列出隐私/条款/版权/下架审核 TODO 与操作边界；不替用户选择许可证", "acceptance": "对外发布前完成许可证与法律审核 checklist；下架请求可在 1 个工作日内停止分发并留证", "verified_by": ["docs/legal/README.md", "LICENSE"], "blocked_reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。", "window": "对外发布前（用户决策）"}, {"id": "P1-01", "severity": "P1", "domain": "文档与知识", "title": "README 过时：写 247 个文件（实际 277+），未提数据底座/API/审计", "status": "fixed", "owner_role": "项目负责人", "evidence": "README.md:22 与 MANIFEST 实际条目不一致", "remediation": "重写 README 为项目入口：定位、当前阶段、快速开始、目录、文档地图、限制；计数改为由 healthcheck 校验", "acceptance": "README 不再硬编码易漂移计数；链接可达；新人可按步骤启动", "verified_by": ["check:docs", "check:links"], "blocked_reason": null, "window": "本次"}, {"id": "P1-02", "severity": "P1", "domain": "文档与知识", "title": "无文档地图、角色阅读顺序与新人路径", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/index.md、docs/process/onboarding.md", "remediation": "新增 docs/index.md 与 docs/index.html 门户；按角色/任务组织；onboarding 含一天内启动路径", "acceptance": "新人按索引 30 分钟内启动 API 并找到任一主题", "verified_by": ["check:docs", "docs/index.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-03", "severity": "P1", "domain": "架构与设计", "title": "缺系统总览、API 约定与安全架构，信任边界靠口头", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前仅有数据架构/模型/治理三份长文", "remediation": "新增 system-overview、api-conventions、security-architecture、threat-model", "acceptance": "新人 10 分钟内可画出组件图/数据流/信任边界；API 错误/分页/鉴权/幂等有明文", "verified_by": ["check:docs", "docs/architecture/system-overview.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-04", "severity": "P1", "domain": "架构与设计", "title": "关键技术决策无 ADR（技术栈/数据库/对象存储/API/部署/测试）", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 docs/adr/ 仅 0001 文件治理", "remediation": "新增 ADR 0002-0007，均含背景/选项/决策/后果", "acceptance": "后续变更引用 ADR 编号；索引可达", "verified_by": ["check:docs", "docs/adr/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-05", "severity": "P1", "domain": "工程与代码质量", "title": "依赖只存在于当前解释器，无声明/锁定，换机不可复现", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pyproject.toml/requirements*.txt；版本仅能从 pip list 推断", "remediation": "pyproject.toml 固定直接依赖与 dev 工具；requirements.txt/requirements-dev.txt 镜像；make setup 安装", "acceptance": "healthcheck 校验 pyproject 与 requirements 一致且全部精确固定", "verified_by": ["check:dependencies", "check:setup"], "blocked_reason": null, "window": "本次"}, {"id": "P1-06", "severity": "P1", "domain": "工程与代码质量", "title": "无 lint/format/编辑器约定，多人协作将产生格式噪声", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 ruff 配置、.editorconfig、.pre-commit-config.yaml", "remediation": "ruff check/format 配置；.editorconfig；pre-commit 钩子（ruff/format/secret scan）", "acceptance": "make lint 0 错误；pre-commit 可安装运行", "verified_by": ["check:lint", "check:precommit"], "blocked_reason": null, "window": "本次"}, {"id": "P1-07", "severity": "P1", "domain": "工程与代码质量", "title": "api/main.py 927 行，路由/模型/SQL/安全逻辑耦合", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 927 行；Pydantic 模型约 324 行", "remediation": "抽出 api/schemas.py、api/settings.py、api/security.py；main.py 保留路由与查询，降到 800 行以内", "acceptance": "api/main.py < 800 行；导入路径不变；API 测试全绿；OpenAPI 路径数不变", "verified_by": ["check:lint", "tests/test_api.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-08", "severity": "P1", "domain": "测试与 QA", "title": "无 pytest 夹具与关键接口/约束/数据质量回归", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前只有 verify.sql 与一次性手工验证", "remediation": "tests/conftest.py 使用 TEST_DATABASE_URL；覆盖 health/列表/详情/搜索/分页/404/422/写接口 demo/DB 约束/数据计数", "acceptance": "pytest 全绿；测试不依赖执行顺序；无数据时给出明确 skip/错误", "verified_by": ["check:tests", "tests/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-09", "severity": "P1", "domain": "安全与隐私", "title": "无依赖漏洞扫描与修复 SLA", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pip-audit/锁文件/扫描配置", "remediation": "requirements 精确固定；healthcheck 调用 pip-audit；文档定义 P0/P1 修复 SLA 与例外登记", "acceptance": "make health 的 dependencies 检查通过或输出可审计的例外；CI 同样执行", "verified_by": ["check:dependencies", "docs/security/dependency-policy.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-10", "severity": "P1", "domain": "安全与隐私", "title": "无 secret scan / pre-commit，密钥可能误提交", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 .gitignore 有模式但无扫描器；尚无 Git 历史", "remediation": "scripts/scan_secrets.py（文件名+内容模式，不输出秘密）；healthcheck 与 pre-commit 调用；敏感文件仅忽略不删除", "acceptance": "扫描当前工作树与暂存区 0 命中；发现时返回非零且只显示路径/行号", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-11", "severity": "P1", "domain": "协作与流程", "title": "无 CONTRIBUTING/SECURITY/issue/PR 模板", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 .github/、CONTRIBUTING.md、SECURITY.md", "remediation": "新增贡献指南、安全披露政策、issue 表单、PR 模板", "acceptance": "Issue/PR 模板含影响面、验证、数据/安全检查项", "verified_by": ["check:docs", ".github/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-12", "severity": "P1", "domain": "协作与流程", "title": "无 Definition of Done、评审清单与变更管理", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 docs/process/", "remediation": "新增 DoD、code review checklist、change management、onboarding", "acceptance": "PR 模板引用 DoD/评审清单；涉及 schema/API/数据变更必须写迁移与回滚", "verified_by": ["check:docs", "docs/process/definition-of-done.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-13", "severity": "P1", "domain": "协作与流程", "title": "无版本号、CHANGELOG、发布/回滚流程", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 CHANGELOG.md/ROADMAP.md/release-process.md", "remediation": "新增 CHANGELOG（Keep a Changelog）、ROADMAP、release-process；版本与 API APP_VERSION 对齐", "acceptance": "每次发布有版本、变更、迁移、回滚与验证记录", "verified_by": ["check:docs", "CHANGELOG.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-14", "severity": "P1", "domain": "工程与代码质量", "title": "环境变量/数据库 URL/部署配置无统一约定", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 DATABASE_URL 默认值散落在 db/seed、api/db、db.py", "remediation": ".env.example；api/settings.py 集中读取；environments.md 定义本地/CI/生产差异与禁止项", "acceptance": "无 .env 时本地默认可用；.env 不入库；生产必须显式设置", "verified_by": ["check:docs", ".env.example"], "blocked_reason": null, "window": "本次"}, {"id": "P1-15", "severity": "P1", "domain": "运维与部署", "title": "无 runbook、可观测性、事件响应与故障演练", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前日志在 /tmp，无 request_id/指标/告警/runbook", "remediation": "结构化请求日志+request_id；runbook/observability/incident-response 文档；healthcheck 记录耗时", "acceptance": "按 runbook 可启动/停止/定位 DB/API 故障；事件有分级与复盘模板", "verified_by": ["check:docs", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-16", "severity": "P1", "domain": "数据与治理", "title": "MANIFEST/file-ledger 依赖人工维护，无自动完整性校验", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前 MANIFEST 277 条，README 计数漂移，无 CI 校验", "remediation": "healthcheck 校验条目唯一、平台文件存在、大小/checksum 匹配、台账统计一致、未登记文件告警", "acceptance": "新增/修改平台文件未登记时 make health 失败并列出路径", "verified_by": ["check:manifest", "scripts/healthcheck.py"], "blocked_reason": null, "window": "本次"}, {"id": "P2-01", "severity": "P2", "domain": "工程与代码质量", "title": "API 路由层仍集中在 main.py，未拆 routers/queries", "status": "planned", "owner_role": "工程负责人", "evidence": "抽出 schemas/settings/security 后 main.py 仍包含全部路由", "remediation": "按 catalog/corpus/language/search/system 拆 routers，查询下沉 queries 模块", "acceptance": "每个 router < 300 行；OpenAPI 与测试不变", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-02", "severity": "P2", "domain": "数据与治理", "title": "seed_seg01.py 硬编码 Segment 01 内容，无参数化输入", "status": "planned", "owner_role": "数据负责人", "evidence": "seed_seg01.py 1,075 行，资产/字幕/词表硬编码", "remediation": "支持 --segment/--input 清单；内容与装载逻辑分离；保留确定性 UUID", "acceptance": "同一输入重复执行幂等；新增片段不需改 Python 常量", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-03", "severity": "P2", "domain": "安全与隐私", "title": "demo 写接口未由 feature flag 默认关闭", "status": "planned", "owner_role": "工程负责人", "evidence": "api/main.py 的 practice-sessions/events 写接口始终注册", "remediation": "ENABLE_DEMO_WRITES 默认 false；认证落地后移除 demo 用户路径", "acceptance": "默认启动时写接口 404/403；显式开启才可用", "verified_by": [], "blocked_reason": null, "window": "认证落地前"}, {"id": "P2-04", "severity": "P2", "domain": "测试与 QA", "title": "无 OpenAPI 契约测试与可重复前端 E2E", "status": "planned", "owner_role": "工程负责人", "evidence": "openapi.json 手工导出；Playwright 脚本未入库", "remediation": "契约快照测试；Playwright 脚本入库并作为 make e2e 可选目标", "acceptance": "OpenAPI 变更需显式更新快照；E2E 在 CI 可选任务可重复", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-05", "severity": "P2", "domain": "测试与 QA", "title": "无性能/容量基准与慢查询监控", "status": "planned", "owner_role": "工程负责人", "evidence": "仅有单次手工请求，无 p95/连接数/查询计划基线", "remediation": "基准脚本覆盖列表/搜索/详情；记录 p95 与执行计划；容量阈值写入运维文档", "acceptance": "每次发布前有基准对比；回退阈值明确", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-06", "severity": "P2", "domain": "数据与治理", "title": "对象存储无孤儿检查、生命周期与删除审计", "status": "planned", "owner_role": "数据负责人", "evidence": "storage/README.md 只有元数据约定；无对象清单比对", "remediation": "对象清单导出与 media_assets 对账；孤儿报告先 dry-run；删除需审计记录", "acceptance": "每周 dry-run 报告；删除动作有审批与证据", "verified_by": [], "blocked_reason": null, "window": "对象存储接入后"}, {"id": "P2-07", "severity": "P2", "domain": "运维与部署", "title": "无 staging/prod 环境与 IaC，生产目标未定", "status": "planned", "owner_role": "项目负责人 + 工程负责人", "evidence": "仅有本地 compose 草案；无域名/TLS/云资源", "remediation": "确定部署目标后补 Terraform/清单、staging、密钥管理、TLS 与回滚", "acceptance": "staging 可一键部署；生产变更经审批与回滚演练", "verified_by": [], "blocked_reason": null, "window": "部署目标决策后"}, {"id": "P2-08", "severity": "P2", "domain": "工程与代码质量", "title": "无覆盖率阈值与静态类型检查", "status": "planned", "owner_role": "工程负责人", "evidence": "pytest 未启用 coverage；无 mypy/pyright 配置", "remediation": "pytest-cov 阈值（先 70%）；逐步引入 mypy 严格模式", "acceptance": "覆盖率低于阈值 CI 失败；类型检查纳入增量门禁", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-09", "severity": "P2", "domain": "数据与治理", "title": "数据保留作业与 audit_log 未正式实现", "status": "planned", "owner_role": "数据负责人", "evidence": "保留策略只在文档；无 audit_log 表/清理任务", "remediation": "认证与合规决策后新增 audit_log 迁移、软删清理、保留报告与审批", "acceptance": "保留策略可按配置执行；删除有审计与恢复窗口", "verified_by": [], "blocked_reason": null, "window": "认证/合规决策后"}, {"id": "P2-10", "severity": "P2", "domain": "合规与许可", "title": "无 PII 导出/删除自助流程与法律文本", "status": "planned", "owner_role": "项目负责人", "evidence": "users.email 为 PII；无 DSAR 流程/隐私政策", "remediation": "法律审核后提供导出/删除申请、身份核验、SLA 与证据留存", "acceptance": "申请可在承诺 SLA 内完成并留审计记录", "verified_by": [], "blocked_reason": null, "window": "对外发布前"}]}, "manifest": {"total_files": 356, "total_bytes": 4922793482, "project_files": 209}, "generated_at": "2026-12-06T03:25:27Z"}</script>
+<script type="application/json" id="payload">{"snapshot": {"schema": "langlab-health/v2", "generated_at": "2026-12-06T04:07:28Z", "environment": {"python": "3.12.16", "database": "postgresql:///langlab", "git_commit": "d372bba", "scope": "local synthetic Segment 01; no production"}, "gate": {"status": "PASS", "total": 16, "passed": 16, "failed": []}, "confidence": {"score": 49, "level": "Medium", "raw": 67.8, "cap": 49, "caps": [{"cap": 79, "reason": "无生产证据（E4=0）"}, {"cap": 69, "reason": "无独立 E3 证据；复核为同仓库脚本"}, {"cap": 49, "reason": "关键维度为 E0（产品/学习或安全授权）"}], "dimensions": [{"id": "test_effectiveness", "name": "测试有效性", "weight": 0.25, "score": 99, "evidence_level": "E2", "reason": "mutation 73.6% / threshold 60.0%; behavior pass"}, {"id": "security", "name": "安全", "weight": 0.2, "score": 55, "evidence_level": "E2", "reason": "secrets=pass deps=pass headers=pass authz_blocked=True"}, {"id": "reliability_performance", "name": "可靠性与性能", "weight": 0.2, "score": 100, "evidence_level": "E2", "reason": "performance=pass backup=pass fault=pass"}, {"id": "delivery_operations", "name": "交付与运行", "weight": 0.15, "score": 80, "evidence_level": "E1", "reason": "CI/容器/运行手册存在；无生产部署、SLO、DORA 数据"}, {"id": "product_learning", "name": "产品与学习", "weight": 0.2, "score": 0, "evidence_level": "E0", "reason": "无真实用户、留存、学习增益或 LLM 评测"}], "formula": "raw = Σ(weight_i × dimension_score_i); score = min(raw, cap); caps justified in docs/quality/health-framework-v2.md", "note": "Confidence describes evidence strength, not product quality. No single health score."}, "production_evidence": {"status": "NONE", "e4_count": 0, "items": [{"id": "PE-01", "name": "生产部署", "level": "E0", "status": "none", "detail": "无生产环境，仅有本地/CI 路径"}, {"id": "PE-02", "name": "真实用户流量", "level": "E0", "status": "none", "detail": "无真实用户；测试使用合成 Segment 01"}, {"id": "PE-03", "name": "生产 SLO/错误预算", "level": "E0", "status": "none", "detail": "无 SLI/遥测，本地 p95 不冒充生产"}, {"id": "PE-04", "name": "学习效果", "level": "E0", "status": "none", "detail": "无前测/后测、留存或对照数据"}, {"id": "PE-05", "name": "线上事故复盘", "level": "E0", "status": "none", "detail": "无生产事故与恢复记录"}, {"id": "PE-06", "name": "真实邮件/OIDC/对象存储", "level": "E0", "status": "none", "detail": "外部集成尚未联调"}], "note": "本地/CI 证据不等于生产证据；E4 为 0。"}, "blind_spots": [{"id": "BS-01", "area": "真实用户与可用性", "evidence_level": "E0", "why": "没有真实用户/可用性测试；登录页/账户页尚未实现", "risk": "产品可能“技术上正确但没人会用”", "plan": "内测前做 5–8 人任务测试，记录完成率/阻塞点；E3", "owner": "产品负责人"}, {"id": "BS-02", "area": "学习效果", "evidence_level": "E0", "why": "没有前测/后测、对照或留存数据；学习闭环未上线", "risk": "无法证明产品真的提升学习", "plan": "设计学习目标与测量方案；内测 cohort 做前测/后测；E4", "owner": "学习设计负责人"}, {"id": "BS-03", "area": "生产负载与容量", "evidence_level": "E0", "why": "只有单机 25 次顺序采样；无并发/长稳/大数据量", "risk": "生产可能超时、内存增长、连接池耗尽", "plan": "预发环境压测（并发、长稳、数据量），记录 p95/错误率/RSS；E3", "owner": "运维/后端"}, {"id": "BS-04", "area": "生产可用性与 SLO", "evidence_level": "E0", "why": "无生产部署、无 SLI/遥测、无 on-call", "risk": "无法发现真实故障，无法计算错误预算", "plan": "上线后接 APM/日志/告警，定义 SLI/SLO；E4", "owner": "运维负责人"}, {"id": "BS-05", "area": "认证与多用户隔离", "evidence_level": "E0", "why": "当前 API 无真实认证；用户数据归属/越权未实现", "risk": "越权读写、数据串户、无法安全内测", "plan": "魔法链接 + session + 按 user_id 过滤 + A/B 越权测试；E2→E3", "owner": "后端/安全"}, {"id": "BS-06", "area": "许可证与再分发", "evidence_level": "E1", "why": "代码许可证未决；第三方视频/字幕再分发边界未法务确认", "risk": "侵权、下架、无法公开分发", "plan": "用户已决定先专有 All rights reserved；内测前补隐私/beta 条款；公开前法务 review；E3", "owner": "项目/法务"}, {"id": "BS-07", "area": "隐私与 PII", "evidence_level": "E0", "why": "无真实邮箱/手机号/IP；保留期、删除权、导出未实现", "risk": "内测收集 PII 后无法合规处理", "plan": "写隐私说明、数据最小化、保留期、删除/导出流程；内测前 review；E3", "owner": "项目/法务"}, {"id": "BS-08", "area": "LLM 输出质量与安全", "evidence_level": "E0", "why": "当前无 LLM 功能；未来做讲解/评测时才有", "risk": "幻觉、偏见、提示注入、成本失控", "plan": "功能立项时建评测集、rubric、红队、漂移监控（ML Test Score/AI RMF）；E3", "owner": "ML 负责人"}, {"id": "BS-09", "area": "灾难恢复/异地/加密", "evidence_level": "E1", "why": "只有同机 `.backups/`；无异地、无加密、无 WAL 归档", "risk": "机器/磁盘丢失即数据丢失", "plan": "生产前接对象存储/异地、加密、WAL、定期恢复演练；E3", "owner": "运维负责人"}, {"id": "BS-10", "area": "依赖许可证兼容", "evidence_level": "E1", "why": "清单基于包元数据；未知/ copyleft 未法务确认", "risk": "分发时违反许可证", "plan": "公开分发前逐项确认；生成 SBOM；E3", "owner": "法务/工程"}, {"id": "BS-11", "area": "可访问性与国际化", "evidence_level": "E0", "why": "无 WCAG 审计、无读屏/键盘测试；文案仅中文", "risk": "部分用户无法使用", "plan": "登录/账户/控制台做 WCAG 2.2 AA 抽样；E3", "owner": "前端/产品"}, {"id": "BS-12", "area": "长期可维护性与 bus factor", "evidence_level": "E1", "why": "单人项目；文档/脚本可交接但未演练", "risk": "关键人离开后停摆", "plan": "onboarding 演练、每季度轮换复核、ADR 维护；E3", "owner": "项目负责人"}, {"id": "BS-13", "area": "数据规模与多 Segment", "evidence_level": "E0", "why": "只有 Segment 01（66 cues）；无多年/多语言数据", "risk": "查询退化、模型/索引不适用", "plan": "造 10×/100× 合成数据压测；E3", "owner": "数据/后端"}, {"id": "BS-14", "area": "外部集成（邮件/OIDC/对象存储）", "evidence_level": "E0", "why": "未接真实 SMTP/Resend/OIDC/S3；无送达率/回调/失败重试数据", "risk": "登录邮件进垃圾箱、回调失败、对象丢失", "plan": "沙箱集成测试 + 生产前联调；E3", "owner": "后端/运维"}, {"id": "BS-15", "area": "对抗性安全测试", "evidence_level": "E1", "why": "只有已知 payload 的故障注入；无 SAST/DAST/渗透", "risk": "未知漏洞被利用", "plan": "上线前 SAST/DAST，必要时第三方渗透；E3", "owner": "安全负责人"}, {"id": "BS-16", "area": "浏览器/移动兼容", "evidence_level": "E1", "why": "历史 Playwright 只覆盖 Chromium 桌面", "risk": "Safari/移动端布局/交互问题", "plan": "多浏览器/移动视口测试；E3", "owner": "前端"}, {"id": "BS-17", "area": "供应链与构建可复现", "evidence_level": "E1", "why": "依赖固定版本但无 SBOM/签名/来源证明；Docker 本机未验证", "risk": "依赖投毒、构建不可复现", "plan": "生成 SBOM、锁文件、镜像签名/扫描；E3", "owner": "工程/安全"}, {"id": "BS-18", "area": "生产备份 RPO/RTO", "evidence_level": "E0", "why": "本地 RPO 24h 目标；无生产调度/监控", "risk": "真实故障时恢复不达标", "plan": "生产备份调度、告警、季度演练；E4", "owner": "运维负责人"}], "quality_attributes": [{"id": "functional_suitability", "name": "功能适合性", "verified": 5, "partial": 0, "not_verifiable": 1, "status": "partial"}, {"id": "performance_efficiency", "name": "性能效率", "verified": 3, "partial": 0, "not_verifiable": 2, "status": "partial"}, {"id": "compatibility", "name": "兼容性", "verified": 1, "partial": 1, "not_verifiable": 1, "status": "partial"}, {"id": "interaction_capability", "name": "交互能力/可用性", "verified": 0, "partial": 1, "not_verifiable": 3, "status": "partial"}, {"id": "reliability", "name": "可靠性", "verified": 4, "partial": 0, "not_verifiable": 2, "status": "partial"}, {"id": "security", "name": "安全性", "verified": 5, "partial": 2, "not_verifiable": 2, "status": "partial"}, {"id": "maintainability", "name": "可维护性", "verified": 3, "partial": 2, "not_verifiable": 0, "status": "partial"}, {"id": "portability", "name": "可移植性", "verified": 1, "partial": 3, "not_verifiable": 0, "status": "partial"}], "evidence": {"tests": {"status": "pass", "total": 112, "failures": 0, "errors": 0, "skipped": 0, "suites": {"test_api": {"total": 13, "failures": 0, "errors": 0, "skipped": 0}, "test_contract": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}, "test_data_quality": {"total": 11, "failures": 0, "errors": 0, "skipped": 0}, "test_db_constraints": {"total": 7, "failures": 0, "errors": 0, "skipped": 0}, "test_fault_injection": {"total": 7, "failures": 0, "errors": 0, "skipped": 0}, "test_governance": {"total": 59, "failures": 0, "errors": 0, "skipped": 0}, "test_properties": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}, "test_seed_core": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}}, "hypothesis_examples": 25, "coverage": {"status": "measured", "percent": 71.9, "files": 8, "by_file": {"api/__init__.py": {"percent": 100.0}, "api/db.py": {"percent": 100.0}, "api/main.py": {"percent": 97.0}, "api/schemas.py": {"percent": 100.0}, "api/security.py": {"percent": 93.3}, "api/settings.py": {"percent": 82.4}, "db/seed_core.py": {"percent": 100.0}, "db/seed_seg01.py": {"percent": 0.0}}, "note": "reference only; mutation score is the effectiveness gate"}, "command": "coverage run --source=api,db -m pytest -q --junitxml=docs/health/pytest.xml", "tail": ["........................................................................ [ 64%]", "........................................                                 [100%]", "112 passed in 5.81s"]}, "behavior": {"status": "pass", "required": {"test_properties": 5, "test_contract": 5, "test_fault_injection": 6, "test_seed_core": 4}, "suites": {"test_properties": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}, "test_contract": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}, "test_fault_injection": {"total": 7, "failures": 0, "errors": 0, "skipped": 0}, "test_seed_core": {"total": 5, "failures": 0, "errors": 0, "skipped": 0}}, "issues": []}, "database": {"status": "pass", "tables": 30, "alembic": "0001_baseline (head)"}, "api": {"status": "pass", "paths": ["/health", "/api/v1/videos", "detail", "cues", "search", "404"]}, "secrets": {"status": "pass", "detail": "scanned 160 file(s); findings: 0"}, "dependencies": {"status": "pass", "dependencies": 23, "vulnerabilities": []}, "manifest": {"status": "pass", "entries": 371, "hashed": 329}, "git": {"status": "pass", "dirty_files": 47, "last_commit": "d372bba chore: refresh health evidence and ledger after CI update"}, "structure": {"status": "pass", "files": 26}, "security_headers": {"status": "pass", "headers": ["nosniff", "DENY", "no-store", "x-request-id"]}, "data": {"status": "pass", "counts": [66, 701, 275, 2, 13, 8, 6, 3, 30], "bad_time": 0, "bad_word_count": 0}, "performance": {"status": "pass", "environment": "local uvicorn + PostgreSQL", "samples": 25, "min_throughput_rps": 30.0, "endpoints": [{"path": "/health", "samples": 25, "statuses": [200], "p50_ms": 1.76, "p95_ms": 1.93, "max_ms": 2.09, "throughput_rps": 584.1, "name": "health", "budget_p95_ms": 100.0, "p95_pass": true, "status_pass": true, "throughput_pass": true, "pass": true}, {"path": "/api/v1/videos", "samples": 25, "statuses": [200], "p50_ms": 1.69, "p95_ms": 1.83, "max_ms": 1.85, "throughput_rps": 602.3, "name": "videos", "budget_p95_ms": 100.0, "p95_pass": true, "status_pass": true, "throughput_pass": true, "pass": true}, {"path": "/api/v1/segments/68a23d2b-f631-525e-a77b-aadb94ea7db5", "samples": 25, "statuses": [200], "p50_ms": 3.28, "p95_ms": 3.81, "max_ms": 3.86, "throughput_rps": 304.2, "name": "segment", "budget_p95_ms": 150.0, "p95_pass": true, "status_pass": true, "throughput_pass": true, "pass": true}, {"path": "/api/v1/segments/68a23d2b-f631-525e-a77b-aadb94ea7db5/cues?limit=20", "samples": 25, "statuses": [200], "p50_ms": 9.8, "p95_ms": 10.89, "max_ms": 43.56, "throughput_rps": 89.6, "name": "cues", "budget_p95_ms": 150.0, "p95_pass": true, "status_pass": true, "throughput_pass": true, "pass": true}, {"path": "/api/v1/search?q=welcome", "samples": 25, "statuses": [200], "p50_ms": 1.68, "p95_ms": 2.09, "max_ms": 2.13, "throughput_rps": 589.0, "name": "search", "budget_p95_ms": 150.0, "p95_pass": true, "status_pass": true, "throughput_pass": true, "pass": true}]}, "backup_restore": {"status": "pass", "tables": 31, "rows": 1112, "dump_bytes": 183724, "rto_seconds": 0.51, "checksum_mismatches": [], "verify_sql_passed": true, "alembic": "0001_baseline"}, "mutation": {"status": "pass", "score": 73.6, "threshold": 60.0, "target": 75.0, "killed": 313, "survived": 112, "timeout": 2, "inputs": {"api/security.py": "27d8944f564c4e48d1cbbc734827c9c1dc9764dc0cb8597894106dcc81b9be2a", "db/seed_core.py": "667f37b43f7939f21b4cc467c96f5344e33f1b9a306c58e28ab21b021fc7dbc4", "tests/test_api.py": "51684b3d41a441e2dc90d71c8a53d9ad2605971bf2c10dd396be7a5c64d46476", "tests/test_fault_injection.py": "9fc4d135664f4c88a84ccca7f64d80e318afa8a12e97ed2f6b13c80b7012c3f8", "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a", "pyproject.toml": "b33263eb018389f9433f9392194f378f0898190e7f50349a9b07ce26363467ab"}, "survivors_sample": ["api.security.x_get_request_id__mutmut_3", "api.security.x_get_request_id__mutmut_9", "api.security.xǁRateLimiterǁ__init____mutmut_1", "api.security.xǁRateLimiterǁallow__mutmut_3", "api.security.xǁRateLimiterǁallow__mutmut_8", "api.security.xǁRateLimiterǁallow__mutmut_15", "api.security.xǁRateLimiterǁallow__mutmut_17", "api.security.xǁRateLimiterǁallow__mutmut_23", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_18", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_38", "api.security.xǁSecurityMiddlewareǁ__call____mutmut_39"], "stale": false}, "licenses": {"status": "pass", "direct": 16, "counts": {"permissive": 14, "weak-copyleft": 2}, "unknown": 0, "copyleft": 2, "unknown_names": [], "copyleft_names": ["hypothesis", "psycopg"]}, "check_the_checker": {"status": "pass", "baseline_passed": true, "injected": 7, "detected": 7, "detection_rate": 100.0, "hardcoded_pass_findings": [], "healthcheck_sha256": "30a9fa17663e7db497b7020a5ace7b03b141c1fe1db24b344af410bce19330da", "cases": [{"id": "baseline", "check": "docs,manifest,structure,secrets,lint", "injection": "none (fixture must be healthy)", "expected": "pass", "actual": "pass", "detected": true, "exit_code": 0, "duration_ms": 0, "output_tail": ["  [PASS] secrets      scanned 135 file(s); findings: 0", "  [PASS] manifest     371 entries (329 hashes), scope totals, no unregistered tracked files", "  [PASS] structure    26 engineering files and CI/pre-commit/compose wiring present"]}, {"id": "missing_required_doc", "check": "docs", "injection": "delete docs/product/vision.md", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 70.0, "output_tail": ["LangLab check subset: docs", "  [FAIL] docs         missing=['docs/product/vision.md'] empty=[]"]}, {"id": "empty_required_doc", "check": "docs", "injection": "write CONTRIBUTING.md", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 69.1, "output_tail": ["LangLab check subset: docs", "  [FAIL] docs         missing=[] empty=['CONTRIBUTING.md']"]}, {"id": "missing_quality_doc", "check": "docs", "injection": "delete docs/quality/blind-spots.md", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 68.5, "output_tail": ["LangLab check subset: docs", "  [FAIL] docs         missing=['docs/quality/blind-spots.md'] empty=[]"]}, {"id": "manifest_hash_tamper", "check": "manifest", "injection": "tamper_manifest MANIFEST.yaml", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 1075.1, "output_tail": ["LangLab check subset: manifest", "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-h61t_dve/repo/README.md'] checksum mismatch=[]"]}, {"id": "missing_makefile", "check": "structure", "injection": "delete Makefile", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 70.0, "output_tail": ["LangLab check subset: structure", "  [FAIL] structure    missing: ['Makefile']"]}, {"id": "fake_cookie_secret", "check": "secrets", "injection": "write cookies.txt", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 257.6, "output_tail": ["LangLab check subset: secrets", "  [FAIL] secrets      secret scan exit 1: scanned 136 file(s); findings: 1"]}, {"id": "syntax_error", "check": "lint", "injection": "append api/security.py", "expected": "fail", "actual": "fail", "detected": true, "exit_code": 1, "duration_ms": 96.8, "output_tail": ["LangLab check subset: lint", "  [FAIL] lint         ruff exit 1: invalid-syntax: Expected a parameter or the end of the parameter list"]}]}, "independent_review": {"status": "pass", "checks": 16, "mismatches": 0, "independence": "scripted, same repository; not an external audit (E2, not E3)", "manual": {"completed": false, "reason": "human quarterly review not yet scheduled"}, "warnings": ["P0-04 uses legacy check:migrations -> database", "P1-05 uses legacy check:setup -> structure"]}}, "findings": {"total": 36, "counts_by_severity": {"P0": 10, "P1": 16, "P2": 10}, "counts_by_status": {"fixed": 24, "blocked": 2, "planned": 10}, "by_severity_status": {"P0": {"fixed": 8, "blocked": 2, "planned": 0}, "P1": {"fixed": 16, "blocked": 0, "planned": 0}, "P2": {"fixed": 0, "blocked": 0, "planned": 10}}, "blocked": [{"id": "P0-05", "title": "无认证、授权、会话与租户/用户级隔离", "reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。"}, {"id": "P0-10", "title": "无许可证、隐私政策、服务条款与版权下架流程", "reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。"}]}, "checks": [{"id": "docs", "title": "文档完整性 / Docs", "gate": true, "layer": "L0", "status": "pass", "detail": "42 required documents present", "duration_ms": 0.9}, {"id": "lint", "title": "静态检查 / Lint", "gate": true, "layer": "L0", "status": "pass", "detail": "All checks passed!", "duration_ms": 27.3}, {"id": "tests", "title": "全量测试 / Tests", "gate": true, "layer": "L0", "status": "pass", "detail": "112 tests passed; coverage 71.9% (reference)", "duration_ms": 7218.0}, {"id": "behavior", "title": "性质/契约/故障测试 / Behavior", "gate": true, "layer": "L1", "status": "pass", "detail": "property/contract/fault/seed suites passed", "duration_ms": 0.0}, {"id": "database", "title": "数据库与迁移 / Database", "gate": true, "layer": "L0", "status": "pass", "detail": "verify.sql passed; 30 application tables; 0001_baseline (head)", "duration_ms": 671.4}, {"id": "api", "title": "API 冒烟 / API", "gate": true, "layer": "L0", "status": "pass", "detail": "health, videos, segment cues, search, 404 envelope OK", "duration_ms": 427.8}, {"id": "secrets", "title": "密钥扫描 / Secrets", "gate": true, "layer": "L0", "status": "pass", "detail": "scanned 160 file(s); findings: 0", "duration_ms": 264.1}, {"id": "dependencies", "title": "依赖漏洞 / Dependencies", "gate": false, "layer": "L2", "status": "pass", "detail": "no known vulnerabilities across 23 dependencies", "duration_ms": 9674.9}, {"id": "manifest", "title": "文件台账 / Manifest", "gate": true, "layer": "L0", "status": "pass", "detail": "371 entries (329 hashes), scope totals, no unregistered tracked files", "duration_ms": 485.3}, {"id": "git", "title": "版本库状态 / Git", "gate": false, "layer": "L0", "status": "pass", "detail": "47 uncommitted change(s) (not a gate failure); last commit d372bba chore: refresh health evidence and ledger after CI update", "duration_ms": 6.4}, {"id": "structure", "title": "工程骨架 / Structure", "gate": true, "layer": "L0", "status": "pass", "detail": "26 engineering files and CI/pre-commit/compose wiring present", "duration_ms": 0.9}, {"id": "security", "title": "安全基线 / Security", "gate": true, "layer": "L0", "status": "pass", "detail": "headers, request id, error envelope, 1 MiB body cap verified", "duration_ms": 10.1}, {"id": "data", "title": "数据质量 / Data", "gate": true, "layer": "L0", "status": "pass", "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold", "duration_ms": 8.1}, {"id": "performance", "title": "性能预算 / Performance", "gate": true, "layer": "L2", "status": "pass", "detail": "5 endpoints; worst p95 10.9 ms; min throughput 89.6 rps (local)", "duration_ms": 1601.5}, {"id": "backup", "title": "备份恢复 / Backup", "gate": true, "layer": "L2", "status": "pass", "detail": "31 tables / 1112 rows restored; checksums match; RTO 0.51s", "duration_ms": 759.7}, {"id": "mutation", "title": "变异测试 / Mutation", "gate": true, "layer": "L1/L5", "status": "pass", "detail": "73.6% (313 killed / 112 survived; threshold 60.0%)", "duration_ms": 0.9}, {"id": "license", "title": "许可证清单 / Licenses", "gate": false, "layer": "L2", "status": "pass", "detail": "16 direct deps; 0 unknown; 2 copyleft (evidence, not legal advice)", "duration_ms": 70.2}, {"id": "checker", "title": "检查检查器 / Check-the-checker", "gate": true, "layer": "L5", "status": "pass", "detail": "baseline healthy; 7/7 injected defects detected", "duration_ms": 3105.6}, {"id": "review", "title": "独立复核 / Independent review", "gate": true, "layer": "L5", "status": "pass", "detail": "16 checks; 0 mismatch(es); independence=scripted same-repo", "duration_ms": 51.2}], "history": [{"generated_at": "2026-12-06T04:01:00Z", "gate": "FAIL", "confidence": 0, "confidence_level": "None", "production_evidence": "NONE", "gate_passed": 10, "gate_total": 16}, {"generated_at": "2026-12-06T04:04:13Z", "gate": "FAIL", "confidence": 0, "confidence_level": "None", "production_evidence": "NONE", "gate_passed": 14, "gate_total": 16}, {"generated_at": "2026-12-06T04:04:54Z", "gate": "PASS", "confidence": 49, "confidence_level": "Medium", "production_evidence": "NONE", "gate_passed": 16, "gate_total": 16}, {"generated_at": "2026-12-06T04:07:28Z", "gate": "PASS", "confidence": 49, "confidence_level": "Medium", "production_evidence": "NONE", "gate_passed": 16, "gate_total": 16}], "method": {"layers": ["L0 Gate", "L1 Behavior", "L2 Quality attributes", "L3 Runtime/Delivery", "L4 Product/Learning", "L5 Independent/Adversarial"], "evidence_levels": {"E0": "none / claim only", "E1": "static or single-person", "E2": "local reproducible automated evidence", "E3": "independent or replicated", "E4": "production"}, "docs": ["docs/quality/health-framework-v2.md", "docs/quality/metrics-catalog.md", "docs/quality/quality-attribute-scenarios.md", "docs/quality/blind-spots.md"]}}, "findings": {"schema": "langlab-findings/v1", "audit_date": "2026-12-06", "source_report": "docs/audit/2026-12-06-project-audit.md", "baseline_score": 37, "scoring": "fixed=1.0, blocked=0.5, planned=0.0; weights P0=3, P1=2, P2=1", "owners": {"product": "项目负责人", "engineering": "工程负责人", "data": "数据负责人", "security": "工程负责人（兼安全）", "operations": "工程负责人（兼运维）"}, "findings": [{"id": "P0-01", "severity": "P0", "domain": "产品与需求", "title": "缺少愿景、PRD、验收标准与路线图，需求只存在于对话", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/product/；README 只描述 Segment 01 交付物", "remediation": "新增 vision、prd-v0.1、roadmap、risk-register；每个需求含验收标准与数据/安全影响", "acceptance": "功能进入开发前可在 PRD 找到用户故事与验收标准；路线图/风险有负责人角色与完成定义", "verified_by": ["check:docs", "docs/product/prd-v0.1.md"], "blocked_reason": null, "window": "本次"}, {"id": "P0-02", "severity": "P0", "domain": "协作与流程", "title": "目录不是 Git 仓库，无版本、回滚与变更历史", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计时 git rev-parse 返回 not a git repository", "remediation": "git init；.gitignore/.gitattributes/.editorconfig；中性身份 LangLab Project <dev@local>；单个本地初始提交，无 remote", "acceptance": "git log 可追溯；媒体/缓存/密钥/临时文件未入库；无远端", "verified_by": ["check:git", "check:secrets"], "blocked_reason": null, "window": "本次"}, {"id": "P0-03", "severity": "P0", "domain": "测试与 QA", "title": "无 pytest、无 CI、无回归门禁", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 tests/、pyproject.toml、.github/workflows/", "remediation": "pytest 夹具与 API/DB/数据质量/治理测试；GitHub Actions 使用 PostgreSQL 16 + pgvector 执行 migrate/seed/test/lint/health", "acceptance": "make test 与 make health 可重复；CI 与本地命令一致", "verified_by": ["check:tests", "check:ci"], "blocked_reason": null, "window": "本次"}, {"id": "P0-04", "severity": "P0", "domain": "数据与治理", "title": "数据库只有 schema.sql，无迁移版本，无法回答生产库版本", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前无 alembic.ini/migrations/；schema.sql 注释要求已有库改用迁移", "remediation": "Alembic 基线迁移 0001 复用 schema.sql 语句；现有库 stamp head；空库 upgrade head 创建 30 表", "acceptance": "alembic current 显示 0001；healthcheck 校验 current==head 且表数为 30", "verified_by": ["check:migrations", "check:database"], "blocked_reason": null, "window": "本次"}, {"id": "P0-05", "severity": "P0", "domain": "安全与隐私", "title": "无认证、授权、会话与租户/用户级隔离", "status": "blocked", "owner_role": "项目负责人 + 工程负责人", "evidence": "api/main.py 声明 no authentication；schema users 表无密码/会话；全库无 RLS/POLICY/tenant", "remediation": "已交付安全架构、STRIDE 威胁模型、认证/RLS 目标设计与迁移前置条件；写接口继续 demo-only 并默认关闭", "acceptance": "选定身份方案后：未认证不可写；用户 A 不能读用户 B；RLS 集成测试通过", "verified_by": ["docs/architecture/security-architecture.md", "docs/architecture/threat-model.md"], "blocked_reason": "需要用户决策身份方案（OIDC/邮箱魔法链接/本地账号）、租户模型与上线范围；不能在未授权情况下替用户选型或伪造账号体系。", "window": "下一迭代（决策后）"}, {"id": "P0-06", "severity": "P0", "domain": "安全与隐私", "title": "API 运行时安全基线缺失：异常泄露、无限流/安全头/体积限制", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 健康检查把数据库异常字符串放入 503 detail；无 CORS/TrustedHost/安全头/限流", "remediation": "新增 api/security.py：请求 ID、安全响应头、请求体上限、进程内限流、统一异常脱敏；健康检查只返回通用错误", "acceptance": "异常响应不含内部细节；安全头存在；超限请求返回 413/429；测试覆盖", "verified_by": ["tests/test_api.py", "check:api"], "blocked_reason": null, "window": "本次"}, {"id": "P0-07", "severity": "P0", "domain": "安全与隐私", "title": "cookies、签名 URL、播放地址等敏感临时文件未纳入版本控制治理", "status": "fixed", "owner_role": "工程负责人", "evidence": "media-lab/work 存在 cookies.txt、*_url.txt、playurl*.json、view.json；审计前无 Git 也无扫描", "remediation": "扩展 .gitignore；scripts/scan_secrets.py 扫描仓库与敏感文件名；MANIFEST 标记 immediate；文档明确不删除、由负责人清理", "acceptance": "敏感文件未被 Git 跟踪；secret scan 0 命中；扫描不读取/输出秘密内容", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P0-08", "severity": "P0", "domain": "运维与部署", "title": "无备份、恢复脚本与演练记录，数据库损坏不可恢复", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无备份脚本/恢复文档/演练记录", "remediation": "scripts/backup_db.sh、scripts/restore_db.sh、make backup/restore-check；docs/operations/backup-restore.md 含 RPO/RTO 与演练步骤", "acceptance": "make backup 产出可校验 dump；恢复到临时库后 verify.sql 通过；演练记录模板存在", "verified_by": ["check:backup", "docs/operations/backup-restore.md"], "blocked_reason": null, "window": "本次（生产存储位置待定）"}, {"id": "P0-09", "severity": "P0", "domain": "运维与部署", "title": "无容器化/部署清单/运行手册，API 依赖手工进程", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前无 docker-compose.yml、Dockerfile、deploy/、runbook", "remediation": "docker-compose.yml（PG16+pgvector，可选 API）；Makefile 启停；runbook 覆盖启动/停止/故障/回滚", "acceptance": "新机器 docker compose up 后 /health 200；runbook 可在 5 分钟内恢复本地服务", "verified_by": ["check:compose", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次（生产平台待定）"}, {"id": "P0-10", "severity": "P0", "domain": "合规与许可", "title": "无许可证、隐私政策、服务条款与版权下架流程", "status": "blocked", "owner_role": "项目负责人", "evidence": "根目录无 LICENSE；无 docs/legal/；video license_status=unknown_public", "remediation": "LICENSE 占位声明保留所有权利；docs/legal/README.md 列出隐私/条款/版权/下架审核 TODO 与操作边界；不替用户选择许可证", "acceptance": "对外发布前完成许可证与法律审核 checklist；下架请求可在 1 个工作日内停止分发并留证", "verified_by": ["docs/legal/README.md", "LICENSE"], "blocked_reason": "许可证选择、隐私政策/服务条款文本与第三方内容再分发授权必须由用户及法律顾问决定；当前仅登记待办，不构成法律意见。", "window": "对外发布前（用户决策）"}, {"id": "P1-01", "severity": "P1", "domain": "文档与知识", "title": "README 过时：写 247 个文件（实际 277+），未提数据底座/API/审计", "status": "fixed", "owner_role": "项目负责人", "evidence": "README.md:22 与 MANIFEST 实际条目不一致", "remediation": "重写 README 为项目入口：定位、当前阶段、快速开始、目录、文档地图、限制；计数改为由 healthcheck 校验", "acceptance": "README 不再硬编码易漂移计数；链接可达；新人可按步骤启动", "verified_by": ["check:docs", "check:links"], "blocked_reason": null, "window": "本次"}, {"id": "P1-02", "severity": "P1", "domain": "文档与知识", "title": "无文档地图、角色阅读顺序与新人路径", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 docs/index.md、docs/process/onboarding.md", "remediation": "新增 docs/index.md 与 docs/index.html 门户；按角色/任务组织；onboarding 含一天内启动路径", "acceptance": "新人按索引 30 分钟内启动 API 并找到任一主题", "verified_by": ["check:docs", "docs/index.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-03", "severity": "P1", "domain": "架构与设计", "title": "缺系统总览、API 约定与安全架构，信任边界靠口头", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前仅有数据架构/模型/治理三份长文", "remediation": "新增 system-overview、api-conventions、security-architecture、threat-model", "acceptance": "新人 10 分钟内可画出组件图/数据流/信任边界；API 错误/分页/鉴权/幂等有明文", "verified_by": ["check:docs", "docs/architecture/system-overview.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-04", "severity": "P1", "domain": "架构与设计", "title": "关键技术决策无 ADR（技术栈/数据库/对象存储/API/部署/测试）", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 docs/adr/ 仅 0001 文件治理", "remediation": "新增 ADR 0002-0007，均含背景/选项/决策/后果", "acceptance": "后续变更引用 ADR 编号；索引可达", "verified_by": ["check:docs", "docs/adr/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-05", "severity": "P1", "domain": "工程与代码质量", "title": "依赖只存在于当前解释器，无声明/锁定，换机不可复现", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pyproject.toml/requirements*.txt；版本仅能从 pip list 推断", "remediation": "pyproject.toml 固定直接依赖与 dev 工具；requirements.txt/requirements-dev.txt 镜像；make setup 安装", "acceptance": "healthcheck 校验 pyproject 与 requirements 一致且全部精确固定", "verified_by": ["check:dependencies", "check:setup"], "blocked_reason": null, "window": "本次"}, {"id": "P1-06", "severity": "P1", "domain": "工程与代码质量", "title": "无 lint/format/编辑器约定，多人协作将产生格式噪声", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 ruff 配置、.editorconfig、.pre-commit-config.yaml", "remediation": "ruff check/format 配置；.editorconfig；pre-commit 钩子（ruff/format/secret scan）", "acceptance": "make lint 0 错误；pre-commit 可安装运行", "verified_by": ["check:lint", "check:precommit"], "blocked_reason": null, "window": "本次"}, {"id": "P1-07", "severity": "P1", "domain": "工程与代码质量", "title": "api/main.py 927 行，路由/模型/SQL/安全逻辑耦合", "status": "fixed", "owner_role": "工程负责人", "evidence": "api/main.py 927 行；Pydantic 模型约 324 行", "remediation": "抽出 api/schemas.py、api/settings.py、api/security.py；main.py 保留路由与查询，降到 800 行以内", "acceptance": "api/main.py < 800 行；导入路径不变；API 测试全绿；OpenAPI 路径数不变", "verified_by": ["check:lint", "tests/test_api.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-08", "severity": "P1", "domain": "测试与 QA", "title": "无 pytest 夹具与关键接口/约束/数据质量回归", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前只有 verify.sql 与一次性手工验证", "remediation": "tests/conftest.py 使用 TEST_DATABASE_URL；覆盖 health/列表/详情/搜索/分页/404/422/写接口 demo/DB 约束/数据计数", "acceptance": "pytest 全绿；测试不依赖执行顺序；无数据时给出明确 skip/错误", "verified_by": ["check:tests", "tests/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-09", "severity": "P1", "domain": "安全与隐私", "title": "无依赖漏洞扫描与修复 SLA", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 pip-audit/锁文件/扫描配置", "remediation": "requirements 精确固定；healthcheck 调用 pip-audit；文档定义 P0/P1 修复 SLA 与例外登记", "acceptance": "make health 的 dependencies 检查通过或输出可审计的例外；CI 同样执行", "verified_by": ["check:dependencies", "docs/security/dependency-policy.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-10", "severity": "P1", "domain": "安全与隐私", "title": "无 secret scan / pre-commit，密钥可能误提交", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 .gitignore 有模式但无扫描器；尚无 Git 历史", "remediation": "scripts/scan_secrets.py（文件名+内容模式，不输出秘密）；healthcheck 与 pre-commit 调用；敏感文件仅忽略不删除", "acceptance": "扫描当前工作树与暂存区 0 命中；发现时返回非零且只显示路径/行号", "verified_by": ["check:secrets", "scripts/scan_secrets.py"], "blocked_reason": null, "window": "本次"}, {"id": "P1-11", "severity": "P1", "domain": "协作与流程", "title": "无 CONTRIBUTING/SECURITY/issue/PR 模板", "status": "fixed", "owner_role": "项目负责人", "evidence": "审计前无 .github/、CONTRIBUTING.md、SECURITY.md", "remediation": "新增贡献指南、安全披露政策、issue 表单、PR 模板", "acceptance": "Issue/PR 模板含影响面、验证、数据/安全检查项", "verified_by": ["check:docs", ".github/"], "blocked_reason": null, "window": "本次"}, {"id": "P1-12", "severity": "P1", "domain": "协作与流程", "title": "无 Definition of Done、评审清单与变更管理", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 docs/process/", "remediation": "新增 DoD、code review checklist、change management、onboarding", "acceptance": "PR 模板引用 DoD/评审清单；涉及 schema/API/数据变更必须写迁移与回滚", "verified_by": ["check:docs", "docs/process/definition-of-done.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-13", "severity": "P1", "domain": "协作与流程", "title": "无版本号、CHANGELOG、发布/回滚流程", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前无 CHANGELOG.md/ROADMAP.md/release-process.md", "remediation": "新增 CHANGELOG（Keep a Changelog）、ROADMAP、release-process；版本与 API APP_VERSION 对齐", "acceptance": "每次发布有版本、变更、迁移、回滚与验证记录", "verified_by": ["check:docs", "CHANGELOG.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-14", "severity": "P1", "domain": "工程与代码质量", "title": "环境变量/数据库 URL/部署配置无统一约定", "status": "fixed", "owner_role": "工程负责人", "evidence": "审计前 DATABASE_URL 默认值散落在 db/seed、api/db、db.py", "remediation": ".env.example；api/settings.py 集中读取；environments.md 定义本地/CI/生产差异与禁止项", "acceptance": "无 .env 时本地默认可用；.env 不入库；生产必须显式设置", "verified_by": ["check:docs", ".env.example"], "blocked_reason": null, "window": "本次"}, {"id": "P1-15", "severity": "P1", "domain": "运维与部署", "title": "无 runbook、可观测性、事件响应与故障演练", "status": "fixed", "owner_role": "工程负责人（兼运维）", "evidence": "审计前日志在 /tmp，无 request_id/指标/告警/runbook", "remediation": "结构化请求日志+request_id；runbook/observability/incident-response 文档；healthcheck 记录耗时", "acceptance": "按 runbook 可启动/停止/定位 DB/API 故障；事件有分级与复盘模板", "verified_by": ["check:docs", "docs/operations/runbook.md"], "blocked_reason": null, "window": "本次"}, {"id": "P1-16", "severity": "P1", "domain": "数据与治理", "title": "MANIFEST/file-ledger 依赖人工维护，无自动完整性校验", "status": "fixed", "owner_role": "数据负责人", "evidence": "审计前 MANIFEST 277 条，README 计数漂移，无 CI 校验", "remediation": "healthcheck 校验条目唯一、平台文件存在、大小/checksum 匹配、台账统计一致、未登记文件告警", "acceptance": "新增/修改平台文件未登记时 make health 失败并列出路径", "verified_by": ["check:manifest", "scripts/healthcheck.py"], "blocked_reason": null, "window": "本次"}, {"id": "P2-01", "severity": "P2", "domain": "工程与代码质量", "title": "API 路由层仍集中在 main.py，未拆 routers/queries", "status": "planned", "owner_role": "工程负责人", "evidence": "抽出 schemas/settings/security 后 main.py 仍包含全部路由", "remediation": "按 catalog/corpus/language/search/system 拆 routers，查询下沉 queries 模块", "acceptance": "每个 router < 300 行；OpenAPI 与测试不变", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-02", "severity": "P2", "domain": "数据与治理", "title": "seed_seg01.py 硬编码 Segment 01 内容，无参数化输入", "status": "planned", "owner_role": "数据负责人", "evidence": "seed_seg01.py 1,075 行，资产/字幕/词表硬编码", "remediation": "支持 --segment/--input 清单；内容与装载逻辑分离；保留确定性 UUID", "acceptance": "同一输入重复执行幂等；新增片段不需改 Python 常量", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-03", "severity": "P2", "domain": "安全与隐私", "title": "demo 写接口未由 feature flag 默认关闭", "status": "planned", "owner_role": "工程负责人", "evidence": "api/main.py 的 practice-sessions/events 写接口始终注册", "remediation": "ENABLE_DEMO_WRITES 默认 false；认证落地后移除 demo 用户路径", "acceptance": "默认启动时写接口 404/403；显式开启才可用", "verified_by": [], "blocked_reason": null, "window": "认证落地前"}, {"id": "P2-04", "severity": "P2", "domain": "测试与 QA", "title": "无 OpenAPI 契约测试与可重复前端 E2E", "status": "planned", "owner_role": "工程负责人", "evidence": "openapi.json 手工导出；Playwright 脚本未入库", "remediation": "契约快照测试；Playwright 脚本入库并作为 make e2e 可选目标", "acceptance": "OpenAPI 变更需显式更新快照；E2E 在 CI 可选任务可重复", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-05", "severity": "P2", "domain": "测试与 QA", "title": "无性能/容量基准与慢查询监控", "status": "planned", "owner_role": "工程负责人", "evidence": "仅有单次手工请求，无 p95/连接数/查询计划基线", "remediation": "基准脚本覆盖列表/搜索/详情；记录 p95 与执行计划；容量阈值写入运维文档", "acceptance": "每次发布前有基准对比；回退阈值明确", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-06", "severity": "P2", "domain": "数据与治理", "title": "对象存储无孤儿检查、生命周期与删除审计", "status": "planned", "owner_role": "数据负责人", "evidence": "storage/README.md 只有元数据约定；无对象清单比对", "remediation": "对象清单导出与 media_assets 对账；孤儿报告先 dry-run；删除需审计记录", "acceptance": "每周 dry-run 报告；删除动作有审批与证据", "verified_by": [], "blocked_reason": null, "window": "对象存储接入后"}, {"id": "P2-07", "severity": "P2", "domain": "运维与部署", "title": "无 staging/prod 环境与 IaC，生产目标未定", "status": "planned", "owner_role": "项目负责人 + 工程负责人", "evidence": "仅有本地 compose 草案；无域名/TLS/云资源", "remediation": "确定部署目标后补 Terraform/清单、staging、密钥管理、TLS 与回滚", "acceptance": "staging 可一键部署；生产变更经审批与回滚演练", "verified_by": [], "blocked_reason": null, "window": "部署目标决策后"}, {"id": "P2-08", "severity": "P2", "domain": "工程与代码质量", "title": "无覆盖率阈值与静态类型检查", "status": "planned", "owner_role": "工程负责人", "evidence": "pytest 未启用 coverage；无 mypy/pyright 配置", "remediation": "pytest-cov 阈值（先 70%）；逐步引入 mypy 严格模式", "acceptance": "覆盖率低于阈值 CI 失败；类型检查纳入增量门禁", "verified_by": [], "blocked_reason": null, "window": "下一迭代"}, {"id": "P2-09", "severity": "P2", "domain": "数据与治理", "title": "数据保留作业与 audit_log 未正式实现", "status": "planned", "owner_role": "数据负责人", "evidence": "保留策略只在文档；无 audit_log 表/清理任务", "remediation": "认证与合规决策后新增 audit_log 迁移、软删清理、保留报告与审批", "acceptance": "保留策略可按配置执行；删除有审计与恢复窗口", "verified_by": [], "blocked_reason": null, "window": "认证/合规决策后"}, {"id": "P2-10", "severity": "P2", "domain": "合规与许可", "title": "无 PII 导出/删除自助流程与法律文本", "status": "planned", "owner_role": "项目负责人", "evidence": "users.email 为 PII；无 DSAR 流程/隐私政策", "remediation": "法律审核后提供导出/删除申请、身份核验、SLA 与证据留存", "acceptance": "申请可在承诺 SLA 内完成并留审计记录", "verified_by": [], "blocked_reason": null, "window": "对外发布前"}]}, "manifest": {"total_files": 371, "total_bytes": 4923052691, "project_files": 209}, "generated_at": "2026-12-06T04:07:28Z"}</script>
 <script>
 const PAYLOAD = JSON.parse(document.getElementById('payload').textContent);
-let SNAPSHOT = PAYLOAD.snapshot;
-const FINDINGS = PAYLOAD.findings.findings;
-const SEV_ORDER = {P0: 0, P1: 1, P2: 2};
-const SEV_LABEL = {P0: 'P0 阻断', P1: 'P1 重要', P2: 'P2 计划'};
-const STATUS_LABEL = {fixed: '已修复', blocked: 'Blocked', planned: '计划中', pass: '通过', warn: '警告', fail: '失败', 'not-run': '未运行'};
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let S = PAYLOAD.snapshot || {};
+const FINDINGS = (PAYLOAD.findings && PAYLOAD.findings.findings) || [];
+const SEV_ORDER = {P0:0,P1:1,P2:2};
+const SEV_LABEL = {P0:'P0 阻断',P1:'P1 重要',P2:'P2 计划'};
+const STATUS_LABEL = {pass:'通过',warn:'警告',fail:'失败',fixed:'已修复',blocked:'Blocked',planned:'计划中',verified:'Verified',partial:'Partial',not_verifiable:'Not verifiable',none:'NONE'};
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E = () => S.evidence || {};
+const pct = v => (v === null || v === undefined) ? '—' : `${v}%`;
+const badge = (status, text) => `<span class="badge ${esc(status)}">${esc(text || STATUS_LABEL[status] || status)}</span>`;
+const levelBadge = level => `<span class="badge ${esc(level || 'E0')}">${esc(level || 'E0')}</span>`;
+const statusClass = s => s === 'pass' || s === 'verified' ? 'ok' : s === 'fail' ? 'fail' : s === 'warn' || s === 'partial' ? 'warn' : 'muted';
 
-function statusClass(status) { return status === 'pass' ? 'fixed' : status === 'warn' ? 'blocked' : status === 'fail' ? 'fail' : 'planned'; }
+function set(id, html){ const el = document.getElementById(id); if(el) el.innerHTML = html; }
 
-function renderScore() {
-  const score = SNAPSHOT.score;
-  document.getElementById('generated').textContent = SNAPSHOT.generated_at ? `快照生成于 ${SNAPSHOT.generated_at}` : '尚未生成快照';
-  document.getElementById('score').textContent = score === null || score === undefined ? '—' : score;
-  document.getElementById('gauge').style.setProperty('--p', score || 0);
-  document.getElementById('baseline').textContent = SNAPSHOT.baseline_score ?? 37;
-  document.getElementById('checks-score').textContent = SNAPSHOT.checks_score ?? '—';
-  document.getElementById('findings-score').textContent = SNAPSHOT.findings_score ?? '—';
-  document.getElementById('delta').textContent = score === null || score === undefined ? '—' : `${score - (SNAPSHOT.baseline_score ?? 37) >= 0 ? '+' : ''}${score - (SNAPSHOT.baseline_score ?? 37)}`;
-  const status = SNAPSHOT.status || 'not-run';
-  document.getElementById('status-title').textContent = status === 'pass' ? '治理基线通过' : status === 'warn' ? '通过但有警告' : status === 'fail' ? '存在失败检查' : '尚未运行健康检查';
-  document.getElementById('status-sub').textContent = status === 'pass' ? '12 项检查全部通过，P0/P1 已闭环或明确 blocked。' : status === 'warn' ? '失败项为 0，但存在需要关注的事项。' : status === 'fail' ? '请查看下方失败检查并修复后重跑 make health。' : '运行 make health 生成快照与看板。';
-  const pills = document.getElementById('status-pills');
-  pills.innerHTML = '';
-  const add = (text, cls) => { const el = document.createElement('span'); el.className = `pill ${cls || ''}`; el.textContent = text; pills.appendChild(el); };
-  add(`状态 ${STATUS_LABEL[status] || status}`, status === 'pass' ? '' : status === 'warn' ? 'warn' : status === 'fail' ? 'fail' : 'muted');
-  if (SNAPSHOT.findings && SNAPSHOT.findings.counts_by_status) {
-    add(`Fixed ${SNAPSHOT.findings.counts_by_status.fixed}`);
-    add(`Blocked ${SNAPSHOT.findings.counts_by_status.blocked}`, 'warn');
-    add(`Planned ${SNAPSHOT.findings.counts_by_status.planned}`, 'muted');
-  }
+function renderTop(){
+  const gate = S.gate || {};
+  const conf = S.confidence || {};
+  const prod = S.production_evidence || {};
+  const blind = S.blind_spots || [];
+  document.getElementById('generated').textContent = S.generated_at ? `快照生成于 ${S.generated_at}` : '尚未生成快照';
+  document.getElementById('gate-card').className = `card kpi ${gate.status === 'PASS' ? 'gate-pass' : 'gate-fail'}`;
+  document.getElementById('gate-status').textContent = gate.status || '—';
+  document.getElementById('gate-desc').textContent = gate.total ? `${gate.passed}/${gate.total} 项 Gate 检查通过` : '运行 make health 生成结论';
+  set('gate-pills', `<span class="pill ${gate.status === 'PASS' ? 'ok' : 'fail'}">${gate.status === 'PASS' ? '可继续' : '停止放行'}</span> <span class="pill muted">二值，不做平均</span>`);
+  const failed = gate.failed || [];
+  set('gate-fails', failed.map(f => `<li><strong>${esc(f.id)}</strong> ${esc(f.detail)}</li>`).join(''));
+  document.getElementById('gate-fails').style.display = failed.length ? 'block' : 'none';
+
+  document.getElementById('conf-score').innerHTML = `${conf.score ?? '—'}<small> /100</small>`;
+  document.getElementById('conf-desc').textContent = conf.note || '这不是产品质量分，而是“证据够不够支撑判断”。';
+  set('conf-pills', `<span class="pill ${conf.level === 'High' ? 'ok' : conf.level === 'Low' ? 'warn' : 'blue'}">${esc(conf.level || '—')}</span> <span class="pill muted">raw ${conf.raw ?? '—'} · cap ${conf.cap ?? '—'}</span>`);
+  set('conf-dims', (conf.dimensions || []).map(d => `<div class="dim"><span>${esc(d.name)} · w${Math.round((d.weight || 0) * 100)}%</span><b>${d.score}</b><i><em style="width:${d.score}%"></em></i><small>${esc(d.evidence_level)} · ${esc(d.reason)}</small></div>`).join(''));
+
+  document.getElementById('prod-status').textContent = prod.status || '—';
+  document.getElementById('prod-desc').textContent = `E4 = ${prod.e4_count ?? 0} · 本地/CI 证据不算生产证据`;
+  set('prod-items', (prod.items || []).slice(0, 3).map(i => `<div class="desc">${levelBadge(i.level)} ${esc(i.name)}</div>`).join(''));
+
+  document.getElementById('blind-count').textContent = blind.length || 0;
+  const counts = {E0:0,E1:0,E2:0,E3:0,E4:0};
+  blind.forEach(b => { counts[b.evidence_level] = (counts[b.evidence_level] || 0) + 1; });
+  document.getElementById('blind-desc').textContent = `E0 ${counts.E0} · E1 ${counts.E1} · E2 ${counts.E2} · 全部附带关闭计划`;
+  set('blind-top', blind.slice(0, 3).map(b => `<div class="desc">${levelBadge(b.evidence_level)} ${esc(b.area)}</div>`).join(''));
 }
 
-function renderTrend() {
-  const history = SNAPSHOT.history || [];
-  const points = history.map((item, index) => ({x: 8 + index * (284 / Math.max(history.length - 1, 1)), y: 100 - (item.score / 100) * 84, score: item.score, at: item.generated_at}));
-  if (!points.length) { document.getElementById('trend').innerHTML = '<div class="empty">暂无趋势</div>'; return; }
-  const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const area = `${line} L${points[points.length - 1].x.toFixed(1)},104 L${points[0].x.toFixed(1)},104 Z`;
-  const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0b6b5d"><title>${esc(p.at || '')} · ${p.score}</title></circle>`).join('');
-  document.getElementById('trend').innerHTML = `<svg viewBox="0 0 300 112" role="img" aria-label="健康分趋势">
-    <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b6b5d" stop-opacity=".22"/><stop offset="1" stop-color="#0b6b5d" stop-opacity="0"/></linearGradient></defs>
-    <path d="${area}" fill="url(#fill)"></path><path d="${line}" fill="none" stroke="#0b6b5d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></path>${dots}
+function renderLayers(){
+  const gate = S.gate || {}, ev = E(), conf = S.confidence || {};
+  const tests = ev.tests || {}, mut = ev.mutation || {}, perf = ev.performance || {}, backup = ev.backup_restore || {};
+  const checker = ev.check_the_checker || {}, review = ev.independent_review || {};
+  const layers = [
+    {id:'L0', name:'Gate 放行', q:'现在能不能合并/发布？', status:gate.status || '—', cls:gate.status === 'PASS' ? 'ok' : 'fail', meta:`${gate.passed || 0}/${gate.total || 0} 项`},
+    {id:'L1', name:'行为', q:'不变量、契约、故障是否成立？', status:(ev.behavior && ev.behavior.status) || '—', cls:statusClass(ev.behavior && ev.behavior.status), meta:`tests ${tests.total ?? '—'} · mutation ${mut.score ?? '—'}%`},
+    {id:'L2', name:'质量属性', q:'性能、安全、恢复是否达标？', status:perf.status === 'pass' && backup.status === 'pass' ? 'verified' : 'partial', cls:'warn', meta:`p95 ${perf.endpoints ? Math.max(...perf.endpoints.map(e => e.p95_ms)).toFixed(1) : '—'} ms · restore ${backup.rto_seconds ?? '—'}s`},
+    {id:'L3', name:'运行/交付', q:'能否运营、观测、发布？', status:'local-only', cls:'warn', meta:'CI/容器/手册存在；无生产 SLO/DORA'},
+    {id:'L4', name:'产品/学习', q:'真实用户是否受益？', status:'NONE', cls:'muted', meta:'无真实用户/留存/学习增益'},
+    {id:'L5', name:'对抗/独立', q:'我们的判断本身可信吗？', status:(checker.status === 'pass' && review.status === 'pass') ? 'pass' : 'fail', cls:(checker.status === 'pass' && review.status === 'pass') ? 'ok' : 'fail', meta:`checker ${checker.detected ?? '—'}/${checker.injected ?? '—'} · review ${review.checks ?? '—'} checks`}
+  ];
+  set('layers', layers.map(l => `<div class="layer"><h3>${l.id} · ${esc(l.name)}</h3><div class="q">${esc(l.q)}</div><div class="status">${badge(l.cls === 'ok' ? 'ok' : l.cls, l.status)}</div><div class="meta">${esc(l.meta)}</div></div>`).join(''));
+}
+
+function renderAttributes(){
+  const rows = S.quality_attributes || [];
+  set('attributes', rows.map(a => `<div class="attr"><h3>${esc(a.name)}</h3>${badge(a.status)}<div class="counts">Verified ${a.verified} · Partial ${a.partial} · Not verifiable ${a.not_verifiable}</div></div>`).join('') || '<div class="empty">暂无场景数据</div>');
+}
+
+function renderTests(){
+  const mut = E().mutation || {}, cov = (E().tests || {}).coverage || {}, tests = E().tests || {};
+  document.getElementById('mut-score').innerHTML = `${mut.score ?? '—'}<small>%</small>`;
+  document.getElementById('mut-threshold').textContent = `门槛 ${mut.threshold ?? 60}% · 目标 ${mut.target ?? 75}% · ${mut.stale ? 'STALE' : 'fresh'}`;
+  document.getElementById('mut-killed').textContent = `${mut.killed ?? '—'} / ${mut.survived ?? '—'}`;
+  document.getElementById('mut-timeout').textContent = `timeout ${mut.timeout ?? 0}`;
+  document.getElementById('cov-percent').innerHTML = `${cov.percent ?? '—'}<small>%</small>`;
+  document.getElementById('mut-fill').style.width = `${Math.max(0, Math.min(100, mut.score || 0))}%`;
+  set('mut-survivors', (mut.survivors_sample || []).slice(0, 8).map(s => `<code>${esc(s)}</code>`).join('') || '<span class="desc">无幸存样本</span>');
+  document.getElementById('mut-source').textContent = `核心模块：api/security.py + db/seed_core.py · 超时/等价变异需人工分诊`;
+  const suites = tests.suites || {};
+  const wanted = ['test_properties','test_contract','test_fault_injection','test_seed_core'];
+  set('suite-body', wanted.map(name => {
+    const s = suites[name] || {total:0,failures:0,skipped:0};
+    return `<tr><td><code>${name}</code></td><td>${s.total}</td><td>${s.failures || 0}</td><td>${s.skipped || 0}</td></tr>`;
+  }).join(''));
+  document.getElementById('hypothesis-note').textContent = `Hypothesis max_examples = ${tests.hypothesis_examples ?? '—'} · 总测试 ${tests.total ?? '—'} · 失败 ${tests.failures ?? '—'}`;
+}
+
+function renderSecurity(){
+  const ev = E(), deps = ev.dependencies || {}, lic = ev.licenses || {}, sec = ev.security_headers || {}, behavior = ev.behavior || {};
+  const vulns = (deps.vulnerabilities || []).length;
+  const cards = [
+    {label:'密钥扫描', value:ev.secrets ? ev.secrets.status : '—', desc:ev.secrets ? ev.secrets.detail : 'no data'},
+    {label:'依赖漏洞', value:deps.status || '—', desc:`${deps.dependencies ?? '—'} deps · ${vulns} known`},
+    {label:'安全响应头', value:sec.status || '—', desc:'nosniff / DENY / no-store / request-id'},
+    {label:'故障注入', value:behavior.status || '—', desc:'DB down / bad JSON / 413 / 429 / SQLi / 404'},
+    {label:'许可证未知', value:lic.unknown ?? '—', desc:`copyleft ${lic.copyleft ?? '—'} · 仅元数据，非法务结论`},
+    {label:'认证/授权', value:'E0', desc:'P0-05 blocked；魔法链接/多用户隔离尚未实现'}
+  ];
+  set('security-cards', cards.map(c => `<div class="metric-card"><div class="label">${esc(c.label)}</div><div class="value">${esc(c.value)}</div><div class="desc">${esc(c.desc)}</div></div>`).join(''));
+  const authz = FINDINGS.find(f => f.id === 'P0-05');
+  set('authz-note', authz ? `<strong>${esc(authz.id)} · ${esc(authz.title)}</strong><br>${esc(authz.blocked_reason || authz.evidence)}` : '认证/授权缺口记录见 findings.json。');
+}
+
+function renderRuntime(){
+  const perf = E().performance || {}, backup = E().backup_restore || {};
+  const rows = perf.endpoints || [];
+  set('perf-body', rows.map(e => `<tr><td><code>${esc(e.path)}</code></td><td>${e.samples}</td><td>${e.p50_ms} ms</td><td>${e.p95_ms} ms</td><td>${e.max_ms} ms</td><td>${e.throughput_rps}/s</td><td>${e.budget_p95_ms} ms</td><td>${badge(e.p95_pass && e.status_pass && e.throughput_pass ? 'pass' : 'fail')}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">暂无性能证据</td></tr>');
+  set('backup-cards', [
+    {label:'恢复表数', value:backup.tables ?? '—', desc:`${backup.rows ?? '—'} 行`},
+    {label:'恢复耗时（本地）', value:`${backup.rto_seconds ?? '—'}s`, desc:'RTO 目标 ≤60s（本地）'},
+    {label:'校验和一致性', value:(backup.checksum_mismatches || []).length === 0 ? 'MATCH' : 'MISMATCH', desc:`verify.sql ${backup.verify_sql_passed ? 'PASS' : 'FAIL'} · alembic ${backup.alembic ?? '—'}`}
+  ].map(c => `<div class="metric-card"><div class="label">${esc(c.label)}</div><div class="value">${esc(c.value)}</div><div class="desc">${esc(c.desc)}</div></div>`).join(''));
+}
+
+function renderDora(){
+  const items = [
+    ['部署频率','N/A','无生产部署'],
+    ['变更前置时间','N/A','无 commit→生产链路'],
+    ['变更失败率','N/A','无生产部署/回滚'],
+    ['MTTR','N/A','无生产事故记录']
+  ];
+  set('dora', items.map(([label,value,desc]) => `<div class="attr"><h3>${esc(label)}</h3><div class="value" style="font-size:22px;font-weight:750">${esc(value)}</div><div class="counts">${esc(desc)}</div></div>`).join(''));
+}
+
+function renderProduct(){
+  const prod = S.production_evidence || {};
+  set('product-panel', `<div class="info-box"><strong>Production Evidence: ${esc(prod.status)}</strong><br>${esc(prod.note || '')}</div>` +
+    `<div class="table-card" style="margin-top:12px"><table><thead><tr><th>ID</th><th>Evidence</th><th>Level</th><th>Detail</th></tr></thead><tbody>` +
+    (prod.items || []).map(i => `<tr><td>${esc(i.id)}</td><td>${esc(i.name)}</td><td>${levelBadge(i.level)}</td><td>${esc(i.detail)}</td></tr>`).join('') +
+    `</tbody></table></div>`);
+}
+
+function evidenceValue(key, value){
+  if (!value || typeof value !== 'object') return '—';
+  if (key === 'tests') return `${value.total ?? '—'} tests · ${value.failures ?? '—'} fail · coverage ${(value.coverage || {}).percent ?? '—'}%`;
+  if (key === 'mutation') return `${value.score ?? '—'}% · ${value.killed ?? '—'} killed / ${value.survived ?? '—'} survived`;
+  if (key === 'performance') return `${(value.endpoints || []).length} endpoints · worst p95 ${value.endpoints ? Math.max(...value.endpoints.map(e => e.p95_ms)).toFixed(1) : '—'} ms`;
+  if (key === 'backup_restore') return `${value.tables ?? '—'} tables · ${value.rows ?? '—'} rows · ${value.rto_seconds ?? '—'}s`;
+  if (key === 'check_the_checker') return `${value.detected ?? '—'}/${value.injected ?? '—'} detected`;
+  if (key === 'independent_review') return `${value.checks ?? '—'} checks · ${value.mismatches ?? '—'} mismatch`;
+  if (key === 'licenses') return `unknown ${value.unknown ?? '—'} · copyleft ${value.copyleft ?? '—'}`;
+  if (key === 'secrets' || key === 'security_headers' || key === 'behavior') return value.detail || value.status || '—';
+  return value.status || '—';
+}
+
+function renderEvidence(){
+  const ev = E();
+  set('evidence-body', Object.entries(ev).map(([key, value]) => `<tr><td><code>${esc(key)}</code></td><td>${badge(value.status || 'muted')}</td><td>${esc(evidenceValue(key, value))}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">暂无证据</td></tr>');
+}
+
+function renderChecks(){
+  const checks = S.checks || [];
+  set('checks-body', checks.map(item => `<tr><td><strong>${esc(item.title)}</strong><div class="desc"><code>${esc(item.id)}</code></div></td><td>${esc(item.layer)}</td><td>${item.gate ? 'GATE' : 'info'}</td><td>${badge(item.status)}</td><td>${esc(item.detail)}</td><td class="desc">${item.duration_ms ?? '—'} ms</td></tr>`).join('') || '<tr><td colspan="6" class="empty">尚未运行 make health</td></tr>');
+}
+
+function renderBlind(){
+  const rows = S.blind_spots || [];
+  set('blind-body', rows.map(b => `<tr><td><code>${esc(b.id)}</code></td><td>${esc(b.area)}</td><td>${levelBadge(b.evidence_level)}</td><td>${esc(b.risk)}</td><td>${esc(b.plan)}</td><td>${esc(b.owner)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">暂无盲区</td></tr>');
+}
+
+function renderTrend(){
+  const history = (S.history || []).filter(h => h.confidence !== undefined).slice(-16);
+  const el = document.getElementById('trend');
+  if (!history.length) { el.innerHTML = '<div class="empty">暂无趋势；这是 v2 的第一次快照。</div>'; return; }
+  const W = 640, H = 140, pad = 22;
+  const x = i => pad + i * ((W - pad * 2) / Math.max(history.length - 1, 1));
+  const y = v => H - pad - (v / 100) * (H - pad * 2);
+  const points = history.map((h, i) => ({x:x(i), y:y(h.confidence), ...h}));
+  const line = points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.gate === 'PASS' ? '#067647' : '#b42318'}"><title>${esc(p.generated_at)} · confidence ${p.confidence} · Gate ${esc(p.gate)}</title></circle>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="confidence trend">
+    <line x1="${pad}" y1="${y(60)}" x2="${W-pad}" y2="${y(60)}" stroke="#b42318" stroke-dasharray="4 4" stroke-width="1" opacity=".5"></line>
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dbe3e8"></line>
+    <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#dbe3e8"></line>
+    <path d="${line}" fill="none" stroke="#1f5f8b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path>
+    ${dots}
+    <text x="${pad}" y="${pad-6}" font-size="10" fill="#5c6b77">confidence 100</text>
+    <text x="${pad}" y="${H-4}" font-size="10" fill="#5c6b77">0</text>
   </svg>`;
 }
 
-function renderSeverity() {
-  const data = SNAPSHOT.findings;
-  const container = document.getElementById('sev-bars');
-  if (!data || !data.counts_by_severity) { container.innerHTML = '<div class="empty">暂无问题数据</div>'; return; }
-  container.innerHTML = ['P0', 'P1', 'P2'].map(sev => {
-    const total = data.counts_by_severity[sev] || 0;
-    const fixed = (FINDINGS.filter(f => f.severity === sev && f.status === 'fixed').length / total) * 100;
-    const blocked = (FINDINGS.filter(f => f.severity === sev && f.status === 'blocked').length / total) * 100;
-    const planned = (FINDINGS.filter(f => f.severity === sev && f.status === 'planned').length / total) * 100;
-    return `<div class="sev-row"><span class="badge ${sev}">${sev}</span><span class="bar"><i class="fixed" style="width:${fixed}%"></i><i class="blocked" style="width:${blocked}%"></i><i class="planned" style="width:${planned}%"></i></span><span class="evidence">${fixed.toFixed(0)}% fixed</span></div>`;
-  }).join('');
+let activeFilter = {severity:'all', status:'all'};
+function renderFindings(){
+  const rows = FINDINGS.filter(f => (activeFilter.severity === 'all' || f.severity === activeFilter.severity) && (activeFilter.status === 'all' || f.status === activeFilter.status))
+    .sort((a,b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.id.localeCompare(b.id));
+  set('findings-body', rows.map(f => `<tr><td><strong>${esc(f.id)}</strong></td><td>${badge(f.severity, SEV_LABEL[f.severity] || f.severity)}</td><td>${esc(f.domain)}</td><td><strong>${esc(f.title)}</strong><div class="desc">${esc(f.evidence)}</div></td><td>${badge(f.status)}</td><td><div class="desc">${esc(f.owner_role)}</div><div class="desc">验收：${esc(f.acceptance)}</div></td></tr>`).join('') || '<tr><td colspan="6" class="empty">没有匹配项</td></tr>');
 }
 
-function renderChecks() {
-  const body = document.getElementById('checks-body');
-  const checks = SNAPSHOT.checks || [];
-  document.getElementById('checks-empty').hidden = checks.length > 0;
-  body.innerHTML = checks.map(item => `<tr>
-    <td><strong>${esc(item.title)}</strong><div class="evidence">${esc(item.id)}</div></td>
-    <td>${item.weight}</td>
-    <td><span class="badge ${statusClass(item.status)}">${esc(STATUS_LABEL[item.status] || item.status)}</span></td>
-    <td>${esc(item.detail)}</td>
-    <td class="evidence">${item.duration_ms ?? '—'} ms</td>
-  </tr>`).join('');
-  const failed = checks.filter(item => item.status === 'fail').length;
-  const warned = checks.filter(item => item.status === 'warn').length;
-  document.getElementById('checks-note').textContent = checks.length ? `${checks.length} 项检查 · ${failed} 失败 · ${warned} 警告 · 权重合计 ${checks.reduce((sum, item) => sum + item.weight, 0)}` : '尚未运行';
-}
-
-let activeFilter = {severity: 'all', status: 'all'};
-function renderFindings() {
-  const body = document.getElementById('findings-body');
-  const rows = FINDINGS.filter(item => (activeFilter.severity === 'all' || item.severity === activeFilter.severity) && (activeFilter.status === 'all' || item.status === activeFilter.status))
-    .sort((a, b) => SEV_ORDER[a.severity] - SEV_ORDER[b.severity] || a.id.localeCompare(b.id));
-  body.innerHTML = rows.map(item => `<tr>
-    <td><strong>${esc(item.id)}</strong></td>
-    <td><span class="badge ${esc(item.severity)}">${esc(SEV_LABEL[item.severity] || item.severity)}</span></td>
-    <td>${esc(item.domain)}</td>
-    <td><strong>${esc(item.title)}</strong><div class="evidence">${esc(item.evidence)}</div></td>
-    <td><span class="badge ${esc(item.status)}">${esc(STATUS_LABEL[item.status] || item.status)}</span></td>
-    <td><div class="evidence">${esc(item.owner_role)}</div><div class="evidence">验收：${esc(item.acceptance)}</div></td>
-  </tr>`).join('') || '<tr><td colspan="6" class="empty">没有匹配项</td></tr>';
-}
-
-function renderFilters() {
+function renderFilters(){
   const container = document.getElementById('filters');
-  const options = [
-    ['all', '全部'], ['P0', 'P0'], ['P1', 'P1'], ['P2', 'P2'],
-    ['fixed', '已修复'], ['blocked', 'Blocked'], ['planned', '计划中']
-  ];
+  const options = [['all','全部'],['P0','P0'],['P1','P1'],['P2','P2'],['fixed','已修复'],['blocked','Blocked'],['planned','计划中']];
   container.innerHTML = '';
-  options.forEach(([value, label]) => {
+  options.forEach(([value,label]) => {
     const button = document.createElement('button');
     button.textContent = label;
     const active = (['P0','P1','P2'].includes(value) && activeFilter.severity === value) || (!['P0','P1','P2'].includes(value) && activeFilter.status === value) || (value === 'all' && activeFilter.severity === 'all' && activeFilter.status === 'all');
     button.className = active ? 'active' : '';
     button.onclick = () => {
-      if (['P0','P1','P2'].includes(value)) { activeFilter.severity = activeFilter.severity === value ? 'all' : value; }
-      else if (value === 'all') { activeFilter = {severity: 'all', status: 'all'}; }
-      else { activeFilter.status = activeFilter.status === value ? 'all' : value; }
+      if (['P0','P1','P2'].includes(value)) activeFilter.severity = activeFilter.severity === value ? 'all' : value;
+      else if (value === 'all') activeFilter = {severity:'all',status:'all'};
+      else activeFilter.status = activeFilter.status === value ? 'all' : value;
       renderFilters(); renderFindings();
     };
     container.appendChild(button);
   });
 }
 
-function renderBlocked() {
-  const blocked = FINDINGS.filter(item => item.status === 'blocked');
+function renderBlocked(){
+  const blocked = FINDINGS.filter(f => f.status === 'blocked');
   document.getElementById('blocked-section').hidden = blocked.length === 0;
-  document.getElementById('blocked-body').innerHTML = blocked.map(item => `<div class="blocked-box">
-    <strong>${esc(item.id)} · ${esc(item.title)}</strong>
-    <div class="evidence">${esc(item.blocked_reason)}</div>
-    <div class="evidence" style="margin-top:4px">决策点：${esc(item.acceptance)}</div>
-  </div>`).join('');
+  set('blocked-body', blocked.map(f => `<div class="blocked-box"><strong>${esc(f.id)} · ${esc(f.title)}</strong><div class="desc">${esc(f.blocked_reason)}</div><div class="desc" style="margin-top:4px">决策点：${esc(f.acceptance)}</div></div>`).join(''));
 }
 
-function renderAll() {
-  renderScore(); renderTrend(); renderSeverity(); renderChecks(); renderFilters(); renderFindings(); renderBlocked();
+function renderAll(){
+  renderTop(); renderLayers(); renderAttributes(); renderTests(); renderSecurity(); renderRuntime(); renderDora(); renderProduct(); renderBlind(); renderEvidence(); renderChecks(); renderTrend(); renderFilters(); renderFindings(); renderBlocked();
   document.getElementById('footer-note').textContent = `由 scripts/build_audit_dashboard.py 生成 · 页面数据 ${PAYLOAD.generated_at} · 无外部网络依赖`;
 }
 
-async function refreshFromServer() {
+async function refreshFromServer(){
   if (location.protocol === 'file:') return;
   try {
-    const response = await fetch('../health/health-snapshot.json', {cache: 'no-store'});
+    const response = await fetch('../health/health-snapshot.json', {cache:'no-store'});
     if (!response.ok) return;
-    SNAPSHOT = await response.json();
+    S = await response.json();
     renderAll();
   } catch (error) { /* keep embedded snapshot */ }
 }

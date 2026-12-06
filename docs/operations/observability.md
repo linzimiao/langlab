@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | 请求日志 | stdout/`/tmp/langlab_api.log` | request_id、method、path、status、duration_ms、client_ip |
 | 健康检查 | `GET /health` | DB 名、schema_version、表数、扩展、latency_ms |
-| 聚合门禁 | `make health` | 12 项检查、耗时、快照 JSON、失败原因 |
+| 聚合门禁 | `make health` | 16 项 Gate、证据置信度、盲区、快照 JSON、失败原因 |
 | 数据校验 | `db/verify.sql` | 计数/约束/FTS |
 | 迁移状态 | `alembic current` | 当前版本 vs head |
 

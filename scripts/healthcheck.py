@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Executable health check for the LangLab project.
+"""LangLab health v2: gate + evidence + confidence.
 
-Runs 12 weighted checks (docs, lint, tests, database, API, secrets,
-dependencies, manifest, git, structure, security, data), folds in the
-fixed/blocked/planned status of docs/audit/findings.json, writes
-docs/health/health-snapshot.json + .md and exits non-zero if any check fails.
+Gate checks are binary. Evidence checks feed Quality Confidence and the
+dashboard but do not silently turn into a single score. Outputs:
 
-``--only database`` runs a subset without writing the snapshot; ``make verify``
-uses that for a fast schema/data check.
+* docs/health/health-snapshot.json / .md
+* docs/health/pytest.xml, coverage.json
+* docs/health/performance.json, backup-restore.json, mutation.json,
+  license-inventory.json, check-the-checker.json, independent-review.json
+
+Run ``make health`` for the normal path (reuses a fresh mutation report) and
+``make health-full`` to force mutation testing. ``--only`` runs a subset and
+never writes the snapshot.
 """
 
 from __future__ import annotations
@@ -22,13 +26,15 @@ import subprocess
 import sys
 import time
 import tomllib
+import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("LANGLAB_ROOT") or Path(__file__).resolve().parents[1]).resolve()
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 SNAPSHOT_DIR = ROOT / "docs" / "health"
@@ -36,18 +42,29 @@ SNAPSHOT = SNAPSHOT_DIR / "health-snapshot.json"
 SUMMARY = SNAPSHOT_DIR / "health-snapshot.md"
 FINDINGS = ROOT / "docs" / "audit" / "findings.json"
 MANIFEST = ROOT / "MANIFEST.yaml"
+BLIND_SPOTS_DOC = ROOT / "docs" / "quality" / "blind-spots.md"
+SCENARIOS_DOC = ROOT / "docs" / "quality" / "quality-attribute-scenarios.md"
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql:///langlab")
 PLAIN_DATABASE_URL = DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1)
 PYTHON = sys.executable
+EVIDENCE: dict[str, Any] = {}
 
 GENERATED_SKIP = {
     "MANIFEST.yaml",
     "MANIFEST.md",
     "file-ledger.html",
     "docs/audit/project-audit.html",
+    "docs/index.html",
     "docs/health/health-snapshot.json",
     "docs/health/health-snapshot.md",
-    "docs/index.html",
+    "docs/health/pytest.xml",
+    "docs/health/coverage.json",
+    "docs/health/mutation.json",
+    "docs/health/performance.json",
+    "docs/health/backup-restore.json",
+    "docs/health/license-inventory.json",
+    "docs/health/check-the-checker.json",
+    "docs/health/independent-review.json",
 }
 
 READY_DOCS = [
@@ -89,6 +106,10 @@ READY_DOCS = [
     "docs/audit/2026-12-06-project-audit.md",
     "docs/audit/remediation-plan.md",
     "docs/audit/findings.json",
+    "docs/quality/health-framework-v2.md",
+    "docs/quality/metrics-catalog.md",
+    "docs/quality/quality-attribute-scenarios.md",
+    "docs/quality/blind-spots.md",
 ]
 
 STRUCTURE_FILES = [
@@ -111,6 +132,13 @@ STRUCTURE_FILES = [
     ".env.example",
     ".editorconfig",
     ".gitattributes",
+    "scripts/healthcheck.py",
+    "scripts/check_the_checker.py",
+    "scripts/independent_review.py",
+    "scripts/performance_smoke.py",
+    "scripts/backup_restore_check.py",
+    "scripts/license_inventory.py",
+    "scripts/run_mutation.py",
 ]
 
 
@@ -130,8 +158,26 @@ def first_line(text: str) -> str:
     return lines[0][:300] if lines else ""
 
 
+def tail(text: str, count: int = 3) -> list[str]:
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[-count:]
+
+
 def result(status: str, detail: str) -> tuple[str, str]:
     return status, detail
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Gate checks
+# ---------------------------------------------------------------------------
 
 
 def check_docs() -> tuple[str, str]:
@@ -143,19 +189,130 @@ def check_docs() -> tuple[str, str]:
 
 
 def check_lint() -> tuple[str, str]:
-    proc = run([PYTHON, "-m", "ruff", "check", "."], timeout=120)
+    proc = run([PYTHON, "-m", "ruff", "check", "."], timeout=180)
     if proc.returncode == 0:
         return result("pass", first_line(proc.stdout) or "ruff clean")
     return result("fail", f"ruff exit {proc.returncode}: {first_line(proc.stderr or proc.stdout)}")
 
 
+def parse_junit(path: Path) -> dict:
+    root = ET.parse(path).getroot()
+    cases = list(root.iter("testcase"))
+    suites: dict[str, dict] = {}
+    for case in cases:
+        classname = case.get("classname") or ""
+        parts = classname.split(".")
+        suite = next((part for part in parts if part.startswith("test_")), parts[-1] if parts else "unknown")
+        item = suites.setdefault(suite, {"total": 0, "failures": 0, "errors": 0, "skipped": 0})
+        item["total"] += 1
+        if case.find("failure") is not None:
+            item["failures"] += 1
+        if case.find("error") is not None:
+            item["errors"] += 1
+        if case.find("skipped") is not None:
+            item["skipped"] += 1
+    return {
+        "total": len(cases),
+        "failures": sum(item["failures"] for item in suites.values()),
+        "errors": sum(item["errors"] for item in suites.values()),
+        "skipped": sum(item["skipped"] for item in suites.values()),
+        "suites": suites,
+    }
+
+
 def check_tests() -> tuple[str, str]:
-    proc = run([PYTHON, "-m", "pytest", "-q"], timeout=600)
-    output = (proc.stdout or proc.stderr).strip().splitlines()
-    tail = output[-1][:300] if output else "no output"
-    if proc.returncode == 0:
-        return result("pass", tail)
-    return result("fail", f"pytest exit {proc.returncode}: {tail}")
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    junit = SNAPSHOT_DIR / "pytest.xml"
+    coverage_json = SNAPSHOT_DIR / "coverage.json"
+    coverage_data = SNAPSHOT_DIR / ".coverage"
+    command = [
+        PYTHON,
+        "-m",
+        "coverage",
+        "run",
+        f"--data-file={coverage_data}",
+        "--source=api,db",
+        "-m",
+        "pytest",
+        "-q",
+        f"--junitxml={junit}",
+    ]
+    proc = run(command, timeout=900)
+    coverage: dict[str, Any] = {"status": "unknown"}
+    try:
+        cov = run(
+            [PYTHON, "-m", "coverage", "json", f"--data-file={coverage_data}", "-o", str(coverage_json)],
+            timeout=120,
+        )
+        if cov.returncode == 0 and coverage_json.is_file():
+            data = load_json(coverage_json)
+            total = data.get("totals", {})
+            by_file = {
+                name: {"percent": round(value.get("summary", {}).get("percent_covered", 0), 1)}
+                for name, value in data.get("files", {}).items()
+                if name.startswith(("api/", "db/"))
+            }
+            coverage = {
+                "status": "measured",
+                "percent": round(total.get("percent_covered", 0), 1),
+                "files": len(by_file),
+                "by_file": by_file,
+                "note": "reference only; mutation score is the effectiveness gate",
+            }
+    except Exception as exc:
+        coverage = {"status": "unknown", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    finally:
+        coverage_data.unlink(missing_ok=True)
+
+    try:
+        parsed = parse_junit(junit)
+    except Exception as exc:
+        EVIDENCE["tests"] = {"status": "fail", "error": f"junit parse: {exc}"}
+        return result("fail", f"pytest exit {proc.returncode}; junit unreadable: {exc}")
+
+    marked_examples = 0
+    properties = ROOT / "tests" / "test_properties.py"
+    if properties.is_file():
+        match = re.search(r"max_examples\s*=\s*(\d+)", properties.read_text(encoding="utf-8"))
+        marked_examples = int(match.group(1)) if match else 0
+    EVIDENCE["tests"] = {
+        "status": "pass" if proc.returncode == 0 and not parsed["failures"] and not parsed["errors"] else "fail",
+        "total": parsed["total"],
+        "failures": parsed["failures"],
+        "errors": parsed["errors"],
+        "skipped": parsed["skipped"],
+        "suites": parsed["suites"],
+        "hypothesis_examples": marked_examples,
+        "coverage": coverage,
+        "command": "coverage run --source=api,db -m pytest -q --junitxml=docs/health/pytest.xml",
+        "tail": tail(proc.stdout or proc.stderr),
+    }
+    if proc.returncode != 0 or parsed["failures"] or parsed["errors"]:
+        return result("fail", f"pytest exit {proc.returncode}: {parsed['failures']} failures, {parsed['errors']} errors")
+    skipped = f", {parsed['skipped']} skipped" if parsed["skipped"] else ""
+    return result("pass", f"{parsed['total']} tests passed{skipped}; coverage {coverage.get('percent', '—')}% (reference)")
+
+
+def check_behavior() -> tuple[str, str]:
+    tests = EVIDENCE.get("tests") or {}
+    suites = tests.get("suites", {})
+    required = {"test_properties": 5, "test_contract": 5, "test_fault_injection": 6, "test_seed_core": 4}
+    issues = []
+    for suite, minimum in required.items():
+        item = suites.get(suite, {})
+        if item.get("total", 0) < minimum:
+            issues.append(f"{suite} total {item.get('total', 0)} < {minimum}")
+        if item.get("failures") or item.get("errors"):
+            issues.append(f"{suite} has failures/errors")
+    if tests.get("hypothesis_examples", 0) < 25:
+        issues.append("Hypothesis max_examples < 25")
+    EVIDENCE["behavior"] = {
+        "status": "pass" if not issues else "fail",
+        "required": required,
+        "suites": {name: suites.get(name, {}) for name in required},
+        "issues": issues,
+    }
+    return result("pass" if not issues else "fail", "; ".join(issues) or "property/contract/fault/seed suites passed")
 
 
 def _table_count() -> int:
@@ -198,9 +355,10 @@ def check_database() -> tuple[str, str]:
     proc = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if proc.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(proc.stderr)}")
-    if "0001_baseline" not in proc.stdout:
-        return result("fail", f"database is not stamped at 0001_baseline: {first_line(proc.stdout)}")
-    return result("pass", f"verify.sql passed; {tables} application tables; alembic 0001_baseline")
+    if not re.search(r"000[12]_", proc.stdout):
+        return result("fail", f"database is not stamped at a known migration: {first_line(proc.stdout)}")
+    EVIDENCE["database"] = {"status": "pass", "tables": tables, "alembic": first_line(proc.stdout)}
+    return result("pass", f"verify.sql passed; {tables} application tables; {first_line(proc.stdout)}")
 
 
 def check_api() -> tuple[str, str]:
@@ -234,11 +392,16 @@ def check_api() -> tuple[str, str]:
         missing = client.get("/api/v1/videos/00000000-0000-0000-0000-000000000000")
         if missing.status_code != 404 or missing.json().get("error", {}).get("code") != "not_found":
             return result("fail", "error envelope missing")
+    EVIDENCE["api"] = {"status": "pass", "paths": ["/health", "/api/v1/videos", "detail", "cues", "search", "404"]}
     return result("pass", "health, videos, segment cues, search, 404 envelope OK")
 
 
 def check_secrets() -> tuple[str, str]:
     proc = run([PYTHON, str(ROOT / "scripts/scan_secrets.py")], timeout=120)
+    EVIDENCE["secrets"] = {
+        "status": "pass" if proc.returncode == 0 else "fail",
+        "detail": first_line(proc.stdout) or first_line(proc.stderr),
+    }
     if proc.returncode == 0:
         return result("pass", first_line(proc.stdout))
     return result("fail", f"secret scan exit {proc.returncode}: {first_line(proc.stdout or proc.stderr)}")
@@ -251,24 +414,25 @@ def check_dependencies() -> tuple[str, str]:
             timeout=180,
         )
     except subprocess.TimeoutExpired:
+        EVIDENCE["dependencies"] = {"status": "unknown", "detail": "pip-audit timed out"}
         return result("warn", "pip-audit timed out (network/advisory service); rerun make health")
-    if proc.returncode == 0:
-        try:
-            data = json.loads(proc.stdout)
-            count = len(data.get("dependencies", []))
-            return result("pass", f"no known vulnerabilities across {count} dependencies")
-        except json.JSONDecodeError:
-            return result("pass", "pip-audit reported no known vulnerabilities")
     vulnerabilities = []
+    count = 0
     try:
         data = json.loads(proc.stdout)
+        count = len(data.get("dependencies", []))
         for dependency in data.get("dependencies", []):
             for vulnerability in dependency.get("vulns", []):
                 vulnerabilities.append(f"{dependency['name']} {vulnerability.get('id')}")
     except json.JSONDecodeError:
         pass
+    if proc.returncode == 0:
+        EVIDENCE["dependencies"] = {"status": "pass", "dependencies": count, "vulnerabilities": []}
+        return result("pass", f"no known vulnerabilities across {count} dependencies")
     if vulnerabilities:
+        EVIDENCE["dependencies"] = {"status": "fail", "dependencies": count, "vulnerabilities": vulnerabilities}
         return result("fail", "vulnerabilities: " + ", ".join(vulnerabilities[:5]))
+    EVIDENCE["dependencies"] = {"status": "unknown", "detail": first_line(proc.stderr or proc.stdout)}
     return result("warn", f"pip-audit unavailable: {first_line(proc.stderr or proc.stdout)}")
 
 
@@ -317,9 +481,8 @@ def check_manifest() -> tuple[str, str]:
             continue
         if path.stat().st_size <= 1_000_000:
             algorithm, _, expected = entry["checksum"].partition(":")
-            if algorithm == "md5":
-                if hashlib.md5(path.read_bytes()).hexdigest() != expected:
-                    checksum_mismatch.append(str(path))
+            if algorithm == "md5" and hashlib.md5(path.read_bytes()).hexdigest() != expected:
+                checksum_mismatch.append(str(path))
     if size_mismatch or checksum_mismatch:
         return result("fail", f"size mismatch={size_mismatch[:3]} checksum mismatch={checksum_mismatch[:3]}")
 
@@ -337,6 +500,7 @@ def check_manifest() -> tuple[str, str]:
                 unregistered.append(relative)
     if unregistered:
         return result("fail", f"{len(unregistered)} tracked files not in MANIFEST: {unregistered[:5]}")
+    EVIDENCE["manifest"] = {"status": "pass", "entries": len(files), "hashed": checked}
     return result("pass", f"{len(files)} entries ({checked} hashes), scope totals, no unregistered tracked files")
 
 
@@ -354,12 +518,14 @@ def check_git() -> tuple[str, str]:
         if re.search(r"(^cookies?\d*\.txt$|_url\.txt$|^playurl.*\.json$|^view\.json$|\.pem$|\.key$)", name, re.IGNORECASE):
             sensitive.append(relative)
     if sensitive:
+        EVIDENCE["git"] = {"status": "fail", "sensitive": sensitive}
         return result("fail", f"sensitive files tracked: {sensitive[:5]}")
     commit = run(["git", "log", "-1", "--format=%h %s"], timeout=30)
     reference = first_line(commit.stdout) or "no commit"
-    if status.stdout.strip():
-        changed = len(status.stdout.splitlines())
-        return result("warn", f"{changed} uncommitted change(s); last commit {reference}")
+    changed = len(status.stdout.splitlines())
+    EVIDENCE["git"] = {"status": "pass", "dirty_files": changed, "last_commit": reference}
+    if changed:
+        return result("pass", f"{changed} uncommitted change(s) (not a gate failure); last commit {reference}")
     return result("pass", f"clean tree; last commit {reference}")
 
 
@@ -372,12 +538,12 @@ def check_structure() -> tuple[str, str]:
     except tomllib.TOMLDecodeError as exc:
         return result("fail", f"pyproject.toml invalid: {exc}")
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
-    for target in ("health:", "ci:", "test:", "lint:"):
+    for target in ("health:", "health-full:", "mutation:", "check-checker:", "test:", "lint:"):
         if target not in makefile:
             return result("fail", f"Makefile target missing: {target}")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    if "scripts/healthcheck.py" not in workflow:
-        return result("fail", "CI does not run scripts/healthcheck.py")
+    if "scripts/healthcheck.py" not in workflow and "make health" not in workflow:
+        return result("fail", "CI does not run the healthcheck")
     precommit = (ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     if "scan_secrets.py" not in precommit:
         return result("fail", "pre-commit does not run scan_secrets.py")
@@ -387,6 +553,7 @@ def check_structure() -> tuple[str, str]:
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     if "USER " not in dockerfile:
         return result("fail", "Dockerfile does not switch to a non-root user")
+    EVIDENCE["structure"] = {"status": "pass", "files": len(STRUCTURE_FILES)}
     return result("pass", f"{len(STRUCTURE_FILES)} engineering files and CI/pre-commit/compose wiring present")
 
 
@@ -426,6 +593,7 @@ def check_security() -> tuple[str, str]:
         )
         if too_large.status_code != 413:
             return result("fail", f"body limit not enforced: {too_large.status_code}")
+    EVIDENCE["security_headers"] = {"status": "pass", "headers": ["nosniff", "DENY", "no-store", "x-request-id"]}
     return result("pass", "headers, request id, error envelope, 1 MiB body cap verified")
 
 
@@ -479,25 +647,175 @@ def check_data() -> tuple[str, str]:
         ).fetchone()[0]
         if fts < 1:
             return result("fail", "full-text search returned no rows for 'commitment'")
+    EVIDENCE["data"] = {"status": "pass", "counts": list(expected), "bad_time": 0, "bad_word_count": 0}
     return result("pass", "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold")
 
 
+def check_performance() -> tuple[str, str]:
+    proc = run([PYTHON, str(ROOT / "scripts/performance_smoke.py")], timeout=180)
+    path = SNAPSHOT_DIR / "performance.json"
+    if not path.is_file():
+        return result("fail", f"performance smoke produced no report (exit {proc.returncode})")
+    data = load_json(path)
+    endpoints = data.get("endpoints", [])
+    ok = (
+        proc.returncode == 0
+        and data.get("status") == "pass"
+        and bool(endpoints)
+        and all(item.get("p95_pass") and item.get("status_pass") and item.get("throughput_pass") for item in endpoints)
+    )
+    EVIDENCE["performance"] = {
+        "status": "pass" if ok else "fail",
+        "environment": data.get("environment"),
+        "samples": data.get("samples_per_endpoint"),
+        "min_throughput_rps": data.get("min_throughput_rps"),
+        "endpoints": endpoints,
+    }
+    if not ok:
+        return result("fail", f"performance budget missed; see docs/health/performance.json (exit {proc.returncode})")
+    worst = max((item["p95_ms"] for item in endpoints), default=0)
+    low = min((item["throughput_rps"] for item in endpoints), default=0)
+    return result("pass", f"{len(endpoints)} endpoints; worst p95 {worst:.1f} ms; min throughput {low:.1f} rps (local)")
+
+
+def check_backup() -> tuple[str, str]:
+    proc = run([PYTHON, str(ROOT / "scripts/backup_restore_check.py")], timeout=240)
+    path = SNAPSHOT_DIR / "backup-restore.json"
+    if not path.is_file():
+        return result("fail", f"backup restore produced no report (exit {proc.returncode})")
+    data = load_json(path)
+    ok = (
+        proc.returncode == 0
+        and data.get("status") == "pass"
+        and data.get("verify_sql_passed")
+        and not data.get("row_count_mismatches")
+        and not data.get("checksum_mismatches")
+        and not data.get("missing_tables")
+    )
+    EVIDENCE["backup_restore"] = {
+        "status": "pass" if ok else "fail",
+        "tables": data.get("tables"),
+        "rows": data.get("rows_total"),
+        "dump_bytes": data.get("dump_bytes"),
+        "rto_seconds": data.get("rto_seconds"),
+        "checksum_mismatches": data.get("checksum_mismatches", []),
+        "verify_sql_passed": data.get("verify_sql_passed"),
+        "alembic": data.get("alembic_restored"),
+    }
+    if not ok:
+        return result("fail", f"restore mismatch: {data.get('error') or 'see backup-restore.json'}")
+    return result(
+        "pass",
+        f"{data['tables']} tables / {data['rows_total']} rows restored; checksums match; RTO {data['rto_seconds']}s",
+    )
+
+
+def check_mutation() -> tuple[str, str]:
+    path = SNAPSHOT_DIR / "mutation.json"
+    if not path.is_file():
+        EVIDENCE["mutation"] = {"status": "missing", "score": None}
+        return result("fail", "mutation report missing; run make mutation")
+    data = load_json(path)
+    expected_inputs = {}
+    cfg = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")).get("tool", {}).get("mutmut", {})
+    for relative in list(cfg.get("source_paths", [])) + list(cfg.get("pytest_add_cli_args_test_selection", [])) + ["pyproject.toml"]:
+        if (ROOT / relative).is_file():
+            expected_inputs[str(relative)] = sha256(ROOT / relative)
+    stale = data.get("inputs") != expected_inputs
+    score = data.get("score")
+    threshold = data.get("threshold", 60.0)
+    ok = not stale and score is not None and float(score) >= float(threshold)
+    EVIDENCE["mutation"] = {
+        "status": "pass" if ok else ("stale" if stale else "fail"),
+        "score": score,
+        "threshold": threshold,
+        "target": data.get("target"),
+        "killed": data.get("killed"),
+        "survived": data.get("survived"),
+        "timeout": data.get("timeout"),
+        "inputs": data.get("inputs"),
+        "survivors_sample": data.get("survivors_sample", []),
+        "stale": stale,
+    }
+    if stale:
+        return result("fail", "mutation report is stale for current sources; run make mutation")
+    if score is None or float(score) < float(threshold):
+        return result("fail", f"mutation score {score}% < {threshold}%")
+    return result("pass", f"{score}% ({data.get('killed')} killed / {data.get('survived')} survived; threshold {threshold}%)")
+
+
+def check_license() -> tuple[str, str]:
+    proc = run([PYTHON, str(ROOT / "scripts/license_inventory.py")], timeout=120)
+    path = SNAPSHOT_DIR / "license-inventory.json"
+    if not path.is_file():
+        return result("warn", f"license inventory missing (exit {proc.returncode})")
+    data = load_json(path)
+    EVIDENCE["licenses"] = {
+        "status": "pass" if not data.get("unknown") else "warn",
+        "direct": data.get("direct_dependencies"),
+        "counts": data.get("counts"),
+        "unknown": len(data.get("unknown", [])),
+        "copyleft": len(data.get("copyleft", [])),
+        "unknown_names": data.get("unknown", []),
+        "copyleft_names": data.get("copyleft", []),
+    }
+    status = "pass" if not data.get("unknown") else "warn"
+    return result(
+        status,
+        f"{data.get('direct_dependencies')} direct deps; {len(data.get('unknown', []))} unknown; "
+        f"{len(data.get('copyleft', []))} copyleft (evidence, not legal advice)",
+    )
+
+
+def check_checker() -> tuple[str, str]:
+    proc = run([PYTHON, str(ROOT / "scripts/check_the_checker.py")], timeout=300)
+    path = SNAPSHOT_DIR / "check-the-checker.json"
+    if not path.is_file():
+        return result("fail", f"check-the-checker produced no report (exit {proc.returncode})")
+    data = load_json(path)
+    ok = (
+        proc.returncode == 0
+        and data.get("status") == "pass"
+        and data.get("baseline_passed")
+        and data.get("detected") == data.get("injected")
+        and not data.get("hardcoded_pass_findings")
+    )
+    EVIDENCE["check_the_checker"] = {
+        "status": "pass" if ok else "fail",
+        "baseline_passed": data.get("baseline_passed"),
+        "injected": data.get("injected"),
+        "detected": data.get("detected"),
+        "detection_rate": data.get("detection_rate"),
+        "hardcoded_pass_findings": data.get("hardcoded_pass_findings", []),
+        "healthcheck_sha256": data.get("healthcheck_sha256"),
+        "cases": data.get("cases", []),
+    }
+    if not ok:
+        return result("fail", f"check-the-checker failed: {data.get('detected')}/{data.get('injected')} detected")
+    return result("pass", f"baseline healthy; {data['detected']}/{data['injected']} injected defects detected")
+
+
 CHECKS = [
-    {"id": "docs", "title": "文档完整性 / Docs", "weight": 8, "func": check_docs},
-    {"id": "lint", "title": "静态检查 / Lint", "weight": 8, "func": check_lint},
-    {"id": "tests", "title": "自动测试 / Tests", "weight": 16, "func": check_tests},
-    {"id": "database", "title": "数据库与迁移 / Database", "weight": 10, "func": check_database},
-    {"id": "api", "title": "API 冒烟 / API", "weight": 10, "func": check_api},
-    {"id": "secrets", "title": "密钥扫描 / Secrets", "weight": 8, "func": check_secrets},
-    {"id": "dependencies", "title": "依赖漏洞 / Dependencies", "weight": 8, "func": check_dependencies},
-    {"id": "manifest", "title": "文件台账 / Manifest", "weight": 8, "func": check_manifest},
-    {"id": "git", "title": "版本库状态 / Git", "weight": 6, "func": check_git},
-    {"id": "structure", "title": "工程骨架 / Structure", "weight": 6, "func": check_structure},
-    {"id": "security", "title": "安全基线 / Security", "weight": 6, "func": check_security},
-    {"id": "data", "title": "数据质量 / Data", "weight": 6, "func": check_data},
+    {"id": "docs", "title": "文档完整性 / Docs", "gate": True, "layer": "L0", "func": check_docs},
+    {"id": "lint", "title": "静态检查 / Lint", "gate": True, "layer": "L0", "func": check_lint},
+    {"id": "tests", "title": "全量测试 / Tests", "gate": True, "layer": "L0", "func": check_tests},
+    {"id": "behavior", "title": "性质/契约/故障测试 / Behavior", "gate": True, "layer": "L1", "func": check_behavior},
+    {"id": "database", "title": "数据库与迁移 / Database", "gate": True, "layer": "L0", "func": check_database},
+    {"id": "api", "title": "API 冒烟 / API", "gate": True, "layer": "L0", "func": check_api},
+    {"id": "secrets", "title": "密钥扫描 / Secrets", "gate": True, "layer": "L0", "func": check_secrets},
+    {"id": "dependencies", "title": "依赖漏洞 / Dependencies", "gate": False, "layer": "L2", "func": check_dependencies},
+    {"id": "manifest", "title": "文件台账 / Manifest", "gate": True, "layer": "L0", "func": check_manifest},
+    {"id": "git", "title": "版本库状态 / Git", "gate": False, "layer": "L0", "func": check_git},
+    {"id": "structure", "title": "工程骨架 / Structure", "gate": True, "layer": "L0", "func": check_structure},
+    {"id": "security", "title": "安全基线 / Security", "gate": True, "layer": "L0", "func": check_security},
+    {"id": "data", "title": "数据质量 / Data", "gate": True, "layer": "L0", "func": check_data},
+    {"id": "performance", "title": "性能预算 / Performance", "gate": True, "layer": "L2", "func": check_performance},
+    {"id": "backup", "title": "备份恢复 / Backup", "gate": True, "layer": "L2", "func": check_backup},
+    {"id": "mutation", "title": "变异测试 / Mutation", "gate": True, "layer": "L1/L5", "func": check_mutation},
+    {"id": "license", "title": "许可证清单 / Licenses", "gate": False, "layer": "L2", "func": check_license},
+    {"id": "checker", "title": "检查检查器 / Check-the-checker", "gate": True, "layer": "L5", "func": check_checker},
 ]
 
-STATUS_VALUE = {"pass": 1.0, "warn": 0.5, "skip": 0.5, "fail": 0.0}
 STATUS_ICON = {"pass": "PASS", "warn": "WARN", "skip": "SKIP", "fail": "FAIL"}
 
 
@@ -509,15 +827,15 @@ def run_checks(selected: set[str] | None = None) -> list[dict]:
         started = time.perf_counter()
         try:
             status, detail = spec["func"]()
-        except Exception as exc:  # keep the dashboard usable when a check crashes
+        except Exception as exc:
             status, detail = "fail", f"{type(exc).__name__}: {str(exc)[:300]}"
         results.append(
             {
                 "id": spec["id"],
                 "title": spec["title"],
-                "weight": spec["weight"],
+                "gate": spec["gate"],
+                "layer": spec["layer"],
                 "status": status,
-                "score": STATUS_VALUE[status],
                 "detail": detail,
                 "duration_ms": round((time.perf_counter() - started) * 1000, 1),
             }
@@ -527,31 +845,216 @@ def run_checks(selected: set[str] | None = None) -> list[dict]:
 
 def findings_summary() -> dict:
     data = json.loads(FINDINGS.read_text(encoding="utf-8"))
-    weights = {"P0": 3, "P1": 2, "P2": 1}
-    values = {"fixed": 1.0, "blocked": 0.5, "planned": 0.0}
-    numerator = 0.0
-    denominator = 0.0
     counts = {"P0": 0, "P1": 0, "P2": 0}
     statuses = {"fixed": 0, "blocked": 0, "planned": 0}
+    by_severity_status = {severity: {"fixed": 0, "blocked": 0, "planned": 0} for severity in counts}
     blocked = []
     for finding in data["findings"]:
         severity = finding["severity"]
         status = finding["status"]
         counts[severity] += 1
         statuses[status] += 1
-        numerator += weights[severity] * values[status]
-        denominator += weights[severity]
+        by_severity_status[severity][status] += 1
         if status == "blocked":
             blocked.append({"id": finding["id"], "title": finding["title"], "reason": finding["blocked_reason"]})
     return {
         "total": len(data["findings"]),
         "counts_by_severity": counts,
         "counts_by_status": statuses,
-        "score": round(100 * numerator / denominator) if denominator else 0,
-        "baseline_score": data["baseline_score"],
+        "by_severity_status": by_severity_status,
         "blocked": blocked,
-        "weights": weights,
-        "values": values,
+    }
+
+
+def load_blind_spots() -> list[dict]:
+    if not BLIND_SPOTS_DOC.is_file():
+        return []
+    rows = []
+    for line in BLIND_SPOTS_DOC.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| BS-"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 7:
+            continue
+        level = re.search(r"E[0-4]", cells[2])
+        rows.append(
+            {
+                "id": cells[0],
+                "area": cells[1],
+                "evidence_level": level.group(0) if level else "E0",
+                "why": cells[3],
+                "risk": cells[4],
+                "plan": cells[5],
+                "owner": cells[6],
+            }
+        )
+    return rows
+
+
+ATTRIBUTES = [
+    ("FS", "functional_suitability", "功能适合性"),
+    ("PE", "performance_efficiency", "性能效率"),
+    ("CO", "compatibility", "兼容性"),
+    ("UX", "interaction_capability", "交互能力/可用性"),
+    ("RE", "reliability", "可靠性"),
+    ("SE", "security", "安全性"),
+    ("MA", "maintainability", "可维护性"),
+    ("PO", "portability", "可移植性"),
+]
+
+
+def load_attributes() -> list[dict]:
+    text = SCENARIOS_DOC.read_text(encoding="utf-8") if SCENARIOS_DOC.is_file() else ""
+    rows = []
+    for prefix, attribute_id, name in ATTRIBUTES:
+        statuses = []
+        for line in text.splitlines():
+            if line.startswith(f"| {prefix}-"):
+                if "Verified" in line:
+                    statuses.append("verified")
+                elif "Partial" in line:
+                    statuses.append("partial")
+                elif "Not verifiable" in line:
+                    statuses.append("not_verifiable")
+        if statuses and all(status == "verified" for status in statuses):
+            status = "verified"
+        elif any(status in ("verified", "partial") for status in statuses):
+            status = "partial"
+        else:
+            status = "not_verifiable"
+        rows.append(
+            {
+                "id": attribute_id,
+                "name": name,
+                "verified": statuses.count("verified"),
+                "partial": statuses.count("partial"),
+                "not_verifiable": statuses.count("not_verifiable"),
+                "status": status,
+            }
+        )
+    return rows
+
+
+def production_evidence() -> dict:
+    items = [
+        {"id": "PE-01", "name": "生产部署", "level": "E0", "status": "none", "detail": "无生产环境，仅有本地/CI 路径"},
+        {"id": "PE-02", "name": "真实用户流量", "level": "E0", "status": "none", "detail": "无真实用户；测试使用合成 Segment 01"},
+        {"id": "PE-03", "name": "生产 SLO/错误预算", "level": "E0", "status": "none", "detail": "无 SLI/遥测，本地 p95 不冒充生产"},
+        {"id": "PE-04", "name": "学习效果", "level": "E0", "status": "none", "detail": "无前测/后测、留存或对照数据"},
+        {"id": "PE-05", "name": "线上事故复盘", "level": "E0", "status": "none", "detail": "无生产事故与恢复记录"},
+        {"id": "PE-06", "name": "真实邮件/OIDC/对象存储", "level": "E0", "status": "none", "detail": "外部集成尚未联调"},
+    ]
+    e4 = sum(1 for item in items if item["level"] == "E4")
+    return {
+        "status": "NONE" if e4 == 0 else "PARTIAL",
+        "e4_count": e4,
+        "items": items,
+        "note": "本地/CI 证据不等于生产证据；E4 为 0。",
+    }
+
+
+def build_confidence(results: list[dict], evidence: dict, blind: list[dict], gate_fail: bool) -> dict:
+    mutation = evidence.get("mutation", {})
+    behavior = evidence.get("behavior", {})
+    secrets = evidence.get("secrets", {})
+    dependencies = evidence.get("dependencies", {})
+    security = evidence.get("security_headers", {})
+    performance = evidence.get("performance", {})
+    backup = evidence.get("backup_restore", {})
+    licenses = evidence.get("licenses", {})
+
+    mutation_score = float(mutation.get("score") or 0)
+    behavior_ok = behavior.get("status") == "pass"
+    test_score = round(0.6 * min(100, mutation_score / 75 * 100) + 0.4 * (100 if behavior_ok else 0))
+    test_level = "E2" if mutation.get("status") == "pass" and behavior_ok else "E1"
+
+    security_points = 0
+    security_points += 25 if secrets.get("status") == "pass" else 0
+    security_points += 20 if dependencies.get("status") == "pass" else 0
+    security_points += 15 if security.get("status") == "pass" else 0
+    security_points += 20 if behavior_ok else 0
+    unknown_ratio = licenses.get("unknown", 0) / max(licenses.get("direct") or 1, 1)
+    security_points += round(20 * (1 - min(unknown_ratio, 1)))
+    authz_blocked = any(item.get("id") == "P0-05" for item in findings_summary()["blocked"])
+    security_score = min(security_points, 55 if authz_blocked else 100)
+    security_level = "E2" if security.get("status") == "pass" else "E1"
+
+    reliability_score = 0
+    reliability_score += 40 if performance.get("status") == "pass" else 0
+    reliability_score += 30 if backup.get("status") == "pass" else 0
+    reliability_score += 30 if behavior_ok else 0
+    reliability_level = "E2" if performance.get("status") == "pass" and backup.get("status") == "pass" else "E1"
+
+    structure = evidence.get("structure", {})
+    delivery_score = (40 if structure.get("status") == "pass" else 0) + 20 + 20
+    delivery_level = "E1"
+
+    dimensions = [
+        {
+            "id": "test_effectiveness",
+            "name": "测试有效性",
+            "weight": 0.25,
+            "score": test_score,
+            "evidence_level": test_level,
+            "reason": f"mutation {mutation_score}% / threshold {mutation.get('threshold', 60)}%; behavior {behavior.get('status')}",
+        },
+        {
+            "id": "security",
+            "name": "安全",
+            "weight": 0.20,
+            "score": security_score,
+            "evidence_level": security_level,
+            "reason": f"secrets={secrets.get('status')} deps={dependencies.get('status')} headers={security.get('status')} authz_blocked={authz_blocked}",
+        },
+        {
+            "id": "reliability_performance",
+            "name": "可靠性与性能",
+            "weight": 0.20,
+            "score": reliability_score,
+            "evidence_level": reliability_level,
+            "reason": f"performance={performance.get('status')} backup={backup.get('status')} fault={behavior.get('status')}",
+        },
+        {
+            "id": "delivery_operations",
+            "name": "交付与运行",
+            "weight": 0.15,
+            "score": delivery_score,
+            "evidence_level": delivery_level,
+            "reason": "CI/容器/运行手册存在；无生产部署、SLO、DORA 数据",
+        },
+        {
+            "id": "product_learning",
+            "name": "产品与学习",
+            "weight": 0.20,
+            "score": 0,
+            "evidence_level": "E0",
+            "reason": "无真实用户、留存、学习增益或 LLM 评测",
+        },
+    ]
+    raw = round(sum(item["weight"] * item["score"] for item in dimensions), 1)
+    caps = [
+        {"cap": 79, "reason": "无生产证据（E4=0）"},
+        {"cap": 69, "reason": "无独立 E3 证据；复核为同仓库脚本"},
+    ]
+    if any(item.get("severity") == "P0" for item in findings_summary()["blocked"]):
+        caps.append({"cap": 59, "reason": "存在 blocked P0 决策项"})
+    if any(item.get("evidence_level") == "E0" for item in dimensions if item["id"] in ("product_learning", "security")):
+        caps.append({"cap": 49, "reason": "关键维度为 E0（产品/学习或安全授权）"})
+    if gate_fail:
+        caps.append({"cap": 0, "reason": "Gate FAIL"})
+    score = round(min(raw, min(item["cap"] for item in caps)))
+    level = "Low" if score < 40 else "Medium" if score < 70 else "High"
+    if gate_fail:
+        level = "None"
+    return {
+        "score": score,
+        "level": level,
+        "raw": raw,
+        "cap": min(item["cap"] for item in caps),
+        "caps": caps,
+        "dimensions": dimensions,
+        "formula": "raw = Σ(weight_i × dimension_score_i); score = min(raw, cap); caps justified in docs/quality/health-framework-v2.md",
+        "note": "Confidence describes evidence strength, not product quality. No single health score.",
     }
 
 
@@ -562,43 +1065,131 @@ def read_history() -> list[dict]:
         data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return []
-    return data.get("history", [])
+    history = data.get("history", [])
+    return [item for item in history if "confidence" in item]
 
 
-def build_snapshot(results: list[dict], findings: dict) -> dict:
-    total_weight = sum(item["weight"] for item in results)
-    checks_score = round(100 * sum(item["weight"] * item["score"] for item in results) / total_weight) if total_weight else 0
-    final_score = round(0.7 * checks_score + 0.3 * findings["score"])
-    if any(item["status"] == "fail" for item in results):
-        status = "fail"
-    elif any(item["status"] == "warn" for item in results):
-        status = "warn"
-    else:
-        status = "pass"
+def build_snapshot(results: list[dict], findings: dict, review: dict | None = None) -> dict:
+    gate_checks = [item for item in results if item.get("gate")]
+    failed = [item for item in gate_checks if item.get("status") != "pass"]
+    gate = {
+        "status": "PASS" if gate_checks and not failed else "FAIL",
+        "total": len(gate_checks),
+        "passed": len(gate_checks) - len(failed),
+        "failed": [{"id": item["id"], "detail": item["detail"]} for item in failed],
+    }
+    blind = load_blind_spots()
+    confidence = build_confidence(results, EVIDENCE, blind, gate["status"] == "FAIL")
     generated_at = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
-    history = read_history() or [{"generated_at": "2026-12-06T00:00:00Z", "score": findings["baseline_score"], "status": "baseline"}]
-    history.append({"generated_at": generated_at, "score": final_score, "status": status})
+    history = read_history()
+    history.append(
+        {
+            "generated_at": generated_at,
+            "gate": gate["status"],
+            "confidence": confidence["score"],
+            "confidence_level": confidence["level"],
+            "production_evidence": production_evidence()["status"],
+            "gate_passed": gate["passed"],
+            "gate_total": gate["total"],
+        }
+    )
     history = history[-60:]
 
     parsed = urlparse(PLAIN_DATABASE_URL)
-    safe_database = f"{parsed.scheme}://{parsed.hostname or ''}{parsed.path}" if parsed.hostname else f"{parsed.scheme}:{parsed.path}"
+    safe_database = f"{parsed.scheme}://{parsed.hostname or ''}{parsed.path}"
+    evidence = dict(EVIDENCE)
+    if review is not None:
+        evidence["independent_review"] = {
+            "status": review.get("status"),
+            "checks": len(review.get("checks", [])),
+            "mismatches": len(review.get("mismatches", [])),
+            "independence": review.get("independence"),
+            "manual": review.get("manual"),
+            "warnings": review.get("warnings", []),
+        }
     return {
-        "schema": "langlab-health/v1",
+        "schema": "langlab-health/v2",
         "generated_at": generated_at,
         "environment": {
             "python": sys.version.split()[0],
             "database": safe_database,
             "git_commit": first_line(run(["git", "log", "-1", "--format=%h"], timeout=30).stdout) or None,
+            "scope": "local synthetic Segment 01; no production",
         },
-        "baseline_score": findings["baseline_score"],
-        "score": final_score,
-        "status": status,
-        "checks_score": checks_score,
-        "findings_score": findings["score"],
-        "checks": results,
+        "gate": gate,
+        "confidence": confidence,
+        "production_evidence": production_evidence(),
+        "blind_spots": blind,
+        "quality_attributes": load_attributes(),
+        "evidence": evidence,
         "findings": findings,
+        "checks": results,
         "history": history,
+        "method": {
+            "layers": ["L0 Gate", "L1 Behavior", "L2 Quality attributes", "L3 Runtime/Delivery", "L4 Product/Learning", "L5 Independent/Adversarial"],
+            "evidence_levels": {
+                "E0": "none / claim only",
+                "E1": "static or single-person",
+                "E2": "local reproducible automated evidence",
+                "E3": "independent or replicated",
+                "E4": "production",
+            },
+            "docs": [
+                "docs/quality/health-framework-v2.md",
+                "docs/quality/metrics-catalog.md",
+                "docs/quality/quality-attribute-scenarios.md",
+                "docs/quality/blind-spots.md",
+            ],
+        },
     }
+
+
+def review_check(review: dict, duration_ms: float) -> dict:
+    ok = review.get("status") == "pass"
+    return {
+        "id": "review",
+        "title": "独立复核 / Independent review",
+        "gate": True,
+        "layer": "L5",
+        "status": "pass" if ok else "fail",
+        "detail": f"{len(review.get('checks', []))} checks; {len(review.get('mismatches', []))} mismatch(es); "
+        f"independence=scripted same-repo",
+        "duration_ms": duration_ms,
+    }
+
+
+def run_review(snapshot: dict) -> dict:
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = SNAPSHOT_DIR / ".provisional-snapshot.json"
+    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    started = time.perf_counter()
+    try:
+        proc = run(
+            [
+                PYTHON,
+                str(ROOT / "scripts/independent_review.py"),
+                "--snapshot",
+                str(temporary),
+                "--skip-dashboard",
+            ],
+            timeout=180,
+        )
+        path = SNAPSHOT_DIR / "independent-review.json"
+        if path.is_file():
+            data = load_json(path)
+            data["duration_ms"] = round((time.perf_counter() - started) * 1000, 1)
+            data["exit_code"] = proc.returncode
+            return data
+        return {
+            "status": "fail",
+            "checks": [],
+            "mismatches": [{"id": "runner", "detail": f"no report (exit {proc.returncode})"}],
+            "independence": "scripted",
+            "manual": {"completed": False},
+            "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+        }
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def write_snapshot(snapshot: dict) -> None:
@@ -607,27 +1198,65 @@ def write_snapshot(snapshot: dict) -> None:
     temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(SNAPSHOT)
 
+    gate = snapshot["gate"]
+    confidence = snapshot["confidence"]
+    production = snapshot["production_evidence"]
+    blind = snapshot["blind_spots"]
     lines = [
-        "# LangLab Health Snapshot",
+        "# LangLab Health Snapshot v2",
         "",
         f"- Generated: `{snapshot['generated_at']}`",
-        f"- Score: **{snapshot['score']}/100** (checks {snapshot['checks_score']}, findings {snapshot['findings_score']}, baseline {snapshot['baseline_score']})",
-        f"- Status: `{snapshot['status']}`",
+        f"- Gate: **{gate['status']}** ({gate['passed']}/{gate['total']} gate checks passed)",
+        f"- Quality Confidence: **{confidence['score']}/100 · {confidence['level']}** "
+        f"(raw {confidence['raw']}, cap {confidence['cap']}) — evidence confidence, not product quality",
+        f"- Production Evidence: **{production['status']}** (E4={production['e4_count']})",
+        f"- Known Blind Spots: **{len(blind)}**",
         "",
-        "| Check | Weight | Status | Detail |",
-        "| --- | ---: | --- | --- |",
+        "## Gate checks",
+        "",
+        "| Check | Layer | Status | Detail |",
+        "| --- | --- | --- | --- |",
     ]
     for item in snapshot["checks"]:
+        if not item["gate"]:
+            continue
         detail = item["detail"].replace("|", "\\|")
-        lines.append(f"| {item['title']} | {item['weight']} | {item['status']} | {detail} |")
+        lines.append(f"| {item['title']} | {item['layer']} | {item['status']} | {detail} |")
+    lines.extend(["", "## Evidence", "", "| Evidence | Status | Value |", "| --- | --- | --- |"])
+    for key, value in snapshot["evidence"].items():
+        if isinstance(value, dict):
+            summary = value.get("score", value.get("status", "—"))
+            extra = ""
+            if key == "performance":
+                summary = "pass" if value.get("status") == "pass" else value.get("status")
+                extra = f"{len(value.get('endpoints', []))} endpoints"
+            elif key == "backup_restore":
+                extra = f"{value.get('tables', '—')} tables / {value.get('rows', '—')} rows"
+            elif key == "tests":
+                extra = f"{value.get('total', '—')} tests"
+            elif key == "mutation":
+                extra = f"{value.get('killed', '—')} killed / {value.get('survived', '—')} survived"
+            elif key == "check_the_checker":
+                extra = f"{value.get('detected', '—')}/{value.get('injected', '—')} detected"
+            lines.append(f"| {key} | {summary} | {extra} |")
+    lines.extend(
+        [
+            "",
+            "## Known blind spots",
+            "",
+            "| ID | Area | Evidence | Risk |",
+            "| --- | --- | --- | --- |",
+        ]
+    )
+    for item in blind:
+        lines.append(f"| {item['id']} | {item['area']} | {item['evidence_level']} | {item['risk']} |")
     findings = snapshot["findings"]
     lines.extend(
         [
             "",
             f"Findings: {findings['counts_by_status']['fixed']} fixed, "
             f"{findings['counts_by_status']['blocked']} blocked, "
-            f"{findings['counts_by_status']['planned']} planned "
-            f"(weighted {findings['score']}/100).",
+            f"{findings['counts_by_status']['planned']} planned.",
             "",
             "Run `make health` to refresh this snapshot and `docs/audit/project-audit.html`.",
             "",
@@ -636,15 +1265,37 @@ def write_snapshot(snapshot: dict) -> None:
     SUMMARY.write_text("\n".join(lines), encoding="utf-8")
 
 
-def print_results(snapshot: dict) -> None:
-    print(f"LangLab health: {snapshot['score']}/100 [{snapshot['status'].upper()}]")
-    print(f"  checks {snapshot['checks_score']}/100 · findings {snapshot['findings_score']}/100 · baseline {snapshot['baseline_score']}")
+def print_results(snapshot: dict, subset: bool = False) -> None:
+    gate = snapshot["gate"]
+    confidence = snapshot["confidence"]
+    production = snapshot["production_evidence"]
+    label = "subset" if subset else "v2"
+    print(f"LangLab health {label}: Gate {gate['status']} ({gate['passed']}/{gate['total']} gate checks)")
+    if not subset:
+        print(
+            f"  Confidence {confidence['score']}/100 [{confidence['level']}] · raw {confidence['raw']} · "
+            f"cap {confidence['cap']} (evidence strength, not quality)"
+        )
+        print(f"  Production evidence: {production['status']} (E4={production['e4_count']})")
+        print(f"  Blind spots: {len(snapshot['blind_spots'])}")
     for item in snapshot["checks"]:
-        print(f"  [{STATUS_ICON[item['status']]:4}] {item['id']:12} {item['weight']:>2}w  {item['detail']}")
-    statuses = snapshot["findings"]["counts_by_status"]
-    print(f"  findings: {statuses['fixed']} fixed / {statuses['blocked']} blocked / {statuses['planned']} planned")
-    for blocked in snapshot["findings"]["blocked"]:
-        print(f"  BLOCKED {blocked['id']}: {blocked['title']}")
+        marker = "GATE" if item["gate"] else "info"
+        print(f"  [{STATUS_ICON[item['status']]:4}] {item['id']:12} {marker} {item['detail']}")
+    if not subset:
+        evidence = snapshot["evidence"]
+        mutation = evidence.get("mutation", {})
+        performance = evidence.get("performance", {})
+        backup = evidence.get("backup_restore", {})
+        checker = evidence.get("check_the_checker", {})
+        tests = evidence.get("tests", {})
+        if performance.get("endpoints"):
+            worst = max(item["p95_ms"] for item in performance["endpoints"])
+            print(f"  evidence: mutation {mutation.get('score')}% · tests {tests.get('total')} · worst p95 {worst:.1f} ms · "
+                  f"restore {backup.get('rto_seconds')}s · checker {checker.get('detected')}/{checker.get('injected')}")
+        statuses = snapshot["findings"]["counts_by_status"]
+        print(f"  findings: {statuses['fixed']} fixed / {statuses['blocked']} blocked / {statuses['planned']} planned")
+        for blocked in snapshot["findings"]["blocked"]:
+            print(f"  BLOCKED {blocked['id']}: {blocked['title']}")
 
 
 def main() -> int:
@@ -656,7 +1307,7 @@ def main() -> int:
 
     if args.list:
         for spec in CHECKS:
-            print(f"{spec['id']:12} {spec['weight']:>2}  {spec['title']}")
+            print(f"{spec['id']:12} {spec['layer']:5} {'GATE' if spec['gate'] else 'info':4} {spec['title']}")
         return 0
 
     selected = None
@@ -669,19 +1320,27 @@ def main() -> int:
 
     results = run_checks(selected)
     findings = findings_summary()
-    snapshot = build_snapshot(results, findings)
-    if selected is None:
-        write_snapshot(snapshot)
+    if selected is not None:
+        snapshot = build_snapshot(results, findings)
+        if args.json:
+            print(json.dumps(snapshot, ensure_ascii=False, indent=2))
+        else:
+            print(f"LangLab check subset: {', '.join(sorted(selected))}")
+            for item in snapshot["checks"]:
+                print(f"  [{STATUS_ICON[item['status']]:4}] {item['id']:12} {item['detail']}")
+        return 1 if any(item["status"] == "fail" for item in results) else 0
+
+    provisional = build_snapshot(results, findings)
+    review = run_review(provisional)
+    results.append(review_check(review, review.get("duration_ms", 0)))
+    snapshot = build_snapshot(results, findings, review=review)
+    write_snapshot(snapshot)
     if args.json:
         print(json.dumps(snapshot, ensure_ascii=False, indent=2))
-    elif selected is None:
+    else:
         print_results(snapshot)
         print(f"snapshot: {SNAPSHOT.relative_to(ROOT)}")
-    else:
-        print(f"LangLab check subset: {', '.join(sorted(selected))}")
-        for item in snapshot["checks"]:
-            print(f"  [{STATUS_ICON[item['status']]:4}] {item['id']:12} {item['weight']:>2}w  {item['detail']}")
-    return 1 if any(item["status"] == "fail" for item in results) else 0
+    return 0 if snapshot["gate"]["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":

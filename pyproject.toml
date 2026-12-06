@@ -67,3 +67,9 @@ filterwarnings = [
     "error::DeprecationWarning:api.*",
     "error::DeprecationWarning:tests.*",
 ]
+
+[tool.mutmut]
+source_paths = ["api/security.py", "db/seed_core.py"]
+pytest_add_cli_args_test_selection = ["tests/test_api.py", "tests/test_fault_injection.py", "tests/test_seed_core.py"]
+pytest_add_cli_args = ["-q", "-x", "--no-header"]
+also_copy = ["api/", "db/", "data/"]

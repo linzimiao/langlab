@@ -51,10 +51,8 @@ jobs:
         run: python -m ruff check .
       - name: Tests
         run: python -m pytest -q
-      - name: Health check (same gate as local make health)
-        run: python scripts/healthcheck.py
-      - name: Build dashboard
-        run: python scripts/build_audit_dashboard.py
+      - name: Health v2 (gate + evidence + dashboard, same as local make health-full)
+        run: make health-full
       - name: Upload health snapshot
         if: always()
         uses: actions/upload-artifact@v4

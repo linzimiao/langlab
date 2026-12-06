@@ -35,7 +35,7 @@
 | 种子 | `db/seed_seg01.py` | 确定性 UUIDv5 写入 Segment 01 | 硬编码单片段（P2） |
 | 校验 | `db/verify.sql`、`tests/` | 计数/约束/FTS/数据质量 | 依赖本地 DB |
 | 台账 | `MANIFEST.yaml` + `scripts/build_ledger.py` | 文件来源/派生/校验/保留 | 人工登记 + 自动校验 |
-| 健康检查 | `scripts/healthcheck.py` | 12 项门禁 + 快照 + 看板 | 需要本地工具链/DB |
+| 健康检查 | `scripts/healthcheck.py` | 16 项 Gate + 证据置信度 + 快照/看板 | 需要本地工具链/DB |
 | 备份 | `scripts/backup_db.sh`/`restore_db.sh` | dump/恢复/校验 | 生产存储位置未定 |
 
 ## 3. 关键数据流

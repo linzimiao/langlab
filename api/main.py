@@ -16,6 +16,7 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
@@ -633,6 +634,79 @@ def create_practice_event(
             detail="event conflicts with an existing seq or references an unknown item",
         ) from exc
     return PracticeEventOut(**row)
+
+
+ERROR_SCHEMA = {"$ref": "#/components/schemas/ErrorEnvelope"}
+ERROR_RESPONSES = {
+    413: "Request body exceeds the 1 MiB limit",
+    429: "Rate limit exceeded",
+    500: "Unhandled server error (details are not exposed)",
+}
+
+
+def custom_openapi() -> dict:
+    """Document the actual error envelope instead of FastAPI's default 422 shape."""
+    if app.openapi_schema:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    components = schema.setdefault("components", {}).setdefault("schemas", {})
+    components["ErrorDetail"] = {
+        "type": "object",
+        "title": "ErrorDetail",
+        "required": ["code", "message", "request_id"],
+        "properties": {
+            "code": {"type": "string"},
+            "message": {"type": "string"},
+            "request_id": {"type": "string"},
+            "details": {},
+        },
+    }
+    components["ErrorEnvelope"] = {
+        "type": "object",
+        "title": "ErrorEnvelope",
+        "required": ["error"],
+        "properties": {"error": {"$ref": "#/components/schemas/ErrorDetail"}},
+    }
+    for path, operations in schema["paths"].items():
+        for method, operation in operations.items():
+            if method not in {"get", "post", "put", "patch", "delete"}:
+                continue
+            responses = operation.setdefault("responses", {})
+            if "422" in responses:
+                responses["422"] = {
+                    "description": "Validation error",
+                    "content": {"application/json": {"schema": ERROR_SCHEMA}},
+                }
+            for code, description in ERROR_RESPONSES.items():
+                responses.setdefault(
+                    str(code),
+                    {"description": description, "content": {"application/json": {"schema": ERROR_SCHEMA}}},
+                )
+            if "{" in path:
+                responses.setdefault(
+                    "404",
+                    {"description": "Resource not found", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
+                )
+            if "practice-sessions/{session_id}/events" in path:
+                responses.setdefault(
+                    "409",
+                    {"description": "Event conflict", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
+                )
+            if path == "/health":
+                responses.setdefault(
+                    "503",
+                    {"description": "Database unavailable", "content": {"application/json": {"schema": ERROR_SCHEMA}}},
+                )
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = custom_openapi
 
 
 if __name__ == "__main__":  # pragma: no cover

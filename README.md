@@ -14,7 +14,7 @@
 | FastAPI 读接口 + demo 写接口 | 可运行 | `api/main.py`、`api/openapi.json` |
 | 单文件交互原型 | 可打开 | `/data/shared/media-lab/out/seg01_prototype.html` |
 | 自动化测试/CI | pytest + GitHub Actions | `tests/`、`.github/workflows/ci.yml` |
-| 健康检查/审计看板 | 12 项门禁 + 快照 | `make health`、`docs/audit/project-audit.html` |
+| 健康检查/审计看板 | Gate + 证据置信度 + 盲区 | `make health`、`docs/audit/project-audit.html` |
 | 备份/恢复/运行手册 | 本地基线 | `make backup`、`docs/operations/` |
 | 产品/架构/流程/法律清单 | 已建立 | `docs/index.md` |
 
@@ -108,7 +108,8 @@ make test          # pytest（TEST_DATABASE_URL 可覆盖）
 make test-api      # 仅 API
 make test-db       # 仅数据/约束
 make verify        # verify.sql + 迁移状态 + 关键计数
-make health        # 12 项健康检查 + 快照 + 看板
+make health        # Gate + 证据（变异/性能/备份/检查器/复核）+ 快照/看板
+make health-full   # 强制重跑变异测试后执行完整健康流水线
 make secrets       # 敏感文件/密钥扫描
 make backup        # pg_dump 到 .backups/
 make restore-check # 恢复到临时库并校验，不覆盖现库

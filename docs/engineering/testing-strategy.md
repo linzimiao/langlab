@@ -61,7 +61,7 @@ make test                 # pytest
 make test-api             # 仅 API
 make test-db              # 仅数据/约束
 make verify               # verify.sql + 迁移状态
-make health               # 12 项聚合
+make health               # Gate + 证据聚合（变异/性能/故障/恢复）
 ```
 
 pytest 标记建议：`@pytest.mark.api`、`@pytest.mark.db`、`@pytest.mark.slow`；默认全跑，CI 可分组。

@@ -59,7 +59,7 @@
 | 处理敏感文件 | `docs/seg01-disposition.md`；`SECURITY.md`；不删除证据 |
 | 发布/回滚 | `docs/engineering/release-process.md`、`docs/operations/runbook.md` |
 | 处理故障 | `docs/operations/incident-response.md`、`runbook.md` |
-| 看当前健康度 | `make health`；`docs/health/health-snapshot.json`；`docs/audit/project-audit.html` |
+| 看当前健康状态 | `make health`；`docs/health/health-snapshot.json`；`docs/audit/project-audit.html` |
 | 看未完成/blocked | `docs/audit/remediation-plan.md`、`docs/audit/findings.json`、`ROADMAP.md` |
 | 对外发布前 | `docs/legal/README.md`、`docs/architecture/security-architecture.md` §11 |
 

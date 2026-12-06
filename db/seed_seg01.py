@@ -20,13 +20,14 @@ import hashlib
 import json
 import os
 import re
-import struct
 from datetime import UTC, datetime
 from pathlib import Path
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID
 
 import psycopg
 from psycopg.types.json import Jsonb
+
+from seed_core import display, normalize, png_size, sha256_file, uid
 
 ROOT = Path("/data/shared/langlab")
 MEDIA = Path(os.environ.get("LANG_LAB_MEDIA_ROOT", "/data/shared/media-lab"))
@@ -46,45 +47,12 @@ def seed_input(name: str) -> Path:
         return candidate
     raise FileNotFoundError(f"seed input missing: {original} and {candidate}")
 
-NS = uuid5(NAMESPACE_URL, "https://langlab.local/ids")
 SEED_TS = datetime.now(UTC).replace(microsecond=0)
-
-
-def uid(kind: str, key: str) -> UUID:
-    return uuid5(NS, f"{kind}:{key}")
-
-
-def jsonb(value) -> Jsonb:
-    return Jsonb(value)
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def png_size(path: Path) -> tuple[int, int]:
-    data = path.read_bytes()[:24]
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(f"not a PNG: {path}")
-    return struct.unpack(">II", data[16:24])
-
-
-def normalize(surface: str) -> str:
-    core = re.sub(r"^[^\w']+|[^\w']+$", "", surface, flags=re.UNICODE)
-    return core.lower()
-
-
-def display(surface: str) -> str:
-    return re.sub(r"^[^\w']+|[^\w']+$", "", surface, flags=re.UNICODE)
 
 
 def upsert(cur, table: str, row_id: UUID, cols: dict, *, update_cols=None) -> None:
     names = ["id", *cols]
-    values = [row_id, *[jsonb(v) if isinstance(v, dict) else v for v in cols.values()]]
+    values = [row_id, *[Jsonb(v) if isinstance(v, dict) else v for v in cols.values()]]
     if update_cols is None:
         update_cols = list(cols)
     assignments = ", ".join(f"{name} = EXCLUDED.{name}" for name in update_cols)
@@ -245,7 +213,7 @@ def main() -> None:
                     demo_id,
                     "用于 API 写入验证的演示账号，不包含真实个人数据。",
                     ["sales", "communication"],
-                    jsonb({"captions": "english", "playback_rate": 1.0}),
+                    Jsonb({"captions": "english", "playback_rate": 1.0}),
                 ),
             )
 
@@ -383,7 +351,7 @@ def main() -> None:
                     query_id,
                     "第1段字幕加工验证",
                     SEED_TS,
-                    jsonb(
+                    Jsonb(
                         {
                             "segment_idx": 1,
                             "segment_end_s": 224.6,

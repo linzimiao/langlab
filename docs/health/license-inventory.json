@@ -1,0 +1,197 @@
+{
+  "schema": "langlab-license-inventory/v1",
+  "generated_at": "2026-12-06T04:07:24Z",
+  "source_files": [
+    "requirements.txt",
+    "requirements-dev.txt"
+  ],
+  "direct_dependencies": 16,
+  "counts": {
+    "permissive": 14,
+    "weak-copyleft": 2
+  },
+  "unknown": [],
+  "copyleft": [
+    "hypothesis",
+    "psycopg"
+  ],
+  "packages": [
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "scope": [
+        "dev"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://alembic.sqlalchemy.org"
+    },
+    {
+      "name": "coverage",
+      "version": "7.18.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "Apache-2.0",
+      "license_source": "License",
+      "class": "permissive",
+      "homepage": "https://github.com/coveragepy/coveragepy"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.165.2",
+      "scope": [
+        "runtime"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://github.com/fastapi/fastapi"
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "scope": [
+        "dev"
+      ],
+      "license": "BSD-3-Clause",
+      "license_source": "License",
+      "class": "permissive",
+      "homepage": "Changelog, https://github.com/encode/httpx/blob/master/CHANGELOG.md"
+    },
+    {
+      "name": "hypothesis",
+      "version": "6.170.29",
+      "scope": [
+        "dev"
+      ],
+      "license": "MPL-2.0",
+      "license_source": "License-Expression",
+      "class": "weak-copyleft",
+      "homepage": "changelog, https://hypothesis.readthedocs.io/en/latest/changelog.html"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://github.com/python-jsonschema/jsonschema"
+    },
+    {
+      "name": "mutmut",
+      "version": "3.10.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "BSD-3-Clause",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://github.com/boxed/mutmut"
+    },
+    {
+      "name": "openapi-spec-validator",
+      "version": "0.9.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "Apache-2.0",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Documentation, https://openapi-spec-validator.readthedocs.io/en/latest/"
+    },
+    {
+      "name": "pip_audit",
+      "version": "2.10.1",
+      "scope": [
+        "dev"
+      ],
+      "license": "Apache Software License",
+      "license_source": "Classifier",
+      "class": "permissive",
+      "homepage": "Homepage, https://pypi.org/project/pip-audit/"
+    },
+    {
+      "name": "psycopg",
+      "version": "3.3.9",
+      "scope": [
+        "runtime"
+      ],
+      "license": "LGPL-3.0-only",
+      "license_source": "License-Expression",
+      "class": "weak-copyleft",
+      "homepage": "Homepage, https://psycopg.org/"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "scope": [
+        "runtime"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://github.com/pydantic/pydantic"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "scope": [
+        "dev"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Changelog, https://docs.pytest.org/en/stable/changelog.html"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.3",
+      "scope": [
+        "runtime"
+      ],
+      "license": "MIT",
+      "license_source": "License",
+      "class": "permissive",
+      "homepage": "https://pyyaml.org/"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.6",
+      "scope": [
+        "dev"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "https://docs.astral.sh/ruff"
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.1.10",
+      "scope": [
+        "runtime"
+      ],
+      "license": "MIT",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Homepage, https://www.sqlalchemy.org"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.55.0",
+      "scope": [
+        "runtime"
+      ],
+      "license": "BSD-3-Clause",
+      "license_source": "License-Expression",
+      "class": "permissive",
+      "homepage": "Changelog, https://github.com/Kludex/uvicorn/releases"
+    }
+  ],
+  "disclaimer": "Metadata-derived inventory; not legal advice. Verify unknown/copyleft licenses before distribution."
+}

@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 356
-  total_bytes: 4922793600
+  total_files: 371
+  total_bytes: 4923053262
   missing_entries: 1
-  platform_files: 109
-  platform_bytes: 2353110
+  platform_files: 124
+  platform_bytes: 2612772
 counts:
   by_category:
     source: 2
@@ -40,28 +40,28 @@ counts:
     active: 28
     archived: 10
   by_category_platform:
-    source: 4
-    intermediate: 1
-    final: 7
+    doc: 61
     evidence: 4
-    doc: 57
-    script: 36
+    final: 7
+    intermediate: 1
+    script: 47
+    source: 4
   by_category_all:
-    source: 6
-    intermediate: 6
-    final: 12
-    evidence: 138
-    doc: 59
-    script: 48
-    temp: 49
+    doc: 63
     environment: 38
+    evidence: 138
+    final: 12
+    intermediate: 6
+    script: 59
+    source: 6
+    temp: 49
   by_status_platform:
-    active: 109
+    active: 124
   by_status_all:
-    temp: 53
-    active: 158
+    active: 173
     archived: 144
     deprecated: 1
+    temp: 53
 field_notes:
   path: 当前真实路径；本次治理不移动、不覆盖。
   future_path: 未来规范路径（相对 langlab 根）；null 表示临时文件或环境缓存不进入规范结构。
@@ -69,9 +69,11 @@ field_notes:
   rebuildable: 可重建性：yes（本地可重建）/ partial（部分或需人工）/ no（不可重建）/ external（仅能外部重新获取）。
   rebuild_note: 重建方式、成本与限制。
   checksum: md5：媒体项目为 2026-12-06 实测；平台文件为本次构建时实测；缺失文件为 null。
-  retention: permanent / project-lifetime / evidence-archive / until-superseded / with-artifact / delete-after-acceptance / immediate / environment-cache。
+  retention: permanent / project-lifetime / evidence-archive / until-superseded /
+    with-artifact / delete-after-acceptance / immediate / environment-cache。
   counts.by_status: 媒体项目 + 环境缓存共 247 个文件的状态分布；平台文件见 by_status_platform，全量见 by_status_all。
-  platform_scope: scope=platform 表示 /data/shared/langlab 下的平台文件；生成索引 MANIFEST.yaml / MANIFEST.md / file-ledger.html 不纳入自身清单。
+  platform_scope: scope=platform 表示 /data/shared/langlab 下的平台文件；生成索引 MANIFEST.yaml
+    / MANIFEST.md / file-ledger.html 不纳入自身清单。
 files:
 - path: /data/shared/media-lab/src/audio_raw.m4s
   category: source
@@ -5527,8 +5529,8 @@ files:
   id: DOC-003
   derived_from: []
   used_by: []
-  size_bytes: 8251
-  checksum: md5:5c2c5cc0016202ff69f775216b68d0c0
+  size_bytes: 8372
+  checksum: md5:86bedaec2e6dc2b30cd720c15156a98d
 - path: /data/shared/langlab/.gitignore
   category: doc
   purpose: Git 忽略规则：缓存、数据库、密钥、大文件与生成物
@@ -5547,8 +5549,8 @@ files:
   id: DOC-004
   derived_from: []
   used_by: []
-  size_bytes: 2189
-  checksum: md5:a943b72ec90405f1660a538d6ad67522
+  size_bytes: 2289
+  checksum: md5:4be4fcea3393798f097c427e7bff594d
 - path: /data/shared/langlab/docs/file-lifecycle.md
   category: doc
   purpose: 文件生命周期规则 v0.1：分类、命名、保留、删除与归档
@@ -5873,8 +5875,8 @@ files:
   - DOC-014
   - SCR-016
   - SCR-021
-  size_bytes: 46334
-  checksum: md5:9664096150c47620cb18ee3c8a5dd590
+  size_bytes: 45522
+  checksum: md5:a6740f5fee53bbf810a9018b381d9e78
 - path: /data/shared/langlab/db/verify.sql
   category: script
   purpose: 数据库验收 SQL：计数、边界、FTS、资产与空表检查
@@ -5964,8 +5966,8 @@ files:
   used_by:
   - FIN-006
   - DOC-015
-  size_bytes: 24623
-  checksum: md5:638b91dc8cb19f5421b941386ec940f6
+  size_bytes: 27415
+  checksum: md5:1cdab2503a54c4b9b3a43047f4c149a8
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5986,8 +5988,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 59861
-  checksum: md5:14ecbab8ca195722e78f7f0930728ce1
+  size_bytes: 71403
+  checksum: md5:18204b1ef84c637951c8de810919549b
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6342,8 +6344,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 2134
-  checksum: md5:cd6095879587c60d44ddfeb0d2e279ca
+  size_bytes: 2064
+  checksum: md5:367f077b0f7f6207d627425f60873260
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
@@ -6382,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 3505
-  checksum: md5:6563e37bdfbef5e647939d380fe20e9a
+  size_bytes: 4569
+  checksum: md5:7968f5172b832287025153319bfcd51a
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6462,8 +6464,8 @@ files:
   id: SCR-027
   derived_from: []
   used_by: []
-  size_bytes: 2440
-  checksum: md5:684f77ab660973e41bb7a724ca3692ca
+  size_bytes: 3477
+  checksum: md5:2ee18b71f22f272334cb67c72f9e2064
 - path: /data/shared/langlab/ROADMAP.md
   category: doc
   purpose: 对外路线图摘要，指向 docs/product/roadmap.md。
@@ -6542,8 +6544,8 @@ files:
   id: SCR-029
   derived_from: []
   used_by: []
-  size_bytes: 6941
-  checksum: md5:b9d007abe6e7c1986cef113c8ca3bc81
+  size_bytes: 7117
+  checksum: md5:d9a0a74ae61605a61478a5b75cba1169
 - path: /data/shared/langlab/api/security.py
   category: script
   purpose: ASGI 安全中间件：请求 ID、限流、请求体上限、安全响应头与统一错误封装。
@@ -6862,8 +6864,8 @@ files:
   id: DOC-036
   derived_from: []
   used_by: []
-  size_bytes: 6680
-  checksum: md5:6abbf60a1134ad550c40d158d897fdb7
+  size_bytes: 6695
+  checksum: md5:b0a2406f666f76d5dbc7871dfe047e41
 - path: /data/shared/langlab/docs/architecture/threat-model.md
   category: doc
   purpose: STRIDE 威胁模型与缓解措施，区分已实现与待实现。
@@ -6902,8 +6904,8 @@ files:
   id: DOC-038
   derived_from: []
   used_by: []
-  size_bytes: 24270
-  checksum: md5:5b6e05db7d5f88f113d23b9d74449603
+  size_bytes: 25233
+  checksum: md5:7834935d2db18ddd9e0b4958e9f7b017
 - path: /data/shared/langlab/docs/audit/findings.json
   category: final
   purpose: 机器可读发现登记：36 项（P0 10 / P1 16 / P2 10）及状态、证据与 blocked 原因。
@@ -6926,11 +6928,11 @@ files:
   checksum: md5:1bfe696b010f2efa2292e7717b6ca9d5
 - path: /data/shared/langlab/docs/audit/project-audit.html
   category: final
-  purpose: 自包含审计看板：评分、趋势、12 项健康检查、可筛选发现与 blocked 原因。
+  purpose: 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。
   source: 由 scripts/build_audit_dashboard.py 生成
   owner: langlab
   format: HTML
-  version: v1.0
+  version: v2.0
   status: active
   retention: until-superseded
   delete_when: 被新版替代并记录后
@@ -6942,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 45596
-  checksum: md5:1cc5463cf823d08e860dc4bd878e706e
+  size_bytes: 81886
+  checksum: md5:90f6f21795f0861c33f42490bb7baebc
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划与状态表：fixed / blocked / planned、验收命令与剩余项。
@@ -6962,8 +6964,8 @@ files:
   id: DOC-039
   derived_from: []
   used_by: []
-  size_bytes: 10795
-  checksum: md5:63811dfa4077f59bbef31c22bf48b653
+  size_bytes: 11058
+  checksum: md5:b3e6e50ddca48d9e88957344b5a869cb
 - path: /data/shared/langlab/docs/engineering/coding-standards.md
   category: doc
   purpose: 编码规范：Python/JS/SQL、命名、错误处理与安全编码。
@@ -7062,15 +7064,15 @@ files:
   id: DOC-044
   derived_from: []
   used_by: []
-  size_bytes: 3900
-  checksum: md5:f509ab700780e193508fb6b947775c12
+  size_bytes: 3940
+  checksum: md5:365baba98f57959d427c0b5dceffa01a
 - path: /data/shared/langlab/docs/health/health-snapshot.json
   category: evidence
-  purpose: 最近一次 make health 的机器可读快照：12 项检查、总分、发现闭合与历史。
+  purpose: 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。
   source: 由 scripts/healthcheck.py 生成
   owner: langlab
   format: JSON
-  version: v1.0
+  version: v2.0
   status: active
   retention: until-superseded
   delete_when: 被新版替代并记录后
@@ -7082,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 4745
-  checksum: md5:b946ad2761b37051c1bd29c145a9504d
+  size_bytes: 32550
+  checksum: md5:b8f120da374d3904202c0890cf73063b
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7102,8 +7104,8 @@ files:
   id: EVD-138
   derived_from: []
   used_by: []
-  size_bytes: 1460
-  checksum: md5:a819e1e0e2eb67179c727c2395c3cdd9
+  size_bytes: 4137
+  checksum: md5:0683e0be5fd03da80d8abd873aea172e
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7122,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 30293
-  checksum: md5:7302589a392deff4db42cc8ccf2b45c4
+  size_bytes: 51907
+  checksum: md5:115ed442f230b5fbfd986fbfe9357076
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7142,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 5070
-  checksum: md5:58cefa539c432386771266ab0a521c4f
+  size_bytes: 5073
+  checksum: md5:afc93933b39b3b06bf4b302e9bba33b8
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7222,8 +7224,8 @@ files:
   id: DOC-049
   derived_from: []
   used_by: []
-  size_bytes: 3445
-  checksum: md5:fdd7cf1890e1f34cdf51c51d5491acfb
+  size_bytes: 3462
+  checksum: md5:4f4434552245c724e45acfdd31a75379
 - path: /data/shared/langlab/docs/operations/runbook.md
   category: doc
   purpose: 日常运行、迁移、seed、健康检查与故障处置。
@@ -7502,8 +7504,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 1926
-  checksum: md5:c8bebbbddb9552afd19b35a1844524fb
+  size_bytes: 2201
+  checksum: md5:56a6f5e5f70b656150d97730fac0e11c
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7522,8 +7524,8 @@ files:
   id: SCR-037
   derived_from: []
   used_by: []
-  size_bytes: 95
-  checksum: md5:3219df20a278538743cdb4f19e8112c1
+  size_bytes: 197
+  checksum: md5:7f8bd95146fa4d61d9fb744f8bdb63af
 - path: /data/shared/langlab/requirements.txt
   category: script
   purpose: 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。
@@ -7582,15 +7584,16 @@ files:
   id: SCR-040
   derived_from: []
   used_by: []
-  size_bytes: 27778
-  checksum: md5:59995b0d02770b22fdcb82280ae42d16
+  size_bytes: 44535
+  checksum: md5:b19c31ff0bda562c019909f248d64fb9
 - path: /data/shared/langlab/scripts/healthcheck.py
   category: script
-  purpose: 12 项加权健康检查：文档、lint、测试、数据库、API、密钥、依赖、台账、Git、骨架、安全、数据；输出快照并在失败时非零退出。
+  purpose: 健康检查 v2（18 项，16 项 Gate）：文档/lint/测试/行为/数据库/API/密钥/依赖/台账/Git/骨架/安全/数据/性能/恢复/变异/许可证/检查器/复核；输出快照并仅在
+    Gate 失败时非零退出。
   source: 人工编写
   owner: langlab
   format: Python
-  version: v1.0
+  version: v2.0
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
@@ -7602,8 +7605,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 29268
-  checksum: md5:6f6f88240c8134e9a7163dbce0cb51d2
+  size_bytes: 58855
+  checksum: md5:6dad9be965c4662f2a6b0ec1acbf6e23
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7744,6 +7747,328 @@ files:
   used_by: []
   size_bytes: 5732
   checksum: md5:66140bb5ea3b31342d6a22070543ee5a
+- path: /data/shared/langlab/docs/quality/health-framework-v2.md
+  category: doc
+  purpose: 健康体系 v2：Gate/Confidence/Production Evidence/Blind Spots、L0-L5、E0-E4 与反
+    Goodhart 设计
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Markdown
+  version: v2.0
+  status: active
+  retention: permanent
+  delete_when: 不删除；新版本替代后归档
+  rebuildable: 'no'
+  rebuild_note: 人工设计与维护；不可自动重建
+  notes: 14,789 B；md5 bfd2c8096a133e470efadd4d61c8bdcb
+  future_path: docs/quality/health-framework-v2.md
+  scope: platform
+  id: DOC-060
+  derived_from: []
+  used_by:
+  - docs/quality/metrics-catalog.md
+  - healthcheck.py
+  size_bytes: 14789
+  checksum: md5:bfd2c8096a133e470efadd4d61c8bdcb
+- path: /data/shared/langlab/docs/quality/metrics-catalog.md
+  category: doc
+  purpose: 质量指标目录：定义/公式/数据源/阈值/负责人/反 Goodhart 说明
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Markdown
+  version: v2.0
+  status: active
+  retention: permanent
+  delete_when: 不删除；新版本替代后归档
+  rebuildable: 'no'
+  rebuild_note: 人工设计与维护；不可自动重建
+  notes: 15,030 B；md5 de0425078fcdb03de7032896955e0d0b
+  future_path: docs/quality/metrics-catalog.md
+  scope: platform
+  id: DOC-061
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  - independent_review.py
+  size_bytes: 15030
+  checksum: md5:de0425078fcdb03de7032896955e0d0b
+- path: /data/shared/langlab/docs/quality/quality-attribute-scenarios.md
+  category: doc
+  purpose: ISO/IEC 25010 质量属性场景：刺激-响应-度量-验收与证据状态
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Markdown
+  version: v2.0
+  status: active
+  retention: permanent
+  delete_when: 不删除；新版本替代后归档
+  rebuildable: 'no'
+  rebuild_note: 人工设计与维护；不可自动重建
+  notes: 9,591 B；md5 4074866dffe07f1dd21d46e07be1e69c
+  future_path: docs/quality/quality-attribute-scenarios.md
+  scope: platform
+  id: DOC-062
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  - project-audit.html
+  size_bytes: 9591
+  checksum: md5:4074866dffe07f1dd21d46e07be1e69c
+- path: /data/shared/langlab/docs/quality/blind-spots.md
+  category: doc
+  purpose: 已知盲区清单：真实用户、学习效果、生产负载、授权、许可证、灾难恢复等
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Markdown
+  version: v2.0
+  status: active
+  retention: permanent
+  delete_when: 不删除；新版本替代后归档
+  rebuildable: 'no'
+  rebuild_note: 人工设计与维护；不可自动重建
+  notes: 6,418 B；md5 0b25deb0b7a63fa3b26746b1b37394c0
+  future_path: docs/quality/blind-spots.md
+  scope: platform
+  id: DOC-063
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  - project-audit.html
+  size_bytes: 6418
+  checksum: md5:0b25deb0b7a63fa3b26746b1b37394c0
+- path: /data/shared/langlab/scripts/performance_smoke.py
+  category: script
+  purpose: 本地 uvicorn 性能冒烟：每端点 p50/p95/max/吞吐与预算，写 performance.json
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 5,633 B；md5 c4f388b2ce41fa2c7e655e8dc818a9ca
+  future_path: scripts/performance_smoke.py
+  scope: platform
+  id: SCR-049
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 5633
+  checksum: md5:c4f388b2ce41fa2c7e655e8dc818a9ca
+- path: /data/shared/langlab/scripts/license_inventory.py
+  category: script
+  purpose: 依赖许可证清单：元数据、未知/copyleft 标记，写 license-inventory.json
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 5,667 B；md5 cc1f331223c15161fdaffcc76fc228fc
+  future_path: scripts/license_inventory.py
+  scope: platform
+  id: SCR-050
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 5667
+  checksum: md5:cc1f331223c15161fdaffcc76fc228fc
+- path: /data/shared/langlab/scripts/backup_restore_check.py
+  category: script
+  purpose: 备份恢复校验：临时 dump/restore、逐表行数与内容校验和、verify.sql，写 backup-restore.json
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 7,710 B；md5 5087ce430e937e3b7c3e97a208a2d6c8
+  future_path: scripts/backup_restore_check.py
+  scope: platform
+  id: SCR-051
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 7710
+  checksum: md5:5087ce430e937e3b7c3e97a208a2d6c8
+- path: /data/shared/langlab/scripts/check_the_checker.py
+  category: script
+  purpose: 检查检查器：在临时副本注入缺失文档/篡改哈希/假密钥/结构缺失/lint 缺陷，要求健康检查失败
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 8,446 B；md5 9cee0e67733a16ce6c50d7de2e248cbe
+  future_path: scripts/check_the_checker.py
+  scope: platform
+  id: SCR-052
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 8641
+  checksum: md5:078b0eef139d80ef2fbee99e9c5be553
+- path: /data/shared/langlab/scripts/independent_review.py
+  category: script
+  purpose: 脚本化独立复核：复算 Gate/Confidence/变异/性能/恢复/checker，抽样 findings 与看板 payload
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 14,422 B；md5 fb45adf9b07cdf819fea9bdea4071791
+  future_path: scripts/independent_review.py
+  scope: platform
+  id: SCR-053
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 14422
+  checksum: md5:fb45adf9b07cdf819fea9bdea4071791
+- path: /data/shared/langlab/scripts/run_mutation.py
+  category: script
+  purpose: 变异测试运行器：mutmut 核心模块、输入哈希、分数与幸存样本，写 mutation.json
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 5,118 B；md5 7d7f035d11d8f65c1a82947790b44cfe
+  future_path: scripts/run_mutation.py
+  scope: platform
+  id: SCR-054
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  - Makefile
+  size_bytes: 5118
+  checksum: md5:7d7f035d11d8f65c1a82947790b44cfe
+- path: /data/shared/langlab/tests/test_seed_core.py
+  category: script
+  purpose: 种子核心单测：UUID 确定性、归一化/显示、sha256、PNG 尺寸、非法 PNG
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 1,254 B；md5 e757d1c33253e243111cf43a67a1cb61
+  future_path: tests/test_seed_core.py
+  scope: platform
+  id: SCR-055
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 1254
+  checksum: md5:e757d1c33253e243111cf43a67a1cb61
+- path: /data/shared/langlab/tests/test_contract.py
+  category: script
+  purpose: OpenAPI 3.1 契约测试：运行时响应、错误信封 404/413/422/429/500、保存文档一致性
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 4,405 B；md5 6270e95e01f4d2de9579b8b2fe9c3408
+  future_path: tests/test_contract.py
+  scope: platform
+  id: SCR-056
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 4405
+  checksum: md5:6270e95e01f4d2de9579b8b2fe9c3408
+- path: /data/shared/langlab/tests/test_fault_injection.py
+  category: script
+  purpose: 故障注入：DB 不可用、坏 JSON、超大 body、限流、SQLi、404 优雅失败
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 3,631 B；md5 0fbad2b7b4c0655c90140b2bfe6461a0
+  future_path: tests/test_fault_injection.py
+  scope: platform
+  id: SCR-057
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 3631
+  checksum: md5:0fbad2b7b4c0655c90140b2bfe6461a0
+- path: /data/shared/langlab/tests/test_properties.py
+  category: script
+  purpose: Hypothesis 性质测试：cue 时间单调、词落在句内、词数一致、无孤儿、分页边界
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 3,850 B；md5 e78ff8c247c861988f4aaa50912cbc7e
+  future_path: tests/test_properties.py
+  scope: platform
+  id: SCR-058
+  derived_from: []
+  used_by:
+  - healthcheck.py
+  size_bytes: 3850
+  checksum: md5:e78ff8c247c861988f4aaa50912cbc7e
+- path: /data/shared/langlab/db/seed_core.py
+  category: script
+  purpose: 种子核心纯函数：确定性 UUID、文件名归一化、sha256、PNG 尺寸校验
+  source: 2026-12-06 质量体系 v2 新增
+  owner: langlab
+  format: Python
+  version: v1
+  status: active
+  retention: project-lifetime
+  delete_when: 随项目生命周期保留；废弃后归档
+  rebuildable: 'no'
+  rebuild_note: 人工维护代码；由 Git 历史可追溯
+  notes: 1,145 B；md5 a7524b29b080f9578c6c4af49e065b60
+  future_path: db/seed_core.py
+  scope: platform
+  id: SCR-059
+  derived_from: []
+  used_by:
+  - db/seed_seg01.py
+  - tests/test_seed_core.py
+  size_bytes: 1145
+  checksum: md5:a7524b29b080f9578c6c4af49e065b60
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

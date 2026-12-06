@@ -23,8 +23,8 @@
 | P2 | 10 | 0 | 0 | 10 |
 | 合计 | 36 | 24 | 2 | 10 |
 
-修复前健康度：**37/100**（审计基线，10 域平均 1.1/3）。
-修复后健康度：**95/100**（2026-12-06 `make health` 实测：12 项检查 100/100，发现闭合 82/100，基线 37/100；快照 `docs/health/health-snapshot.json`，看板 `docs/audit/project-audit.html`）。分数由脚本生成，不以文档声明替代。
+修复前审计基线：**37/100**（历史 0–3 成熟度模型，仅用于排序）。
+当前状态（质量体系 v2）：**Gate PASS 16/16**；**Quality Confidence 49/100（Medium，raw 67.8，cap 49）**；**Production Evidence NONE（E4=0）**；**Blind Spots 18**。Confidence 表示证据强度，不是产品质量分，也不再输出单一健康总分；快照与看板由 `make health` 生成。
 
 ## 3. P0 清单（本次必须完成或明确 blocked）
 
@@ -105,7 +105,8 @@ P0-10 许可证 ──> 对外发布
 make lint       # ruff check + format --check
 make test       # pytest（需要 TEST_DATABASE_URL 或本地 langlab）
 make verify     # db/verify.sql + alembic current + 数据计数
-make health     # 12 项健康检查 + 快照 + 看板刷新
+make health     # Gate + 证据（变异/性能/备份/检查器/复核）+ 快照 + 看板刷新
+make health-full # 强制重跑变异测试后执行完整流水线
 ```
 
 合并前额外要求：
@@ -121,4 +122,4 @@ make health     # 12 项健康检查 + 快照 + 看板刷新
 - 生产部署平台、域名、TLS、备份存储位置未定；当前只保证本地/CI 可复现。
 - 未做渗透测试、压力测试、真实 CVE 全量扫描；依赖扫描结果以 pip-audit 当次输出为准。
 - P2 全部未开始，已在 `ROADMAP.md` 与本节登记。
-- 健康度是治理成熟度，不等于产品市场验证或代码绝对正确。
+- 健康状态以 Gate/Confidence/Production Evidence/Blind Spots 表达；Gate 通过不等于质量达标，Confidence 也不等于产品市场验证或代码绝对正确。

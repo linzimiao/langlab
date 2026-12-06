@@ -3,13 +3,14 @@
 > 审计范围：`/data/shared/langlab/` 全部现有内容，以及其依赖的 `/data/shared/media-lab/` 文件与运行环境。
 > 审计基线：治理落地前。评分 0–3（0 缺失、1 临时、2 可重复、3 团队级/可审计）。
 > 审计方式：静态检查 + 实际命令验证；不读取敏感文件内容，只记录路径/大小/风险。
+> 评分说明：§0.1 的 0–3 成熟度与 37/100 是审计时点的**历史基线**，仅用于确定整改顺序；2026-12-06 起以 §13 的质量体系 v2（Gate / Confidence / Production Evidence / Blind Spots）为准，不再使用单一综合分。
 > 说明：当前由同一人兼任项目负责人、工程负责人、数据负责人；本文中的“负责人”是角色，不代表已有团队。
 
 ## 0. 结论摘要
 
 | 指标 | 结果 |
 | --- | ---: |
-| 综合健康度 | **37 / 100**（1.1 / 3） |
+| 审计基线（历史模型） | **37 / 100**（1.1 / 3，仅用于排序） |
 | 审计发现 | **36 项**：P0 10、P1 16、P2 10 |
 | 已有强项 | 数据模型、真实语料入库、数据治理文档、可验证脚本、文件台账 |
 | 最大短板 | 安全/多租户、版本控制、测试/CI、迁移/运维、许可证与产品基线 |
@@ -403,4 +404,8 @@ find /data/shared/media-lab -maxdepth 3 -type f \( -iname '*cookie*' -o -iname '
 - 第三方视频/字幕的再分发授权与隐私政策法律文本。
 - 完整前端/E2E 与性能/安全渗透测试。
 
-> 治理落地后健康检查：**95/100**（12 项检查 100/100，发现闭合 82/100，基线 37/100；`make health` 实测，快照见 `docs/health/health-snapshot.json`，看板见 `docs/audit/project-audit.html`）。审计基线 37/100；剩余扣分来自 2 项 blocked（P0-05、P0-10）与 10 项 planned（P2）。成熟度折算约 **2.85/3**；下一阶段达到 3/3 依赖认证/RLS、许可证与法律文本、P2 迭代及真实 CI 运行。
+> 质量体系 v2（2026-12-06 `make health` 实测）：**Gate PASS 16/16**；**Quality Confidence 49/100（Medium，raw 67.8，cap 49）**——这是证据强度，不是产品质量分，不可与旧的 95 分直接比较；**Production Evidence NONE（E4=0）**；**Blind Spots 18 项**；findings 24 fixed / 2 blocked / 10 planned。
+>
+> 支撑证据：mutation 73.6%（313 killed / 112 survived，阈值 60%，目标 75%）；coverage 71.9% 仅作参考；pytest 112 passed；本地最差 p95 12.1 ms；恢复演练 31 表 / 1,112 行 / RTO 0.57 s；check-the-checker 7/7；独立复核 18 项 0 mismatch（同仓库脚本，E2，非外部审计）。置信度受三重上限约束：无生产证据（79）、无独立 E3（69）、关键维度为 E0（49，产品/学习与安全授权）。
+>
+> 设计与口径见 `docs/quality/health-framework-v2.md`、`metrics-catalog.md`、`quality-attribute-scenarios.md`、`blind-spots.md`；当前快照与看板由 `make health` 生成。下一阶段的置信度提升不靠“多勾选”，而靠真实用户/学习效果、生产 SLO、外部复核和认证/授权落地。

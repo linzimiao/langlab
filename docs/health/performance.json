@@ -1,0 +1,106 @@
+{
+  "schema": "langlab-performance/v1",
+  "generated_at": "2026-12-06T04:07:24Z",
+  "environment": "local uvicorn + PostgreSQL",
+  "samples_per_endpoint": 25,
+  "warmup": 3,
+  "min_throughput_rps": 30.0,
+  "budgets": {
+    "health": 100.0,
+    "videos": 100.0,
+    "segment": 150.0,
+    "cues": 150.0,
+    "search": 150.0
+  },
+  "endpoints": [
+    {
+      "path": "/health",
+      "samples": 25,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 1.76,
+      "p95_ms": 1.93,
+      "max_ms": 2.09,
+      "throughput_rps": 584.1,
+      "name": "health",
+      "budget_p95_ms": 100.0,
+      "p95_pass": true,
+      "status_pass": true,
+      "throughput_pass": true,
+      "pass": true
+    },
+    {
+      "path": "/api/v1/videos",
+      "samples": 25,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 1.69,
+      "p95_ms": 1.83,
+      "max_ms": 1.85,
+      "throughput_rps": 602.3,
+      "name": "videos",
+      "budget_p95_ms": 100.0,
+      "p95_pass": true,
+      "status_pass": true,
+      "throughput_pass": true,
+      "pass": true
+    },
+    {
+      "path": "/api/v1/segments/68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "samples": 25,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 3.28,
+      "p95_ms": 3.81,
+      "max_ms": 3.86,
+      "throughput_rps": 304.2,
+      "name": "segment",
+      "budget_p95_ms": 150.0,
+      "p95_pass": true,
+      "status_pass": true,
+      "throughput_pass": true,
+      "pass": true
+    },
+    {
+      "path": "/api/v1/segments/68a23d2b-f631-525e-a77b-aadb94ea7db5/cues?limit=20",
+      "samples": 25,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 9.8,
+      "p95_ms": 10.89,
+      "max_ms": 43.56,
+      "throughput_rps": 89.6,
+      "name": "cues",
+      "budget_p95_ms": 150.0,
+      "p95_pass": true,
+      "status_pass": true,
+      "throughput_pass": true,
+      "pass": true
+    },
+    {
+      "path": "/api/v1/search?q=welcome",
+      "samples": 25,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 1.68,
+      "p95_ms": 2.09,
+      "max_ms": 2.13,
+      "throughput_rps": 589.0,
+      "name": "search",
+      "budget_p95_ms": 150.0,
+      "p95_pass": true,
+      "status_pass": true,
+      "throughput_pass": true,
+      "pass": true
+    }
+  ],
+  "status": "pass",
+  "pass": true,
+  "error": null,
+  "notes": "Development budget; not a production SLO. Re-run with make health."
+}

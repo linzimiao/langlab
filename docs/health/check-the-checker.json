@@ -1,0 +1,129 @@
+{
+  "schema": "langlab-check-the-checker/v1",
+  "generated_at": "2026-12-06T04:07:28Z",
+  "healthcheck_sha256": "30a9fa17663e7db497b7020a5ace7b03b141c1fe1db24b344af410bce19330da",
+  "fixture": "temp copy without .git/mutants/backups/caches; manifest paths rewritten",
+  "baseline_passed": true,
+  "cases": [
+    {
+      "id": "baseline",
+      "check": "docs,manifest,structure,secrets,lint",
+      "injection": "none (fixture must be healthy)",
+      "expected": "pass",
+      "actual": "pass",
+      "detected": true,
+      "exit_code": 0,
+      "duration_ms": 0,
+      "output_tail": [
+        "  [PASS] secrets      scanned 135 file(s); findings: 0",
+        "  [PASS] manifest     371 entries (329 hashes), scope totals, no unregistered tracked files",
+        "  [PASS] structure    26 engineering files and CI/pre-commit/compose wiring present"
+      ]
+    },
+    {
+      "id": "missing_required_doc",
+      "check": "docs",
+      "injection": "delete docs/product/vision.md",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 70.0,
+      "output_tail": [
+        "LangLab check subset: docs",
+        "  [FAIL] docs         missing=['docs/product/vision.md'] empty=[]"
+      ]
+    },
+    {
+      "id": "empty_required_doc",
+      "check": "docs",
+      "injection": "write CONTRIBUTING.md",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 69.1,
+      "output_tail": [
+        "LangLab check subset: docs",
+        "  [FAIL] docs         missing=[] empty=['CONTRIBUTING.md']"
+      ]
+    },
+    {
+      "id": "missing_quality_doc",
+      "check": "docs",
+      "injection": "delete docs/quality/blind-spots.md",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 68.5,
+      "output_tail": [
+        "LangLab check subset: docs",
+        "  [FAIL] docs         missing=['docs/quality/blind-spots.md'] empty=[]"
+      ]
+    },
+    {
+      "id": "manifest_hash_tamper",
+      "check": "manifest",
+      "injection": "tamper_manifest MANIFEST.yaml",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 1075.1,
+      "output_tail": [
+        "LangLab check subset: manifest",
+        "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-h61t_dve/repo/README.md'] checksum mismatch=[]"
+      ]
+    },
+    {
+      "id": "missing_makefile",
+      "check": "structure",
+      "injection": "delete Makefile",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 70.0,
+      "output_tail": [
+        "LangLab check subset: structure",
+        "  [FAIL] structure    missing: ['Makefile']"
+      ]
+    },
+    {
+      "id": "fake_cookie_secret",
+      "check": "secrets",
+      "injection": "write cookies.txt",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 257.6,
+      "output_tail": [
+        "LangLab check subset: secrets",
+        "  [FAIL] secrets      secret scan exit 1: scanned 136 file(s); findings: 1"
+      ]
+    },
+    {
+      "id": "syntax_error",
+      "check": "lint",
+      "injection": "append api/security.py",
+      "expected": "fail",
+      "actual": "fail",
+      "detected": true,
+      "exit_code": 1,
+      "duration_ms": 96.8,
+      "output_tail": [
+        "LangLab check subset: lint",
+        "  [FAIL] lint         ruff exit 1: invalid-syntax: Expected a parameter or the end of the parameter list"
+      ]
+    }
+  ],
+  "injected": 7,
+  "detected": 7,
+  "detection_rate": 100.0,
+  "hardcoded_pass_findings": [],
+  "status": "pass",
+  "duration_seconds": 3.05,
+  "limitations": "Static/structural/secrets/lint checks only; DB/API defects are covered by fault injection and review."
+}

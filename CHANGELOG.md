@@ -6,7 +6,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- Governance baseline: product vision/PRD/roadmap/risk register; architecture overview, API conventions, security architecture, STRIDE threat model; ADR 0002–0007.
+- 质量体系 v2：`docs/quality/health-framework-v2.md` 定义 Gate / Quality Confidence / Production Evidence / Blind Spots（L0–L5、E0–E4、反 Goodhart），并新增指标目录、ISO/IEC 25010 质量属性场景与 18 项盲区清单。
+- 可执行证据链：mutmut 变异测试（73.6%，313 killed / 112 survived）、Hypothesis 性质测试、OpenAPI 契约测试、故障注入、性能冒烟（p50/p95/吞吐）、依赖许可证清单、备份恢复逐表校验和、check-the-checker（7/7 注入缺陷被捕获）、同仓库独立复核（18 项复算 0 mismatch）。
+- `scripts/run_mutation.py`、`performance_smoke.py`、`license_inventory.py`、`backup_restore_check.py`、`check_the_checker.py`、`independent_review.py`；`make health-full/mutation/check-checker/review/performance/backup-verify/license`。
+- 健康快照升级为 `langlab-health/v2`：16 项 Gate、置信度维度与上限、生产证据、盲区、ISO 质量属性、分层证据与趋势；看板顶部改为 Gate/Confidence/Production Evidence/Blind Spots，不再输出单一总分。
+- 治理基线：产品愿景/PRD/路线图/风险登记；架构总览、API 约定、安全架构、STRIDE 威胁模型；ADR 0002–0007。
 - Engineering skeleton: `pyproject.toml`, pinned `requirements*.txt`, `Makefile`, `.env.example`, `.editorconfig`, `.gitattributes`, pre-commit, GitHub Actions CI.
 - Alembic baseline migration `0001` (30 tables/views/triggers), stamp path for existing databases.
 - pytest suite: API smoke/contracts, DB constraints/immutable ledger, data-quality baselines, governance/MANIFEST checks.
