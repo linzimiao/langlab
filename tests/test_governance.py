@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import scripts.check_the_checker as checker
 import scripts.healthcheck as healthcheck
 import scripts.run_mutation as run_mutation
 import yaml
@@ -52,6 +53,7 @@ REQUIRED_DOCS = [
     "docs/engineering/environments.md",
     "docs/engineering/merge-process.md",
     "docs/runbooks/rollback.md",
+    "docs/releases/v0.8.0.md",
     "docs/releases/v0.7.0.md",
     "docs/operations/runbook.md",
     "docs/operations/backup-restore.md",
@@ -153,7 +155,51 @@ def test_manifest_checksums_for_small_text_files():
     assert checked >= 10
 
 
-def test_license_is_proprietary_with_placeholder_holder():
+def test_manifest_paths_follow_active_worktree(monkeypatch, tmp_path):
+    canonical = (tmp_path / "langlab").resolve()
+    worktree = (tmp_path / "worktrees" / "feature").resolve()
+    (canonical / "web").mkdir(parents=True)
+    (worktree / "web").mkdir(parents=True)
+    (worktree / "web" / "new.ts").write_text("branch", encoding="utf-8")
+
+    monkeypatch.setattr(healthcheck, "ROOT", worktree)
+    monkeypatch.setattr(healthcheck, "CANONICAL_ROOT", canonical)
+    entry = {"path": str(canonical / "web" / "new.ts")}
+    assert healthcheck._manifest_entry_path(entry) == worktree / "web" / "new.ts"
+    assert str((worktree / "web" / "new.ts").resolve()) in healthcheck._manifest_paths({"files": [entry]})
+
+    missing = {"path": str(canonical / "web" / "absent.ts")}
+    assert healthcheck._manifest_entry_path(missing) == Path(missing["path"])
+
+
+def test_checker_fixture_rewrites_canonical_manifest(monkeypatch, tmp_path):
+    canonical = (tmp_path / "langlab").resolve()
+    worktree = (tmp_path / "worktrees" / "feature").resolve()
+    fixture = (tmp_path / "fixture").resolve()
+    worktree.mkdir(parents=True)
+    fixture.mkdir()
+    (worktree / "branch.txt").write_text("branch", encoding="utf-8")
+
+    external = {"path": "/data/shared/media-lab/src/video_raw.m4s"}
+    payload = {
+        "files": [
+            {"path": str(canonical / "shared.txt")},
+            {"path": str(worktree / "branch.txt")},
+            external,
+        ]
+    }
+    manifest = fixture / "MANIFEST.yaml"
+    manifest.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    monkeypatch.setattr(checker, "ROOT", worktree)
+    monkeypatch.setattr(checker, "CANONICAL_ROOT", canonical)
+    checker.rewrite_manifest(fixture)
+
+    paths = [entry["path"] for entry in yaml.safe_load(manifest.read_text(encoding="utf-8"))["files"]]
+    assert paths == [str(fixture / "shared.txt"), str(fixture / "branch.txt"), external["path"]]
+
+
+def test_license_is_proprietary():
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert "All rights reserved" in license_text
     assert "PROPRIETARY" in license_text

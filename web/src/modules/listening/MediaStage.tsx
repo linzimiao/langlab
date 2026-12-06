@@ -1,9 +1,11 @@
-import { useState } from "react";
-import { formatRate, formatTime, formatTimePrecise, levelLabel } from "../../core/lib";
+import { useRef, useState } from "react";
+import { formatTime } from "../../core/lib";
 import type { PlayerData } from "../../core/types";
 import type { useMediaPlayer } from "../../core/useMediaPlayer";
 import type { SubtitleLines } from "../../core/lib";
 import type { Cue } from "../../core/types";
+import { PlayerControls } from "../../core/PlayerControls";
+import { nudgeSeek } from "../../core/seek";
 
 interface Props {
   data: PlayerData;
@@ -11,6 +13,8 @@ interface Props {
   activeCue: Cue | null;
   subtitle: SubtitleLines | null;
   subtitleLabel: string;
+  captionsVisible: boolean;
+  onCaptionsToggle: () => void;
   onToggle: () => void;
   onScrubStart: () => void;
   onScrub: (seconds: number) => void;
@@ -19,6 +23,8 @@ interface Props {
   onSource: (source: "video" | "audio") => void;
   onLoopToggle: (enabled: boolean) => void;
   onClearLoop: () => void;
+  onSeekCue: (cue: Cue) => void;
+  onSeekWord: (cue: Cue, wordId: string, start: number, end: number, surface: string) => void;
 }
 
 function Icon({ name }: { name: "play" | "pause" | "back" | "forward" | "loop" | "video" | "audio" | "close" }) {
@@ -45,6 +51,8 @@ export function MediaStage({
   activeCue,
   subtitle,
   subtitleLabel,
+  captionsVisible,
+  onCaptionsToggle,
   onToggle,
   onScrubStart,
   onScrub,
@@ -53,9 +61,11 @@ export function MediaStage({
   onSource,
   onLoopToggle,
   onClearLoop,
+  onSeekCue,
+  onSeekWord,
 }: Props) {
   const [mediaError, setMediaError] = useState<string | null>(null);
-  const progress = player.duration ? (player.time / player.duration) * 100 : 0;
+  const stageRef = useRef<HTMLElement | null>(null);
 
   const handleError = () => {
     setMediaError("媒体文件未找到。请先运行 make demo-media 并确认 API 已启动。");
@@ -63,7 +73,7 @@ export function MediaStage({
   };
 
   return (
-    <section className="media-stage" aria-label="听力播放器">
+    <section className="media-stage" aria-label="听力播放器" ref={stageRef}>
       <div className="stage-topline">
         <div className="source-switch" role="group" aria-label="媒体来源">
           <button
@@ -84,20 +94,7 @@ export function MediaStage({
           </button>
         </div>
         <div className="stage-chips">
-          {player.loop ? (
-            <span className="chip chip-loop">
-              <Icon name="loop" />
-              循环 {levelLabel(player.loop.level)} · {formatTimePrecise(player.loop.start)}–
-              {formatTimePrecise(player.loop.end)}
-              {player.loopCount > 0 ? <b> ×{player.loopCount}</b> : null}
-              <button type="button" className="chip-x" onClick={onClearLoop} aria-label="取消循环">
-                <Icon name="close" />
-              </button>
-            </span>
-          ) : (
-            <span className="chip chip-quiet">点击字幕或标签即可定位循环</span>
-          )}
-          <span className="chip">{formatRate(player.rate)}</span>
+          <span className="chip chip-quiet">点按字幕、token 或标签定位并循环</span>
         </div>
       </div>
 
@@ -136,10 +133,33 @@ export function MediaStage({
           </button>
         ) : null}
 
-        {subtitle ? (
+        {subtitle && captionsVisible ? (
           <div className="stage-subtitle">
-            <span className="stage-subtitle-label">{subtitleLabel}</span>
-            <p className="stage-subtitle-primary">{subtitle.primary}</p>
+            <button
+              type="button"
+              className="stage-subtitle-label"
+              onClick={() => activeCue && onSeekCue(activeCue)}
+              title="跳到本句并循环"
+            >
+              {subtitleLabel}
+            </button>
+            <p className="stage-subtitle-primary">
+              {activeCue && activeCue.words.length > 0 ? (
+                activeCue.words.map((word) => (
+                  <button
+                    key={word.id}
+                    type="button"
+                    className="stage-subtitle-token"
+                    onClick={() => onSeekWord(activeCue, word.id, word.start, word.end, word.surface)}
+                    title={`${formatTime(word.start)} – ${formatTime(word.end)} · 点击定位并循环`}
+                  >
+                    {word.surface}
+                  </button>
+                ))
+              ) : (
+                subtitle.primary
+              )}
+            </p>
             {subtitle.secondary ? <p className="stage-subtitle-secondary">{subtitle.secondary}</p> : null}
             {activeCue ? (
               <span className="stage-cue-meta">
@@ -159,68 +179,19 @@ export function MediaStage({
 
       {mediaError ? <p className="media-error">{mediaError}</p> : null}
 
-      <div className="transport">
-        <div className="transport-main">
-          <button type="button" className="round-btn" onClick={() => onScrub(Math.max(0, player.time - 5))} aria-label="后退 5 秒">
-            <Icon name="back" />
-            <span>5</span>
-          </button>
-          <button type="button" className="play-btn" onClick={onToggle} aria-label={player.playing ? "暂停" : "播放"}>
-            <Icon name={player.playing ? "pause" : "play"} />
-          </button>
-          <button
-            type="button"
-            className="round-btn"
-            onClick={() => onScrub(Math.min(player.duration, player.time + 5))}
-            aria-label="前进 5 秒"
-          >
-            <Icon name="forward" />
-            <span>5</span>
-          </button>
-
-          <div className="scrubber">
-            <input
-              type="range"
-              min={0}
-              max={Math.max(player.duration, 0.1)}
-              step={0.01}
-              value={Math.min(player.time, player.duration || 0)}
-              style={{ ["--progress" as string]: `${progress}%` }}
-              onPointerDown={onScrubStart}
-              onChange={(event) => onScrub(Number(event.target.value))}
-              onPointerUp={(event) => onScrubEnd(Number((event.target as HTMLInputElement).value))}
-              aria-label="播放进度"
-            />
-            <div className="scrubber-meta">
-              <span>{formatTime(player.time)}</span>
-              <span>{formatTime(player.duration)}</span>
-            </div>
-          </div>
-
-          <label className="loop-toggle">
-            <input
-              type="checkbox"
-              checked={player.loopEnabled}
-              onChange={(event) => onLoopToggle(event.target.checked)}
-            />
-            <span>循环</span>
-          </label>
-        </div>
-
-        <div className="rate-row" role="group" aria-label="播放速度">
-          <span className="rate-label">速度</span>
-          {data.playback.speeds.map((speed) => (
-            <button
-              key={speed}
-              type="button"
-              className={Math.abs(speed - player.rate) < 0.001 ? "rate-chip active" : "rate-chip"}
-              onClick={() => onRate(speed)}
-            >
-              {formatRate(speed)}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PlayerControls
+        player={player}
+        onToggle={onToggle}
+        onNudge={(delta) => nudgeSeek(player, delta)}
+        onScrub={onScrub}
+        onScrubStart={onScrubStart}
+        onScrubEnd={onScrubEnd}
+        onRate={onRate}
+        onLoopToggle={onLoopToggle}
+        onClearLoop={onClearLoop}
+        captions={{ visible: captionsVisible, onToggle: onCaptionsToggle }}
+        fullscreenRef={stageRef}
+      />
     </section>
   );
 }

@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { anonymousId } from "../../core/anonymous";
 import { api } from "../../core/api";
 import { useLanguage } from "../../core/i18n";
+import { activeCueIndex } from "../../core/lib";
+import { PlayerControls } from "../../core/PlayerControls";
+import { activateSeek, nudgeSeek, rangeFromFold, rangeFromToken } from "../../core/seek";
+import { useMediaPlayer } from "../../core/useMediaPlayer";
+import type { PlayerData } from "../../core/types";
 import type { ModuleComponentProps, ModuleDefinition, SlotComponentProps } from "../../core/modules/types";
 import {
   LAYER_LABELS,
@@ -14,6 +19,7 @@ import {
   useSubtitleTelemetry,
   type LayerId,
   type LayerState,
+  type FoldGroup,
   type RenderDocument,
   type RenderMode,
   type RenderToken,
@@ -34,11 +40,21 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
   const [segmentId, setSegmentId] = useState<string | null>(null);
   const [mode, setMode] = useState<RenderMode>("faithful");
   const [document, setDocument] = useState<RenderDocument | null>(null);
+  const [playerData, setPlayerData] = useState<PlayerData | null>(null);
   const [layers, setLayers] = useState<LayerState | null>(null);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [selected, setSelected] = useState<RenderToken | null>(null);
+  const [captionsVisible, setCaptionsVisible] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const pendingSeek = useRef<number | null>(null);
+  const playerShellRef = useRef<HTMLDivElement | null>(null);
+
+  const player = useMediaPlayer({
+    videoUrl: playerData?.media.video_url ?? null,
+    audioUrl: playerData?.media.audio_url ?? null,
+    fallbackDuration: playerData?.media.duration_seconds ?? 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -94,6 +110,34 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
     };
   }, [segmentId, mode]);
 
+  useEffect(() => {
+    if (!segmentId) {
+      setPlayerData(null);
+      return;
+    }
+    let cancelled = false;
+    setPlayerData(null);
+    pendingSeek.current = null;
+    api
+      .player(segmentId)
+      .then((payload) => {
+        if (!cancelled) setPlayerData(payload);
+      })
+      .catch(() => {
+        if (!cancelled) setPlayerData(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [segmentId]);
+
+  useEffect(() => {
+    if (pendingSeek.current === null || player.duration <= 0) return;
+    const start = pendingSeek.current;
+    pendingSeek.current = null;
+    player.seek(start, { play: true });
+  }, [player.duration, player.seek]);
+
   const research = (tokenId?: string) => ({
     content_item_id: document?.source_id,
     annotation_id: tokenId,
@@ -136,8 +180,19 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
     );
   };
 
+  const seekRange = (range: ReturnType<typeof rangeFromToken>) => {
+    if (player.duration > 0) {
+      activateSeek(player, range, { play: true });
+      return;
+    }
+    if (player.loopEnabled) player.armLoop(range);
+    else player.clearLoop();
+    pendingSeek.current = range.start;
+  };
+
   const clickToken = (token: RenderToken) => {
     setSelected(token);
+    seekRange(rangeFromToken(token));
     telemetry.track(
       "subtitle_anchor_click",
       {
@@ -151,6 +206,20 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
       research(token.id),
     );
   };
+
+  const seekFold = (group: FoldGroup) => {
+    const range = rangeFromFold(group, document?.tokens ?? []);
+    if (range) seekRange(range);
+  };
+
+  const activeCue = playerData && playerData.cues.length > 0
+    ? playerData.cues[activeCueIndex(playerData.cues, player.time)] ?? null
+    : null;
+  const playheadToken = document?.tokens.find((token) => {
+    const ms = player.time * 1000;
+    return token.start_ms <= ms && ms < token.end_ms;
+  }) ?? null;
+  const activeTokenId = selected?.id ?? playheadToken?.id ?? null;
 
   return (
     <div className="domain-page subtitles-workbench">
@@ -203,6 +272,68 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
             </div>
           </header>
 
+          {playerData ? (
+            <div className="workbench-player" ref={playerShellRef}>
+              <div className="workbench-media-frame">
+                {playerData.media.video_url ? (
+                  <video
+                    ref={player.videoRef}
+                    src={playerData.media.video_url}
+                    poster={playerData.media.poster_url ?? undefined}
+                    playsInline
+                    preload="metadata"
+                    onClick={player.toggle}
+                  />
+                ) : (
+                  <>
+                    <audio ref={player.audioRef} src={playerData.media.audio_url ?? undefined} preload="metadata" />
+                    <div className="workbench-audio-cover">
+                      <span>AUDIO</span>
+                      <b>{playerData.segment.title ?? "音频模式"}</b>
+                    </div>
+                  </>
+                )}
+                {captionsVisible && activeCue ? (
+                  <div className="stage-subtitle">
+                    <p className="stage-subtitle-primary">
+                      {activeCue.words.map((word) => {
+                        const token = document?.tokens.find(
+                          (item) =>
+                            item.sentence_id === activeCue.id && Math.abs(item.start_ms / 1000 - word.start) < 0.08,
+                        );
+                        return token ? (
+                          <button
+                            key={word.id}
+                            type="button"
+                            className="stage-subtitle-token"
+                            onClick={() => clickToken(token)}
+                            title={`${word.surface} · 点击定位并循环`}
+                          >
+                            {word.surface}
+                          </button>
+                        ) : (
+                          <span key={word.id}>{word.surface} </span>
+                        );
+                      })}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+              <PlayerControls
+                player={player}
+                compact
+                onToggle={player.toggle}
+                onNudge={(delta) => nudgeSeek(player, delta)}
+                onScrub={(seconds) => player.seek(seconds, { play: false, loop: null })}
+                onRate={player.setRate}
+                onLoopToggle={player.setLoopEnabled}
+                onClearLoop={player.clearLoop}
+                captions={{ visible: captionsVisible, onToggle: () => setCaptionsVisible((visible) => !visible) }}
+                fullscreenRef={playerShellRef}
+              />
+            </div>
+          ) : null}
+
           {layers ? <LayerControls layers={layers} onToggle={changeLayer} /> : null}
           {telemetry.error ? <p className="empty-note">字幕事件暂不可用：{telemetry.error}</p> : null}
           {error ? <p className="empty-note">{error}</p> : null}
@@ -218,9 +349,11 @@ function SubtitlesPage({ module }: ModuleComponentProps) {
               mode={mode}
               layers={layers ?? undefined}
               collapsedGroups={collapsed}
+              activeTokenId={activeTokenId}
               showStats
               onTokenClick={clickToken}
               onFoldToggle={(group) => toggleFold(group.id, group.kind)}
+              onFoldSeek={seekFold}
             />
           ) : (
             <p className="empty-note">暂无字幕文档。</p>

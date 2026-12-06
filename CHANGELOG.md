@@ -8,6 +8,34 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - 暂无。
 
+## [0.8.0] - 2026-12-06
+
+### Added
+
+- **交互基础改造 Phase 1**：新增共享播放器 `PlayerControls`（播放/暂停、±5/10s、进度、音量/静音、0.25–4x 倍速、A-B 循环、字幕开关、全屏），听力/阅读/字幕工作台共用；保留原有 A-B/重复与学习逻辑。
+- 站点级时间锚点跳转规则 `activateSeek`/`nudgeSeek`：token、折叠组、三层对照表、视频底部字幕条均可点击跳转，可选 arm A-B loop 与当前项高亮；支持 Enter/Space 与可见焦点。
+- 键盘快捷键：Space 播放/暂停、←/→ 5s、↑/↓ 音量；移动端 44px 点击目标。
+- 前端交互测试：`PlayerControls`、`seek`、`MediaStage`、`SubtitleRenderer` 用例；真实 Chromium E2E 覆盖听力/阅读/字幕与 390×844 移动端。
+
+### Changed
+
+- 字幕工作台 token 由“仅选中”改为选中 + seek + loop；阅读 token 跳转默认保持循环；折叠组与三层对照表按时间锚点跳转。
+- 视频底部字幕条改为可点 token（原 `pointer-events:none`），不阻挡视频区域点击；纯介绍文字保持不可点。
+- 版本统一为 `0.8.0`：`pyproject.toml`、`web/package.json`、`web/package-lock.json`、`api/main.py`、`api/openapi.json`、UI 品牌副标题与 `CHANGELOG.md`。
+- UI 语言包种子品牌副标题/footer 更新为 v0.8.0；`make seed-language` 幂等更新。
+
+### Fixed
+
+- 修复字幕 token 只选中不跳转、阅读 token 跳转不循环、折叠/对照表无法按时间锚点跳转、底部字幕条不可点。
+- 修复 Git worktree 内 `check-the-checker` fixture 未重写 canonical `MANIFEST` 路径导致预合并门禁失败。
+
+### Verification
+
+- 后端 220 tests；前端 84 tests（13 files）；coverage 86.0%；mutation 67.5%（293 killed / 141 survived，阈值 60%）。
+- 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16，Confidence 49/100 Medium（raw 75.5）。
+- 真实 Chromium E2E：`E2E PASS`，0 page/console error；移动端 44px 与无横向溢出断言通过。
+- 无数据库 schema/migration 变更；无学习逻辑变更。独立复核为同仓库脚本化 + 作者自审（self-review only）。
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

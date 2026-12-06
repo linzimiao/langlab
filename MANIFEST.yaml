@@ -11,23 +11,23 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 662
-  total_bytes: 4949389097
+  total_files: 670
+  total_bytes: 4949476985
   missing_entries: 1
-  platform_files: 415
-  platform_bytes: 28948607
+  platform_files: 423
+  platform_bytes: 29036495
 counts:
   by_category:
     source: 2
     intermediate: 5
     final: 5
-    evidence: 134
-    doc: 2
+    evidence: 135
+    doc: 3
     script: 12
     temp: 49
     environment: 38
   by_status:
-    active: 49
+    active: 51
     temp: 53
     archived: 144
     deprecated: 1
@@ -40,25 +40,25 @@ counts:
     archived: 10
     active: 28
   by_category_platform:
-    doc: 101
+    doc: 102
     script: 101
     final: 7
     intermediate: 1
-    evidence: 83
-    source: 122
+    evidence: 84
+    source: 128
   by_category_all:
-    source: 124
+    source: 130
     intermediate: 6
     final: 12
-    evidence: 217
-    doc: 103
+    evidence: 218
+    doc: 104
     script: 113
     temp: 49
     environment: 38
   by_status_platform:
-    active: 415
+    active: 423
   by_status_all:
-    active: 464
+    active: 472
     temp: 53
     archived: 144
     deprecated: 1
@@ -5967,7 +5967,7 @@ files:
   - FIN-006
   - DOC-015
   size_bytes: 29574
-  checksum: md5:d7d9ef2c8cd4d5b7f415421cdb2d0953
+  checksum: md5:650469dfea86ef2a095f5b3f17a698c6
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5989,7 +5989,7 @@ files:
   used_by:
   - DOC-015
   size_bytes: 606653
-  checksum: md5:b556878befe53b283b9b87377d8a3192
+  checksum: md5:525709dd21889b890810dd6956009e21
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 21230
-  checksum: md5:32fdd8f914e4dbb3008355475d2bd848
+  size_bytes: 23430
+  checksum: md5:886e2bfac948f6b69715cf49e5748913
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 95177
-  checksum: md5:3d64b43c97c0e9bcb956ab3d0f3c066e
+  size_bytes: 95437
+  checksum: md5:bfc83b5c8cb88807b016ed1c04def4ef
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7045,7 +7045,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2941
-  checksum: md5:1752812128c91199de47bbdb3bc87965
+  checksum: md5:f7085de8f3a2215b236645d45ac222de
 - path: /data/shared/langlab/docs/engineering/testing-strategy.md
   category: doc
   purpose: 测试分层：单元、数据库约束、API、数据质量、治理与端到端。
@@ -7084,8 +7084,8 @@ files:
   id: EVD-137
   derived_from: []
   used_by: []
-  size_bytes: 49842
-  checksum: md5:62654a7a3a429a681418a06e3b850dba
+  size_bytes: 50206
+  checksum: md5:f02c94da7fdb5113e2a1524ad8d1be12
 - path: /data/shared/langlab/docs/health/health-snapshot.md
   category: evidence
   purpose: 健康快照的可读摘要，与 JSON 同源。
@@ -7105,7 +7105,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 4194
-  checksum: md5:0f09af7c4c4cc8a53b47e08b5c809e74
+  checksum: md5:1af5a0ce629e46e0c56594ce8202fcb2
 - path: /data/shared/langlab/docs/index.html
   category: final
   purpose: 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 65222
-  checksum: md5:129f0fb93d78e9b26a39b281f87d82bb
+  size_bytes: 65482
+  checksum: md5:6e1c7130b752f08488036306384299f1
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 10741
-  checksum: md5:26325f52ad92ed858b15195704df578d
+  size_bytes: 10908
+  checksum: md5:f5b2ad792e93bf1e80725beb63140fcd
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7505,7 +7505,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2249
-  checksum: md5:71ba090cd7486ca4087646da52413126
+  checksum: md5:d4ee6b74c7f4d244eadceb29a82d8971
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7604,8 +7604,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 62325
-  checksum: md5:6a0f074676b1980edfd11230c5e7f55a
+  size_bytes: 63691
+  checksum: md5:66237b2607038a1f97bae5cc594b8760
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 9648
-  checksum: md5:9a953323eb37b052518c5bab9e46ca96
+  size_bytes: 11617
+  checksum: md5:e70336981b89557243c31b68d5085886
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -7910,15 +7910,15 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: 8,446 B；md5 9cee0e67733a16ce6c50d7de2e248cbe
+  notes: 9,321 B；md5 f1c2592f579437ed8cb158deaec87c07
   future_path: scripts/check_the_checker.py
   scope: platform
   id: SCR-052
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 8641
-  checksum: md5:078b0eef139d80ef2fbee99e9c5be553
+  size_bytes: 9321
+  checksum: md5:f1c2592f579437ed8cb158deaec87c07
 - path: /data/shared/langlab/scripts/independent_review.py
   category: script
   purpose: 脚本化独立复核：复算 Gate/Confidence/变异/性能/恢复/checker，抽样 findings 与看板 payload
@@ -8926,8 +8926,8 @@ files:
   id: SRC-008
   derived_from: []
   used_by: []
-  size_bytes: 568
-  checksum: md5:e9907f55058153c79a5c6d5dde3bde74
+  size_bytes: 592
+  checksum: md5:bc8dc1de120fd4c53f5b8c05e08bd637
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8946,8 +8946,8 @@ files:
   id: SRC-009
   derived_from: []
   used_by: []
-  size_bytes: 73054
-  checksum: md5:8f23535d95afac3604aaf5f0414e101f
+  size_bytes: 100315
+  checksum: md5:e6b580a785a997af966535684605f9cd
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -9146,8 +9146,8 @@ files:
   id: SRC-019
   derived_from: []
   used_by: []
-  size_bytes: 46872
-  checksum: md5:62e072c6d3e5b104f02481f1d1734013
+  size_bytes: 52853
+  checksum: md5:734a7574f8f39643d0497c91c63f44bc
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
   purpose: 共享类型：四域 + 模块清单/语言包。
@@ -9206,8 +9206,8 @@ files:
   id: SRC-022
   derived_from: []
   used_by: []
-  size_bytes: 7337
-  checksum: md5:ff482263ab2cae5d88f95f7d80ceea16
+  size_bytes: 8517
+  checksum: md5:88eda878c9bae0b1179251277ce4cd1a
 - path: /data/shared/langlab/web/src/modules/listening/AlignmentExplorer.tsx
   category: source
   purpose: 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。
@@ -9246,8 +9246,8 @@ files:
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 27986
-  checksum: md5:176fcb084c5cd0d16a46c7ac7d98a0fb
+  size_bytes: 28653
+  checksum: md5:9a91a1928c596dbbb4d6c53a98fe8dce
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
@@ -9266,8 +9266,8 @@ files:
   id: SRC-025
   derived_from: []
   used_by: []
-  size_bytes: 8704
-  checksum: md5:93c4eee21dd556f799fe6d92bc47f024
+  size_bytes: 7333
+  checksum: md5:822bd1ac81e773bad3070d233c1ffaec
 - path: /data/shared/langlab/web/src/modules/listening/PreviewGate.tsx
   category: source
   purpose: 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
@@ -9306,8 +9306,8 @@ files:
   id: SRC-027
   derived_from: []
   used_by: []
-  size_bytes: 10476
-  checksum: md5:48d930a35397b250555922837d2d2650
+  size_bytes: 10572
+  checksum: md5:adddb62a9e27909e1b3b1af21fca41ac
 - path: /data/shared/langlab/web/src/modules/listening/useTracker.ts
   category: source
   purpose: 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
@@ -9346,8 +9346,8 @@ files:
   id: SRC-029
   derived_from: []
   used_by: []
-  size_bytes: 31979
-  checksum: md5:35eac35aa55aee05389fefa84d372fd0
+  size_bytes: 35414
+  checksum: md5:693d829420ac5a69e8c937590da511f5
 - path: /data/shared/langlab/web/src/features/speaking/SpeakingPage.tsx
   category: source
   purpose: 口语页：影子跟读提示、能力边界与阶段 2 说明。
@@ -10566,8 +10566,8 @@ files:
   id: SRC-061
   derived_from: []
   used_by: []
-  size_bytes: 30260
-  checksum: md5:01720f29f8651aff0a2dfeeab6da1b30
+  size_bytes: 33688
+  checksum: md5:4ee374ae03b924499f5673142fca6f91
 - path: /data/shared/langlab/web/src/modules/guidance/index.tsx
   category: source
   purpose: 引导模块前端：占位页与 guidance.panel 插槽。
@@ -10666,8 +10666,8 @@ files:
   id: SRC-066
   derived_from: []
   used_by: []
-  size_bytes: 10517
-  checksum: md5:e7f51d23293e4bd583f27982a6029177
+  size_bytes: 15659
+  checksum: md5:1bf7f7daafa5644403265e4c5bed3b8f
 - path: /data/shared/langlab/web/src/modules/writing/index.tsx
   category: source
   purpose: 写作模块前端入口：骨架与占位页。
@@ -10706,8 +10706,8 @@ files:
   id: SRC-068
   derived_from: []
   used_by: []
-  size_bytes: 8020
-  checksum: md5:d61820655ae433168f23723d02510a32
+  size_bytes: 9274
+  checksum: md5:1a2e6881dc725d6baa91d9560d926f21
 - path: /data/shared/langlab/web/src/packages/subtitles/document.ts
   category: source
   purpose: 字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。
@@ -13394,8 +13394,8 @@ files:
   id: SRC-120
   derived_from: []
   used_by: []
-  size_bytes: 24136
-  checksum: md5:80dddaff38b838ed2ea7254def78d9e8
+  size_bytes: 24100
+  checksum: md5:7376d6b4c30addb34ccea37991f23efd
 - path: /data/shared/langlab/web/src/core/i18n.tsx
   category: source
   purpose: 前端语言 Provider：服务端 UI 解析、localStorage 缓存、逐 key 回退与缺失 key 登记。
@@ -13414,8 +13414,8 @@ files:
   id: SRC-121
   derived_from: []
   used_by: []
-  size_bytes: 15036
-  checksum: md5:e31f298d65793245957f2ad97d9ad5cb
+  size_bytes: 15017
+  checksum: md5:a03bca02a10305362e9f550df1596b4d
 - path: /data/shared/langlab/web/src/core/i18n.test.tsx
   category: source
   purpose: 前端语言底座测试：插值、默认 zh 回退与 language 模块注册。
@@ -13898,6 +13898,27 @@ files:
   size_bytes: 3950
   checksum: md5:6e1284707253ae3a21485eb72505f086
 
+- path: /data/shared/langlab/docs/releases/v0.8.0.md
+  category: doc
+  purpose: v0.8.0 发布说明：交互基础改造范围、验证、兼容性、已知限制、升级与回滚。
+  source: 本项目编写（交互基础改造 Phase 1）
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点记录，不重建；修订需新版本说明
+  notes: 配套 annotated tag v0.8.0 与 CHANGELOG。
+  future_path: docs/releases/v0.8.0.md
+  scope: platform
+  id: DOC-104
+  derived_from: []
+  used_by: []
+  size_bytes: 4227
+  checksum: md5:55c3da38f3d2220e580bc05f00485f1a
+
 - path: /data/shared/langlab/docs/audit/secret-history-scan.md
   category: doc
   purpose: Git 历史密钥扫描记录：gitleaks 8.30.1、33 commits、88 条通用规则命中及误报判定。
@@ -13939,6 +13960,154 @@ files:
   used_by: []
   size_bytes: 3553
   checksum: md5:648ecd4a8cc44c0092c2698a610beb6d
+
+- path: /data/shared/langlab/docs/audit/merges/2026-12-06-feat-interaction-player-seek.md
+  category: evidence
+  purpose: 交互基础改造 Phase 1 预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
+  source: scripts/pre_merge_check.sh 于 2026-12-06 自动生成
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-06-feat-interaction-player-seek.md
+  scope: platform
+  id: EVD-218
+  derived_from: []
+  used_by: []
+  size_bytes: 3516
+  checksum: md5:d6a1dc7d8b856c6d2119c613df30af32
+
+
+- path: /data/shared/langlab/web/src/core/PlayerControls.tsx
+  category: source
+  purpose: 共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。
+  future_path: web/src/core/PlayerControls.tsx
+  scope: platform
+  id: SRC-127
+  derived_from: []
+  used_by: []
+  size_bytes: 9473
+  checksum: md5:a36f1019d07eb1397d563e97eb94209b
+
+- path: /data/shared/langlab/web/src/core/PlayerControls.test.tsx
+  category: source
+  purpose: 共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。
+  future_path: web/src/core/PlayerControls.test.tsx
+  scope: platform
+  id: SRC-128
+  derived_from: []
+  used_by: []
+  size_bytes: 7337
+  checksum: md5:4456fab91ee2e70ec05cbe3290144e07
+
+- path: /data/shared/langlab/web/src/core/seek.ts
+  category: source
+  purpose: 统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。
+  future_path: web/src/core/seek.ts
+  scope: platform
+  id: SRC-129
+  derived_from: []
+  used_by: []
+  size_bytes: 2740
+  checksum: md5:7c5dd4838ee0c8bba827ebd5184cdd37
+
+- path: /data/shared/langlab/web/src/core/seek.test.ts
+  category: source
+  purpose: 统一跳转规则与范围生成的单元测试。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；统一跳转规则与范围生成的单元测试。
+  future_path: web/src/core/seek.test.ts
+  scope: platform
+  id: SRC-130
+  derived_from: []
+  used_by: []
+  size_bytes: 4238
+  checksum: md5:610aeec424287d1f64d493394f17ac21
+
+- path: /data/shared/langlab/web/src/modules/listening/MediaStage.test.tsx
+  category: source
+  purpose: 听力舞台字幕覆盖层与字幕开关的组件交互测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；听力舞台字幕覆盖层与字幕开关的组件交互测试。
+  future_path: web/src/modules/listening/MediaStage.test.tsx
+  scope: platform
+  id: SRC-131
+  derived_from: []
+  used_by: []
+  size_bytes: 3823
+  checksum: md5:da36cb289f50d8ff62fab306ee363b15
+
+- path: /data/shared/langlab/web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx
+  category: source
+  purpose: 字幕渲染包折叠跳转与 token 点击的交互测试。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.7
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的前端源码
+  notes: source v0.7；字幕渲染包折叠跳转与 token 点击的交互测试。
+  future_path: web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx
+  scope: platform
+  id: SRC-132
+  derived_from: []
+  used_by: []
+  size_bytes: 3260
+  checksum: md5:b1fe427240aeb6e94551dc9dab93ab3b
 
 missing:
 - id: MIS-001

@@ -1,10 +1,10 @@
 {
   "schema": "langlab-health/v2",
-  "generated_at": "2026-12-06T22:08:36Z",
+  "generated_at": "2026-12-06T23:31:27Z",
   "environment": {
     "python": "3.12.16",
     "database": "postgresql:///langlab",
-    "git_commit": "5db8072",
+    "git_commit": "382531a",
     "scope": "local synthetic Segment 01; no production"
   },
   "gate": {
@@ -359,7 +359,7 @@
   "evidence": {
     "tests": {
       "status": "pass",
-      "total": 218,
+      "total": 221,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
@@ -407,7 +407,7 @@
           "skipped": 0
         },
         "test_governance": {
-          "total": 76,
+          "total": 79,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -697,9 +697,9 @@
       },
       "command": "coverage run --source=api,db -m pytest -q --junitxml=docs/health/pytest.xml",
       "tail": [
-        "........................................................................ [ 99%]",
-        "..                                                                       [100%]",
-        "218 passed in 41.15s"
+        "........................................................................ [ 97%]",
+        ".....                                                                    [100%]",
+        "221 passed in 38.59s"
       ]
     },
     "behavior": {
@@ -761,7 +761,7 @@
     },
     "secrets": {
       "status": "pass",
-      "detail": "scanned 533 file(s); findings: 0"
+      "detail": "scanned 472 file(s); findings: 0"
     },
     "dependencies": {
       "status": "pass",
@@ -770,14 +770,14 @@
     },
     "manifest": {
       "status": "pass",
-      "entries": 661,
-      "hashed": 619
+      "entries": 670,
+      "hashed": 628
     },
     "git": {
       "status": "pass",
       "dirty_files": 0,
       "generated_dirty_files": 3,
-      "last_commit": "5db8072 chore(governance): harden merge gate, mutation integrity, and release 0.7.0"
+      "last_commit": "382531a chore(release): prepare v0.8.0"
     },
     "structure": {
       "status": "pass",
@@ -820,10 +820,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 2.0,
-          "p95_ms": 2.38,
-          "max_ms": 2.38,
-          "throughput_rps": 494.8,
+          "p50_ms": 2.07,
+          "p95_ms": 2.65,
+          "max_ms": 2.85,
+          "throughput_rps": 468.1,
           "name": "health",
           "budget_p95_ms": 100.0,
           "p95_pass": true,
@@ -837,10 +837,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 2.05,
-          "p95_ms": 2.38,
-          "max_ms": 2.54,
-          "throughput_rps": 480.0,
+          "p50_ms": 1.98,
+          "p95_ms": 2.44,
+          "max_ms": 2.47,
+          "throughput_rps": 492.0,
           "name": "videos",
           "budget_p95_ms": 100.0,
           "p95_pass": true,
@@ -854,10 +854,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 3.62,
-          "p95_ms": 4.13,
-          "max_ms": 4.2,
-          "throughput_rps": 271.4,
+          "p50_ms": 3.8,
+          "p95_ms": 4.6,
+          "max_ms": 4.63,
+          "throughput_rps": 260.2,
           "name": "segment",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -871,10 +871,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 9.81,
-          "p95_ms": 11.25,
-          "max_ms": 72.56,
-          "throughput_rps": 80.7,
+          "p50_ms": 10.17,
+          "p95_ms": 11.12,
+          "max_ms": 77.89,
+          "throughput_rps": 77.7,
           "name": "cues",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -888,10 +888,10 @@
           "statuses": [
             200
           ],
-          "p50_ms": 1.91,
-          "p95_ms": 2.1,
-          "max_ms": 2.32,
-          "throughput_rps": 522.9,
+          "p50_ms": 1.95,
+          "p95_ms": 2.12,
+          "max_ms": 2.26,
+          "throughput_rps": 519.8,
           "name": "search",
           "budget_p95_ms": 150.0,
           "p95_pass": true,
@@ -905,8 +905,8 @@
       "status": "pass",
       "tables": 36,
       "rows": 1140,
-      "dump_bytes": 1334982,
-      "rto_seconds": 1.24,
+      "dump_bytes": 1381304,
+      "rto_seconds": 1.46,
       "checksum_mismatches": [],
       "verify_sql_passed": true,
       "alembic": "0010_language_foundation"
@@ -925,7 +925,7 @@
         "tests/test_api.py": "a2b20af6225ec5df54bb704d594d69159b527c4cd83793516382dedae095738a",
         "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
         "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
-        "pyproject.toml": "6fb1859a11086a5934d242849127d431e0e69e58f131517fbe8092d8c94ba83c"
+        "pyproject.toml": "729ae5940f89e358c552fb81032537bec63c3c36006171ce5bc0b2606bbddba6"
       },
       "survivors_sample": [
         "api.security.x_get_request_id__mutmut_3",
@@ -943,11 +943,11 @@
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
         "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
-        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36"
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
+        "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37"
       ],
       "stale": false,
       "report_status": "pass",
@@ -975,7 +975,7 @@
       "detected": 7,
       "detection_rate": 100.0,
       "hardcoded_pass_findings": [],
-      "healthcheck_sha256": "d9fe53fe30c822d1b1792989749de29a458556b311392573037e6b2e57db7667",
+      "healthcheck_sha256": "a487ccc04dabbc46806431c4cf14558af0af644e31a91c9a982886d8ed1b035c",
       "cases": [
         {
           "id": "baseline",
@@ -987,8 +987,8 @@
           "exit_code": 0,
           "duration_ms": 0,
           "output_tail": [
-            "  [PASS] secrets      scanned 400 file(s); findings: 0",
-            "  [PASS] manifest     661 entries (619 hashes), scope totals, no unregistered tracked files",
+            "  [PASS] secrets      scanned 339 file(s); findings: 0",
+            "  [PASS] manifest     670 entries (628 hashes), scope totals, no unregistered tracked files",
             "  [PASS] structure    26 engineering files and CI/pre-commit/compose wiring present"
           ]
         },
@@ -1000,7 +1000,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 67.0,
+          "duration_ms": 79.1,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=['docs/product/vision.md'] empty=[]"
@@ -1014,7 +1014,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 66.0,
+          "duration_ms": 72.8,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=[] empty=['CONTRIBUTING.md']"
@@ -1028,7 +1028,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 67.1,
+          "duration_ms": 69.2,
           "output_tail": [
             "LangLab check subset: docs",
             "  [FAIL] docs         missing=['docs/quality/blind-spots.md'] empty=[]"
@@ -1042,10 +1042,10 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 1936.6,
+          "duration_ms": 1985.2,
           "output_tail": [
             "LangLab check subset: manifest",
-            "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-9sueqam7/repo/README.md'] checksum mismatch=[]"
+            "  [FAIL] manifest     size mismatch=['/tmp/langlab-checker-x3ptc330/repo/README.md'] checksum mismatch=[]"
           ]
         },
         {
@@ -1056,7 +1056,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 71.6,
+          "duration_ms": 66.7,
           "output_tail": [
             "LangLab check subset: structure",
             "  [FAIL] structure    missing: ['Makefile']"
@@ -1070,10 +1070,10 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 507.6,
+          "duration_ms": 514.3,
           "output_tail": [
             "LangLab check subset: secrets",
-            "  [FAIL] secrets      secret scan exit 1: scanned 401 file(s); findings: 1"
+            "  [FAIL] secrets      secret scan exit 1: scanned 340 file(s); findings: 1"
           ]
         },
         {
@@ -1084,7 +1084,7 @@
           "actual": "fail",
           "detected": true,
           "exit_code": 1,
-          "duration_ms": 110.0,
+          "duration_ms": 99.0,
           "output_tail": [
             "LangLab check subset: lint",
             "  [FAIL] lint         ruff exit 1: invalid-syntax: Expected a parameter or the end of the parameter list"
@@ -1152,7 +1152,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "48 required documents present",
-      "duration_ms": 0.9
+      "duration_ms": 1.1
     },
     {
       "id": "lint",
@@ -1161,7 +1161,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "All checks passed!",
-      "duration_ms": 29.6
+      "duration_ms": 28.8
     },
     {
       "id": "tests",
@@ -1169,8 +1169,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "218 tests passed; coverage 86.0% (reference)",
-      "duration_ms": 43581.6
+      "detail": "221 tests passed; coverage 86.0% (reference)",
+      "duration_ms": 40776.5
     },
     {
       "id": "behavior",
@@ -1188,7 +1188,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "verify.sql passed; 35 application tables; 0010_language_foundation (head)",
-      "duration_ms": 571.5
+      "duration_ms": 551.4
     },
     {
       "id": "api",
@@ -1197,7 +1197,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "health, auth 401, videos, cues, search, listening player, 5 domains, 28 knowledge entries, 404 envelope OK",
-      "duration_ms": 867.6
+      "duration_ms": 841.5
     },
     {
       "id": "secrets",
@@ -1205,8 +1205,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "scanned 533 file(s); findings: 0",
-      "duration_ms": 822.4
+      "detail": "scanned 472 file(s); findings: 0",
+      "duration_ms": 868.0
     },
     {
       "id": "dependencies",
@@ -1215,7 +1215,7 @@
       "layer": "L2",
       "status": "pass",
       "detail": "no known vulnerabilities across 24 dependencies",
-      "duration_ms": 9343.2
+      "duration_ms": 12097.6
     },
     {
       "id": "manifest",
@@ -1223,8 +1223,8 @@
       "gate": true,
       "layer": "L0",
       "status": "pass",
-      "detail": "661 entries (619 hashes), scope totals, no unregistered tracked files",
-      "duration_ms": 913.1
+      "detail": "670 entries (628 hashes), scope totals, no unregistered tracked files",
+      "duration_ms": 976.1
     },
     {
       "id": "git",
@@ -1232,8 +1232,8 @@
       "gate": false,
       "layer": "L0",
       "status": "pass",
-      "detail": "clean source tree (3 generated evidence file(s) refreshed); last commit 5db8072 chore(governance): harden merge gate, mutation integrity, and release 0.7.0",
-      "duration_ms": 11.1
+      "detail": "clean source tree (3 generated evidence file(s) refreshed); last commit 382531a chore(release): prepare v0.8.0",
+      "duration_ms": 14.9
     },
     {
       "id": "structure",
@@ -1251,7 +1251,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "headers, request id, error envelope, 1 MiB body cap verified",
-      "duration_ms": 11.3
+      "duration_ms": 13.3
     },
     {
       "id": "data",
@@ -1260,7 +1260,7 @@
       "layer": "L0",
       "status": "pass",
       "detail": "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold",
-      "duration_ms": 8.6
+      "duration_ms": 9.1
     },
     {
       "id": "performance",
@@ -1268,8 +1268,8 @@
       "gate": true,
       "layer": "L2",
       "status": "pass",
-      "detail": "5 endpoints; worst p95 11.2 ms; min throughput 80.7 rps (local)",
-      "duration_ms": 1958.7
+      "detail": "5 endpoints; worst p95 11.1 ms; min throughput 77.7 rps (local)",
+      "duration_ms": 1913.0
     },
     {
       "id": "backup",
@@ -1277,8 +1277,8 @@
       "gate": true,
       "layer": "L2",
       "status": "pass",
-      "detail": "36 tables / 1140 rows restored; checksums match; RTO 1.24s",
-      "duration_ms": 1614.6
+      "detail": "36 tables / 1140 rows restored; checksums match; RTO 1.46s",
+      "duration_ms": 1850.3
     },
     {
       "id": "mutation",
@@ -1287,7 +1287,7 @@
       "layer": "L1/L5",
       "status": "pass",
       "detail": "67.5% (293 killed / 141 survived; threshold 60.0%)",
-      "duration_ms": 0.9
+      "duration_ms": 0.8
     },
     {
       "id": "license",
@@ -1296,7 +1296,7 @@
       "layer": "L2",
       "status": "pass",
       "detail": "18 direct deps; 0 unknown; 2 copyleft (evidence, not legal advice)",
-      "duration_ms": 74.2
+      "duration_ms": 76.8
     },
     {
       "id": "checker",
@@ -1305,7 +1305,7 @@
       "layer": "L5",
       "status": "pass",
       "detail": "baseline healthy; 7/7 injected defects detected",
-      "duration_ms": 5869.6
+      "duration_ms": 5564.0
     },
     {
       "id": "review",
@@ -1314,7 +1314,7 @@
       "layer": "L5",
       "status": "pass",
       "detail": "16 checks; 0 mismatch(es); independence=scripted same-repo",
-      "duration_ms": 47.3
+      "duration_ms": 46.7
     }
   ],
   "history": [
@@ -1770,6 +1770,24 @@
     },
     {
       "generated_at": "2026-12-06T22:08:36Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T22:50:40Z",
+      "gate": "PASS",
+      "confidence": 49,
+      "confidence_level": "Medium",
+      "production_evidence": "NONE",
+      "gate_passed": 16,
+      "gate_total": 16
+    },
+    {
+      "generated_at": "2026-12-06T23:31:27Z",
       "gate": "PASS",
       "confidence": 49,
       "confidence_level": "Medium",

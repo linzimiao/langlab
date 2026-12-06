@@ -39,6 +39,8 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(fallbackDuration);
   const [rate, setRateState] = useState(1);
+  const [volume, setVolumeState] = useState(1);
+  const [muted, setMutedState] = useState(false);
   const [loop, setLoopState] = useState<LoopRange | null>(null);
   const [loopEnabled, setLoopEnabledState] = useState(true);
   const [loopCount, setLoopCount] = useState(0);
@@ -49,6 +51,8 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
   const loopEnabledRef = useRef(true);
   const loopCountRef = useRef(0);
   const rateRef = useRef(1);
+  const volumeRef = useRef(1);
+  const mutedRef = useRef(false);
   const onLoopRef = useRef(onLoop);
   onLoopRef.current = onLoop;
 
@@ -73,6 +77,8 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
         element.currentTime = Math.min(timeRef.current, element.duration || fallbackDuration);
       }
       element.playbackRate = rateRef.current;
+      element.volume = volumeRef.current;
+      element.muted = mutedRef.current;
       if (wasPlaying) void element.play().catch(() => undefined);
     };
 
@@ -183,6 +189,39 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
     [source],
   );
 
+  const setVolume = useCallback(
+    (value: number) => {
+      const next = clamp(value, 0, 1);
+      volumeRef.current = next;
+      setVolumeState(next);
+      mutedRef.current = false;
+      setMutedState(false);
+      const element = activeRef();
+      if (element) {
+        element.volume = next;
+        element.muted = false;
+      }
+    },
+    [source],
+  );
+
+  const toggleMute = useCallback(() => {
+    const next = !mutedRef.current;
+    mutedRef.current = next;
+    setMutedState(next);
+    const element = activeRef();
+    if (element) element.muted = next;
+  }, [source]);
+
+  const seekBy = useCallback(
+    (delta: number, options?: { play?: boolean; loop?: LoopRange | null }) => {
+      const element = activeRef();
+      const current = element?.currentTime ?? timeRef.current;
+      seek(current + delta, options);
+    },
+    [seek, source],
+  );
+
   const armLoop = useCallback(
     (range: LoopRange) => {
       loopRef.current = range;
@@ -233,6 +272,8 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
     time,
     duration,
     rate,
+    volume,
+    muted,
     loop,
     loopEnabled,
     loopCount,
@@ -240,7 +281,10 @@ export function useMediaPlayer({ videoUrl, audioUrl, fallbackDuration, onLoop }:
     pause,
     toggle,
     seek,
+    seekBy,
     setRate,
+    setVolume,
+    toggleMute,
     armLoop,
     clearLoop,
     setLoopEnabled,

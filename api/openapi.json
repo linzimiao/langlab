@@ -3,7 +3,7 @@
   "info": {
     "title": "LangLab Data API",
     "description": "Read API for the langlab v0.1 data foundation. PostgreSQL is the source of truth; object binaries stay in local/S3 storage.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/api/v1/auth/magic-link/request": {

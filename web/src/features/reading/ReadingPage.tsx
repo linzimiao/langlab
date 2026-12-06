@@ -3,7 +3,6 @@ import { CapabilityCard } from "../../core/CapabilityCard";
 import { anonymousId } from "../../core/anonymous";
 import { api, type ReadingRender } from "../../core/api";
 import { useLanguage } from "../../core/i18n";
-import { formatTime } from "../../core/lib";
 import { Slot } from "../../core/modules/Slot";
 import type {
   Capability,
@@ -29,6 +28,8 @@ import {
   type RenderToken,
 } from "../../packages/subtitles";
 import { useMediaPlayer } from "../../core/useMediaPlayer";
+import { PlayerControls } from "../../core/PlayerControls";
+import { activateSeek, nudgeSeek, rangeFromComparison, rangeFromReadingFold, rangeFromToken } from "../../core/seek";
 import {
   READING_LAYERS,
   TEXT_FOLD_KINDS,
@@ -75,12 +76,16 @@ function FoldTreeItem({
   collapsed,
   tokens,
   onToggle,
+  onSeek,
+  activeId,
   depth,
 }: {
   node: FoldNode;
   collapsed: ReadonlySet<string>;
   tokens: Map<string, RenderToken>;
   onToggle: (group: ReadingFoldGroup) => void;
+  onSeek: (group: ReadingFoldGroup) => void;
+  activeId: string | null;
   depth: number;
 }) {
   const group = node.group;
@@ -92,24 +97,35 @@ function FoldTreeItem({
     .join(" ");
   return (
     <li className="fold-tree-item" style={{ marginLeft: depth === 0 ? 0 : 12 }}>
-      <button
-        type="button"
-        className={isCollapsed ? "fold-node collapsed" : "fold-node"}
-        data-fold-group={group.id}
-        data-fold-kind={group.kind}
-        aria-expanded={!isCollapsed}
-        onClick={() => onToggle(group)}
-        title={memberText || group.label}
-      >
-        <span className="fold-arrow" aria-hidden="true">
-          {isCollapsed ? "▸" : "▾"}
-        </span>
-        <span className={`fold-kind fold-kind-${group.kind}`}>{group.kind}</span>
-        <span className="fold-label">{group.label}</span>
-        <span className="fold-meta">
-          {group.member_token_ids.length} token · {formatMs(group.start_ms)}–{formatMs(group.end_ms)}
-        </span>
-      </button>
+      <div className={group.id === activeId ? "fold-node-row active" : "fold-node-row"}>
+        <button
+          type="button"
+          className={isCollapsed ? "fold-node collapsed" : "fold-node"}
+          data-fold-group={group.id}
+          data-fold-kind={group.kind}
+          aria-expanded={!isCollapsed}
+          onClick={() => onToggle(group)}
+          title={memberText || group.label}
+        >
+          <span className="fold-arrow" aria-hidden="true">
+            {isCollapsed ? "▸" : "▾"}
+          </span>
+          <span className={`fold-kind fold-kind-${group.kind}`}>{group.kind}</span>
+          <span className="fold-label">{group.label}</span>
+          <span className="fold-meta">
+            {group.member_token_ids.length} token · {formatMs(group.start_ms)}–{formatMs(group.end_ms)}
+          </span>
+        </button>
+        <button
+          type="button"
+          className="fold-seek"
+          onClick={() => onSeek(group)}
+          aria-label={`跳到${group.label}并循环`}
+          title={`跳到 ${formatMs(group.start_ms)} 并循环`}
+        >
+          ↦
+        </button>
+      </div>
       {group.expanded_text ? <p className="fold-expanded">展开：{group.expanded_text}</p> : null}
       {memberText ? <p className="fold-members">{memberText}{group.member_token_ids.length > 8 ? " …" : ""}</p> : null}
       {node.children.length > 0 ? (
@@ -121,6 +137,8 @@ function FoldTreeItem({
               collapsed={collapsed}
               tokens={tokens}
               onToggle={onToggle}
+              onSeek={onSeek}
+              activeId={activeId}
               depth={depth + 1}
             />
           ))}
@@ -150,6 +168,7 @@ export function ReadingPage({ capability }: Props) {
   const [comparison, setComparison] = useState<ReadingComparison | null>(null);
   const [comparisonOpen, setComparisonOpen] = useState(false);
   const [fontSize, setFontSize] = useState<"normal" | "large">("normal");
+  const [captionsVisible, setCaptionsVisible] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [comparisonError, setComparisonError] = useState<string | null>(null);
@@ -158,6 +177,7 @@ export function ReadingPage({ capability }: Props) {
   const jumpRef = useRef<WritingJump | null>(readWritingJump("reading"));
   const pendingSeek = useRef<number | null>(null);
   const scrollTokenRef = useRef<string | null>(null);
+  const playerShellRef = useRef<HTMLDivElement | null>(null);
   const telemetry = useReadingTelemetry(documentId, anon);
 
   const player = useMediaPlayer({
@@ -332,11 +352,23 @@ export function ReadingPage({ capability }: Props) {
     return map;
   }, [render]);
 
-  const activeTokenId = useMemo(() => {
+  const activeToken = useMemo(() => {
     if (!render) return null;
     const ms = player.time * 1000;
-    return render.tokens.find((token) => token.start_ms <= ms && ms < token.end_ms)?.id ?? null;
+    return render.tokens.find((token) => token.start_ms <= ms && ms < token.end_ms) ?? null;
   }, [render, player.time]);
+
+  const activeTokenId = activeToken?.id ?? null;
+
+  const activeGroupId = useMemo(() => {
+    const ms = player.time * 1000;
+    let best: ReadingFoldGroup | null = null;
+    for (const group of groups) {
+      if (group.start_ms > ms || ms >= group.end_ms) continue;
+      if (!best || group.end_ms - group.start_ms < best.end_ms - best.start_ms) best = group;
+    }
+    return best?.id ?? null;
+  }, [groups, player.time]);
 
   const filteredGroups = useMemo(() => {
     if (foldScope === "all") return groups;
@@ -395,18 +427,33 @@ export function ReadingPage({ capability }: Props) {
     );
   };
 
-  const seekToMs = (ms: number, source: "token" | "sentence" | "scrub") => {
-    player.seek(ms / 1000, { play: source !== "scrub" });
+  const seekFoldChip = (group: FoldGroup) => {
+    const extended = groups.find((item) => item.id === group.id);
+    if (extended) seekGroup(extended);
+  };
+
+  const trackSeek = (
+    ms: number,
+    source: "token" | "sentence" | "scrub" | "fold" | "comparison",
+    payload: Record<string, unknown> = {},
+  ) => {
     telemetry.track("seek", {
       layer,
       position_ms: Math.max(0, Math.round(ms)),
-      payload: { source },
+      payload: { source, ...payload },
     });
+  };
+
+  const seekToMs = (ms: number, source: "token" | "sentence" | "scrub" | "fold" | "comparison") => {
+    if (source === "scrub") player.seek(ms / 1000, { play: false, loop: null });
+    else player.seek(ms / 1000, { play: true });
+    trackSeek(ms, source);
   };
 
   const clickToken = (token: RenderToken) => {
     setSelectedToken(token);
-    player.seek(token.start_ms / 1000, { play: true });
+    activateSeek(player, rangeFromToken(token), { play: true });
+    trackSeek(token.start_ms, "token", { surface: token.text });
     const repeats = guidanceReplay.current.id === token.id ? guidanceReplay.current.count + 1 : 1;
     guidanceReplay.current = { id: token.id, count: repeats };
     if (repeats >= 2) {
@@ -424,6 +471,18 @@ export function ReadingPage({ capability }: Props) {
       end_ms: token.end_ms,
       payload: { surface: token.text, anchor: token.anchor.alignment_unit_id },
     });
+  };
+
+  const seekGroup = (group: ReadingFoldGroup) => {
+    activateSeek(player, rangeFromReadingFold(group), { play: true });
+    trackSeek(group.start_ms, "fold", { kind: group.kind });
+    const leader = group.leader_token_id ? tokenIndex.get(group.leader_token_id) : undefined;
+    setSelectedToken(leader ?? null);
+  };
+
+  const seekComparison = (sentence: ReadingComparison["sentences"][number]) => {
+    activateSeek(player, rangeFromComparison(sentence), { play: true });
+    trackSeek(sentence.start_ms, "comparison", { ordinal: sentence.ordinal });
   };
 
   const openComparison = () => {
@@ -550,53 +609,51 @@ export function ReadingPage({ capability }: Props) {
           <>
             <div className="reading-stage">
               <div className="reading-media-column">
-                <div className="reading-media-frame" data-testid="reading-media">
-                  {detail.media.video_url ? (
-                    <video
-                      ref={player.videoRef}
-                      src={detail.media.video_url}
-                      poster={detail.media.poster_url ?? undefined}
-                      playsInline
-                      preload="metadata"
-                      onClick={player.toggle}
-                    />
-                  ) : (
-                    <>
-                      <audio ref={player.audioRef} src={detail.media.audio_url ?? undefined} preload="metadata" />
-                      <div className="reading-audio-cover">
-                        <span>音频模式</span>
-                        <b>{detail.title}</b>
+                <div className="reading-player-shell" ref={playerShellRef}>
+                  <div className="reading-media-frame" data-testid="reading-media">
+                    {detail.media.video_url ? (
+                      <video
+                        ref={player.videoRef}
+                        src={detail.media.video_url}
+                        poster={detail.media.poster_url ?? undefined}
+                        playsInline
+                        preload="metadata"
+                        onClick={player.toggle}
+                      />
+                    ) : (
+                      <>
+                        <audio ref={player.audioRef} src={detail.media.audio_url ?? undefined} preload="metadata" />
+                        <div className="reading-audio-cover">
+                          <span>音频模式</span>
+                          <b>{detail.title}</b>
+                        </div>
+                      </>
+                    )}
+                    {captionsVisible && activeToken ? (
+                      <div className="stage-subtitle reading-stage-subtitle">
+                        <button
+                          type="button"
+                          className="stage-subtitle-token"
+                          onClick={() => clickToken(activeToken)}
+                          title={`${formatMs(activeToken.start_ms)} – ${formatMs(activeToken.end_ms)} · 点击定位并循环`}
+                        >
+                          {activeToken.text}
+                        </button>
                       </div>
-                    </>
-                  )}
-                </div>
-                <div className="reading-player-bar">
-                  <button type="button" className="mode-btn" onClick={player.toggle}>
-                    {player.playing ? "暂停" : "播放"}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={Math.max(player.duration, detail.media.duration_seconds, 1)}
-                    step={0.01}
-                    value={Math.min(player.time, player.duration || detail.media.duration_seconds)}
-                    aria-label="播放进度"
-                    onChange={(event) => seekToMs(Number(event.target.value) * 1000, "scrub")}
+                    ) : null}
+                  </div>
+                  <PlayerControls
+                    player={player}
+                    compact
+                    onToggle={player.toggle}
+                    onNudge={(delta) => nudgeSeek(player, delta)}
+                    onScrub={(seconds) => seekToMs(seconds * 1000, "scrub")}
+                    onRate={player.setRate}
+                    onLoopToggle={player.setLoopEnabled}
+                    onClearLoop={player.clearLoop}
+                    captions={{ visible: captionsVisible, onToggle: () => setCaptionsVisible((visible) => !visible) }}
+                    fullscreenRef={playerShellRef}
                   />
-                  <span className="player-clock">
-                    {formatTime(player.time)} / {formatTime(player.duration || detail.media.duration_seconds)}
-                  </span>
-                  <select
-                    aria-label="播放倍速"
-                    value={player.rate}
-                    onChange={(event) => player.setRate(Number(event.target.value))}
-                  >
-                    {[0.75, 1, 1.25, 1.5].map((rate) => (
-                      <option key={rate} value={rate}>
-                        {rate}×
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <p className="reading-license">
                   {detail.source_url ? (
@@ -636,6 +693,7 @@ export function ReadingPage({ capability }: Props) {
                     showStats={false}
                     onTokenClick={clickToken}
                     onFoldToggle={toggleFoldChip}
+                    onFoldSeek={seekFoldChip}
                   />
                 ) : (
                   <p className="empty-note">该层尚未生成。</p>
@@ -712,6 +770,8 @@ export function ReadingPage({ capability }: Props) {
                               collapsed={collapsedSet}
                               tokens={tokenIndex}
                               onToggle={toggleGroup}
+                              onSeek={seekGroup}
+                              activeId={activeGroupId}
                               depth={0}
                             />
                           ))}
@@ -765,9 +825,24 @@ export function ReadingPage({ capability }: Props) {
                               <tr
                                 key={item.sentence_id}
                                 data-sentence-ordinal={item.ordinal}
-                                onClick={() => seekToMs(item.start_ms, "sentence")}
+                                className={
+                                  player.time * 1000 >= item.start_ms && player.time * 1000 < item.end_ms
+                                    ? "comparison-row active"
+                                    : "comparison-row"
+                                }
                               >
-                                <td>{item.ordinal}</td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="comparison-row-seek"
+                                    onClick={() => seekComparison(item)}
+                                    aria-label={`跳到第 ${item.ordinal} 句并循环`}
+                                    title={`${formatMs(item.start_ms)} – ${formatMs(item.end_ms)} · 点击定位并循环`}
+                                  >
+                                    <b>{item.ordinal}</b>
+                                    <span>{formatMs(item.start_ms)}</span>
+                                  </button>
+                                </td>
                                 <td>{item.faithful_text}</td>
                                 <td>{item.clean_text}</td>
                                 <td>{item.written_text}</td>

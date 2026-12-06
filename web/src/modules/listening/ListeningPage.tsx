@@ -14,6 +14,7 @@ import {
 import type { AlignmentUnit, Cue, EventType, Level, PlayerData, SegmentListItem, SubtitleMode } from "../../core/types";
 import type { GuidanceAnchor } from "../../core/types";
 import { useMediaPlayer } from "../../core/useMediaPlayer";
+import { activateSeek, rangeFromFold } from "../../core/seek";
 import { useGuidance } from "../../features/guidance/GuidanceProvider";
 import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import {
@@ -64,6 +65,7 @@ export function ListeningPage() {
   const [error, setError] = useState<string | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>("dual");
+  const [captionsVisible, setCaptionsVisible] = useState(true);
   const [level, setLevel] = useState<Level>("sentence");
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [feedbackGiven, setFeedbackGiven] = useState<string | null>(null);
@@ -434,8 +436,13 @@ export function ListeningPage() {
     } else {
       ensureSession("none");
     }
-    player.armLoop({ unitId: target.id, label: target.text, level: target.level, start: target.start, end: target.end });
-    player.seek(target.start, { play: true });
+    activateSeek(player, {
+      unitId: target.id,
+      label: target.text,
+      level: target.level,
+      start: target.start,
+      end: target.end,
+    });
     setSelectedUnitId(target.id);
     const repeats = guidanceReplay.current.id === target.id ? guidanceReplay.current.count + 1 : 1;
     guidanceReplay.current = { id: target.id, count: repeats };
@@ -470,6 +477,19 @@ export function ListeningPage() {
 
   const seekWord = (_cue: Cue, wordId: string, start: number, end: number, surface: string) => {
     seekTarget({ id: wordId, level: "word", text: surface, start, end });
+  };
+
+  const seekFold = (group: FoldGroup) => {
+    const range = rangeFromFold(group, subtitleDoc?.tokens ?? []);
+    if (range) {
+      seekTarget({
+        id: range.unitId,
+        level: range.level,
+        text: range.label,
+        start: range.start,
+        end: range.end,
+      });
+    }
   };
 
   const toggle = () => {
@@ -729,6 +749,8 @@ export function ListeningPage() {
                 activeCue={currentCue}
                 subtitle={subtitle}
                 subtitleLabel={`${subtitleModeLabel(subtitleMode)}字幕`}
+                captionsVisible={captionsVisible}
+                onCaptionsToggle={() => setCaptionsVisible((visible) => !visible)}
                 onToggle={toggle}
                 onScrubStart={scrubStart}
                 onScrub={scrub}
@@ -737,6 +759,8 @@ export function ListeningPage() {
                 onSource={source}
                 onLoopToggle={toggleLoop}
                 onClearLoop={clearLoop}
+                onSeekCue={seekCue}
+                onSeekWord={seekWord}
               />
               <SubtitlePanel
                 cues={data.cues}
@@ -754,6 +778,7 @@ export function ListeningPage() {
                 onSeekWord={seekWord}
                 onSeekPhenomenon={(unit) => seekTarget(unit)}
                 onTokenSeek={seekToken}
+                onFoldSeek={seekFold}
                 onFoldToggle={toggleSubtitleFold}
                 onLayerToggle={changeSubtitleLayer}
               />

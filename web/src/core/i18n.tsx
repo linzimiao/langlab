@@ -24,14 +24,14 @@ const SETTINGS_CACHE_KEY = "langlab.language.settings.v1";
 
 const BOOTSTRAP_ZH: Record<string, string> = {
   "app.title": "LangLab 语言实验室",
-  "app.brand_subtitle": "语言实验室 · v0.7.0",
+  "app.brand_subtitle": "语言实验室 · v0.8.0",
   "app.module_count": "{count} 模块 · 本地演示",
   "app.local_demo": "本地演示",
   "app.nav_aria": "学习与支持模块",
   "app.footer_demo":
     "演示素材：HQTS 播客片段（Listening · Segment 01）。许可状态为 unknown_public，仅在本地用于研究型演示，不对外分发；正式上线前须替换为已授权素材。",
   "app.footer_stage":
-    "v0.7 R0：多语言底座——版本化语言包、学习者语言库、UI 文案回退、内容语言过滤与评估适配器注册表；不接翻译服务，不训练模型。",
+    "v0.8 R0：交互基础改造——统一播放器控制、站点级时间锚点跳转与 A-B 循环高亮、键盘与移动端可用；不改变学习逻辑。",
   "nav.listening": "听力",
   "nav.speaking": "口语",
   "nav.reading": "阅读",

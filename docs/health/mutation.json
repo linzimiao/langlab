@@ -1,6 +1,6 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-06T22:07:18Z",
+  "generated_at": "2026-12-06T23:30:08Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
@@ -9,7 +9,7 @@
     "tests/test_api.py": "a2b20af6225ec5df54bb704d594d69159b527c4cd83793516382dedae095738a",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
-    "pyproject.toml": "6fb1859a11086a5934d242849127d431e0e69e58f131517fbe8092d8c94ba83c"
+    "pyproject.toml": "729ae5940f89e358c552fb81032537bec63c3c36006171ce5bc0b2606bbddba6"
   },
   "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
   "stats": {
@@ -43,11 +43,11 @@
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_20",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_27",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36"
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37"
   ],
   "status": "pass",
   "run_exit_code": 0,
@@ -62,5 +62,5 @@
     "⠋ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
     "0.00 mutations/second"
   ],
-  "duration_seconds": 12.1
+  "duration_seconds": 13.0
 }
