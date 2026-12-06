@@ -1,12 +1,12 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-06T04:43:28Z",
+  "generated_at": "2026-12-06T05:52:21Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
     "api/security.py": "27d8944f564c4e48d1cbbc734827c9c1dc9764dc0cb8597894106dcc81b9be2a",
     "db/seed_core.py": "667f37b43f7939f21b4cc467c96f5344e33f1b9a306c58e28ab21b021fc7dbc4",
-    "tests/test_api.py": "bd7e49df24518cf03fa5eed8d389e5c90cbcfd259c0654894a6bf4c9596ca12f",
+    "tests/test_api.py": "7d16a57e1219a6a9c86c344b1729de31ca50610cb41336ca50c1bd99b0618e39",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
     "pyproject.toml": "5afbd50ba01afba41840c82debd7c9908fa3397331fb7e92a47f840d01924a84"
@@ -50,16 +50,16 @@
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_67"
   ],
   "status": "pass",
-  "run_exit_code": 0,
+  "run_exit_code": 1,
   "run_output_tail": [
-    "⠸ 405/427  🎉 310 🫥 0  ⏰ 2  🤔 0  🙁 93  🔇 0  🧙 0",
-    "⠼ 408/427  🎉 312 🫥 0  ⏰ 2  🤔 0  🙁 94  🔇 0  🧙 0",
-    "⠴ 411/427  🎉 315 🫥 0  ⏰ 2  🤔 0  🙁 94  🔇 0  🧙 0",
-    "⠦ 415/427  🎉 318 🫥 0  ⏰ 2  🤔 0  🙁 95  🔇 0  🧙 0",
-    "⠧ 418/427  🎉 321 🫥 0  ⏰ 2  🤔 0  🙁 95  🔇 0  🧙 0",
-    "⠇ 420/427  🎉 322 🫥 0  ⏰ 2  🤔 0  🙁 96  🔇 0  🧙 0",
-    "⠏ 427/427  🎉 327 🫥 0  ⏰ 2  🤔 0  🙁 98  🔇 0  🧙 0",
-    "19.98 mutations/second"
+    "RuntimeError: alembic upgrade head failed:",
+    "FAILED: No 'script_location' key found in configuration.",
+    "",
+    "",
+    "=========================== short test summary info ============================",
+    "ERROR tests/test_api.py::test_videos_and_detail - RuntimeError: alembic upgra...",
+    "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!",
+    "failed to collect stats. runner returned 1"
   ],
-  "duration_seconds": 24.7
+  "duration_seconds": 5.6
 }

@@ -1,7 +1,8 @@
 # 系统总览
 
 > 状态：baseline · 最后校验：2026-12-06 · 负责人角色：工程负责人
-> 关联：`docs/data-architecture.md`、`docs/data-model.md`、`docs/architecture/security-architecture.md`、ADR 0002–0009。
+> 关联：`docs/data-architecture.md`、`docs/data-model.md`、`docs/data-model-v0.2.md`、`docs/architecture/security-architecture.md`、ADR 0002–0011。
+> **v0.2 增量**：新增 React/Vite 前端与四域路由（`api/domains/`）；仍是单 FastAPI 进程 + 单 PostgreSQL，模块化单体边界见 `docs/architecture/four-domain-architecture.md`。
 
 ## 1. 系统上下文
 

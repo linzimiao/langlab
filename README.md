@@ -1,20 +1,22 @@
 # LangLab
 
-把真实英语访谈变成**逐词可回听、来源可追溯、流程可复制**的学习数据。当前以 Segment 01（Bilibili `BV136HQ6WEY8`，0–224.6 s）为第一条完整语料，建立了 PostgreSQL 数据底座、FastAPI 读接口、单文件交互原型与可执行的治理/健康检查。
+把真实英语访谈变成**逐词可回听、来源可追溯、流程可复制**的学习数据。当前以 Segment 01（Bilibili `BV136HQ6WEY8`，0–224.6 s）为第一条完整语料，建立了 PostgreSQL 数据底座、四域解耦 API、听力精听 Web 应用与可执行的治理/健康检查。
 
-> 当前阶段：**内部可验证，邀请内测准备中**。邮箱魔法链接登录、会话/CSRF 与应用层多用户隔离已实现；数据库 RLS、真实邮件投递、法律审核与生产部署仍未完成。详见 `docs/audit/remediation-plan.md`。
+> 当前阶段：**v0.2 · 内部可验证，邀请内测准备中**。听力 MVP（音视频/字幕同步、四级对齐、循环、双字幕、预看、事件遥测）已可演示；口语/阅读/写作是只读骨架。邮箱魔法链接登录、会话/CSRF 与应用层多用户隔离已实现；数据库 RLS、真实邮件投递、法律审核与生产部署仍未完成。详见 `docs/audit/remediation-plan.md`。
 
 ## 1. 现在有什么
 
 | 能力 | 状态 | 入口 |
 | --- | --- | --- |
 | Segment 01 逐字稿/词级数据/音频 | 已交付 | `MANIFEST.yaml`、`/data/shared/media-lab/out/` |
-| 35 表 PostgreSQL 数据底座 | 已入库 | `db/schema.sql`、`docs/data-model.md` |
-| 版本化迁移 | 0001 基线 + 0002 认证 | `migrations/`、`alembic upgrade head` |
-| FastAPI 读接口 + 登录后写接口 | 可运行 | `api/main.py`、`api/openapi.json` |
+| 35 表 PostgreSQL 数据底座（`public` 不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
+| 四域 schema + 反腐蚀视图 | 已入库 | `docs/data-model-v0.2.md`、`docs/architecture/four-domain-architecture.md` |
+| 版本化迁移 | 0001 基线 + 0002 认证 + 0003 四域 | `migrations/`、`alembic upgrade head` |
+| 四域 FastAPI（听力 9 个业务端点，其余只读） | 可运行 | `api/domains/`、`api/openapi.json` |
+| 听力精听 Web 应用 | 可演示 | `web/`、`http://127.0.0.1:5173/#/listening` |
 | 邮箱魔法链接 / 会话 / CSRF | 已实现，开发适配器 | `/login`、`/account`、`docs/adr/0008` |
-| 单文件交互原型 | 可打开 | `/data/shared/media-lab/out/seg01_prototype.html` |
-| 自动化测试/CI | pytest + GitHub Actions | `tests/`、`.github/workflows/ci.yml` |
+| 单文件交互原型（历史） | 可打开 | `/data/shared/media-lab/out/seg01_prototype.html` |
+| 自动化测试/CI | pytest + Vitest + GitHub Actions | `tests/`、`web/src/**/*.test.ts`、`.github/workflows/ci.yml` |
 | 健康检查/审计看板 | Gate + 证据置信度 + 盲区 | `make health`、`docs/audit/project-audit.html` |
 | 备份/恢复/运行手册 | 本地基线 | `make backup`、`docs/operations/` |
 | 专有许可证 + 法律草案 | 待法律审核 | `LICENSE`、`docs/legal/` |
@@ -23,7 +25,7 @@
 
 ## 2. 快速开始
 
-前置：Python 3.12、PostgreSQL 14+（推荐 16 + pgvector）、make。没有 Docker 也可用本机 PostgreSQL。
+前置：Python 3.12、PostgreSQL 14+（推荐 16 + pgvector）、Node.js 20+、make。没有 Docker 也可用本机 PostgreSQL。
 
 ```bash
 cd /data/shared/langlab
@@ -32,9 +34,21 @@ make setup                    # 安装固定版本依赖
 make db-create                # 创建 langlab（已存在则跳过）
 make migrate                  # alembic upgrade head
 make seed                     # 写入 Segment 01（幂等）
+make seed-listening           # 对齐/预看/听力域（幂等）
+make seed-domains             # 口语/阅读/写作骨架（幂等）
 make verify                   # 数据/约束/FTS 校验
 make run                      # http://127.0.0.1:8000
 ```
+
+另开终端启动前端：
+
+```bash
+make web-setup                # 首次安装 npm 依赖
+make demo-media               # 复制本地演示媒体到 web/public/media（不入库）
+make web-dev                  # http://127.0.0.1:5173
+```
+
+打开 **http://127.0.0.1:5173/#/listening**。完整演示脚本见 `docs/operations/listening-demo.md`。
 
 验证：
 
@@ -42,6 +56,8 @@ make run                      # http://127.0.0.1:8000
 curl -fsS http://127.0.0.1:8000/health
 curl -fsS http://127.0.0.1:8000/api/v1/stats
 make test
+make web-test
+make web-build
 make health
 ```
 
@@ -85,10 +101,13 @@ langlab/
 ├── requirements*.txt          # 固定版本清单
 ├── alembic.ini + migrations/  # 数据库迁移（0001 基线 + 0002 认证）
 ├── api/                       # FastAPI 应用（main/auth/schemas/settings/security/db）
-├── db/                        # schema.sql、seed_seg01.py、verify.sql
-├── tests/                     # pytest：API/DB 约束/数据质量/治理
+│   └── domains/               # 四域：listening/speaking/reading/writing（schemas+service+router）
+├── db/                        # schema.sql、seed_seg01.py、seed_listening.py、seed_domains.py、verify.sql
+├── tests/                     # pytest：API/四域契约/DB 约束/数据质量/治理
+├── web/                       # React + Vite 前端（core + features，四域页面）
 ├── scripts/                   # healthcheck/secret scan/backup/ledger/dashboard
 ├── storage/                   # 对象存储元数据约定
+├── artifacts/                 # 演示截图与交付证据
 ├── docs/                      # 产品/架构/数据/工程/运维/流程/审计/健康
 ├── .github/                   # CI、issue/PR 模板
 └── MANIFEST.yaml/.md          # 文件台账（唯一事实源）
@@ -103,11 +122,13 @@ langlab/
 | 主题 | 文档 |
 | --- | --- |
 | 产品目标/范围/验收 | `docs/product/vision.md`、`prd-v0.1.md`、`roadmap.md`、`risk-register.md` |
+| 四域架构/对齐/API | `docs/architecture/four-domain-architecture.md`、`multi-granularity-alignment.md`、`domain-api-contracts.md` |
+| 学习数据沉淀 | `docs/product/learning-data-sedimentation.md` |
 | 系统/API/安全 | `docs/architecture/system-overview.md`、`api-conventions.md`、`security-architecture.md`、`threat-model.md` |
-| 数据架构/模型/治理 | `docs/data-architecture.md`、`data-model.md`、`data-governance.md` |
-| 技术决策 | `docs/adr/0001`–`0009` |
+| 数据架构/模型/治理 | `docs/data-architecture.md`、`data-model.md`、`data-model-v0.2.md`、`data-governance.md` |
+| 技术决策 | `docs/adr/0001`–`0011` |
 | 工程规范 | `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md` |
-| 运维 | `docs/operations/runbook.md`、`backup-restore.md`、`observability.md`、`incident-response.md` |
+| 运维/演示 | `docs/operations/runbook.md`、`backup-restore.md`、`observability.md`、`incident-response.md`、`listening-demo.md` |
 | 流程/交接 | `docs/process/definition-of-done.md`、`code-review-checklist.md`、`change-management.md`、`onboarding.md` |
 | 审计/整改/健康 | `docs/audit/2026-12-06-project-audit.md`、`remediation-plan.md`、`project-audit.html`、`docs/health/` |
 | 法律/合规 | `docs/legal/README.md`、`privacy-notice-draft.md`、`beta-terms-draft.md`、`copyright-takedown.md`、`third-party-content-policy.md`（均不构成法律意见） |
@@ -121,6 +142,11 @@ make format        # ruff format
 make test          # pytest（TEST_DATABASE_URL 可覆盖）
 make test-api      # 仅 API
 make test-db       # 仅数据/约束
+make web-setup     # 安装前端依赖
+make web-dev       # Vite 开发服务器（/api、/media 代理到 :8000）
+make web-test      # Vitest 单测
+make web-build     # tsc --noEmit + vite build
+make demo-media    # 复制演示媒体到 web/public/media（不入库）
 make verify        # verify.sql + 迁移状态 + 关键计数
 make health        # Gate + 证据（变异/性能/备份/检查器/复核）+ 快照/看板
 make health-full   # 强制重跑变异测试后执行完整健康流水线
@@ -135,26 +161,33 @@ make ci            # CI 同款：安装/迁移/seed/lint/test/health
 
 | 项 | 值 |
 | --- | ---: |
-| 表/视图 | 35 表 + 2 视图 |
+| `public` 表/视图 | 35 表 + 2 视图（不变） |
+| 四域新增表/视图 | 12 表 + 7 视图（`core`/`listening`/`speaking`/`reading`/`writing`） |
 | 字幕 cue | 66 |
 | 词 occurrence | 701 |
 | 不同词 | 275 |
 | 说话人 | 2 |
 | 停顿 | 13 |
+| 对齐单元 | 701 词 / 220 块 / 66 句 / 102 现象 |
+| 对齐词链接 | 2243 |
 | 视频/资产/任务/字幕版本 | 1 / 8 / 6 / 3 |
 
-来源：`db/verify.sql` 与 `tests/test_data_quality.py`。修改 seed/清洗脚本必须保持或显式更新基线。
+来源：`db/verify.sql`、`tests/test_data_quality.py`、`tests/test_listening_api.py`。修改 seed/清洗脚本必须保持或显式更新基线。
 
 ## 7. 当前限制与风险
 
-1. **认证已实现但非最终形态**：邮箱魔法链接 + 会话/CSRF + 应用层隔离；无密码/2FA/OIDC 实接、无账号恢复、无数据库 RLS（P0-05 部分完成）。
-2. **许可证/法律文本待审核**：专有 LICENSE 与四份草案已备，版权人/联系方式与法律意见未完成；未审核前不得公开分发音频/字幕/截图（P0-10 待法律确认）。
-3. **生产部署未定**：只有本地/compose/CI；无域名/TLS/监控/异地备份。
-4. **原视频已删除**：`src/video_raw.m4s` 缺失；部分证据无法从本地重建。
-5. **临时 MP4 未删除**：`work/proto_media.mp4` 为验收后删除候选，删除前确认 HTML 内嵌副本可播放。
-6. **构建脚本漂移**：698/701 词断言差异、清理版文件名差异，详见 `docs/seg01-disposition.md`。
-7. **敏感临时文件**：media-lab 的 cookies/URL/playurl/view 仅标记/忽略，未删除；由负责人按处置文档清理。
-8. **ASR 非完全可复现**：模型缓存约 4.45 GiB 不入库；最终 701 词含人工修订。
+1. **四域进度不均**：听力是 MVP；口语/阅读/写作只有只读骨架（不录音、不提交、不评分）。
+2. **课程/推荐未上线**：当前只沉淀事件与规则输入，没有自适应调度或模型。
+3. **预看小测答案随 payload 下发**：本地演示可接受，正式化需服务端判分。
+4. **事件表无分区/归档**：单段演示够用，多用户后需保留期与归档任务。
+5. **认证已实现但非最终形态**：邮箱魔法链接 + 会话/CSRF + 应用层隔离；无密码/2FA/OIDC 实接、无账号恢复、无数据库 RLS（P0-05 部分完成）。
+6. **许可证/法律文本待审核**：专有 LICENSE 与四份草案已备，版权人/联系方式与法律意见未完成；未审核前不得公开分发音频/字幕/截图（P0-10 待法律确认）。
+7. **生产部署未定**：只有本地/compose/CI；无域名/TLS/监控/异地备份。
+8. **原视频已删除**：`src/video_raw.m4s` 缺失；部分证据无法从本地重建。
+9. **临时 MP4 未删除**：`work/proto_media.mp4` 为验收后删除候选，删除前确认 HTML 内嵌副本可播放。
+10. **构建脚本漂移**：698/701 词断言差异、清理版文件名差异，详见 `docs/seg01-disposition.md`。
+11. **敏感临时文件**：media-lab 的 cookies/URL/playurl/view 仅标记/忽略，未删除；由负责人按处置文档清理。
+12. **ASR 非完全可复现**：模型缓存约 4.45 GiB 不入库；最终 701 词含人工修订。
 
 ## 8. 维护规则
 

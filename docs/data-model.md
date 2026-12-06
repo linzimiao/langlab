@@ -1,5 +1,7 @@
 # 数据模型 v0.1
 
+> **v0.2 增量**：四域新增 12 张表 + 7 个反腐蚀视图（`core`/`listening`/`speaking`/`reading`/`writing`），`public` 35 表保持不变。详见 `docs/data-model-v0.2.md`；本文继续作为 legacy 35 表的说明。
+
 本文档描述 PostgreSQL 中已实现的 35 张表：`db/schema.sql` 的 30 张基线表，以及迁移 `0002_auth_identity` 新增的 5 张认证表。结构定义以 `db/schema.sql` + Alembic 迁移为准；本文档解释领域划分、关键取舍、查询方式和演进边界。
 
 ## 1. 建模约定

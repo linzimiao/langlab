@@ -2,6 +2,46 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows SemVer. Proprietary license; no remote configured.
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- 四域解耦（模块化单体）：`core`/`listening`/`speaking`/`reading`/`writing` schema，12 张新表 + 7 个反腐蚀视图；`public` 35 表保持不变。
+- 四域 API：`api/domains/{listening,speaking,reading,writing}`（schemas + service + router），16 条路由 / 12 个业务端点；OpenAPI 扩展到 31 条路径。
+- 听力 MVP：音视频/字幕同步载荷（约 400 KB）、0.25x–2x 步进 + 3x/4x、词/块/句/现象四级标注、点击 seek + A-B 循环、标准/口语还原双字幕。
+- 多粒度对齐：Segment 01 共 701 词 / 220 块 / 66 句 / 102 现象 / 2243 条词链接；`core.alignment_units`、`core.alignment_unit_words`。
+- 可理解性预看：概览/结构/小测/思维导图/词汇五种呈现；可跳过并记录五类原因；`listening.previews`、`listening.preview_views`。
+- 学习遥测：19 类事件、`(session_id, client_event_id)` 幂等、批量 1–100 条、匿名优先会话、`seq` 权威顺序、只增触发器；会话汇总接口返回事件数/循环数/跳过原因。
+- React 18 + Vite 5 + TypeScript 前端：`core`（api/types/hooks/styles）+ `features`（四域页面），hash 路由；Vitest 14 项单测。
+- 确定性 seed：`db/seed_listening.py`、`db/seed_domains.py`（阅读 816 词、写作 rubric 0.4/0.35/0.25）。
+- 中文文档：四域架构、数据模型 v0.2、学习数据沉淀、多粒度对齐、四域 API 契约、听力演示手册、ADR 0010/0011。
+- 演示证据：`artifacts/listening/` 截图；`docs/operations/listening-demo.md` 逐步脚本。
+- `Makefile` 前端目标：`web-setup`、`web-dev`、`web-build`、`web-test`、`demo-media`。
+
+### Changed
+
+- `api/main.py` 注册四域路由，挂载 `/media` 静态目录；对齐修正纳入受保护操作（登录 + CSRF）。
+- OpenAPI 错误包络统一为 `{"error":{"code","message","request_id"}}`；新增 401/403/404/413/429/503 文档。
+- 开发/演示流程更新：`make seed-listening`、`make seed-domains`、`make web-dev`。
+- README 更新为 v0.2 能力、目录、文档地图与数据基线。
+
+### Fixed
+
+- 播放器 `canplay` 反复 seek 导致音频卡在 0.066 s：改为 `loadedmetadata` 一次性恢复。
+- 预看关闭后媒体元素才挂载、rAF 未启动：回调 ref + `boundMedia` 依赖触发重新绑定。
+- 进度/段落下标 off-by-one：DB `idx` 为 1-based，UI 不再 +1。
+- 词级对齐页为空：前端从 `cues[].words` 派生 701 个词级单元。
+- 亚秒循环显示 `0:00–0:00`：新增 `formatTimePrecise`，词级显示到 0.1 s。
+- 页面 favicon 404：内联 SVG data URI。
+- 移动端顶栏导航被截断：≤760 px 时导航独占一行并隐藏状态徽章，四个域全部可见。
+
+### Limitations
+
+- 口语/阅读/写作仅只读骨架；不录音、不提交、不评分。
+- 预看小测答案随 payload 下发，正式化需服务端判分。
+- 事件表未分区/归档；推荐/自适应调度未上线。
+- 媒体版权 `unknown_public`，公开分发待法律确认。
+
 ## [Unreleased]
 
 ### Added

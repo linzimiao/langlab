@@ -18,29 +18,36 @@
 ### 工程
 
 1. `docs/architecture/system-overview.md`：组件/数据流/信任边界。
-2. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
-3. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
-4. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
-5. `docs/adr/0002`–`0009`：技术栈/数据库/对象存储/API/部署/测试/身份/许可决策。
-6. `tests/`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
-7. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+2. `docs/architecture/four-domain-architecture.md`：四域模块化单体、schema/目录边界、请求链路。
+3. `docs/architecture/multi-granularity-alignment.md`：词/块/句/现象对齐、生成流水线、质量指标。
+4. `docs/architecture/domain-api-contracts.md`：四域 16 条路由 / 12 个业务端点、错误包络、幂等。
+5. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
+6. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
+7. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`。
+8. `docs/adr/0002`–`0011`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测决策。
+9. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+10. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+11. 前端：`web/src/core/`（通用）+ `web/src/features/`（四域）；演示脚本 `docs/operations/listening-demo.md`。
 
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
 2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
-3. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
-4. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/verify.sql`。
-5. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
-6. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
+3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
+4. `docs/data-governance.md`：分类/生命周期/质量/备份/版权/AI 审核。
+5. `docs/product/learning-data-sedimentation.md`：记录哪些学习行为、为什么、P0/P1/P2。
+6. `db/README.md`、`db/schema.sql`、`db/seed_seg01.py`、`db/seed_listening.py`、`db/seed_domains.py`、`db/verify.sql`。
+7. `docs/erd.html`、`docs/console-data.json`、`docs/data-console.html`：ERD/验收台。
+8. `MANIFEST.yaml`、`docs/file-lifecycle.md`、`file-ledger.html`：文件台账。
 
 ### 运维
 
 1. `docs/operations/runbook.md`：启动/停止/故障/回滚。
-2. `docs/operations/backup-restore.md`：RPO/RTO/演练。
-3. `docs/operations/observability.md`：日志/指标/告警。
-4. `docs/operations/incident-response.md`：分级/止血/复盘。
-5. `docker-compose.yml`、`Makefile`、`scripts/backup_db.sh`、`restore_db.sh`。
+2. `docs/operations/listening-demo.md`：听力 MVP 演示脚本、截图、排障、边界。
+3. `docs/operations/backup-restore.md`：RPO/RTO/演练。
+4. `docs/operations/observability.md`：日志/指标/告警。
+5. `docs/operations/incident-response.md`：分级/止血/复盘。
+6. `docker-compose.yml`、`Makefile`、`scripts/backup_db.sh`、`restore_db.sh`。
 
 ### 新人
 
@@ -53,11 +60,16 @@
 
 | 我要… | 读/做 |
 | --- | --- |
-| 启动项目 | `README.md` §2；`make setup/db-create/migrate/seed/run` |
+| 启动项目 | `README.md` §2；`make setup/db-create/migrate/seed/seed-listening/seed-domains/run` |
+| 演示听力 MVP | `docs/operations/listening-demo.md`；`make web-dev`；`#/listening` |
+| 看四域边界 | `docs/architecture/four-domain-architecture.md`；ADR 0010 |
+| 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
+| 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |
+| 查四域 API | `docs/architecture/domain-api-contracts.md`；`api/openapi.json` |
 | 登录/会话 | `README.md` §2 登录；`docs/adr/0008`；`api/auth.py` |
-| 跑测试/门禁 | `docs/engineering/testing-strategy.md`；`make test/lint/verify/health` |
+| 跑测试/门禁 | `docs/engineering/testing-strategy.md`；`make test/lint/verify/health/web-test/web-build` |
 | 改数据库 | `docs/process/change-management.md` §3.1；新增 Alembic migration |
-| 加 API | `docs/architecture/api-conventions.md`；更新 OpenAPI/测试/PRD |
+| 加 API | `docs/architecture/api-conventions.md`、`domain-api-contracts.md`；更新 OpenAPI/测试/PRD |
 | 加语料/文件 | `docs/data-governance.md`、`MANIFEST.yaml`；`make build-ledger` |
 | 处理敏感文件 | `docs/seg01-disposition.md`；`SECURITY.md`；不删除证据 |
 | 发布/回滚 | `docs/engineering/release-process.md`、`docs/operations/runbook.md` |
@@ -89,8 +101,9 @@
 | 事实 | 单一来源 |
 | --- | --- |
 | 文件清单/大小/校验/保留 | `MANIFEST.yaml`（`MANIFEST.md`/`file-ledger.html` 为生成物） |
-| 数据模型/约束 | `db/schema.sql` + `docs/data-model.md` + Alembic |
-| API 契约 | `api/openapi.json` + `docs/architecture/api-conventions.md` |
+| 数据模型/约束 | `db/schema.sql` + `docs/data-model.md` + `docs/data-model-v0.2.md` + Alembic |
+| API 契约 | `api/openapi.json` + `docs/architecture/domain-api-contracts.md` + `api-conventions.md` |
+| 学习事件字典 | `api/domains/listening/schemas.py` + `docs/product/learning-data-sedimentation.md` |
 | 整改状态 | `docs/audit/findings.json` |
 | 健康度/趋势 | `docs/health/health-snapshot.json` |
 | 版本变更 | `CHANGELOG.md` |
