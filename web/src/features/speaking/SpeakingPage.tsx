@@ -2,10 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CapabilityCard } from "../../core/CapabilityCard";
 import { anonymousId } from "../../core/anonymous";
 import { api, ApiError } from "../../core/api";
+import { envSpeakingReverse, useFeatureFlag } from "../../core/featureFlags";
+import { useLanguage } from "../../core/i18n";
 import { formatTime } from "../../core/lib";
+import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
+import { useGuidance } from "../../features/guidance/GuidanceProvider";
+import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import type {
   AlignmentUnit,
   Capability,
+  GuidanceAnchor,
   Level,
   SegmentListItem,
   SpeakingAttempt,
@@ -47,8 +53,6 @@ const STATUS_LABEL: Record<string, string> = {
   ready: "录音就绪",
   error: "录音失败",
 };
-
-const REVERSE_ENABLED = (import.meta.env.VITE_SPEAKING_REVERSE ?? "true") !== "false";
 
 function formatSeconds(ms: number): string {
   return `${(ms / 1000).toFixed(1)}s`;
@@ -224,9 +228,15 @@ function CompareView({ attempt }: { attempt: SpeakingAttempt }) {
 }
 
 export function SpeakingPage({ capability }: Props) {
+  const guidance = useGuidance();
+  const { t } = useLanguage();
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
   const [segmentId, setSegmentId] = useState<string | null>(null);
-  const [level, setLevel] = useState<Level>("sentence");
+  const jumpRef = useRef<WritingJump | null>(readWritingJump("speaking"));
+  const [level, setLevel] = useState<Level>(() => {
+    const type = jumpRef.current?.item_type;
+    return type === "word" || type === "chunk" || type === "sentence" ? type : "sentence";
+  });
   const [units, setUnits] = useState<AlignmentUnit[]>([]);
   const [unitId, setUnitId] = useState<string | null>(null);
   const [direction, setDirection] = useState<SpeakingDirection>("forward");
@@ -249,7 +259,13 @@ export function SpeakingPage({ capability }: Props) {
   const [sessionId] = useState(() => crypto.randomUUID());
   const [anonymous] = useState(() => anonymousId());
   const scoreRef = useRef<HTMLElement | null>(null);
+  const exposureRecorded = useRef(false);
+  const guidanceHintedAttempt = useRef<string | null>(null);
   const recorder = useRecorder();
+  const reverseFlag = useFeatureFlag("speaking.reverse", {
+    enabled: envSpeakingReverse(),
+    variant: "reverse_on",
+  });
 
   const player = useClipPlayer({
     url: practice?.target.audio_url ?? null,
@@ -286,12 +302,16 @@ export function SpeakingPage({ capability }: Props) {
 
   useEffect(() => {
     let cancelled = false;
+    setSegments([]);
+    setSegmentId(null);
     api
       .segments()
       .then((items) => {
         if (cancelled) return;
         setSegments(items);
-        setSegmentId((current) => current ?? items[0]?.id ?? null);
+        const jump = jumpRef.current;
+        const preferred = jump ? items.find((item) => item.id === jump.content_item_id) : undefined;
+        setSegmentId((current) => current ?? preferred?.id ?? items[0]?.id ?? null);
       })
       .catch((cause: unknown) => {
         if (!cancelled) setPracticeError(cause instanceof Error ? cause.message : "加载素材失败");
@@ -309,6 +329,19 @@ export function SpeakingPage({ capability }: Props) {
       .then((page) => {
         if (cancelled) return;
         setUnits(page.items);
+        const jump = jumpRef.current;
+        if (jump && jump.content_item_id === segmentId) {
+          jumpRef.current = null;
+          clearWritingJump();
+          const target = jump.target_unit_id
+            ? page.items.find((item) => item.id === jump.target_unit_id)
+            : undefined;
+          if (target) {
+            setUnitId(target.id);
+            window.setTimeout(() => window.scrollTo({ top: 0, behavior: "auto" }), 120);
+            return;
+          }
+        }
         setUnitId((current) =>
           current && page.items.some((item) => item.id === current) ? current : page.items[0]?.id ?? null,
         );
@@ -374,6 +407,16 @@ export function SpeakingPage({ capability }: Props) {
     // The event should fire once per selected practice target, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [practice?.target.unit_id, practice?.direction]);
+
+  useEffect(() => {
+    if (!practice || exposureRecorded.current || reverseFlag.loading) return;
+    exposureRecorded.current = true;
+    reverseFlag.recordExposure("speaking.practice", {
+      level: practice.target.level,
+      flag_source: reverseFlag.source,
+      flag_variant: reverseFlag.variant,
+    });
+  }, [practice, reverseFlag.loading, reverseFlag.recordExposure, reverseFlag.source, reverseFlag.variant]);
 
   function resetAttempt() {
     setAttempt(null);
@@ -555,19 +598,67 @@ export function SpeakingPage({ capability }: Props) {
     return direction === "reverse" ? [...frames].reverse() : frames;
   }, [direction, practice]);
 
+  const targetAnchor = (): GuidanceAnchor | null => {
+    if (!practice) return null;
+    return {
+      type: practice.target.level,
+      id: practice.target.unit_id,
+      sentence_id: practice.target.unit_id,
+      text: practice.target.text,
+      start_ms: practice.target.start_ms,
+      end_ms: practice.target.end_ms,
+      annotation_id: practice.target.unit_id,
+    };
+  };
+
+  useEffect(() => {
+    if (!practice) return;
+    guidance.configure({
+      moduleId: "speaking",
+      contentItemId: practice.segment_id,
+      anchor: targetAnchor(),
+      layer: level,
+      foldState: {
+        direction,
+        playback_rate: rate,
+        retention: retainAudio ? "saved" : "ephemeral",
+      },
+      lastAttempt: attempt
+        ? {
+            attempt_id: attempt.id,
+            score: attempt.overall,
+            confidence: attempt.confidence,
+            dimension: attempt.scores[0]?.dimension,
+          }
+        : null,
+    });
+  }, [practice, attempt, level, direction, rate, retainAudio, guidance.configure]);
+
+  useEffect(() => {
+    if (!practice || !attempt || attempt.overall === null || attempt.overall >= 60) return;
+    if (guidanceHintedAttempt.current === attempt.id) return;
+    guidanceHintedAttempt.current = attempt.id;
+    const anchor = targetAnchor();
+    if (!anchor) return;
+    void guidance.evaluateHint(
+      [{ kind: "low_score", value: attempt.overall, at_ms: practice.target.start_ms }],
+      anchor,
+    );
+  }, [attempt, practice, guidance.evaluateHint]);
+
   const recordSummary = recorder.result ? featureSummary(recorder.result.features) : null;
   const activeFeedback = attempt?.feedback[0] ?? null;
   const maxRate = direction === "reverse" ? 1 : 2;
+  const practiceAnchor = targetAnchor();
 
   return (
     <div className="domain-page speaking-page">
       <header className="page-hero">
         <div className="hero-copy">
           <p className="eyebrow">SPEAKING · STAGE 3 MVP</p>
-          <h1>口语：任何一段音频，正放或倒放地模仿</h1>
+          <h1>{t("page.speaking.title")}</h1>
           <p className="hero-summary">
-            从听力对齐单元里挑一段音频，先听参考，再录下自己的模仿。浏览器只提取 16 维声学特征，
-            默认不上传原始录音；评分是本地基线，用于看到进步方向，不冒充教师或考试分数。
+            {t("page.speaking.subtitle")} {t("page.speaking.summary")}
           </p>
           <div className="hero-meta">
             <span className="chip">任意 word / chunk / sentence / 现象</span>
@@ -579,8 +670,8 @@ export function SpeakingPage({ capability }: Props) {
 
       <CapabilityCard
         capability={capability}
-        title="Speaking 领域服务"
-        description="practice target · feature scoring · feedback cadence · attempt history"
+        title={t("speaking.domain_title")}
+        description={t("speaking.domain_description")}
       />
 
       <section className="panel speaking-toolbar">
@@ -622,7 +713,7 @@ export function SpeakingPage({ capability }: Props) {
           >
             正放
           </button>
-          {REVERSE_ENABLED ? (
+          {reverseFlag.enabled ? (
             <button
               type="button"
               className={direction === "reverse" ? "mode-btn active" : "mode-btn"}
@@ -655,6 +746,9 @@ export function SpeakingPage({ capability }: Props) {
               <p className="practice-text" lang="en">
                 {practice.target.text}
               </p>
+              <div className="practice-anchor-row">
+                {practiceAnchor ? <GuidanceAnchorButton anchor={practiceAnchor} /> : null}
+              </div>
               {practice.target.spoken_text && practice.target.spoken_text !== practice.target.text ? (
                 <p className="practice-spoken" lang="en">
                   口语形式：{practice.target.spoken_text}

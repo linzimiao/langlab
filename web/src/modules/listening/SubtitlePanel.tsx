@@ -19,6 +19,7 @@ import {
   type RenderToken,
   type RenderVariant,
 } from "../../packages/subtitles";
+import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
 
 interface Props {
   cues: Cue[];
@@ -125,6 +126,18 @@ export function SubtitlePanel({
             >
               循环本句
             </button>
+            <GuidanceAnchorButton
+              anchor={{
+                type: "sentence",
+                id: activeCue.utterance_id,
+                sentence_id: activeCue.utterance_id,
+                text: activeCue.text,
+                ordinal: cues.findIndex((cue) => cue.id === activeCue.id) + 1,
+                start_ms: Math.round(activeCue.start * 1000),
+                end_ms: Math.round(activeCue.end * 1000),
+                annotation_id: activeCue.id,
+              }}
+            />
           </div>
 
           {document ? (

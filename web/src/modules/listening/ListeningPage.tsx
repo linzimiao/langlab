@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../core/api";
 import { anonymousId } from "../../core/anonymous";
+import { useLanguage } from "../../core/i18n";
 import { Slot } from "../../core/modules/Slot";
 import {
   activeCueIndex,
@@ -11,7 +12,10 @@ import {
   uniqueSpeakers,
 } from "../../core/lib";
 import type { AlignmentUnit, Cue, EventType, Level, PlayerData, SegmentListItem, SubtitleMode } from "../../core/types";
+import type { GuidanceAnchor } from "../../core/types";
 import { useMediaPlayer } from "../../core/useMediaPlayer";
+import { useGuidance } from "../../features/guidance/GuidanceProvider";
+import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import {
   LAYER_IDS,
   defaultCollapsedGroups,
@@ -49,6 +53,8 @@ function subtitleVariant(mode: SubtitleMode): string | null {
 
 export function ListeningPage() {
   const anon = useMemo(() => anonymousId(), []);
+  const guidance = useGuidance();
+  const { t } = useLanguage();
   const tracker = useTracker(anon);
   const subtitleTelemetry = useSubtitleTelemetry(anon, tracker.sessionId);
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
@@ -67,9 +73,13 @@ export function ListeningPage() {
   );
   const [subtitleCollapsed, setSubtitleCollapsed] = useState<string[]>([]);
 
+  const jumpRef = useRef<WritingJump | null>(readWritingJump("listening"));
+  const pendingSeek = useRef<number | null>(null);
+
   const previewOpenedAt = useRef(Date.now());
   const previewDecision = useRef<PreviewMode>("none");
   const completedCues = useRef<Set<string>>(new Set());
+  const guidanceReplay = useRef<{ id: string; count: number }>({ id: "", count: 0 });
   const scrubFrom = useRef(0);
   const stats = useRef({
     maxPosition: 0,
@@ -103,21 +113,36 @@ export function ListeningPage() {
 
   useEffect(() => {
     let cancelled = false;
+    setSegments([]);
+    setSegmentId(null);
+    setData(null);
+    setSubtitleDoc(null);
+    setError(null);
+    setLoading(true);
     api
       .segments()
       .then((items) => {
         if (cancelled) return;
         setSegments(items);
-        if (items.length > 0) setSegmentId(items[0].id);
-        else setError("数据库中还没有可播的听力素材。");
+        const jump = jumpRef.current;
+        const preferred = jump ? items.find((item) => item.id === jump.content_item_id) : undefined;
+        if (preferred) setSegmentId(preferred.id);
+        else if (items.length > 0) setSegmentId(items[0].id);
+        else {
+          setError(t("language.content_empty"));
+          setLoading(false);
+        }
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "无法加载听力素材");
+        if (!cancelled) {
+          setError(cause instanceof Error ? cause.message : "无法加载听力素材");
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!segmentId) return;
@@ -144,6 +169,27 @@ export function ListeningPage() {
         setData(payload);
         setPreviewVisible(Boolean(payload.preview));
         previewOpenedAt.current = Date.now();
+        const jump = jumpRef.current;
+        if (jump && jump.content_item_id === payload.segment.id) {
+          const unit =
+            payload.units.find((item) => item.id === jump.anchor_id) ??
+            payload.units.find(
+              (item) =>
+                jump.start_ms !== null &&
+                jump.start_ms !== undefined &&
+                Math.abs(item.start * 1000 - jump.start_ms) < 900,
+            ) ??
+            payload.units.find((item) => jump.text && item.text === jump.text) ??
+            null;
+          if (unit) {
+            setLevel(unit.level);
+            setSelectedUnitId(unit.id);
+            pendingSeek.current = unit.start;
+            window.setTimeout(() => window.scrollTo({ top: 0, behavior: "auto" }), 80);
+          }
+          jumpRef.current = null;
+          clearWritingJump();
+        }
         setLoading(false);
       })
       .catch((cause: unknown) => {
@@ -189,6 +235,13 @@ export function ListeningPage() {
   }, [previewVisible, data?.preview?.version, data?.segment.id]);
 
   useEffect(() => {
+    if (pendingSeek.current === null || !data || player.duration <= 0) return;
+    const seconds = pendingSeek.current;
+    pendingSeek.current = null;
+    player.seek(seconds, { play: false });
+  }, [data, player.duration, player.seek]);
+
+  useEffect(() => {
     stats.current.maxPosition = Math.max(stats.current.maxPosition, player.time);
   }, [player.time]);
 
@@ -231,6 +284,74 @@ export function ListeningPage() {
     if (!data || data.cues.length === 0) return null;
     return data.cues[activeCueIndex(data.cues, player.time)];
   }, [data, player.time]);
+
+  const guidanceAnchorFor = useCallback(
+    (target: SeekTarget): GuidanceAnchor | null => {
+      if (!data) return null;
+      const cue =
+        data.cues.find(
+          (item) =>
+            item.id === target.id ||
+            item.utterance_id === target.id ||
+            item.words.some((word) => word.id === target.id),
+        ) ?? data.cues[0];
+      if (!cue) return null;
+      return {
+        type:
+          target.level === "word"
+            ? "word"
+            : target.level === "chunk"
+              ? "chunk"
+              : target.level === "phenomenon"
+                ? "phenomenon"
+                : "sentence",
+        id: target.level === "word" ? target.id : cue.utterance_id,
+        sentence_id: cue.utterance_id,
+        text: target.text,
+        ordinal: data.cues.findIndex((item) => item.id === cue.id) + 1,
+        start_ms: Math.round(target.start * 1000),
+        end_ms: Math.round(target.end * 1000),
+        annotation_id: cue.id,
+      };
+    },
+    [data],
+  );
+
+  useEffect(() => {
+    if (!data) return;
+    const cue = currentCue ?? data.cues[0];
+    const ordinal = cue ? data.cues.findIndex((item) => item.id === cue.id) + 1 : undefined;
+    guidance.configure({
+      moduleId: "listening",
+      contentItemId: data.segment.id,
+      anchor: cue
+        ? {
+            type: "sentence",
+            id: cue.utterance_id,
+            sentence_id: cue.utterance_id,
+            text: cue.text,
+            ordinal,
+            start_ms: Math.round(cue.start * 1000),
+            end_ms: Math.round(cue.end * 1000),
+            annotation_id: cue.id,
+          }
+        : null,
+      layer: level,
+      foldState: {
+        subtitle_mode: subtitleMode,
+        subtitle_layers: subtitleLayers,
+        collapsed_groups: subtitleCollapsed,
+      },
+    });
+  }, [
+    data,
+    currentCue,
+    level,
+    subtitleMode,
+    subtitleLayers,
+    subtitleCollapsed,
+    guidance.configure,
+  ]);
 
   const units = useMemo<AlignmentUnit[]>(() => {
     if (!data) return [];
@@ -316,6 +437,17 @@ export function ListeningPage() {
     player.armLoop({ unitId: target.id, label: target.text, level: target.level, start: target.start, end: target.end });
     player.seek(target.start, { play: true });
     setSelectedUnitId(target.id);
+    const repeats = guidanceReplay.current.id === target.id ? guidanceReplay.current.count + 1 : 1;
+    guidanceReplay.current = { id: target.id, count: repeats };
+    if (repeats >= 2) {
+      const anchor = guidanceAnchorFor(target);
+      if (anchor) {
+        void guidance.evaluateHint(
+          [{ kind: "replay", value: repeats, at_ms: Math.round(target.start * 1000) }],
+          anchor,
+        );
+      }
+    }
     stats.current.units.add(target.id);
     tracker.track("unit_click", {
       alignment_unit_id: target.id,
@@ -532,7 +664,7 @@ export function ListeningPage() {
       <header className="page-hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            LISTENING · SEGMENT {String(Math.max(1, data.segment.idx)).padStart(2, "0")}
+            {t("page.listening.title")} · SEGMENT {String(Math.max(1, data.segment.idx)).padStart(2, "0")}
           </p>
           <h1>{data.segment.title ?? "Segment 01"}</h1>
           <p className="hero-summary">{data.segment.summary}</p>

@@ -54,8 +54,8 @@ def test_modules_manifest_has_seven_modules(client):
     assert speaking["status"] == "mvp"
     assert speaking["capabilities_url"] == "/api/v1/speaking/capabilities"
     guidance = next(item for item in body["modules"] if item["id"] == "guidance")
-    assert guidance["status"] == "placeholder"
-    assert guidance["capabilities_url"] is None
+    assert guidance["status"] == "mvp"
+    assert guidance["capabilities_url"] == "/api/v1/guidance/capabilities"
     research = next(item for item in body["modules"] if item["id"] == "research")
     assert research["version"] == "0.4.0"
     assert research["kind"] == "support"

@@ -1,21 +1,19 @@
-"""Guidance module placeholder.
-
-Stage 1 registers guidance so the shell can compose it, but deliberately does
-not mount a router: the guidance service, LLM adapter and persistence are v0.4.
-"""
+"""Guidance module spec (stage 5 MVP)."""
 
 from __future__ import annotations
 
+from ...domains.guidance.router import router
 from ...platform.modules import ModuleKind, ModuleSpec, ModuleStatus
 
 MODULE = ModuleSpec(
     id="guidance",
-    version="0.3.0",
+    version="0.5.0",
     kind=ModuleKind.SUPPORT,
-    status=ModuleStatus.PLACEHOLDER,
+    status=ModuleStatus.MVP,
     api_prefix="/api/v1/guidance",
     schema="guidance",
-    router_factory=None,
+    router_factory=lambda _context: router,
+    requires=frozenset({"listening"}),
     requires_ports=frozenset({"language.pack"}),
     contract_version="1.0",
 )

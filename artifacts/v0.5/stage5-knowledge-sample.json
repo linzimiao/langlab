@@ -1,0 +1,250 @@
+{
+  "commitment": {
+    "id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+    "term": "commitment",
+    "type": "word",
+    "language": "en",
+    "pronunciation": "/kəˈmɪtmənt/",
+    "definition": "投入、承诺；愿意为一项任务持续付出并承担后果。",
+    "morphology": {
+      "root": "mittere (to send)",
+      "prefix": "com- (together)",
+      "suffix": "-ment (noun)",
+      "breakdown": "com- + mittere + -ment, via Latin committere"
+    },
+    "word_family": [
+      "commit",
+      "committed",
+      "committing",
+      "commitment"
+    ],
+    "etymology": {
+      "note": "com- 'together' + mittere 'to send'; the noun commitment develops from the action of entrusting or pledging.",
+      "origin": "Latin committere",
+      "status": "documented"
+    },
+    "synonyms": [
+      "dedication",
+      "devotion",
+      "pledge"
+    ],
+    "antonyms": [
+      "indifference",
+      "apathy"
+    ],
+    "register_culture": {
+      "note": "Common in hiring, coaching and sales talk; stronger than simply 'interest'.",
+      "register": "neutral / business"
+    },
+    "usage_examples": [
+      {
+        "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best.",
+        "translation": "想做好销售，必须真正投入，做到最好。"
+      },
+      {
+        "text": "Her commitment to the customer showed in every follow-up call.",
+        "translation": "她对客户的投入体现在每一次回访电话里。"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.merriam-webster.com/dictionary/commitment",
+        "label": "Merriam-Webster · commitment"
+      },
+      {
+        "url": "https://www.etymonline.com/word/commit",
+        "label": "Online Etymology Dictionary · commit"
+      }
+    ],
+    "confidence": "high",
+    "evidence": [
+      {
+        "source_type": "listening_cue",
+        "source_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+        "relation": "example",
+        "ordinal": 9,
+        "start_ms": "26180",
+        "end_ms": "28520",
+        "text": "Well, first thing would be commitment."
+      },
+      {
+        "source_type": "reading_sentence",
+        "source_id": "44195f21-8f4f-5e2e-b88c-34f82db81fef",
+        "relation": "example",
+        "ordinal": 9,
+        "start_ms": "26180",
+        "end_ms": "28520",
+        "text": "Well, first thing would be commitment."
+      },
+      {
+        "source_type": "reading_sentence",
+        "source_id": "f017ecee-1f03-55a3-bce2-b7d5d349bb62",
+        "relation": "example",
+        "ordinal": 10,
+        "start_ms": "28820",
+        "end_ms": "33800",
+        "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best."
+      },
+      {
+        "source_type": "listening_cue",
+        "source_id": "3105e992-7627-5021-9e97-047249c78291",
+        "relation": "example",
+        "ordinal": 10,
+        "start_ms": "28820",
+        "end_ms": "33800",
+        "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best."
+      },
+      {
+        "source_type": "listening_cue",
+        "source_id": "b24eaa24-c30d-545f-86c8-3c27ba5ca61d",
+        "relation": "example",
+        "ordinal": 13,
+        "start_ms": "41538",
+        "end_ms": "42860",
+        "text": "So commitment is number one."
+      },
+      {
+        "source_type": "reading_sentence",
+        "source_id": "98b9dbac-2a42-5277-8fca-36854da64e99",
+        "relation": "example",
+        "ordinal": 13,
+        "start_ms": "41538",
+        "end_ms": "42860",
+        "text": "So commitment is number one."
+      },
+      {
+        "source_type": "alignment_unit",
+        "source_id": "906d102b-8533-585c-b92a-32e8b4c461da",
+        "relation": "example",
+        "ordinal": null,
+        "start_ms": null,
+        "end_ms": null,
+        "text": null
+      },
+      {
+        "source_type": "alignment_unit",
+        "source_id": "71d80b60-d509-5c7a-ad0c-9c44819df5fb",
+        "relation": "example",
+        "ordinal": null,
+        "start_ms": null,
+        "end_ms": null,
+        "text": null
+      },
+      {
+        "source_type": "alignment_unit",
+        "source_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8",
+        "relation": "example",
+        "ordinal": null,
+        "start_ms": null,
+        "end_ms": null,
+        "text": null
+      }
+    ],
+    "definitions": [
+      {
+        "text": "投入、承诺；愿意为一项任务持续付出并承担后果。",
+        "language": "zh"
+      },
+      {
+        "text": "A promise or dedication to a task; willingness to keep investing effort and accept the consequences.",
+        "language": "en"
+      }
+    ],
+    "notes": null
+  },
+  "uncertain": {
+    "id": "fd3d9d42-54e3-5a69-8bc3-96e6ff6281a2",
+    "term": "rainmaker",
+    "type": "word",
+    "language": "en",
+    "pronunciation": "/ˈreɪnmeɪkə(r)/",
+    "definition": "能为公司带来大客户或订单的关键人物；引申为“造雨人”。",
+    "morphology": {
+      "root": "rain + make",
+      "prefix": "",
+      "suffix": "-er (person)",
+      "breakdown": "rain + maker"
+    },
+    "word_family": [
+      "rainmaking",
+      "rainmaker"
+    ],
+    "etymology": {
+      "note": "The literal 'person who claims to bring rain' is older; the business sense is a 20th-century extension. The exact first business use is not pinned here.",
+      "origin": "rain + maker",
+      "status": "partly_uncertain"
+    },
+    "synonyms": [
+      "deal-closer",
+      "top producer"
+    ],
+    "antonyms": [
+      "order taker"
+    ],
+    "register_culture": {
+      "note": "Common in sales and law-firm cultures; implies status and revenue impact, not weather.",
+      "register": "informal / business"
+    },
+    "usage_examples": [
+      {
+        "text": "But when it comes to true salespeople, these are rainmakers.",
+        "translation": "说到真正的销售，这些人是能带来大单的“造雨人”。"
+      },
+      {
+        "text": "The new enterprise lead is a rainmaker who opens doors with large accounts.",
+        "translation": "新来的企业业务负责人很能带来大客户。"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.merriam-webster.com/dictionary/rainmaker",
+        "label": "Merriam-Webster · rainmaker"
+      },
+      {
+        "url": "https://www.etymonline.com/word/rainmaker",
+        "label": "Online Etymology Dictionary · rainmaker"
+      }
+    ],
+    "confidence": "uncertain",
+    "evidence": [
+      {
+        "source_type": "listening_cue",
+        "source_id": "5f3c545d-60f4-528b-b1cf-6b58ed43d2ce",
+        "relation": "example",
+        "ordinal": 51,
+        "start_ms": "166840",
+        "end_ms": "170940",
+        "text": "But when it comes to true salespeople, these are rainmakers."
+      },
+      {
+        "source_type": "reading_sentence",
+        "source_id": "5e6e76f1-eb0e-5374-8ccb-0fcda454d30f",
+        "relation": "example",
+        "ordinal": 51,
+        "start_ms": "166840",
+        "end_ms": "170940",
+        "text": "But when it comes to true salespeople, these are rainmakers."
+      },
+      {
+        "source_type": "alignment_unit",
+        "source_id": "3c20da82-7ed8-5312-a0de-a79e72458681",
+        "relation": "example",
+        "ordinal": null,
+        "start_ms": null,
+        "end_ms": null,
+        "text": null
+      }
+    ],
+    "definitions": [
+      {
+        "text": "能为公司带来大客户或订单的关键人物；引申为“造雨人”。",
+        "language": "zh"
+      },
+      {
+        "text": "A person who brings in major clients or revenue for a business.",
+        "language": "en"
+      }
+    ],
+    "notes": null
+  }
+}

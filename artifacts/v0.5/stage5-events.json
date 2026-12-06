@@ -1,0 +1,770 @@
+{
+  "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+  "captured_at": "2026-12-06T11:15:29.210969+00:00",
+  "sessions": [
+    {
+      "id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "module_id": "listening",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "6406f33d3404ee641f2d10167efaf4da61fc6fd6c320a214eaddb7d76b9b2229",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "text": "Well, first thing would be commitment.",
+          "type": "sentence",
+          "end_ms": 28520,
+          "ordinal": 9,
+          "metadata": {},
+          "start_ms": 26180,
+          "sentence_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:14:59.619158+00:00",
+        "module_id": "listening",
+        "fold_state": {
+          "subtitle_mode": "dual",
+          "subtitle_layers": {
+            "tone": true,
+            "pause": true,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:14:55.072469+00:00",
+      "last_active_at": "2026-12-06 11:15:00.750491+00:00"
+    },
+    {
+      "id": "7f834fba-9c2e-4505-b165-73c0dd984287",
+      "module_id": "listening",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "63a888ce1013f7b1701f201bc9ade4e6daecb035d287095fd8159f866d213d8b",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "text": "Well, first thing would be commitment.",
+          "type": "sentence",
+          "end_ms": 28520,
+          "ordinal": 9,
+          "metadata": {},
+          "start_ms": 26180,
+          "sentence_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:02.988355+00:00",
+        "module_id": "listening",
+        "fold_state": {
+          "subtitle_mode": "dual",
+          "subtitle_layers": {
+            "tone": true,
+            "pause": true,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:15:01.143917+00:00",
+      "last_active_at": "2026-12-06 11:15:02.985692+00:00"
+    },
+    {
+      "id": "b7cb0679-dd25-400e-a1ff-b45043ef5516",
+      "module_id": "listening",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "6ae315abe900305335b5df0ca5dd6ec075d70d9dde641d41e24d67a373d0beee",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "text": "Well, first thing would be commitment.",
+          "type": "sentence",
+          "end_ms": 28520,
+          "ordinal": 9,
+          "metadata": {},
+          "start_ms": 26180,
+          "sentence_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:06.843517+00:00",
+        "module_id": "listening",
+        "fold_state": {
+          "subtitle_mode": "dual",
+          "subtitle_layers": {
+            "tone": true,
+            "pause": true,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:15:05.137954+00:00",
+      "last_active_at": "2026-12-06 11:15:06.840749+00:00"
+    },
+    {
+      "id": "a5e1071e-44dd-4db7-a838-99bf2f6270a6",
+      "module_id": "listening",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "7afebb7c10aaf97814a5358e9d79274449135ef71f49bfdf187de31379c068a4",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "text": "Well, first thing would be commitment.",
+          "type": "sentence",
+          "end_ms": 28520,
+          "ordinal": 9,
+          "metadata": {},
+          "start_ms": 26180,
+          "sentence_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:11.005807+00:00",
+        "module_id": "listening",
+        "fold_state": {
+          "subtitle_mode": "dual",
+          "subtitle_layers": {
+            "tone": true,
+            "pause": true,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:15:07.994735+00:00",
+      "last_active_at": "2026-12-06 11:15:11.003056+00:00"
+    },
+    {
+      "id": "abf46859-0873-4a6c-8664-5e757222e03b",
+      "module_id": "reading",
+      "content_item_id": "8763f182-49a4-5c57-8591-056832a08782",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "6d9f5d2f00be704b7592ba529c00e033a58d2abf103641a00791195e52305deb",
+      "context": {
+        "layer": "faithful",
+        "title": "开场与“好销售员”的特质 · 三层精读",
+        "anchor": {
+          "id": "cedb5af8-fc09-5090-ae32-9f000ce61f2a",
+          "text": "If they don't have commitment and that's missing, they're going to try a career in sales.",
+          "type": "token",
+          "end_ms": 38700,
+          "ordinal": 11,
+          "metadata": {},
+          "start_ms": 34530,
+          "sentence_id": "5709c40e-2449-59db-92e0-163c593d611f",
+          "annotation_id": "cedb5af8-fc09-5090-ae32-9f000ce61f2a"
+        },
+        "content": {
+          "level": "B1",
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "source_url": "https://www.bilibili.com/video/BV136HQ6WEY8",
+          "duration_ms": 224160,
+          "license_note": "公开可访问视频，未声明开放许可证；仅作本地学习语料，不再分发原始媒体。",
+          "license_status": "unknown_public",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:15.486595+00:00",
+        "module_id": "reading",
+        "fold_state": {
+          "font_size": "normal",
+          "subtitle_layers": {
+            "tone": false,
+            "pause": false,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "8763f182-49a4-5c57-8591-056832a08782"
+      },
+      "created_at": "2026-12-06 11:15:12.414774+00:00",
+      "last_active_at": "2026-12-06 11:15:15.597785+00:00"
+    },
+    {
+      "id": "ad76063e-1671-433e-bed7-97bf322d3f0b",
+      "module_id": "speaking",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "a68f28c88cc44a7897c3ec301e22ced03abeb0e8145eb82cf7b3830a52073ad1",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "bc9abec1-35fb-59c5-843f-589f42b527fe",
+          "text": "Welcome back to the Sit Down, powered by HQTS.",
+          "type": "sentence",
+          "end_ms": 2560,
+          "ordinal": 1,
+          "metadata": {},
+          "start_ms": 66,
+          "sentence_id": "bafb0745-b924-5571-94ad-048b305e52ca",
+          "annotation_id": "bc9abec1-35fb-59c5-843f-589f42b527fe"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:20.537022+00:00",
+        "module_id": "speaking",
+        "fold_state": {
+          "direction": "forward",
+          "retention": "ephemeral",
+          "playback_rate": 0.75
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:15:18.874624+00:00",
+      "last_active_at": "2026-12-06 11:15:20.553408+00:00"
+    },
+    {
+      "id": "d461f5f9-4fb6-4bae-9b16-280aeea1ad6a",
+      "module_id": "listening",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "language": "zh",
+      "hints_enabled": true,
+      "status": "active",
+      "context_hash": "6620db70761646cd8ce2822f5d61c4942e5fe791a99190b4a0a9b4ca7a69609e",
+      "context": {
+        "layer": "sentence",
+        "title": "开场与“好销售员”的特质",
+        "anchor": {
+          "id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "text": "Well, first thing would be commitment.",
+          "type": "sentence",
+          "end_ms": 28520,
+          "ordinal": 9,
+          "metadata": {},
+          "start_ms": 26180,
+          "sentence_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+          "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8"
+        },
+        "content": {
+          "level": null,
+          "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+          "duration_ms": 224160,
+          "channel_name": "汉斯曼集团_HQTS",
+          "source_title": "HQTS播客空间·第四期（上） | 嘉宾Nick White",
+          "sentence_count": 66,
+          "non_commercial_demo": true
+        },
+        "learner": null,
+        "user_id": null,
+        "language": "zh",
+        "frozen_at": "2026-12-06T11:15:27.754658+00:00",
+        "module_id": "listening",
+        "fold_state": {
+          "subtitle_mode": "dual",
+          "subtitle_layers": {
+            "tone": true,
+            "pause": true,
+            "filler": true,
+            "repair": true,
+            "stress": true,
+            "syntax": true,
+            "linking": true
+          },
+          "collapsed_groups": []
+        },
+        "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+        "last_attempt": null,
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5"
+      },
+      "created_at": "2026-12-06 11:15:22.734540+00:00",
+      "last_active_at": "2026-12-06 11:15:27.766704+00:00"
+    }
+  ],
+  "events": [
+    {
+      "id": "701bb09d-2d7e-4b35-a80c-6889bf915109",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "client_event_id": "ge-ba7fdafabd7a48a8",
+      "event_type": "ask_submit",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": null,
+      "trigger": "user",
+      "knowledge_entry_id": null,
+      "confidence": null,
+      "payload": {
+        "length": 18
+      },
+      "created_at": "2026-12-06 11:14:57.457949+00:00"
+    },
+    {
+      "id": "c11199d1-988e-4137-b3f2-78599d577150",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "client_event_id": "hint-5c9022efa6fa49bc",
+      "event_type": "hint_shown",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "value": 2.0
+      },
+      "created_at": "2026-12-06 11:14:58.461805+00:00"
+    },
+    {
+      "id": "e2620ebc-b5a4-47b6-91be-b1bd61a03b24",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "client_event_id": "ge-2325158dfca14ec6",
+      "event_type": "hint_action",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "action": "accept",
+        "hint_id": "42212664-100c-4eaf-932a-d415b86940c3"
+      },
+      "created_at": "2026-12-06 11:14:59.616140+00:00"
+    },
+    {
+      "id": "996cf4c1-5df1-4c62-a458-69632b1b7241",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "client_event_id": "ge-c0a03e575f47461d",
+      "event_type": "anchor_open",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8",
+      "trigger": "user",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "ordinal": 9,
+        "anchor_type": "sentence"
+      },
+      "created_at": "2026-12-06 11:14:59.651842+00:00"
+    },
+    {
+      "id": "fe3ac8c4-0fef-4be3-a230-a57c4859c181",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "client_event_id": "ge-9e23a4eb24b94828",
+      "event_type": "language_switch",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": null,
+      "trigger": "user",
+      "knowledge_entry_id": null,
+      "confidence": null,
+      "payload": {
+        "language": "en"
+      },
+      "created_at": "2026-12-06 11:15:00.217621+00:00"
+    },
+    {
+      "id": "a9bdd924-f949-4f19-8583-396ef7bff216",
+      "session_id": "7f834fba-9c2e-4505-b165-73c0dd984287",
+      "client_event_id": "hint-5ce005d64cd34ff1",
+      "event_type": "hint_shown",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "value": 2.0
+      },
+      "created_at": "2026-12-06 11:15:03.004989+00:00"
+    },
+    {
+      "id": "5d45c4ba-036a-4c3d-98e8-acf0622e3ee1",
+      "session_id": "7f834fba-9c2e-4505-b165-73c0dd984287",
+      "client_event_id": "ge-ca04a95fd2134a22",
+      "event_type": "hint_action",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "action": "ignore",
+        "hint_id": "f56693e9-0cf1-43d8-ab42-4611b75e161f"
+      },
+      "created_at": "2026-12-06 11:15:04.051719+00:00"
+    },
+    {
+      "id": "1f5cdb0e-a6b7-4716-b6a4-9e347c6ca9c1",
+      "session_id": "b7cb0679-dd25-400e-a1ff-b45043ef5516",
+      "client_event_id": "hint-b1f81ab779e94b83",
+      "event_type": "hint_shown",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "value": 2.0
+      },
+      "created_at": "2026-12-06 11:15:06.852692+00:00"
+    },
+    {
+      "id": "8cf398dc-604f-4ad2-8984-b0ad05564bf6",
+      "session_id": "b7cb0679-dd25-400e-a1ff-b45043ef5516",
+      "client_event_id": "ge-6c05f92c6f734da3",
+      "event_type": "hint_action",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "action": "later",
+        "hint_id": "a2bf81ec-0a05-4d7e-96c7-2e63ceff0d9c"
+      },
+      "created_at": "2026-12-06 11:15:06.946764+00:00"
+    },
+    {
+      "id": "a1e94542-fb34-415a-8834-ba1224ce5681",
+      "session_id": "a5e1071e-44dd-4db7-a838-99bf2f6270a6",
+      "client_event_id": "hint-a285e39549304d44",
+      "event_type": "hint_shown",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "value": 2.0
+      },
+      "created_at": "2026-12-06 11:15:09.810015+00:00"
+    },
+    {
+      "id": "1cf50b7b-cab0-4498-b6d9-9fe859a9af63",
+      "session_id": "a5e1071e-44dd-4db7-a838-99bf2f6270a6",
+      "client_event_id": "ge-97307674d4aa4b54",
+      "event_type": "hint_action",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "action": "dismiss",
+        "hint_id": "1f618cdf-a8b7-437e-8156-a6fb94355ebf"
+      },
+      "created_at": "2026-12-06 11:15:09.896468+00:00"
+    },
+    {
+      "id": "5c5d4f4b-cf3b-4fd5-822d-e4f27e88d9d6",
+      "session_id": "abf46859-0873-4a6c-8664-5e757222e03b",
+      "client_event_id": "ge-8afdded2a03b4ce0",
+      "event_type": "anchor_open",
+      "module_id": "guidance",
+      "content_item_id": "8763f182-49a4-5c57-8591-056832a08782",
+      "annotation_id": "cedb5af8-fc09-5090-ae32-9f000ce61f2a",
+      "trigger": "user",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "ordinal": null,
+        "anchor_type": "token"
+      },
+      "created_at": "2026-12-06 11:15:15.636145+00:00"
+    },
+    {
+      "id": "6db55e86-fb66-4f9c-940c-181f425c22cb",
+      "session_id": "abf46859-0873-4a6c-8664-5e757222e03b",
+      "client_event_id": "ge-f2c6e0b620a94798",
+      "event_type": "tab_view",
+      "module_id": "guidance",
+      "content_item_id": "8763f182-49a4-5c57-8591-056832a08782",
+      "annotation_id": null,
+      "trigger": "user",
+      "knowledge_entry_id": null,
+      "confidence": null,
+      "payload": {
+        "tab": "research"
+      },
+      "created_at": "2026-12-06 11:15:15.774596+00:00"
+    },
+    {
+      "id": "896d4707-e7ed-45ed-8b89-d740878ae2c8",
+      "session_id": "abf46859-0873-4a6c-8664-5e757222e03b",
+      "client_event_id": "fb-9c687e7c-5a37-443b-85b3-7be71ce187bb",
+      "event_type": "feedback",
+      "module_id": "guidance",
+      "content_item_id": "8763f182-49a4-5c57-8591-056832a08782",
+      "annotation_id": null,
+      "trigger": "user",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "rating": "useful",
+        "reason": null
+      },
+      "created_at": "2026-12-06 11:15:17.301718+00:00"
+    },
+    {
+      "id": "501a608e-acb6-4c82-837c-bca120cdf100",
+      "session_id": "ad76063e-1671-433e-bed7-97bf322d3f0b",
+      "client_event_id": "ge-aa07eb92a5e24287",
+      "event_type": "anchor_open",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "bc9abec1-35fb-59c5-843f-589f42b527fe",
+      "trigger": "user",
+      "knowledge_entry_id": null,
+      "confidence": null,
+      "payload": {
+        "ordinal": null,
+        "anchor_type": "sentence"
+      },
+      "created_at": "2026-12-06 11:15:20.575081+00:00"
+    },
+    {
+      "id": "f37ea6ec-df6c-412f-8c03-262c03a233d1",
+      "session_id": "d461f5f9-4fb6-4bae-9b16-280aeea1ad6a",
+      "client_event_id": "hint-5476555d16e44b4d",
+      "event_type": "hint_shown",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "value": 2.0
+      },
+      "created_at": "2026-12-06 11:15:26.424631+00:00"
+    },
+    {
+      "id": "f51bf595-1bdf-4ba7-bb66-7d1a36c35402",
+      "session_id": "d461f5f9-4fb6-4bae-9b16-280aeea1ad6a",
+      "client_event_id": "ge-c610d483c3514544",
+      "event_type": "hint_action",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "trigger": "proactive",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "kind": "replay",
+        "action": "accept",
+        "hint_id": "cc0ddc23-1f7e-44e5-94f7-280213cfdd53"
+      },
+      "created_at": "2026-12-06 11:15:27.752499+00:00"
+    },
+    {
+      "id": "25b228c4-5383-4a79-8874-ce1e72771bde",
+      "session_id": "d461f5f9-4fb6-4bae-9b16-280aeea1ad6a",
+      "client_event_id": "ge-b4196acf5db243f2",
+      "event_type": "anchor_open",
+      "module_id": "guidance",
+      "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+      "annotation_id": "063a4b12-75c1-53fb-81b5-1d7856041eb8",
+      "trigger": "user",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "confidence": "high",
+      "payload": {
+        "ordinal": 9,
+        "anchor_type": "sentence"
+      },
+      "created_at": "2026-12-06 11:15:27.783975+00:00"
+    }
+  ],
+  "hints": [
+    {
+      "id": "42212664-100c-4eaf-932a-d415b86940c3",
+      "session_id": "3c97b499-95e9-4cc3-b434-cb28de24fa56",
+      "kind": "replay",
+      "trigger": "proactive",
+      "status": "accepted",
+      "dedupe_key": "replay:f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "created_at": "2026-12-06 11:14:58.461805+00:00",
+      "responded_at": "2026-12-06 11:14:59.605234+00:00"
+    },
+    {
+      "id": "f56693e9-0cf1-43d8-ab42-4611b75e161f",
+      "session_id": "7f834fba-9c2e-4505-b165-73c0dd984287",
+      "kind": "replay",
+      "trigger": "proactive",
+      "status": "ignored",
+      "dedupe_key": "replay:f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "created_at": "2026-12-06 11:15:03.004989+00:00",
+      "responded_at": "2026-12-06 11:15:04.032746+00:00"
+    },
+    {
+      "id": "a2bf81ec-0a05-4d7e-96c7-2e63ceff0d9c",
+      "session_id": "b7cb0679-dd25-400e-a1ff-b45043ef5516",
+      "kind": "replay",
+      "trigger": "proactive",
+      "status": "later",
+      "dedupe_key": "replay:f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "created_at": "2026-12-06 11:15:06.852692+00:00",
+      "responded_at": "2026-12-06 11:15:06.932729+00:00"
+    },
+    {
+      "id": "1f618cdf-a8b7-437e-8156-a6fb94355ebf",
+      "session_id": "a5e1071e-44dd-4db7-a838-99bf2f6270a6",
+      "kind": "replay",
+      "trigger": "proactive",
+      "status": "dismissed",
+      "dedupe_key": "replay:f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "created_at": "2026-12-06 11:15:09.810015+00:00",
+      "responded_at": "2026-12-06 11:15:09.882536+00:00"
+    },
+    {
+      "id": "cc0ddc23-1f7e-44e5-94f7-280213cfdd53",
+      "session_id": "d461f5f9-4fb6-4bae-9b16-280aeea1ad6a",
+      "kind": "replay",
+      "trigger": "proactive",
+      "status": "accepted",
+      "dedupe_key": "replay:f40f5a99-de7b-58f0-a791-bea59ada2eda",
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "created_at": "2026-12-06 11:15:26.424631+00:00",
+      "responded_at": "2026-12-06 11:15:27.732650+00:00"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "9c687e7c-5a37-443b-85b3-7be71ce187bb",
+      "session_id": "abf46859-0873-4a6c-8664-5e757222e03b",
+      "message_id": null,
+      "hint_id": null,
+      "knowledge_entry_id": "0e820fd0-ca33-5fa3-aaa3-609f760a2d35",
+      "rating": "useful",
+      "reason": null,
+      "created_at": "2026-12-06 11:15:17.301718+00:00"
+    }
+  ]
+}

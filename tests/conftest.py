@@ -134,6 +134,7 @@ def _prepare_database() -> None:
     _run_seed("db/seed_listening.py")
     _run_seed("db/seed_domains.py")
     _run_seed("scripts/reading_pipeline.py")
+    _run_seed("scripts/seed_guidance.py")
 
 
 @pytest.fixture(scope="session", autouse=True)

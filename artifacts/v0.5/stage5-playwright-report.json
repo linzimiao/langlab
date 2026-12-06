@@ -1,0 +1,255 @@
+{
+  "anonymous_id": "03d34d44-cc03-4f19-8861-cd0788e73e3f",
+  "checks": [
+    {
+      "name": "listening sidebar embedded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "listening map loaded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop rail does not overlap content",
+      "ok": true,
+      "detail": "main={'x': 0, 'y': -486.8125, 'width': 1070, 'height': 1698.375} rail={'x': 1070, 'y': 76, 'width': 352, 'height': 908}"
+    },
+    {
+      "name": "ask returns grounded answer",
+      "ok": true,
+      "detail": "最近对话\n\n你\n\ncommitment 在这里怎么用？\n\nGuide\n\n关于「commitment 在这里怎么用？」：\n投入、承诺；愿意为一项任务持续付出并承担后果。\n构词：root mittere (to send)；prefix com"
+    },
+    {
+      "name": "proactive hint visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint does not open a blocking dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "replay hint copy",
+      "ok": true,
+      "detail": "系统主动提示 · 不打断播放\n\n你已经重听这一句 2 次。要不要先拆成两个意群，再听一遍？\n\n采纳\n稍后\n忽略\n不再提示"
+    },
+    {
+      "name": "hint action 采纳",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint action 稍后",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint action 忽略",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint action 不再提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "accept opens explanation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "language switch renders English",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dismissed hint stays hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reading tokens rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reading anchor explanation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "research card has sources",
+      "ok": true,
+      "detail": "高置信单词commitment\n\n/kəˈmɪtmənt/\n\n收起\n\n投入、承诺；愿意为一项任务持续付出并承担后果。\n\nroot\nmittere (to send)\nprefix\ncom- (together)\nsuffix\n-ment (noun)\nbreakdown\ncom- + mittere + -ment, via Latin committere\n\n词源：Latin committer"
+    },
+    {
+      "name": "research card has confidence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "speaking anchor button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "speaking explanation uses practice target",
+      "ok": true,
+      "detail": "target=Welcome back to the Sit Down, powered by HQTS. explain=SENTENCE\nWelcome back to the Sit Down, powered by HQTS.\n第 1 句 · 00:00\n\n你在听 / 读什么\n\n你选中的是第 1 句：Welcome back to the Sit Dow"
+    },
+    {
+      "name": "mobile drawer open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile backdrop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile closed shows fab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile hint action 采纳",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile hint action 稍后",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile hint action 忽略",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile hint action 不再提示",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint status accepted",
+      "ok": true,
+      "detail": "['accepted', 'dismissed', 'ignored', 'later']"
+    },
+    {
+      "name": "hint status ignored",
+      "ok": true,
+      "detail": "['accepted', 'dismissed', 'ignored', 'later']"
+    },
+    {
+      "name": "hint status later",
+      "ok": true,
+      "detail": "['accepted', 'dismissed', 'ignored', 'later']"
+    },
+    {
+      "name": "hint status dismissed",
+      "ok": true,
+      "detail": "['accepted', 'dismissed', 'ignored', 'later']"
+    },
+    {
+      "name": "event anchor_open",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event ask_submit",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event hint_shown",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event hint_action",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event feedback",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event language_switch",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "event tab_view",
+      "ok": true,
+      "detail": "['anchor_open', 'ask_submit', 'feedback', 'hint_action', 'hint_shown', 'language_switch', 'tab_view']"
+    },
+    {
+      "name": "feedback persisted",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "session snapshots persisted",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "name": "event telemetry core fields",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "proactive events present",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "proactive events carry knowledge confidence",
+      "ok": true,
+      "detail": "[('hint_shown', 'high'), ('hint_action', 'high'), ('hint_shown', 'high'), ('hint_action', 'high'), ('hint_shown', 'high'), ('hint_action', 'high'), ('hint_shown', 'high'), ('hint_action', 'high'), ('hint_shown', 'high'), ('hint_action', 'high')]"
+    }
+  ],
+  "errors": [],
+  "counts": {
+    "sessions": 7,
+    "events": 18,
+    "hints": 5,
+    "feedback": 1,
+    "knowledge": 28
+  },
+  "screenshots": [
+    "stage5-01-listening-map.png",
+    "stage5-02-listening-ask.png",
+    "stage5-03-listening-hint.png",
+    "stage5-04-listening-accepted.png",
+    "stage5-05-listening-english.png",
+    "stage5-06-listening-ignore.png",
+    "stage5-07-reading-embed.png",
+    "stage5-08-reading-anchor.png",
+    "stage5-09-reading-research.png",
+    "stage5-10-speaking-embed.png",
+    "stage5-11-speaking-anchor.png",
+    "stage5-12-mobile-drawer.png",
+    "stage5-13-mobile-closed.png",
+    "stage5-14-mobile-hint.png",
+    "stage5-15-mobile-accepted.png"
+  ]
+}

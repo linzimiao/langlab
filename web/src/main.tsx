@@ -11,6 +11,7 @@ import { subtitlesModule } from "./modules/subtitles";
 import { writingModule } from "./modules/writing";
 import "./core/styles.css";
 import "./core/v03.css";
+import "./features/guidance/guidance.css";
 
 registerModules([
   listeningModule,

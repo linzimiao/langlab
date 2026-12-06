@@ -1,21 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../core/api";
+import { useLanguage } from "../core/i18n";
 import { ModuleHost } from "../core/modules/ModuleHost";
 import { getModules } from "../core/modules/registry";
 import type { ModuleId, ModuleManifestItem, ModuleStatus } from "../core/modules/types";
 import type { Capability, Domain } from "../core/types";
 import { useModuleRoute } from "../core/useModuleRoute";
+import { GuidanceProvider } from "../features/guidance/GuidanceProvider";
+import { GuidanceSidebar } from "../features/guidance/GuidanceSidebar";
 
 const LEARNING_MODULES: ModuleId[] = ["listening", "speaking", "reading", "writing"];
+const GUIDANCE_ROUTES: ModuleId[] = ["listening", "speaking", "reading", "writing"];
 
-const STATUS_LABEL: Record<ModuleStatus, string> = {
-  mvp: "MVP",
-  skeleton: "骨架",
-  placeholder: "占位",
+const STATUS_KEY: Record<ModuleStatus, string> = {
+  mvp: "status.mvp",
+  skeleton: "status.skeleton",
+  placeholder: "status.placeholder",
 };
 
 export function AppShell() {
   const [route, navigate] = useModuleRoute();
+  const { t, format } = useLanguage();
   const [caps, setCaps] = useState<Partial<Record<Domain, Capability>>>({});
   const [manifest, setManifest] = useState<ModuleManifestItem[]>([]);
 
@@ -48,65 +53,64 @@ export function AppShell() {
     : undefined;
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <button type="button" className="brand" onClick={() => navigate(modules[0]?.id ?? "listening")}>
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="brand-copy">
-            <b>LangLab</b>
-            <small>语言实验室 · v0.3</small>
-          </span>
-        </button>
+    <GuidanceProvider>
+      <div className="app-shell">
+        <header className="topbar">
+          <button type="button" className="brand" onClick={() => navigate(modules[0]?.id ?? "listening")}>
+            <span className="brand-mark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="brand-copy">
+              <b>LangLab</b>
+              <small>{t("app.brand_subtitle")}</small>
+            </span>
+          </button>
 
-        <nav className="domain-nav" aria-label="学习与支持模块">
-          {modules.map((module) => {
-            const status = manifestById.get(module.id)?.status ?? module.status;
-            const enabled = manifestById.get(module.id)?.enabled ?? true;
-            return (
-              <button
-                key={module.id}
-                type="button"
-                className={route === module.id ? "nav-item active" : "nav-item"}
-                data-kind={module.kind}
-                data-enabled={enabled}
-                title={`${module.nav.english} · ${module.id} ${module.version}`}
-                onClick={() => navigate(module.id)}
-              >
-                <span className="nav-label">
-                  {module.nav.label}
-                  <small>{module.nav.english}</small>
-                </span>
-                <span className={`nav-badge ${status}`}>{STATUS_LABEL[status]}</span>
-              </button>
-            );
-          })}
-        </nav>
+          <nav className="domain-nav" aria-label={t("app.nav_aria")}>
+            {modules.map((module) => {
+              const status = manifestById.get(module.id)?.status ?? module.status;
+              const enabled = manifestById.get(module.id)?.enabled ?? true;
+              return (
+                <button
+                  key={module.id}
+                  type="button"
+                  className={route === module.id ? "nav-item active" : "nav-item"}
+                  data-kind={module.kind}
+                  data-enabled={enabled}
+                  title={`${module.nav.english} · ${module.id} ${module.version}`}
+                  onClick={() => navigate(module.id)}
+                >
+                  <span className="nav-label">
+                    {t(`nav.${module.id}`, module.nav.label)}
+                    <small>{module.nav.english}</small>
+                  </span>
+                  <span className={`nav-badge ${status}`}>{t(STATUS_KEY[status])}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-        <div className="topbar-note">
-          <span className="live-dot" />
-          {modules.length} 模块 · 本地演示
+          <div className="topbar-note">
+            <span className="live-dot" />
+            {format("app.module_count", { count: modules.length })}
+          </div>
+        </header>
+
+        <div className={GUIDANCE_ROUTES.includes(route) ? "shell-body with-guidance" : "shell-body"}>
+          <main className="page">
+            <ModuleHost moduleId={route} capability={capability} manifest={activeManifest} />
+          </main>
+          {GUIDANCE_ROUTES.includes(route) ? <GuidanceSidebar /> : null}
         </div>
-      </header>
 
-      <main className="page">
-        <ModuleHost moduleId={route} capability={capability} manifest={activeManifest} />
-      </main>
-
-      <footer className="site-footer">
-        <p>
-          演示素材：HQTS 播客片段（Listening · Segment 01）。许可状态为 unknown_public，
-          仅在本地用于研究型演示，不对外分发；正式上线前须替换为已授权素材。
-        </p>
-        <p>
-          v0.3 阶段 3：六个模块由注册表组合，听力与口语评分为 MVP，字幕包独立驱动听力与阅读三层占位；
-          完整阅读数据、LLM 反馈与生产级评分模型不在本轮范围。
-        </p>
-      </footer>
-    </div>
+        <footer className="site-footer">
+          <p>{t("app.footer_demo")}</p>
+          <p>{t("app.footer_stage")}</p>
+        </footer>
+      </div>
+    </GuidanceProvider>
   );
 }

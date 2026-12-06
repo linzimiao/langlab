@@ -12,6 +12,10 @@
 !/data/seed/**
 !/data/language/
 !/data/language/**
+!/data/guidance/
+!/data/guidance/**
+!/data/writing/
+!/data/writing/**
 
 # ---------- 临时文件 ----------
 *.tmp

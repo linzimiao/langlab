@@ -1,0 +1,1707 @@
+{
+  "version": "guidance-rules-v1",
+  "language": "en",
+  "notes": "28-entry demo knowledge base for Segment 01. Etymology follows dictionary/etymology sources; uncertain or non-applicable etymologies are labelled instead of invented. Non-commercial demo only.",
+  "entries": [
+    {
+      "term": "commitment",
+      "type": "word",
+      "pronunciation": "/kəˈmɪtmənt/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "投入、承诺；愿意为一项任务持续付出并承担后果。"
+        },
+        {
+          "language": "en",
+          "text": "A promise or dedication to a task; willingness to keep investing effort and accept the consequences."
+        }
+      ],
+      "morphology": {
+        "prefix": "com- (together)",
+        "root": "mittere (to send)",
+        "suffix": "-ment (noun)",
+        "breakdown": "com- + mittere + -ment, via Latin committere"
+      },
+      "word_family": [
+        "commit",
+        "committed",
+        "committing",
+        "commitment"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Latin committere",
+        "note": "com- 'together' + mittere 'to send'; the noun commitment develops from the action of entrusting or pledging."
+      },
+      "synonyms": [
+        "dedication",
+        "devotion",
+        "pledge"
+      ],
+      "antonyms": [
+        "indifference",
+        "apathy"
+      ],
+      "register_culture": {
+        "register": "neutral / business",
+        "note": "Common in hiring, coaching and sales talk; stronger than simply 'interest'."
+      },
+      "usage_examples": [
+        {
+          "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best.",
+          "translation": "想做好销售，必须真正投入，做到最好。"
+        },
+        {
+          "text": "Her commitment to the customer showed in every follow-up call.",
+          "translation": "她对客户的投入体现在每一次回访电话里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · commitment",
+          "url": "https://www.merriam-webster.com/dictionary/commitment"
+        },
+        {
+          "label": "Online Etymology Dictionary · commit",
+          "url": "https://www.etymonline.com/word/commit"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        9,
+        10,
+        13
+      ]
+    },
+    {
+      "term": "courage",
+      "type": "word",
+      "pronunciation": "/ˈkʌrɪdʒ/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "勇气；面对困难、风险或不适仍愿意行动。"
+        },
+        {
+          "language": "en",
+          "text": "The ability to act despite difficulty, risk or discomfort."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "cor (heart)",
+        "suffix": "-age (noun)",
+        "breakdown": "Old French corage, from Latin cor 'heart'"
+      },
+      "word_family": [
+        "courageous",
+        "encourage",
+        "discourage"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Latin cor 'heart' via Old French corage",
+        "note": "The historical link is heart as the seat of feeling and resolve."
+      },
+      "synonyms": [
+        "bravery",
+        "nerve",
+        "resolve"
+      ],
+      "antonyms": [
+        "cowardice",
+        "fear"
+      ],
+      "register_culture": {
+        "register": "neutral",
+        "note": "Often paired with 'to do something': courage to try, courage to speak."
+      },
+      "usage_examples": [
+        {
+          "text": "Courage is number two.",
+          "translation": "勇气排在第二位。"
+        },
+        {
+          "text": "They have to be brave enough to try new strategies and new tactics.",
+          "translation": "他们必须足够勇敢，去尝试新的策略和战术。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · courage",
+          "url": "https://www.merriam-webster.com/dictionary/courage"
+        },
+        {
+          "label": "Online Etymology Dictionary · courage",
+          "url": "https://www.etymonline.com/word/courage"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        14,
+        15,
+        34
+      ]
+    },
+    {
+      "term": "rainmaker",
+      "type": "word",
+      "pronunciation": "/ˈreɪnmeɪkə(r)/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "能为公司带来大客户或订单的关键人物；引申为“造雨人”。"
+        },
+        {
+          "language": "en",
+          "text": "A person who brings in major clients or revenue for a business."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "rain + make",
+        "suffix": "-er (person)",
+        "breakdown": "rain + maker"
+      },
+      "word_family": [
+        "rainmaking",
+        "rainmaker"
+      ],
+      "etymology": {
+        "status": "partly_uncertain",
+        "origin": "rain + maker",
+        "note": "The literal 'person who claims to bring rain' is older; the business sense is a 20th-century extension. The exact first business use is not pinned here."
+      },
+      "synonyms": [
+        "deal-closer",
+        "top producer"
+      ],
+      "antonyms": [
+        "order taker"
+      ],
+      "register_culture": {
+        "register": "informal / business",
+        "note": "Common in sales and law-firm cultures; implies status and revenue impact, not weather."
+      },
+      "usage_examples": [
+        {
+          "text": "But when it comes to true salespeople, these are rainmakers.",
+          "translation": "说到真正的销售，这些人是能带来大单的“造雨人”。"
+        },
+        {
+          "text": "The new enterprise lead is a rainmaker who opens doors with large accounts.",
+          "translation": "新来的企业业务负责人很能带来大客户。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · rainmaker",
+          "url": "https://www.merriam-webster.com/dictionary/rainmaker"
+        },
+        {
+          "label": "Online Etymology Dictionary · rainmaker",
+          "url": "https://www.etymonline.com/word/rainmaker"
+        }
+      ],
+      "confidence": "uncertain",
+      "evidence": [
+        51
+      ]
+    },
+    {
+      "term": "order taker",
+      "type": "chunk",
+      "pronunciation": "/ˈɔːdə teɪkə(r)/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "接单员；主要处理已有询盘或订单，而不是主动开发客户的人。"
+        },
+        {
+          "language": "en",
+          "text": "A salesperson who mainly processes incoming leads or orders rather than proactively creating opportunities."
+        }
+      ],
+      "morphology": {
+        "breakdown": "order (noun) + taker (person who takes)"
+      },
+      "word_family": [
+        "take an order",
+        "order-taking"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "compound",
+        "note": "A transparent modern compound; no single historical etymon to trace."
+      },
+      "synonyms": [
+        "order processor",
+        "inbound sales rep"
+      ],
+      "antonyms": [
+        "rainmaker",
+        "hunter"
+      ],
+      "register_culture": {
+        "register": "business jargon",
+        "note": "Can sound dismissive; Nick contrasts it with 'true salespeople' to make a point about proactive selling."
+      },
+      "usage_examples": [
+        {
+          "text": "They're more order takers, meaning that they're in a position where leads are constantly coming into them.",
+          "translation": "他们更像接单员，处在一个不断有询盘进来的位置。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · order",
+          "url": "https://dictionary.cambridge.org/dictionary/english/order"
+        },
+        {
+          "label": "Merriam-Webster · taker",
+          "url": "https://www.merriam-webster.com/dictionary/taker"
+        }
+      ],
+      "confidence": "medium",
+      "evidence": [
+        48
+      ]
+    },
+    {
+      "term": "prospective",
+      "type": "word",
+      "pronunciation": "/prəˈspektɪv/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "潜在的、未来可能成为的；如 prospective customer 潜在客户。"
+        },
+        {
+          "language": "en",
+          "text": "Potential or likely in the future; a prospective customer may become a customer."
+        }
+      ],
+      "morphology": {
+        "prefix": "pro- (forward)",
+        "root": "specere (to look)",
+        "suffix": "-ive (adjective)",
+        "breakdown": "pro- + specere + -ive, via Latin prospectivus"
+      },
+      "word_family": [
+        "prospect",
+        "prospectus",
+        "prospective"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Latin prospectivus 'serving for looking', from prospicere 'look forward'",
+        "note": "pro- 'forward' + specere 'to look'."
+      },
+      "synonyms": [
+        "potential",
+        "likely",
+        "future"
+      ],
+      "antonyms": [
+        "existing",
+        "confirmed"
+      ],
+      "register_culture": {
+        "register": "formal / business",
+        "note": "Very common before 'customer', 'client', 'buyer' or 'student'."
+      },
+      "usage_examples": [
+        {
+          "text": "And you've got to be able to have the courage to work through that painful process and be able to talk to your prospective customers about their pain as well.",
+          "translation": "你也必须能熬过这个过程，并和潜在客户谈他们的痛点。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · prospective",
+          "url": "https://www.merriam-webster.com/dictionary/prospective"
+        },
+        {
+          "label": "Online Etymology Dictionary · prospective",
+          "url": "https://www.etymonline.com/word/prospective"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        35
+      ]
+    },
+    {
+      "term": "introvert",
+      "type": "word",
+      "pronunciation": "/ˈɪntrəvɜːt/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "内向者；从独处或较少刺激的环境中恢复精力的人。"
+        },
+        {
+          "language": "en",
+          "text": "A person who tends to recharge through solitude or lower-stimulation settings."
+        }
+      ],
+      "morphology": {
+        "prefix": "intro- (inward)",
+        "root": "vertere (to turn)",
+        "suffix": "",
+        "breakdown": "intro- + vertere 'turn inward'"
+      },
+      "word_family": [
+        "introverted",
+        "introversion",
+        "extrovert"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Latin intro- 'inward' + vertere 'to turn'",
+        "note": "Popularised in early 20th-century psychology; not a synonym for shyness."
+      },
+      "synonyms": [
+        "reserved person",
+        "inward-focused person"
+      ],
+      "antonyms": [
+        "extrovert"
+      ],
+      "register_culture": {
+        "register": "psychology / everyday",
+        "note": "Often misused as 'shy'; the transcript uses it as a personality label."
+      },
+      "usage_examples": [
+        {
+          "text": "Because we sometimes hear people say, I'm an introvert.",
+          "translation": "因为我们常听人说：我是内向的人。"
+        },
+        {
+          "text": "I've seen introverts that we've trained ... turned into top salespeople.",
+          "translation": "我见过我们训练过的内向者成为顶尖销售。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · introvert",
+          "url": "https://www.merriam-webster.com/dictionary/introvert"
+        },
+        {
+          "label": "Online Etymology Dictionary · introvert",
+          "url": "https://www.etymonline.com/word/introvert"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        38,
+        61
+      ]
+    },
+    {
+      "term": "tactic",
+      "type": "word",
+      "pronunciation": "/ˈtæktɪk/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "战术、具体手段；为实现一个短期目标采取的行动。"
+        },
+        {
+          "language": "en",
+          "text": "A specific action used to achieve a short-term aim."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "tassein (to arrange)",
+        "suffix": "-tikos (adjective)",
+        "breakdown": "Greek taktikos, from tassein 'arrange'"
+      },
+      "word_family": [
+        "tactics",
+        "tactical",
+        "tactician"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Greek taktikos 'of ordering or arranging'",
+        "note": "Military ordering sense predates the general business sense."
+      },
+      "synonyms": [
+        "method",
+        "move",
+        "technique"
+      ],
+      "antonyms": [
+        "strategy (different level)"
+      ],
+      "register_culture": {
+        "register": "neutral / business",
+        "note": "Usually countable: a tactic, new tactics. Strategy is the larger plan; tactics are the moves."
+      },
+      "usage_examples": [
+        {
+          "text": "They have to be brave enough to try new strategies and new tactics.",
+          "translation": "他们必须敢于尝试新策略和新战术。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · tactic",
+          "url": "https://www.merriam-webster.com/dictionary/tactic"
+        },
+        {
+          "label": "Online Etymology Dictionary · tactic",
+          "url": "https://www.etymonline.com/word/tactic"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        15
+      ]
+    },
+    {
+      "term": "strategy",
+      "type": "word",
+      "pronunciation": "/ˈstrætədʒi/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "战略、总体计划；在较长周期内分配资源和选择方向。"
+        },
+        {
+          "language": "en",
+          "text": "An overall plan for allocating resources and choosing direction over time."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "stratos (army) + agein (to lead)",
+        "suffix": "-ia (noun)",
+        "breakdown": "Greek strategia 'generalship'"
+      },
+      "word_family": [
+        "strategic",
+        "strategist",
+        "strategize"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Greek strategia 'generalship'",
+        "note": "From stratos 'army' + agein 'to lead'."
+      },
+      "synonyms": [
+        "plan",
+        "approach",
+        "roadmap"
+      ],
+      "antonyms": [
+        "improvisation"
+      ],
+      "register_culture": {
+        "register": "neutral / business",
+        "note": "Often contrasted with tactics: strategy is the why/where, tactics are the how."
+      },
+      "usage_examples": [
+        {
+          "text": "They have to be brave enough to try new strategies and new tactics.",
+          "translation": "他们必须敢于尝试新策略和新战术。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · strategy",
+          "url": "https://www.merriam-webster.com/dictionary/strategy"
+        },
+        {
+          "label": "Online Etymology Dictionary · strategy",
+          "url": "https://www.etymonline.com/word/strategy"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        15
+      ]
+    },
+    {
+      "term": "craft",
+      "type": "word",
+      "pronunciation": "/krɑːft/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "手艺、技艺；通过长期练习形成的专业能力。"
+        },
+        {
+          "language": "en",
+          "text": "A skill or art developed through sustained practice."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "cræft (Old English)",
+        "suffix": "",
+        "breakdown": "Old English cræft 'power, skill, art'"
+      },
+      "word_family": [
+        "craftsman",
+        "craftsmanship",
+        "crafty"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Old English cræft",
+        "note": "Originally covered strength, skill and a trade; 'crafty' later took a cunning sense."
+      },
+      "synonyms": [
+        "skill",
+        "art",
+        "trade"
+      ],
+      "antonyms": [
+        "ineptitude"
+      ],
+      "register_culture": {
+        "register": "neutral / slightly literary",
+        "note": "In sales talk, 'their craft' sounds like a profession with standards."
+      },
+      "usage_examples": [
+        {
+          "text": "They want to be valuable at their craft and at their skill.",
+          "translation": "他们希望在自己的手艺和技能上有价值。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · craft",
+          "url": "https://www.merriam-webster.com/dictionary/craft"
+        },
+        {
+          "label": "Online Etymology Dictionary · craft",
+          "url": "https://www.etymonline.com/word/craft"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        19
+      ]
+    },
+    {
+      "term": "trait",
+      "type": "word",
+      "pronunciation": "/treɪt/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "特质、特征；一个人相对稳定的性格或行为倾向。"
+        },
+        {
+          "language": "en",
+          "text": "A relatively stable feature of a person's character or behaviour."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "tractus (drawn)",
+        "suffix": "",
+        "breakdown": "French trait 'line, stroke', from Latin tractus"
+      },
+      "word_family": [
+        "traits",
+        "traitor (different sense)"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "French trait 'line, stroke, feature'",
+        "note": "The 'feature of character' sense develops from the idea of a distinguishing line or mark."
+      },
+      "synonyms": [
+        "characteristic",
+        "quality",
+        "attribute"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "psychology / everyday",
+        "note": "Common in 'personality traits'; usually countable."
+      },
+      "usage_examples": [
+        {
+          "text": "Do we need to have a certain, like, personality traits...",
+          "translation": "我们是否需要某些特定的人格特质……"
+        },
+        {
+          "text": "So then all these, actually, like, traits, they can be trained, right?",
+          "translation": "那么这些特质其实都可以训练，对吗？"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · trait",
+          "url": "https://www.merriam-webster.com/dictionary/trait"
+        },
+        {
+          "label": "Online Etymology Dictionary · trait",
+          "url": "https://www.etymonline.com/word/trait"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        43,
+        65
+      ]
+    },
+    {
+      "term": "psychology",
+      "type": "word",
+      "pronunciation": "/saɪˈkɒlədʒi/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "心理学；研究心智与行为的学科。"
+        },
+        {
+          "language": "en",
+          "text": "The study of the mind and behaviour."
+        }
+      ],
+      "morphology": {
+        "prefix": "psycho- (mind/soul)",
+        "root": "logos (word, study)",
+        "suffix": "-logy (study of)",
+        "breakdown": "Greek psykhē + -logia"
+      },
+      "word_family": [
+        "psychologist",
+        "psychological",
+        "psychology"
+      ],
+      "etymology": {
+        "status": "documented",
+        "origin": "Greek psykhē 'breath, spirit, soul' + -logia 'study'",
+        "note": "The modern academic sense is 19th century."
+      },
+      "synonyms": [
+        "study of mind",
+        "behavioural science"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "academic / everyday",
+        "note": "'Buyer psychology' means understanding why buyers decide, not clinical diagnosis."
+      },
+      "usage_examples": [
+        {
+          "text": "...taught them about buyer psychology, so they understood why buyers say and do certain things.",
+          "translation": "教他们买家心理学，让他们理解买家为什么这样说、这样做。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · psychology",
+          "url": "https://www.merriam-webster.com/dictionary/psychology"
+        },
+        {
+          "label": "Online Etymology Dictionary · psychology",
+          "url": "https://www.etymonline.com/word/psychology"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        60
+      ]
+    },
+    {
+      "term": "lead",
+      "type": "word",
+      "pronunciation": "/liːd/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "销售线索；可能对产品有兴趣、值得跟进的潜在客户。"
+        },
+        {
+          "language": "en",
+          "text": "A sales lead: a potential customer worth following up."
+        }
+      ],
+      "morphology": {
+        "prefix": "",
+        "root": "lǣdan (to guide)",
+        "suffix": "",
+        "breakdown": "Old English lǣdan 'cause to go, guide'"
+      },
+      "word_family": [
+        "leads",
+        "leading",
+        "leader"
+      ],
+      "etymology": {
+        "status": "partly_uncertain",
+        "origin": "Old English lǣdan 'guide'",
+        "note": "The verb is well documented; the marketing sense 'potential customer' is a later extension whose first use is not pinned here."
+      },
+      "synonyms": [
+        "prospect",
+        "inquiry",
+        "enquiry"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "business / sales",
+        "note": "Countable in sales: a lead, warm leads, inbound leads. Not the metal (lead /led/)."
+      },
+      "usage_examples": [
+        {
+          "text": "They're more order takers, meaning that they're in a position where leads are constantly coming into them.",
+          "translation": "他们更像接单员，不断有销售线索进来。"
+        },
+        {
+          "text": "And they're just handling those leads of people who have already said, I'm interested...",
+          "translation": "他们只是处理那些已经说“我有兴趣”的线索。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Merriam-Webster · lead",
+          "url": "https://www.merriam-webster.com/dictionary/lead"
+        },
+        {
+          "label": "Online Etymology Dictionary · lead",
+          "url": "https://www.etymonline.com/word/lead"
+        }
+      ],
+      "confidence": "medium",
+      "evidence": [
+        48,
+        50
+      ]
+    },
+    {
+      "term": "work through pain",
+      "type": "chunk",
+      "pronunciation": "/wɜːk θruː peɪn/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "熬过、挺过痛苦；不是消除痛苦，而是带着不适继续推进。"
+        },
+        {
+          "language": "en",
+          "text": "To persist through pain or discomfort rather than avoid it."
+        }
+      ],
+      "morphology": {
+        "breakdown": "work through (phrasal verb) + pain"
+      },
+      "word_family": [
+        "work through a problem",
+        "work through the discomfort"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phrasal verb + noun",
+        "note": "A transparent modern combination; see the separate entries for work and pain."
+      },
+      "synonyms": [
+        "push through",
+        "persevere through"
+      ],
+      "antonyms": [
+        "avoid",
+        "give up"
+      ],
+      "register_culture": {
+        "register": "coaching / motivational",
+        "note": "Often used with emotional or physical difficulty; implies a process, not one burst of effort."
+      },
+      "usage_examples": [
+        {
+          "text": "...their ability to work through pain.",
+          "translation": "……他们熬过痛苦的能力。"
+        },
+        {
+          "text": "...the courage to work through that painful process.",
+          "translation": "……熬过那个痛苦过程的勇气。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · work through something",
+          "url": "https://dictionary.cambridge.org/dictionary/english/work-through"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        20,
+        34,
+        35
+      ]
+    },
+    {
+      "term": "when it comes to",
+      "type": "chunk",
+      "pronunciation": "/wen ɪt kʌmz tə/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "谈到、涉及……时；用来把话题聚焦到某一方面。"
+        },
+        {
+          "language": "en",
+          "text": "On the subject of; when considering a particular matter."
+        }
+      ],
+      "morphology": {
+        "breakdown": "fixed idiom: when + it + comes + to"
+      },
+      "word_family": [
+        "come to",
+        "as far as ... is concerned"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "idiomatic phrase",
+        "note": "A fixed modern English pattern; no single etymon."
+      },
+      "synonyms": [
+        "regarding",
+        "as for"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "neutral / spoken",
+        "note": "Very common in speech before a noun phrase: when it comes to true salespeople."
+      },
+      "usage_examples": [
+        {
+          "text": "But when it comes to true salespeople, these are rainmakers.",
+          "translation": "但说到真正的销售，这些人是能带来大单的人。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · when it comes to",
+          "url": "https://dictionary.cambridge.org/dictionary/english/when-it-comes-to"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        51
+      ]
+    },
+    {
+      "term": "be made for",
+      "type": "chunk",
+      "pronunciation": "/bi meɪd fɔː(r)/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "天生适合、为……而存在；常带“命中注定适合”的语气。"
+        },
+        {
+          "language": "en",
+          "text": "To be naturally suited to something; often with a sense of destiny."
+        }
+      ],
+      "morphology": {
+        "breakdown": "be + made + for + noun/gerund"
+      },
+      "word_family": [
+        "made for each other",
+        "not made for"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "construction",
+        "note": "A transparent passive construction with an idiomatic extension."
+      },
+      "synonyms": [
+        "be cut out for",
+        "be suited to"
+      ],
+      "antonyms": [
+        "be unsuited to"
+      ],
+      "register_culture": {
+        "register": "neutral / spoken",
+        "note": "In the transcript: 'I'm not really made for sales' = I don't think sales suits me."
+      },
+      "usage_examples": [
+        {
+          "text": "I'm not really made for sales.",
+          "translation": "我不是真的适合做销售。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · made for",
+          "url": "https://dictionary.cambridge.org/dictionary/english/made-for"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        41
+      ]
+    },
+    {
+      "term": "sound like",
+      "type": "chunk",
+      "pronunciation": "/saʊnd laɪk/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "听起来像；可指声音相似，也可指“给人的印象是”。"
+        },
+        {
+          "language": "en",
+          "text": "To seem like something from what is heard or said; to give a certain impression."
+        }
+      ],
+      "morphology": {
+        "breakdown": "sound (verb) + like (preposition)"
+      },
+      "word_family": [
+        "sound as if",
+        "sound similar"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "verb + preposition",
+        "note": "A transparent construction; see the separate entries for sound and like."
+      },
+      "synonyms": [
+        "seem like",
+        "come across as"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "neutral / spoken",
+        "note": "In the transcript, 'sound like every other salesperson' means appear indistinguishable from competitors."
+      },
+      "usage_examples": [
+        {
+          "text": "They don't want to sound like every other salesperson that's out there.",
+          "translation": "他们不想听起来和市面上其他销售一样。"
+        },
+        {
+          "text": "That sounds like a very interesting process.",
+          "translation": "那听起来是一个很有意思的过程。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · sound like",
+          "url": "https://dictionary.cambridge.org/dictionary/english/sound-like"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        16,
+        36
+      ]
+    },
+    {
+      "term": "put someone through",
+      "type": "chunk",
+      "pronunciation": "/pʊt ˈsʌmwʌn θruː/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "让某人经历（通常是不愉快的事）；也可指电话转接。"
+        },
+        {
+          "language": "en",
+          "text": "To make someone experience something difficult; also to connect a caller."
+        }
+      ],
+      "morphology": {
+        "breakdown": "put + object + through + experience"
+      },
+      "word_family": [
+        "put through a test",
+        "put someone through hell"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phrasal verb",
+        "note": "The telephone sense and the 'make someone experience' sense are both modern extensions."
+      },
+      "synonyms": [
+        "subject someone to",
+        "make someone endure"
+      ],
+      "antonyms": [
+        "spare someone"
+      ],
+      "register_culture": {
+        "register": "neutral / spoken",
+        "note": "Needs an object between put and through: put you through pain."
+      },
+      "usage_examples": [
+        {
+          "text": "I'm gonna put you through pain.",
+          "translation": "我会让你经历痛苦。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · put someone through",
+          "url": "https://dictionary.cambridge.org/dictionary/english/put-through"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        30
+      ]
+    },
+    {
+      "term": "turn into",
+      "type": "chunk",
+      "pronunciation": "/tɜːn ˈɪntuː/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "变成；从一种状态转成另一种状态。"
+        },
+        {
+          "language": "en",
+          "text": "To change into a different state or form."
+        }
+      ],
+      "morphology": {
+        "breakdown": "turn (verb) + into (preposition)"
+      },
+      "word_family": [
+        "turn into a profit",
+        "turn into a habit"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phrasal verb",
+        "note": "A transparent construction; not related to the noun 'turn'."
+      },
+      "synonyms": [
+        "become",
+        "transform into"
+      ],
+      "antonyms": [
+        "remain"
+      ],
+      "register_culture": {
+        "register": "neutral",
+        "note": "In the transcript: introverts turned into top salespeople = they became top salespeople through training."
+      },
+      "usage_examples": [
+        {
+          "text": "...these introverts turned into top salespeople.",
+          "translation": "……这些内向者变成了顶尖销售。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · turn into",
+          "url": "https://dictionary.cambridge.org/dictionary/english/turn-into"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        61
+      ]
+    },
+    {
+      "term": "have got to",
+      "type": "grammar",
+      "pronunciation": "/hæv ˈɡɒt tə/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "必须、不得不；口语中常缩为 gotta，语气比 have to 更口语。"
+        },
+        {
+          "language": "en",
+          "text": "Must; an informal modal-like construction, often reduced to gotta in speech."
+        }
+      ],
+      "morphology": {
+        "breakdown": "have + got + to + base verb"
+      },
+      "word_family": [
+        "have to",
+        "gotta",
+        "had got to"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "grammatical construction",
+        "note": "A construction, not a lexical word; see the separate 'gonna' entry for a different reduction."
+      },
+      "synonyms": [
+        "must",
+        "have to"
+      ],
+      "antonyms": [
+        "must not (different meaning)"
+      ],
+      "register_culture": {
+        "register": "informal / spoken",
+        "note": "In fast speech 'got to' often becomes 'gotta'. It expresses obligation, not possession."
+      },
+      "usage_examples": [
+        {
+          "text": "If somebody's going to be good at sales, they've got to commit to the task to be the best.",
+          "translation": "如果想做好销售，就必须投入，做到最好。"
+        },
+        {
+          "text": "And you've got to be able to have the courage...",
+          "translation": "而且你必须有勇气……"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Grammar · have got to",
+          "url": "https://dictionary.cambridge.org/grammar/british-grammar/have-got-to"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        10,
+        34
+      ]
+    },
+    {
+      "term": "present perfect",
+      "type": "grammar",
+      "pronunciation": "/ˈpreznt ˈpɜːfɪkt/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "现在完成时；have/has + 过去分词，连接过去动作与现在结果或经历。"
+        },
+        {
+          "language": "en",
+          "text": "have/has + past participle, linking a past action to a present result or experience."
+        }
+      ],
+      "morphology": {
+        "breakdown": "auxiliary have/has + past participle"
+      },
+      "word_family": [
+        "present perfect continuous",
+        "past simple"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "grammar term",
+        "note": "A descriptive label, not a lexical item with an etymology."
+      },
+      "synonyms": [
+        "have done construction"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "grammar",
+        "note": "In the transcript: 'I've seen introverts...' reports experience with a present relevance."
+      },
+      "usage_examples": [
+        {
+          "text": "I've seen introverts that we've trained...",
+          "translation": "我见过我们训练过的内向者……"
+        },
+        {
+          "text": "He's been working with Fortune 500 companies...",
+          "translation": "他一直与财富 500 强公司合作……"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Grammar · present perfect",
+          "url": "https://dictionary.cambridge.org/grammar/british-grammar/present-perfect"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        4,
+        59
+      ]
+    },
+    {
+      "term": "second conditional",
+      "type": "grammar",
+      "pronunciation": "/ˈsekənd kənˈdɪʃənl/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "第二条件句；if + 过去式，would + 动词原形，表达假设或不太真实的情况。"
+        },
+        {
+          "language": "en",
+          "text": "if + past simple, would + base verb, for hypothetical or unlikely situations."
+        }
+      ],
+      "morphology": {
+        "breakdown": "if-clause (past simple) + main clause (would + base verb)"
+      },
+      "word_family": [
+        "first conditional",
+        "third conditional",
+        "mixed conditional"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "grammar term",
+        "note": "A descriptive label."
+      },
+      "synonyms": [
+        "hypothetical conditional"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "grammar",
+        "note": "In the transcript, 'If somebody's going to be good...' uses a real future condition, not a strict second conditional; the label helps compare patterns."
+      },
+      "usage_examples": [
+        {
+          "text": "If somebody's going to be good at sales, they've got to commit to the task.",
+          "translation": "如果有人想做好销售，就必须投入这项任务。"
+        },
+        {
+          "text": "If I were you, I would replay the clip once more.",
+          "translation": "如果我是你，我会再听一遍这段。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Grammar · conditionals",
+          "url": "https://dictionary.cambridge.org/grammar/british-grammar/conditionals-if"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        10,
+        11
+      ]
+    },
+    {
+      "term": "weak form: to",
+      "type": "phenomenon",
+      "pronunciation": "/tə/ (weak) vs /tuː/ (strong)",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "to 的弱读；在连读语流中通常读 /tə/，而不是词典里的强读 /tuː/。"
+        },
+        {
+          "language": "en",
+          "text": "The reduced pronunciation of 'to' as /tə/ in connected speech, versus strong /tuː/."
+        }
+      ],
+      "morphology": {
+        "breakdown": "function word reduction"
+      },
+      "word_family": [
+        "gonna",
+        "wanna",
+        "have got to"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phonological process",
+        "note": "A synchronic pronunciation pattern, not a historical etymon."
+      },
+      "synonyms": [
+        "function-word reduction"
+      ],
+      "antonyms": [
+        "strong form"
+      ],
+      "register_culture": {
+        "register": "pronunciation",
+        "note": "Weak forms are normal, not sloppy. They carry less stress because the word is predictable."
+      },
+      "usage_examples": [
+        {
+          "text": "They're more order takers, meaning that they're in a position where leads are constantly coming into them.",
+          "translation": "注意句中 to 的弱读。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "BBC Learning English · pronunciation",
+          "url": "https://www.bbc.co.uk/learningenglish/english/features/pronunciation"
+        },
+        {
+          "label": "Cambridge Dictionary · weak forms",
+          "url": "https://dictionary.cambridge.org/help/phonetics.html"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        48,
+        50
+      ]
+    },
+    {
+      "term": "contraction: I'm",
+      "type": "phenomenon",
+      "pronunciation": "/aɪm/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "I am 的缩略形式；口语中通常压缩为一个音节 /aɪm/。"
+        },
+        {
+          "language": "en",
+          "text": "The contracted form of 'I am', normally one syllable /aɪm/."
+        }
+      ],
+      "morphology": {
+        "breakdown": "I + am -> I'm"
+      },
+      "word_family": [
+        "I've",
+        "I'll",
+        "I'd"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "orthographic/ phonological contraction",
+        "note": "A modern contraction; not a word with an independent etymology."
+      },
+      "synonyms": [
+        "I am (full form)"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "informal / spoken",
+        "note": "In the reading clean layer, I'm expands to I am without changing word order."
+      },
+      "usage_examples": [
+        {
+          "text": "I'm Ksenia and I'm joined today by Nick White.",
+          "translation": "我是 Ksenia，今天和我一起的是 Nick White。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Grammar · contractions",
+          "url": "https://dictionary.cambridge.org/grammar/british-grammar/contractions"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        2,
+        38
+      ]
+    },
+    {
+      "term": "gonna",
+      "type": "phenomenon",
+      "pronunciation": "/ˈɡənə/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "going to 的口语缩略形式；表示计划或预测，正式写作中避免使用。"
+        },
+        {
+          "language": "en",
+          "text": "A spoken reduction of 'going to', marking plans or predictions; avoided in formal writing."
+        }
+      ],
+      "morphology": {
+        "breakdown": "going to -> gonna"
+      },
+      "word_family": [
+        "going to",
+        "gotta",
+        "wanna"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phonological reduction",
+        "note": "A modern informal spelling of connected speech."
+      },
+      "synonyms": [
+        "going to"
+      ],
+      "antonyms": [],
+      "register_culture": {
+        "register": "informal / spoken",
+        "note": "The transcript uses 'gonna' in direct speech; the written layer may keep or expand it depending on the register."
+      },
+      "usage_examples": [
+        {
+          "text": "And what is the first thing I'm gonna do?",
+          "translation": "我第一件事会做什么？"
+        },
+        {
+          "text": "I'm gonna put you through pain.",
+          "translation": "我会让你经历痛苦。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · gonna",
+          "url": "https://dictionary.cambridge.org/dictionary/english/gonna"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        29,
+        30
+      ]
+    },
+    {
+      "term": "consonant-vowel linking",
+      "type": "phenomenon",
+      "pronunciation": "/ˈlɪŋkɪŋ/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "辅音—元音连读；前词以辅音结尾、后词以元音开头时，听起来像连在一起。"
+        },
+        {
+          "language": "en",
+          "text": "Consonant-to-vowel linking: a final consonant is perceived as the onset of a following vowel."
+        }
+      ],
+      "morphology": {
+        "breakdown": "word-final consonant + word-initial vowel"
+      },
+      "word_family": [
+        "connected speech",
+        "elision",
+        "assimilation"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "phonological process",
+        "note": "A synchronic process; no lexical etymology."
+      },
+      "synonyms": [
+        "liaison",
+        "linking"
+      ],
+      "antonyms": [
+        "pause / glottal stop"
+      ],
+      "register_culture": {
+        "register": "pronunciation",
+        "note": "English does not pause between every word. Linking is one reason learners 'lose' word boundaries."
+      },
+      "usage_examples": [
+        {
+          "text": "It's my pleasure to be here.",
+          "translation": "注意 It's my /ɪts maɪ/ 与 pleasure 之间的边界。"
+        },
+        {
+          "text": "...turned into top salespeople.",
+          "translation": "注意 turned into 的连读。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "British Council · connected speech",
+          "url": "https://learnenglish.britishcouncil.org/english-levels/improve-your-english-level/connected-speech"
+        },
+        {
+          "label": "BBC Learning English · pronunciation",
+          "url": "https://www.bbc.co.uk/learningenglish/english/features/pronunciation"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        6,
+        61
+      ]
+    },
+    {
+      "term": "question intonation",
+      "type": "phenomenon",
+      "pronunciation": "/ˌɪntəˈneɪʃn/",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "疑问句语调；一般疑问句常用升调，特殊疑问句常用降调，但语用和情绪会改变走向。"
+        },
+        {
+          "language": "en",
+          "text": "The pitch movement of questions: yes/no questions often rise, wh-questions often fall, with context-dependent variation."
+        }
+      ],
+      "morphology": {
+        "breakdown": "pitch contour over an utterance"
+      },
+      "word_family": [
+        "rising intonation",
+        "falling intonation",
+        "tag question"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "prosodic pattern",
+        "note": "A synchronic pattern, not a lexical etymon."
+      },
+      "synonyms": [
+        "question melody"
+      ],
+      "antonyms": [
+        "statement intonation"
+      ],
+      "register_culture": {
+        "register": "pronunciation",
+        "note": "In the interview, questions signal turn transitions; intonation helps listeners predict when an answer is expected."
+      },
+      "usage_examples": [
+        {
+          "text": "What makes a good salesman?",
+          "translation": "注意特殊疑问句的降调。"
+        },
+        {
+          "text": "Do you think that is true or not?",
+          "translation": "注意选择疑问句的语调走向。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "BBC Learning English · intonation",
+          "url": "https://www.bbc.co.uk/learningenglish/english/features/pronunciation"
+        },
+        {
+          "label": "Cambridge Dictionary · intonation",
+          "url": "https://dictionary.cambridge.org/dictionary/english/intonation"
+        }
+      ],
+      "confidence": "medium",
+      "evidence": [
+        8,
+        37,
+        42
+      ]
+    },
+    {
+      "term": "opening-Q&A-closing structure",
+      "type": "structure",
+      "pronunciation": "",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "访谈结构：开场介绍人物与主题，中段用问题—回答推进，结尾用短回应收束。"
+        },
+        {
+          "language": "en",
+          "text": "Interview structure: an opening that sets people and topic, a Q&A middle, and a short closing."
+        }
+      ],
+      "morphology": {
+        "breakdown": "opening + question-answer turns + closing"
+      },
+      "word_family": [
+        "interview structure",
+        "signposting"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "discourse structure",
+        "note": "A descriptive structure, not a lexical item."
+      },
+      "synonyms": [
+        "interview arc",
+        "Q&A format"
+      ],
+      "antonyms": [
+        "monologue"
+      ],
+      "register_culture": {
+        "register": "discourse",
+        "note": "The demo clip follows this arc: welcome (1), first question (7-8), second question (36-43), closing (64-66)."
+      },
+      "usage_examples": [
+        {
+          "text": "Welcome back to the Sit Down, powered by HQTS.",
+          "translation": "开场句，建立节目与品牌。"
+        },
+        {
+          "text": "What makes a good salesman?",
+          "translation": "第一个问题，启动问答链。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · interview",
+          "url": "https://dictionary.cambridge.org/dictionary/english/interview"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        1,
+        7,
+        8,
+        36,
+        66
+      ]
+    },
+    {
+      "term": "Q&A turn structure",
+      "type": "structure",
+      "pronunciation": "",
+      "definitions": [
+        {
+          "language": "zh",
+          "text": "问答轮次：主持人提问，嘉宾回答，主持人用回应或追问交接下一轮。"
+        },
+        {
+          "language": "en",
+          "text": "Q&A turn-taking: the host asks, the guest answers, and the host responds or asks a follow-up."
+        }
+      ],
+      "morphology": {
+        "breakdown": "question turn + answer turn + follow-up"
+      },
+      "word_family": [
+        "turn-taking",
+        "follow-up question"
+      ],
+      "etymology": {
+        "status": "not_applicable",
+        "origin": "conversation structure",
+        "note": "A descriptive structure, not a lexical item."
+      },
+      "synonyms": [
+        "interview turn-taking"
+      ],
+      "antonyms": [
+        "overlapping speech"
+      ],
+      "register_culture": {
+        "register": "discourse",
+        "note": "Tracking turns helps listening: answer boundaries often follow a question or a discourse marker such as 'so' or 'but'."
+      },
+      "usage_examples": [
+        {
+          "text": "Do you think that being a good salesman has something to do with the personality?",
+          "translation": "主持人开启第二轮问题。"
+        },
+        {
+          "text": "Yeah, it's a great question.",
+          "translation": "嘉宾用回应标记接住问题，再展开回答。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Cambridge Dictionary · turn",
+          "url": "https://dictionary.cambridge.org/dictionary/english/turn"
+        }
+      ],
+      "confidence": "high",
+      "evidence": [
+        36,
+        37,
+        44,
+        45
+      ]
+    }
+  ]
+}
