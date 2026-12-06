@@ -1,321 +1,849 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CapabilityCard } from "../../core/CapabilityCard";
 import { anonymousId } from "../../core/anonymous";
-import { api } from "../../core/api";
+import { api, type ReadingRender } from "../../core/api";
+import { useLanguage } from "../../core/i18n";
+import { formatTime } from "../../core/lib";
 import { Slot } from "../../core/modules/Slot";
-import type { Capability, ReadingPassage } from "../../core/types";
+import type {
+  Capability,
+  GuidanceAnchor,
+  ReadingComparison,
+  ReadingDocumentDetail,
+  ReadingDocumentSummary,
+  ReadingFoldGroup,
+  ReadingLayer,
+} from "../../core/types";
+import { useGuidance } from "../../features/guidance/GuidanceProvider";
+import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
+import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import {
   LayerControls,
   SubtitleRenderer,
-  buildReadingDemoDocuments,
-  defaultCollapsedGroups,
   defaultLayerState,
   formatMs,
   toggleLayer,
-  useSubtitleTelemetry,
   type FoldGroup,
   type LayerId,
   type LayerState,
   type RenderToken,
 } from "../../packages/subtitles";
+import { useMediaPlayer } from "../../core/useMediaPlayer";
+import {
+  READING_LAYERS,
+  TEXT_FOLD_KINDS,
+  buildFoldTree,
+  defaultCollapsedForLayer,
+  groupsBySentence,
+  toggleId,
+  type FoldNode,
+} from "./reading";
+import { useReadingTelemetry } from "./telemetry";
 
 interface Props {
   capability?: Capability;
 }
 
-interface Line {
-  speaker: string | null;
-  text: string;
-}
+const LAYER_LABEL_KEY: Record<ReadingLayer, string> = {
+  faithful: "reading.mode.faithful",
+  clean: "reading.mode.clean",
+  written: "reading.mode.rewritten",
+};
 
-function parseBody(body: string): Line[] {
-  return body
-    .split("\n")
-    .map((raw) => raw.trim())
+const LAYER_HINT_KEY: Record<ReadingLayer, string> = {
+  faithful: "reading.hint.faithful",
+  clean: "reading.hint.clean",
+  written: "reading.hint.written",
+};
+
+const EMPTY_RENDERS: Record<ReadingLayer, ReadingRender | null> = {
+  faithful: null,
+  clean: null,
+  written: null,
+};
+
+type FoldScope = "text" | "syntax" | "all";
+
+const FOLD_SCOPE_LABELS: Record<FoldScope, string> = {
+  text: "文本折叠",
+  syntax: "句法层级",
+  all: "全部",
+};
+
+function FoldTreeItem({
+  node,
+  collapsed,
+  tokens,
+  onToggle,
+  depth,
+}: {
+  node: FoldNode;
+  collapsed: ReadonlySet<string>;
+  tokens: Map<string, RenderToken>;
+  onToggle: (group: ReadingFoldGroup) => void;
+  depth: number;
+}) {
+  const group = node.group;
+  const isCollapsed = collapsed.has(group.id);
+  const memberText = group.member_token_ids
+    .slice(0, 8)
+    .map((tokenId) => tokens.get(tokenId)?.text)
     .filter(Boolean)
-    .map((raw) => {
-      const match = raw.match(/^([^:：]{1,40})[:：]\s*(.+)$/);
-      if (!match) return { speaker: null, text: raw };
-      return { speaker: match[1], text: match[2] };
-    });
+    .join(" ");
+  return (
+    <li className="fold-tree-item" style={{ marginLeft: depth === 0 ? 0 : 12 }}>
+      <button
+        type="button"
+        className={isCollapsed ? "fold-node collapsed" : "fold-node"}
+        data-fold-group={group.id}
+        data-fold-kind={group.kind}
+        aria-expanded={!isCollapsed}
+        onClick={() => onToggle(group)}
+        title={memberText || group.label}
+      >
+        <span className="fold-arrow" aria-hidden="true">
+          {isCollapsed ? "▸" : "▾"}
+        </span>
+        <span className={`fold-kind fold-kind-${group.kind}`}>{group.kind}</span>
+        <span className="fold-label">{group.label}</span>
+        <span className="fold-meta">
+          {group.member_token_ids.length} token · {formatMs(group.start_ms)}–{formatMs(group.end_ms)}
+        </span>
+      </button>
+      {group.expanded_text ? <p className="fold-expanded">展开：{group.expanded_text}</p> : null}
+      {memberText ? <p className="fold-members">{memberText}{group.member_token_ids.length > 8 ? " …" : ""}</p> : null}
+      {node.children.length > 0 ? (
+        <ul className="fold-tree">
+          {node.children.map((child) => (
+            <FoldTreeItem
+              key={child.group.id}
+              node={child}
+              collapsed={collapsed}
+              tokens={tokens}
+              onToggle={onToggle}
+              depth={depth + 1}
+            />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
 }
 
 export function ReadingPage({ capability }: Props) {
-  const [passages, setPassages] = useState<ReadingPassage[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [fontSize, setFontSize] = useState<"normal" | "large">("normal");
-  const anon = useMemo(() => anonymousId(), []);
-  const telemetry = useSubtitleTelemetry(anon, null);
-  const demoDocuments = useMemo(() => buildReadingDemoDocuments(), []);
-  const [layer, setLayer] = useState<"faithful" | "clean" | "rewritten">("faithful");
-  const [subtitleLayers, setSubtitleLayers] = useState<LayerState>(() => defaultLayerState(demoDocuments.faithful));
-  const [collapsed, setCollapsed] = useState<string[]>(() => defaultCollapsedGroups(demoDocuments.faithful));
+  const guidance = useGuidance();
+  const { t, format } = useLanguage();
+  const [documents, setDocuments] = useState<ReadingDocumentSummary[]>([]);
+  const [documentId, setDocumentId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<ReadingDocumentDetail | null>(null);
+  const [groups, setGroups] = useState<ReadingFoldGroup[]>([]);
+  const [renders, setRenders] = useState<Record<ReadingLayer, ReadingRender | null>>(EMPTY_RENDERS);
+  const [layer, setLayer] = useState<ReadingLayer>("faithful");
+  const [collapsedByLayer, setCollapsedByLayer] = useState<Record<ReadingLayer, string[]>>({
+    faithful: [],
+    clean: [],
+    written: [],
+  });
+  const [subtitleLayers, setSubtitleLayers] = useState<LayerState | null>(null);
   const [selectedToken, setSelectedToken] = useState<RenderToken | null>(null);
+  const [foldScope, setFoldScope] = useState<FoldScope>("text");
+  const [comparison, setComparison] = useState<ReadingComparison | null>(null);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [fontSize, setFontSize] = useState<"normal" | "large">("normal");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [comparisonError, setComparisonError] = useState<string | null>(null);
+  const anon = useMemo(() => anonymousId(), []);
+  const guidanceReplay = useRef<{ id: string; count: number }>({ id: "", count: 0 });
+  const jumpRef = useRef<WritingJump | null>(readWritingJump("reading"));
+  const pendingSeek = useRef<number | null>(null);
+  const scrollTokenRef = useRef<string | null>(null);
+  const telemetry = useReadingTelemetry(documentId, anon);
+
+  const player = useMediaPlayer({
+    videoUrl: detail?.media.video_url ?? null,
+    audioUrl: detail?.media.audio_url ?? null,
+    fallbackDuration: detail?.media.duration_seconds ?? 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setDocumentId(null);
+    setDetail(null);
+    setGroups([]);
+    setRenders(EMPTY_RENDERS);
+    setSelectedToken(null);
+    setComparison(null);
+    setComparisonOpen(false);
     api
-      .readingPassages()
+      .readingDocuments()
       .then((items) => {
         if (cancelled) return;
-        setPassages(items);
-        setSelectedId(items[0]?.id ?? null);
+        setDocuments(items);
+        const jump = jumpRef.current;
+        const preferred = jump ? items.find((item) => item.id === jump.content_item_id) : undefined;
+        setDocumentId(preferred?.id ?? items[0]?.id ?? null);
+        if (items.length === 0) setLoading(false);
       })
       .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "加载阅读材料失败");
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : "加载阅读文档失败");
+        setLoading(false);
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const selected = useMemo(
-    () => passages.find((passage) => passage.id === selectedId) ?? null,
-    [passages, selectedId],
-  );
-  const lines = useMemo(() => (selected ? parseBody(selected.body) : []), [selected]);
-  const wordCount = useMemo(() => (selected ? selected.body.split(/\s+/).filter(Boolean).length : 0), [selected]);
-  const activeDocument = demoDocuments[layer];
-
-  const changeLayer = (next: "faithful" | "clean" | "rewritten") => {
-    setLayer(next);
-    setCollapsed(defaultCollapsedGroups(demoDocuments[next]));
+  useEffect(() => {
+    if (!documentId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setDetail(null);
+    setGroups([]);
+    setRenders(EMPTY_RENDERS);
     setSelectedToken(null);
-    telemetry.track(
-      "subtitle_mode",
-      {
-        mode: next,
-        document_id: demoDocuments[next].document_id,
-        surface: "reading-placeholder",
+    setComparison(null);
+    setComparisonOpen(false);
+    setSubtitleLayers(null);
+    Promise.all([
+      api.readingDocument(documentId),
+      api.readingFoldGroups(documentId),
+      api.readingRender(documentId, "faithful"),
+      api.readingRender(documentId, "clean"),
+      api.readingRender(documentId, "written"),
+    ])
+      .then(([document, foldGroups, faithful, clean, written]) => {
+        if (cancelled) return;
+        setDetail(document);
+        setGroups(foldGroups);
+        setRenders({ faithful, clean, written });
+        setSubtitleLayers(defaultLayerState(faithful));
+        setCollapsedByLayer({
+          faithful: defaultCollapsedForLayer(foldGroups, "faithful"),
+          clean: defaultCollapsedForLayer(foldGroups, "clean"),
+          written: defaultCollapsedForLayer(foldGroups, "written"),
+        });
+        setLoading(false);
+        telemetry.track("document_open", {
+          layer: "faithful",
+          payload: {
+            title: document.title,
+            generation_version: document.generation_version,
+            sentence_count: document.sentence_count,
+          },
+        });
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : "加载阅读文档失败");
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // telemetry.track is stable for the active document/anonymous id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [documentId]);
+
+  const render = renders[layer];
+  const collapsed = collapsedByLayer[layer];
+
+  useEffect(() => {
+    const jump = jumpRef.current;
+    if (!jump || !detail || detail.id !== jump.content_item_id) return;
+    const tokens = renders.faithful?.tokens ?? [];
+    if (tokens.length === 0) return;
+    jumpRef.current = null;
+    clearWritingJump();
+    const token =
+      tokens.find((item) => item.id === jump.anchor_id) ??
+      (jump.sentence_id ? tokens.find((item) => item.sentence_id === jump.sentence_id) : undefined) ??
+      (jump.start_ms !== null && jump.start_ms !== undefined
+        ? tokens.find((item) => Math.abs(item.start_ms - jump.start_ms!) < 900)
+        : undefined) ??
+      null;
+    if (!token) return;
+    setLayer("faithful");
+    setSelectedToken(token);
+    pendingSeek.current = token.start_ms;
+    scrollTokenRef.current = token.id;
+  }, [detail, renders.faithful]);
+
+  useEffect(() => {
+    const tokenId = scrollTokenRef.current;
+    if (!tokenId || selectedToken?.id !== tokenId) return;
+    scrollTokenRef.current = null;
+    window.requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>(`[data-token="${tokenId}"]`)
+        ?.scrollIntoView({ block: "center", behavior: "auto" });
+    });
+  }, [selectedToken]);
+
+  useEffect(() => {
+    if (pendingSeek.current === null || !detail || player.duration <= 0) return;
+    const ms = pendingSeek.current;
+    pendingSeek.current = null;
+    player.seek(ms / 1000, { play: false });
+  }, [detail, player.duration, player.seek]);
+
+  const tokenAnchor = (token: RenderToken): GuidanceAnchor => ({
+    type: "token",
+    id: token.id,
+    sentence_id: token.sentence_id,
+    text: token.text,
+    start_ms: token.start_ms,
+    end_ms: token.end_ms,
+    annotation_id: token.id,
+  });
+
+  useEffect(() => {
+    if (!detail) return;
+    const token = selectedToken ?? render?.tokens.find((item) => !item.omitted) ?? null;
+    guidance.configure({
+      moduleId: "reading",
+      contentItemId: detail.id,
+      anchor: token ? tokenAnchor(token) : null,
+      layer,
+      foldState: {
+        collapsed_groups: collapsed,
+        subtitle_layers: subtitleLayers,
+        font_size: fontSize,
       },
-      {
-        content_item_id: demoDocuments[next].source_id,
-        variant: next,
-        model_version: next === "rewritten" ? "reading-demo-rules-v1" : null,
-      },
-    );
+    });
+  }, [
+    detail,
+    selectedToken,
+    render,
+    layer,
+    collapsed,
+    subtitleLayers,
+    fontSize,
+    guidance.configure,
+  ]);
+
+  const tokenIndex = useMemo(() => {
+    const map = new Map<string, RenderToken>();
+    for (const token of render?.tokens ?? []) map.set(token.id, token);
+    return map;
+  }, [render]);
+
+  const activeTokenId = useMemo(() => {
+    if (!render) return null;
+    const ms = player.time * 1000;
+    return render.tokens.find((token) => token.start_ms <= ms && ms < token.end_ms)?.id ?? null;
+  }, [render, player.time]);
+
+  const filteredGroups = useMemo(() => {
+    if (foldScope === "all") return groups;
+    if (foldScope === "text") return groups.filter((group) => TEXT_FOLD_KINDS.has(group.kind));
+    return groups.filter((group) => group.kind === "syntax");
+  }, [groups, foldScope]);
+
+  const sentenceGroups = useMemo(() => groupsBySentence(filteredGroups), [filteredGroups]);
+  const collapsedSet = useMemo(() => new Set(collapsed), [collapsed]);
+
+  const changeLayer = (next: ReadingLayer) => {
+    if (next === layer) return;
+    setLayer(next);
+    setSelectedToken(null);
+    telemetry.track("layer_switch", {
+      layer: next,
+      payload: { from: layer, to: next },
+    });
   };
 
   const changeSubtitleLayer = (id: LayerId) => {
-    const next = toggleLayer(subtitleLayers, id);
-    setSubtitleLayers(next);
-    telemetry.track(
-      "subtitle_layer",
-      {
-        layer_id: id,
-        enabled: next[id],
-        document_id: activeDocument.document_id,
-        surface: "reading-placeholder",
-      },
-      {
-        content_item_id: activeDocument.source_id,
-        variant: layer,
+    if (!subtitleLayers) return;
+    setSubtitleLayers(toggleLayer(subtitleLayers, id));
+  };
+
+  const toggleGroup = (group: ReadingFoldGroup) => {
+    const nextCollapsed = !collapsed.includes(group.id);
+    setCollapsedByLayer((current) => ({
+      ...current,
+      [layer]: toggleId(current[layer], group.id),
+    }));
+    telemetry.track("fold_toggle", {
+      layer,
+      fold_group_id: group.id,
+      sentence_id: group.sentence_id,
+      annotation_id: group.id,
+      payload: { collapsed: nextCollapsed, kind: group.kind, level: group.level },
+    });
+  };
+
+  const toggleFoldChip = (group: FoldGroup) => {
+    const extended = groups.find((item) => item.id === group.id);
+    toggleGroup(
+      extended ?? {
+        ...group,
+        leader_token_id: group.leader_token_id ?? null,
+        expanded_text: group.expanded_text ?? null,
+        parent_group_id: null,
+        level: "token",
+        sentence_id: "",
+        sentence_ordinal: 0,
+        start_ms: 0,
+        end_ms: 0,
+        expand_mode: "hide",
       },
     );
   };
 
-  const toggleFold = (group: FoldGroup) => {
-    const isCollapsed = collapsed.includes(group.id);
-    setCollapsed(isCollapsed ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id]);
-    telemetry.track(
-      "subtitle_fold",
-      {
-        group_id: group.id,
-        kind: group.kind,
-        collapsed: !isCollapsed,
-        document_id: activeDocument.document_id,
-        surface: "reading-placeholder",
-      },
-      {
-        content_item_id: activeDocument.source_id,
-        annotation_id: group.id,
-        variant: layer,
-      },
-    );
+  const seekToMs = (ms: number, source: "token" | "sentence" | "scrub") => {
+    player.seek(ms / 1000, { play: source !== "scrub" });
+    telemetry.track("seek", {
+      layer,
+      position_ms: Math.max(0, Math.round(ms)),
+      payload: { source },
+    });
   };
 
   const clickToken = (token: RenderToken) => {
     setSelectedToken(token);
-    telemetry.track(
-      "subtitle_anchor_click",
-      {
-        document_id: activeDocument.document_id,
-        token_id: token.id,
-        alignment_unit_id: token.anchor.alignment_unit_id,
-        start_ms: token.start_ms,
-        end_ms: token.end_ms,
-        source_module: activeDocument.source_module,
-        surface: "reading-placeholder",
-      },
-      {
-        content_item_id: activeDocument.source_id,
-        annotation_id: token.id,
-        variant: layer,
-      },
-    );
+    player.seek(token.start_ms / 1000, { play: true });
+    const repeats = guidanceReplay.current.id === token.id ? guidanceReplay.current.count + 1 : 1;
+    guidanceReplay.current = { id: token.id, count: repeats };
+    if (repeats >= 2) {
+      void guidance.evaluateHint(
+        [{ kind: "replay", value: repeats, at_ms: token.start_ms }],
+        tokenAnchor(token),
+      );
+    }
+    telemetry.track("token_click", {
+      layer,
+      token_id: token.id,
+      sentence_id: token.sentence_id,
+      annotation_id: token.id,
+      start_ms: token.start_ms,
+      end_ms: token.end_ms,
+      payload: { surface: token.text, anchor: token.anchor.alignment_unit_id },
+    });
   };
 
-  const layerLabel: Record<typeof layer, string> = {
-    faithful: "忠实（含填充与修正）",
-    clean: "清洗（去掉填充与自我修正）",
-    rewritten: "书面改写（词形与语序调整）",
+  const openComparison = () => {
+    const next = !comparisonOpen;
+    setComparisonOpen(next);
+    if (!next) return;
+    telemetry.track("comparison_open", { layer, payload: { open: true } });
+    if (!comparison && documentId) {
+      setComparisonError(null);
+      api
+        .readingComparison(documentId)
+        .then(setComparison)
+        .catch((cause: unknown) =>
+          setComparisonError(cause instanceof Error ? cause.message : "加载对照视图失败"),
+        );
+    }
   };
+
+  const expandAll = (collapse: boolean) => {
+    const ids = filteredGroups.map((group) => group.id);
+    setCollapsedByLayer((current) => ({
+      ...current,
+      [layer]: collapse ? ids : [],
+    }));
+  };
+
+  const showWorkbench = loading || Boolean(detail);
 
   return (
     <div className="domain-page">
       <header className="page-hero">
         <div className="hero-copy">
-          <p className="eyebrow">READING · PHASE 2</p>
-          <h1>阅读：从逐字稿走向精读</h1>
+          <p className="eyebrow">READING · V0.4 STAGE 4</p>
+          <h1>{t("page.reading.title")}</h1>
           <p className="hero-summary">
-            阅读板块直接复用听力逐字稿生成分级读物，验证「一份素材、四种训练」的内容复用链路。
-            批注、生词本与理解题将在阶段 2 接入；当前先打通数据契约与阅读界面。
+            {t("page.reading.subtitle")} {t("page.reading.summary")}
           </p>
           <div className="hero-meta">
-            <span className="chip">来源：{selected?.source ?? "derived"}</span>
-            <span className="chip chip-quiet">{selected?.level ?? "B1"} 难度</span>
-            <span className="chip chip-quiet">{wordCount} 词</span>
+            {detail ? (
+              <>
+                <span className="chip">
+                  {format("reading.source", { source: detail.source_kind })}
+                </span>
+                <span className="chip chip-quiet">
+                  {format("reading.difficulty", { level: detail.level ?? "B1" })}
+                </span>
+                <span className="chip chip-quiet">
+                  {format("reading.tokens", { count: detail.token_count })}
+                </span>
+                <span className="chip chip-quiet">
+                  {format("reading.fold_groups", { count: detail.fold_group_count })}
+                </span>
+                <span className="chip chip-quiet">{detail.generation_version ?? "—"}</span>
+              </>
+            ) : (
+              <span className="chip chip-quiet">
+                {t("language.content_language")}: en
+              </span>
+            )}
           </div>
         </div>
       </header>
 
       <CapabilityCard
         capability={capability}
-        title="Reading 领域服务"
-        description="passages · 分级读物 · 批注与理解题待接入"
+        title={t("reading.domain_title")}
+        description={t("reading.domain_description")}
       />
 
-      <section className="panel reading-subtitles">
+      {documents.length > 1 ? (
+        <div className="reader-tabs">
+          {documents.map((document) => (
+            <button
+              key={document.id}
+              type="button"
+              className={document.id === documentId ? "reader-tab active" : "reader-tab"}
+              onClick={() => setDocumentId(document.id)}
+            >
+              {document.title}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? <p className="empty-note">{error}</p> : null}
+      {!error && !loading && documents.length === 0 ? (
+        <p className="empty-note">
+          {format("language.content_empty_language", { language: "en" })}
+        </p>
+      ) : null}
+
+      {showWorkbench ? (
+      <section
+        className="panel reading-subtitles reading-workbench"
+        data-layer={layer}
+        data-document={documentId ?? ""}
+      >
         <header className="panel-head">
           <div>
-            <p className="eyebrow">SHARED SUBTITLE PACKAGE · RENDERDOCUMENT v1.0.0</p>
-            <h3>同一字幕包 · 忠实 / 清洗 / 书面改写</h3>
-            <p className="panel-lede">
-              阅读页不重新实现字幕渲染：它加载同一个前端包，用占位数据验证三层切换、折叠与锚点交互；
-              真实改写数据将在后续阶段由 reading 模块提供。
-            </p>
+            <p className="eyebrow">REAL DATA · RENDERDOCUMENT v1.0.0</p>
+            <h3>{detail?.title ?? t("page.reading.title")}</h3>
+            <p className="panel-lede">{t(LAYER_HINT_KEY[layer])}</p>
           </div>
-          <div className="layer-switch" role="group" aria-label="阅读文本层">
-            {(["faithful", "clean", "rewritten"] as const).map((item) => (
+          <div className="layer-switch" role="group" aria-label={t("reading.layer_label")}>
+            {READING_LAYERS.map((item) => (
               <button
                 key={item}
                 type="button"
                 className={layer === item ? "mode-btn active" : "mode-btn"}
+                data-layer-button={item}
                 onClick={() => changeLayer(item)}
               >
-                {item === "faithful" ? "忠实" : item === "clean" ? "清洗" : "书面改写"}
+                {t(LAYER_LABEL_KEY[item])}
               </button>
             ))}
           </div>
         </header>
 
-        <LayerControls layers={subtitleLayers} onToggle={changeSubtitleLayer} />
-        <SubtitleRenderer
-          document={activeDocument}
-          mode={layer}
-          layers={subtitleLayers}
-          collapsedGroups={collapsed}
-          showStats
-          onTokenClick={clickToken}
-          onFoldToggle={toggleFold}
-        />
-        <div className="reading-subtitle-foot">
-          <span className="chip chip-quiet">{layerLabel[layer]}</span>
-          {selectedToken ? (
-            <span className="chip">
-              锚点 {formatMs(selectedToken.start_ms)} · {selectedToken.text}
-            </span>
-          ) : (
-            <span className="hint">点击任意 token 查看占位锚点；折叠标签可展开填充词与自我修正。</span>
-          )}
-          {telemetry.error ? <span className="tracker-error">字幕事件暂不可用：{telemetry.error}</span> : null}
-        </div>
-      </section>
+        {loading ? (
+          <p className="empty-note">{t("reading.loading")}</p>
+        ) : null}
 
-      <div className="split-grid">
-        <section className="panel reader-panel">
-          <header className="panel-head">
-            <div>
-              <p className="eyebrow">READING PASSAGES</p>
-              <h3>可读材料</h3>
-            </div>
-            <div className="reader-tools">
-              <button
-                type="button"
-                className="mode-btn"
-                onClick={() => setFontSize(fontSize === "normal" ? "large" : "normal")}
-              >
-                {fontSize === "normal" ? "大字" : "标准"}
-              </button>
-              <span className="chip chip-quiet">{passages.length} 篇</span>
-            </div>
-          </header>
-
-          {error ? <p className="empty-note">{error}</p> : null}
-          {!error && passages.length === 0 ? (
-            <p className="empty-note">暂无阅读材料。运行 make seed-domains 后会从 Segment 01 生成一篇精读。</p>
-          ) : null}
-
-          {passages.length > 1 ? (
-            <div className="reader-tabs">
-              {passages.map((passage) => (
-                <button
-                  key={passage.id}
-                  type="button"
-                  className={passage.id === selectedId ? "reader-tab active" : "reader-tab"}
-                  onClick={() => setSelectedId(passage.id)}
-                >
-                  {passage.title}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {selected ? (
-            <article className={fontSize === "large" ? "reader-body large" : "reader-body"}>
-              <h2>{selected.title}</h2>
-              <p className="reader-meta">
-                {selected.language.toUpperCase()} · {selected.level ?? "未分级"} · 来源 {selected.source}
-              </p>
-              {lines.map((line, index) => (
-                <p key={`${line.speaker ?? "line"}-${index}`} className="reader-line">
-                  {line.speaker ? <span className="reader-speaker">{line.speaker}</span> : null}
-                  <span lang="en">{line.text}</span>
+        {!loading && detail ? (
+          <>
+            <div className="reading-stage">
+              <div className="reading-media-column">
+                <div className="reading-media-frame" data-testid="reading-media">
+                  {detail.media.video_url ? (
+                    <video
+                      ref={player.videoRef}
+                      src={detail.media.video_url}
+                      poster={detail.media.poster_url ?? undefined}
+                      playsInline
+                      preload="metadata"
+                      onClick={player.toggle}
+                    />
+                  ) : (
+                    <>
+                      <audio ref={player.audioRef} src={detail.media.audio_url ?? undefined} preload="metadata" />
+                      <div className="reading-audio-cover">
+                        <span>音频模式</span>
+                        <b>{detail.title}</b>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="reading-player-bar">
+                  <button type="button" className="mode-btn" onClick={player.toggle}>
+                    {player.playing ? "暂停" : "播放"}
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(player.duration, detail.media.duration_seconds, 1)}
+                    step={0.01}
+                    value={Math.min(player.time, player.duration || detail.media.duration_seconds)}
+                    aria-label="播放进度"
+                    onChange={(event) => seekToMs(Number(event.target.value) * 1000, "scrub")}
+                  />
+                  <span className="player-clock">
+                    {formatTime(player.time)} / {formatTime(player.duration || detail.media.duration_seconds)}
+                  </span>
+                  <select
+                    aria-label="播放倍速"
+                    value={player.rate}
+                    onChange={(event) => player.setRate(Number(event.target.value))}
+                  >
+                    {[0.75, 1, 1.25, 1.5].map((rate) => (
+                      <option key={rate} value={rate}>
+                        {rate}×
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <p className="reading-license">
+                  {detail.source_url ? (
+                    <a href={detail.source_url} target="_blank" rel="noreferrer">
+                      Bilibili 原视频
+                    </a>
+                  ) : null}{" "}
+                  · 非商业演示，原文版权归原作者；{detail.license_note ?? "仅作本地学习语料"}。
                 </p>
-              ))}
-            </article>
-          ) : null}
-        </section>
+              </div>
 
-        <aside className="panel">
-          <Slot id="reading.margin" />
-          <p className="eyebrow">READING METHOD</p>
-          <h3>把听力材料读成自己的</h3>
-          <ol className="step-list">
-            <li>
-              <b>顺读</b>
-              <span>先不看生词，用 3 分钟读完，确认自己抓住了主要事件。</span>
-            </li>
-            <li>
-              <b>回听</b>
-              <span>遇到读不顺的句子，回到听力板块循环原声，对齐声音与拼写。</span>
-            </li>
-            <li>
-              <b>摘录</b>
-              <span>把值得复用的语块记入生词本（阶段 2 提供 lexemes / phrases 写入）。</span>
-            </li>
-            <li>
-              <b>复述</b>
-              <span>合上原文，用写作板块的复述任务检验是否真正吸收。</span>
-            </li>
-          </ol>
-          <p className="panel-footnote">
-            数据链路：阅读正文来自 <code>reading.passages</code>，通过 <code>segment_id</code> 与听力素材、
-            逐字稿和写作提示保持同源。
-          </p>
-        </aside>
-      </div>
+              <div className={`reading-text-column ${fontSize === "large" ? "reading-text-large" : ""}`}>
+                <div className="reading-text-toolbar">
+                  {subtitleLayers ? (
+                    <LayerControls layers={subtitleLayers} onToggle={changeSubtitleLayer} />
+                  ) : null}
+                  <div className="reader-tools">
+                    <button
+                      type="button"
+                      className="mode-btn"
+                      onClick={() => setFontSize(fontSize === "normal" ? "large" : "normal")}
+                    >
+                      {fontSize === "normal" ? "大字" : "标准"}
+                    </button>
+                    <span className="chip chip-quiet">
+                      {render?.stats.tokens ?? 0} token · {render?.stats.visible_tokens ?? 0} 可见
+                    </span>
+                  </div>
+                </div>
+
+                {render ? (
+                  <SubtitleRenderer
+                    document={render}
+                    layers={subtitleLayers ?? undefined}
+                    collapsedGroups={collapsed}
+                    activeTokenId={selectedToken?.id ?? activeTokenId}
+                    showStats={false}
+                    onTokenClick={clickToken}
+                    onFoldToggle={toggleFoldChip}
+                  />
+                ) : (
+                  <p className="empty-note">该层尚未生成。</p>
+                )}
+
+                <div className="reading-subtitle-foot">
+                  <span className="chip chip-quiet">{t(LAYER_LABEL_KEY[layer])}</span>
+                  {selectedToken ? (
+                    <span className="chip" data-testid="reading-selected-token">
+                      锚点 {formatMs(selectedToken.start_ms)} · {selectedToken.text} ·{" "}
+                      {layer === "faithful"
+                        ? selectedToken.text
+                        : layer === "clean"
+                          ? selectedToken.clean_text ?? "（已隐藏）"
+                          : selectedToken.written_text ?? "（已隐藏）"}
+                    </span>
+                  ) : (
+                    <span className="hint">点击任意 token 精准 seek；折叠标签可展开填充词、修正与缩略。</span>
+                  )}
+                  {selectedToken ? <GuidanceAnchorButton anchor={tokenAnchor(selectedToken)} /> : null}
+                  {detail.corrections_applied > 0 ? (
+                    <span className="chip chip-quiet">已应用 {detail.corrections_applied} 条校正</span>
+                  ) : null}
+                  {telemetry.error ? (
+                    <span className="tracker-error">阅读事件暂不可用：{telemetry.error}</span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="reading-annotations">
+              <aside className="panel reading-fold-panel">
+                <header className="panel-head">
+                  <div>
+                    <p className="eyebrow">FOLD GROUPS · 任意层级</p>
+                    <h3>折叠组</h3>
+                  </div>
+                  <div className="reader-tools">
+                    <button type="button" className="mode-btn" onClick={() => expandAll(false)}>
+                      全部展开
+                    </button>
+                    <button type="button" className="mode-btn" onClick={() => expandAll(true)}>
+                      全部收起
+                    </button>
+                  </div>
+                </header>
+                <div className="layer-switch fold-scope-switch" role="group" aria-label="折叠组范围">
+                  {(Object.keys(FOLD_SCOPE_LABELS) as FoldScope[]).map((scope) => (
+                    <button
+                      key={scope}
+                      type="button"
+                      className={foldScope === scope ? "mode-btn active" : "mode-btn"}
+                      onClick={() => setFoldScope(scope)}
+                    >
+                      {FOLD_SCOPE_LABELS[scope]}
+                    </button>
+                  ))}
+                </div>
+                {sentenceGroups.length === 0 ? (
+                  <p className="empty-note">当前范围没有折叠组。</p>
+                ) : (
+                  <div className="fold-scroll">
+                    {sentenceGroups.map((item) => (
+                      <section className="fold-sentence" key={item.sentenceId}>
+                        <header className="fold-sentence-head">
+                          <span>第 {item.ordinal} 句</span>
+                          <span className="chip chip-quiet">{item.groups.length} 组</span>
+                        </header>
+                        <ul className="fold-tree">
+                          {buildFoldTree(item.groups).map((node) => (
+                            <FoldTreeItem
+                              key={node.group.id}
+                              node={node}
+                              collapsed={collapsedSet}
+                              tokens={tokenIndex}
+                              onToggle={toggleGroup}
+                              depth={0}
+                            />
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                )}
+              </aside>
+
+              <section className="panel reading-comparison">
+                <header className="panel-head">
+                  <div>
+                    <p className="eyebrow">FAITHFUL / CLEAN / WRITTEN</p>
+                    <h3>三层对照视图</h3>
+                  </div>
+                  <button
+                    type="button"
+                    className="mode-btn"
+                    data-testid="toggle-comparison"
+                    onClick={openComparison}
+                  >
+                    {comparisonOpen ? "收起对照" : "打开对照"}
+                  </button>
+                </header>
+                {comparisonOpen ? (
+                  comparisonError ? (
+                    <p className="empty-note">{comparisonError}</p>
+                  ) : !comparison ? (
+                    <p className="empty-note">正在加载对照数据…</p>
+                  ) : (
+                    <>
+                      <p className="panel-lede">
+                        {comparison.stats.sentences} 句 · 忠实 {comparison.stats.faithful_tokens} token ·
+                        清洗 {comparison.stats.clean_tokens} · 书面 {comparison.stats.written_tokens} ·
+                        改写 {comparison.stats.paraphrases} 条
+                      </p>
+                      <div className="comparison-table-wrap">
+                        <table className="comparison-table">
+                          <thead>
+                            <tr>
+                              <th>#</th>
+                              <th>忠实层</th>
+                              <th>清洗层</th>
+                              <th>书面改写层</th>
+                              <th>替代表达</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {comparison.sentences.map((item) => (
+                              <tr
+                                key={item.sentence_id}
+                                data-sentence-ordinal={item.ordinal}
+                                onClick={() => seekToMs(item.start_ms, "sentence")}
+                              >
+                                <td>{item.ordinal}</td>
+                                <td>{item.faithful_text}</td>
+                                <td>{item.clean_text}</td>
+                                <td>{item.written_text}</td>
+                                <td>
+                                  {item.paraphrases.length === 0 ? (
+                                    <span className="comparison-none">—</span>
+                                  ) : (
+                                    <ul className="comparison-paraphrases">
+                                      {item.paraphrases.map((paraphrase) => (
+                                        <li key={paraphrase.id} data-scope={paraphrase.scope}>
+                                          <b>{paraphrase.source_text || "句"}</b> →{" "}
+                                          {paraphrase.replacement_text || "删除"}
+                                          <span className="comparison-rationale">
+                                            {paraphrase.rationale}
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )
+                ) : (
+                  <p className="panel-lede">
+                    打开后按句并列展示忠实、清洗与书面三层，并列出词 / 块 / 句级替代表达与理由；
+                    点击任意句可跳转回听。
+                  </p>
+                )}
+              </section>
+            </div>
+          </>
+        ) : null}
+      </section>
+      ) : null}
+
+      <aside className="panel reading-method-panel">
+        <Slot id="reading.margin" />
+        <p className="eyebrow">READING METHOD</p>
+        <h3>三层怎么用</h3>
+        <ol className="step-list">
+          <li>
+            <b>1</b>
+            <span>
+              <strong>忠实层</strong>：先看真实口语，填充、修正、重复与连读都保留，token 时间戳与音视频对齐。
+            </span>
+          </li>
+          <li>
+            <b>2</b>
+            <span>
+              <strong>清洗层</strong>：展开缩略、隐藏口语噪声，词序不变；折叠组可随时展开查看被隐藏的内容。
+            </span>
+          </li>
+          <li>
+            <b>3</b>
+            <span>
+              <strong>书面层</strong>：查看词 / 块 / 句级替代表达；句级金标改写显示在对照视图的“替代表达”列。
+            </span>
+          </li>
+          <li>
+            <b>4</b>
+            <span>
+              <strong>回听验证</strong>：点击任意 token 或对照句，音频 / 视频会精准跳到对应时间锚点。
+            </span>
+          </li>
+        </ol>
+        <p className="panel-footnote">
+          数据链路：<code>reading.documents</code> → <code>reading.tokens</code>（faithful / clean / written）
+          → <code>reading.token_links</code>；同一段落复用 <code>core.alignment_units</code> 与{" "}
+          <code>segment_id</code> 媒体。
+        </p>
+      </aside>
     </div>
   );
 }
