@@ -85,6 +85,7 @@
 | 看 v0.6 阶段 6 写作 MVP | `docs/architecture/v0.6-stage6-writing.md`；`docs/data-model-v0.6-writing.md`；`artifacts/v0.6/`；`make seed-writing`；`#/writing` |
 | 看 v0.7 阶段 7 多语言底座 | `docs/architecture/v0.7-stage7-language.md`；`docs/data-model-v0.7-language.md`；`artifacts/v0.7/`；`make seed-language`；`#/language` |
 | 看 v0.8 交互基础改造 | `docs/releases/v0.8.0.md`；`web/src/core/PlayerControls.tsx`；`web/src/core/seek.ts`；`#/listening`、`#/reading`、`#/subtitles` |
+| 看 v0.9 固定舞台与引导 | `docs/releases/v0.9.0.md`；`web/src/modules/listening/SentenceModule.tsx`；`web/src/core/useFollowScroll.ts`；`#/listening` |
 | 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |

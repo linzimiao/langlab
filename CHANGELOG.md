@@ -8,6 +8,41 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - 暂无。
 
+## [0.9.0] - 2026-12-07
+
+### Added
+
+- **固定舞台与逐句工作区（Phase 2A）**：听力页视频、特效字幕与选中信息固定在顶部，字幕带固定 2–3 行；右侧句子模块即逐字稿，默认按句并保留「全文」折叠开关；七层标注改为选中项详情抽屉，素材信息、遥测与「这段材料对你有帮助吗」收进默认收起的「详情/反馈」抽屉。
+- **容器内跟随播放**：新增 `useFollowScroll`，播放时高亮当前句、词/语块与字幕 token，只在句子列表、Alignment 列表、字幕容器内滚动；滚轮/触摸/点选暂停自动跟随，舞台提供「跟随播放」恢复开关。
+- **一次性引导**：新增 `core.onboarding_states` 与 `GET/PUT /api/v1/onboarding/state`，按用户（或匿名 UUID）+ 模块 + 素材只出现一次；localStorage 只做防闪烁缓存，顶栏提供「重新看引导」并可跳过。
+- **共享学习容器**：阅读、口语、写作接入 `study-page` 容器、折叠能力契约/详情；口语参考片段与写作任务卡固定在列内，阅读 token 定位改为容器内滚动。
+- 前端单测：句子模块、详情抽屉 7 个用例；Playwright 采集脚本与 62 项检查、13 张桌面/390px 截图。
+
+### Changed
+
+- 删除独立 66 句完整逐字稿面板，逐字稿与句子操作合并到右侧句子模块；点击句子、词、语块只更新选中态并 seek+play，不再把整页滚到七层标注。
+- 引导侧栏默认收起，只保留右下角短入口和顶栏重看入口；详情抽屉打开时聚焦面板但不改变页面滚动位置。
+- 版本统一为 `0.9.0`：`pyproject.toml`、`web/package.json`、`web/package-lock.json`、`api/main.py`、`api/openapi.json`、UI 品牌副标题与 `CHANGELOG.md`。
+- UI 语言包种子品牌副标题/footer 更新为 v0.9.0；`make seed-language` 幂等更新。
+- CORS 允许 `PUT`，用于引导状态写入。
+
+### Data & migration
+
+- 新增 Alembic `0011_onboarding_progress`：`core.onboarding_states`（owner/module/content/status/version、双唯一索引），仅增量表，不改四域业务表；`alembic current` 为 `0011_onboarding_progress (head)`。
+- 回滚：`alembic downgrade 0010_language_foundation` 仅删除引导状态表；业务数据与评分不受影响。
+
+### Fixed
+
+- 修复点击侧栏/播放/抽屉打开导致整页跳转的问题；自动跟随不再调用 `scrollIntoView`。
+- 修复字幕 token 空格丢失与当前词不高亮；修复移动端来源按钮换行与横向溢出。
+
+### Verification
+
+- 后端 225 tests；前端 91 tests（15 files）；coverage 86.2%；mutation 67.3%（292 killed / 142 survived，阈值 60%）。
+- 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16，Confidence 49/100 Medium（raw 75.5）。
+- 真实 Chromium E2E：62 项检查全部通过、0 console/page error；覆盖 sticky 舞台、容器内跟随、点句不跳页、去逐字稿、详情抽屉、引导只出现一次、四域容器与 390×844 移动端。
+- 无评分、排序或学习规则变更；无生产环境。
+
 ## [0.8.0] - 2026-12-06
 
 ### Added
