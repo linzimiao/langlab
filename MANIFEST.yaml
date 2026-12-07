@@ -6385,7 +6385,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 29135
-  checksum: md5:fc7a7cd3eb63603a2a154965896c43b5
+  checksum: md5:92fd615867c0c6c8f7d2090adeba1a14
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 96416
-  checksum: md5:8fb245aeb6d8f6b5458d5dcca6bc5267
+  size_bytes: 96534
+  checksum: md5:2ffae8f538c1094ae6167e8172e04d3e
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 66461
-  checksum: md5:cf1faaac8959cb9cd55728cfe2cde7cb
+  size_bytes: 66579
+  checksum: md5:eaa9c54cdc452fd4d40e1ce81bfb4eea
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -15135,8 +15135,8 @@ files:
   id: EVD-245
   derived_from: []
   used_by: []
-  size_bytes: 4551
-  checksum: md5:6aa64e08b549be75630f12f01f5add3b
+  size_bytes: 4519
+  checksum: md5:9fa73e59b69916787db8e72f917b15ee
 
 - path: /data/shared/langlab/docs/releases/v0.10.0.md
   category: doc
@@ -15157,7 +15157,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 5393
-  checksum: md5:81ffaf0c10ccab1c364f0d2fb4021457
+  checksum: md5:30cebf1a6ce6b4496c88ae478ef986cd
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s
@@ -15328,8 +15328,8 @@ missing:
   rebuildable: external
   rebuild_note: 仅能从公开视频重新获取；本地已删除
   notes: 台账保留墓碑；缺失记录不计入文件总数。
-  size_bytes: 5385
-  checksum: md5:5a34946aa6c4dc93f293bd691628a230
+  size_bytes: 5393
+  checksum: md5:30cebf1a6ce6b4496c88ae478ef986cd
   former_size_bytes: 20012193
   evidence: 2026-12-06 对 /data/shared 全量检查：该路径不存在；仅存 src/audio_raw.m4s 与 work/proto_media.mp4。
   impact: 90 张烧录字幕截图、关键帧与临时 MP4 无法再从本地原视频重建；proto_media.mp4 是唯一独立视频片段。

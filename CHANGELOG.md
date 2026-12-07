@@ -32,7 +32,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Verification
 
-- 后端 231 tests；前端 107 tests（18 files）；coverage 86.3%；mutation 68.0%（295 killed / 139 survived，阈值 60%）。
+- 后端 232 tests；前端 107 tests（18 files）；coverage 86.3%；mutation 68.0%（295 killed / 139 survived，阈值 60%）。
 - 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16，Confidence 49/100 Medium（raw 75.5）。
 - 真实 Chromium E2E：40 项检查全部通过、0 console/page error；10 张桌面/390px 截图；覆盖句内发音一致性、提示触发/冷却/关闭、tokens 与移动端。
 - 无评分、排序或学习规则变更；无生产环境。

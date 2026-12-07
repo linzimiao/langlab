@@ -1,10 +1,10 @@
 # Pre-merge evidence — feat/listening-pronunciation-guidance
 
-- 执行时间（UTC）：20261207T005531Z
+- 执行时间（UTC）：20261207T010847Z
 - 分支：`feat/listening-pronunciation-guidance`
-- HEAD：`ffaa71c1fdb1d7520e6217c478704ea1a64629a5` (ffaa71c) — feat(listening): add inline pronunciation and contextual hints
+- HEAD：`0e3676e67fcb37afc6d05e35237ebd258ee9b398` (0e3676e) — chore(release): prepare v0.10.0
 - merge-base：`dd412ec3140eb4ce8c2208ebc0ced87aab3e23ca`
-- 范围： 41 files changed, 4404 insertions(+), 124 deletions(-)
+- 范围： 65 files changed, 4914 insertions(+), 340 deletions(-)
 - 复核：self-review only (no second executor)
 
 ## Gate 结果
@@ -27,7 +27,7 @@
 - Health Gate：PASS 16/16
 - Confidence：49/100 Medium（raw 75.5）
 - Production Evidence：NONE
-- Tests：231 passed / 0 failed
+- Tests：232 passed / 0 failed
 - Coverage：86.3%
 - Mutation：68.0%（295 killed / 139 survived；status pass）
 - Findings：26 fixed / 1 blocked / 10 planned
@@ -54,16 +54,16 @@ All checks passed!
 ```text
 ........................................................................ [ 62%]
 ........................................................................ [ 93%]
-...............                                                          [100%]
-231 passed in 19.60s
+................                                                         [100%]
+232 passed in 19.21s
 ```
 
 ### web-test
 
 ```text
       Tests  107 passed (107)
-   Start at  00:55:53
-   Duration  2.67s (transform 644ms, setup 0ms, collect 1.40s, tests 647ms, environment 2.37s, prepare 1.04s)
+   Start at  01:09:08
+   Duration  2.76s (transform 667ms, setup 0ms, collect 1.42s, tests 657ms, environment 2.50s, prepare 1.06s)
 
 ```
 
@@ -71,7 +71,7 @@ All checks passed!
 
 ```text
 python3 scripts/run_mutation.py
-mutation: pass · score=68.0% (295 killed / 139 survived) threshold=60.0% · 402.9s
+mutation: pass · score=68.0% (295 killed / 139 survived) threshold=60.0% · 12.4s
 survivors sample: api.security.x_get_request_id__mutmut_3, api.security.x_get_request_id__mutmut_6, api.security.x_get_request_id__mutmut_9, api.security.xǁRateLimiterǁ__init____mutmut_1, api.security.xǁRateLimiterǁallow__mutmut_2
 ```
 
@@ -80,15 +80,15 @@ survivors sample: api.security.x_get_request_id__mutmut_3, api.security.x_get_re
 ```text
 snapshot: docs/health/health-snapshot.json
 python3 scripts/build_audit_dashboard.py
-wrote docs/audit/project-audit.html (96,250 bytes)
-wrote docs/index.html (66,295 bytes)
+wrote docs/audit/project-audit.html (96,534 bytes)
+wrote docs/index.html (66,579 bytes)
 ```
 
 ### secrets
 
 ```text
 python3 scripts/scan_secrets.py
-scanned 484 file(s); findings: 0
+scanned 490 file(s); findings: 0
 ```
 
 ### build
@@ -96,8 +96,8 @@ scanned 484 file(s); findings: 0
 ```text
 dist/index.html                   0.76 kB │ gzip:   0.51 kB
 dist/assets/index-BDrSXTTM.css  138.10 kB │ gzip:  23.20 kB
-dist/assets/index-DpEcN6Wz.js   387.13 kB │ gzip: 124.76 kB
-✓ built in 1.02s
+dist/assets/index-DDV2mcVX.js   387.12 kB │ gzip: 124.69 kB
+✓ built in 983ms
 ```
 
 ## 门禁后的工作树
@@ -125,7 +125,7 @@ dist/assets/index-DpEcN6Wz.js   387.13 kB │ gzip: 124.76 kB
 - `docs/health/pytest.xml`
 - `docs/health/coverage.json`
 - `docs/health/mutation.json`
-- 完整命令日志：`logs/pre-merge/20261207T005531Z-feat-listening-pronunciation-guidance`（gitignored）
+- 完整命令日志：`logs/pre-merge/20261207T010847Z-feat-listening-pronunciation-guidance`（gitignored）
 
 ## Phase 2B 功能验证
 

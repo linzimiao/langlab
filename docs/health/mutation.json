@@ -1,6 +1,6 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-07T00:55:55Z",
+  "generated_at": "2026-12-07T01:09:11Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
@@ -9,7 +9,7 @@
     "tests/test_api.py": "934a37df3e26360bb9f841372ddc8ca5462d1f49567ec4c97c8ebed7f5f23a7d",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
-    "pyproject.toml": "ab8bf0056f74aea0ae357b7d65fc58df343c3b13171687207b5c86e0ad9b8ad7"
+    "pyproject.toml": "95be328e04ff0268533d18245b90c26301ad5360661abfd15c9a9e9dff47ab17"
   },
   "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
   "stats": {
@@ -53,14 +53,14 @@
   "run_exit_code": 0,
   "export_exit_code": 0,
   "run_output_tail": [
-    "⠼ 426/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 135  🔇 0  🧙 0",
-    "⠴ 427/436  🎉 290 🫥 0  ⏰ 2  🤔 0  🙁 135  🔇 0  🧙 0",
-    "⠦ 428/436  🎉 290 🫥 0  ⏰ 2  🤔 0  🙁 136  🔇 0  🧙 0",
-    "⠧ 429/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 136  🔇 0  🧙 0",
-    "⠇ 430/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
-    "⠏ 431/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
+    "⠧ Running forced fail test",
+    "⠇ Running forced fail test",
+    "    done",
+    "Running mutation testing",
+    "",
+    "⠏ 436/436  🎉 295 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
     "⠋ 436/436  🎉 295 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
-    "1.12 mutations/second"
+    "0.00 mutations/second"
   ],
-  "duration_seconds": 402.9
+  "duration_seconds": 12.4
 }
