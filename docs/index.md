@@ -89,6 +89,7 @@
 | 看 v0.8 交互基础改造 | `docs/releases/v0.8.0.md`；`web/src/core/PlayerControls.tsx`；`web/src/core/seek.ts`；`#/listening`、`#/reading`、`#/subtitles` |
 | 看 v0.9 固定舞台与引导 | `docs/releases/v0.9.0.md`；`web/src/modules/listening/SentenceModule.tsx`；`web/src/core/useFollowScroll.ts`；`#/listening` |
 | 看 v0.10 发音内嵌与情境提示 | `docs/releases/v0.10.0.md`；`web/src/modules/listening/PronunciationInline.tsx`；`web/src/modules/listening/ListeningHintDock.tsx`；`#/listening` |
+| 看 v0.11 数据身份与发布 | `docs/releases/v0.11.0.md`；`docs/adr/0019-research-event-envelope.md`；`docs/adr/0020-lexical-lemma-form-layer.md`；`docs/data-model.md` |
 | 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |

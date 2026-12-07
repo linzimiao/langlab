@@ -62,7 +62,7 @@ from .schemas import (
 from .security import SecurityMiddleware, install_error_handlers
 from .settings import settings
 
-APP_VERSION = "0.10.0"
+APP_VERSION = "0.11.0"
 
 logger = logging.getLogger("langlab.api")
 
