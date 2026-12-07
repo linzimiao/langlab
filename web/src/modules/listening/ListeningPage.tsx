@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../core/api";
 import { anonymousId } from "../../core/anonymous";
 import { useLanguage } from "../../core/i18n";
-import { Slot } from "../../core/modules/Slot";
 import {
   activeCueIndex,
   formatTime,
@@ -16,6 +15,8 @@ import type { GuidanceAnchor } from "../../core/types";
 import { useMediaPlayer } from "../../core/useMediaPlayer";
 import { activateSeek, rangeFromFold } from "../../core/seek";
 import { useGuidance } from "../../features/guidance/GuidanceProvider";
+import { OnboardingCard } from "../../features/onboarding/OnboardingCard";
+import { useOnboarding } from "../../features/onboarding/useOnboarding";
 import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import {
   LAYER_IDS,
@@ -30,9 +31,11 @@ import {
   type RenderToken,
 } from "../../packages/subtitles";
 import { AlignmentExplorer } from "./AlignmentExplorer";
+import { CueDetailsPanel } from "./CueDetailsPanel";
+import { DetailsDrawer } from "./DetailsDrawer";
 import { MediaStage } from "./MediaStage";
 import { PreviewGate } from "./PreviewGate";
-import { SubtitlePanel } from "./SubtitlePanel";
+import { SentenceModule } from "./SentenceModule";
 import { useTracker, type PreviewMode } from "./useTracker";
 
 interface SeekTarget {
@@ -74,6 +77,10 @@ export function ListeningPage() {
     () => Object.fromEntries(LAYER_IDS.map((id) => [id, true])) as LayerState,
   );
   const [subtitleCollapsed, setSubtitleCollapsed] = useState<string[]>([]);
+  const [follow, setFollow] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsCueId, setDetailsCueId] = useState<string | null>(null);
+  const onboarding = useOnboarding("listening", data?.segment.id ?? null);
 
   const jumpRef = useRef<WritingJump | null>(readWritingJump("listening"));
   const pendingSeek = useRef<number | null>(null);
@@ -155,6 +162,9 @@ export function ListeningPage() {
     setSelectedUnitId(null);
     setFeedbackGiven(null);
     setLevel("sentence");
+    setFollow(true);
+    setDetailsOpen(false);
+    setDetailsCueId(null);
     completedCues.current = new Set();
     stats.current = {
       maxPosition: 0,
@@ -391,6 +401,49 @@ export function ListeningPage() {
 
   const activeUnitId = player.loop?.unitId ?? selectedUnitId ?? nearestUnitId;
   const subtitle = subtitleLines(currentCue, subtitleMode);
+
+  const focusUnit = useMemo(
+    () => units.find((unit) => unit.id === activeUnitId) ?? null,
+    [units, activeUnitId],
+  );
+
+  const focusCue = useMemo(() => {
+    if (!data) return null;
+    if (!focusUnit) return currentCue ?? data.cues[0] ?? null;
+    return (
+      data.cues.find(
+        (cue) =>
+          cue.id === focusUnit.id ||
+          cue.id === focusUnit.parent_id ||
+          cue.utterance_id === focusUnit.id ||
+          cue.words.some((word) => word.id === focusUnit.id),
+      ) ??
+      currentCue ??
+      data.cues[0] ??
+      null
+    );
+  }, [data, focusUnit, currentCue]);
+
+  const detailsCue = useMemo(
+    () => data?.cues.find((cue) => cue.id === detailsCueId) ?? focusCue,
+    [data, detailsCueId, focusCue],
+  );
+
+  const focusLabel = focusUnit
+    ? `${levelLabel(focusUnit.level)} · ${focusUnit.text}`
+    : currentCue
+      ? `句子 · ${currentCue.text}`
+      : "尚未选择";
+  const focusTime = focusUnit?.start ?? currentCue?.start ?? 0;
+
+  const openDetails = useCallback((cue: Cue) => {
+    setDetailsCueId(cue.id);
+    setDetailsOpen(true);
+  }, []);
+
+  const pauseFollow = useCallback(() => {
+    setFollow((current) => (current ? false : current));
+  }, []);
 
   const ensureSession = useCallback(
     (mode: PreviewMode) => {
@@ -680,30 +733,19 @@ export function ListeningPage() {
   }
 
   return (
-    <div className="listening-page">
-      <header className="page-hero">
+    <div className="listening-page study-page">
+      <header className="page-hero study-hero">
         <div className="hero-copy">
           <p className="eyebrow">
             {t("page.listening.title")} · SEGMENT {String(Math.max(1, data.segment.idx)).padStart(2, "0")}
           </p>
           <h1>{data.segment.title ?? "Segment 01"}</h1>
           <p className="hero-summary">{data.segment.summary}</p>
-          <div className="hero-meta">
-            <span className="chip">{data.segment.source_title}</span>
-            {data.segment.channel_name ? <span className="chip chip-quiet">{data.segment.channel_name}</span> : null}
-            <span className="chip chip-quiet">{formatTime(data.media.duration_seconds)}</span>
-            <span className="chip chip-quiet">{uniqueSpeakers(data.cues).join(" / ")}</span>
-            <span className={data.media.demo_video ? "chip chip-warn" : "chip"}>
-              {data.media.license_status} · {data.media.retention_policy}
-            </span>
-          </div>
+          <p className="study-hero-hint">
+            舞台固定在顶部 · 右侧逐句稿 · 点选只在当前容器定位
+          </p>
         </div>
         <div className="hero-actions">
-          <div className={tracker.sessionId ? "session-pill live" : "session-pill"}>
-            <span className="dot" />
-            {tracker.sessionId ? "匿名会话已记录" : "点击播放后开始记录"}
-          </div>
-          {tracker.error ? <p className="tracker-error">遥测暂不可用：{tracker.error}</p> : null}
           {data.preview ? (
             <button
               type="button"
@@ -732,129 +774,240 @@ export function ListeningPage() {
         </div>
       </header>
 
-      <div className="listen-grid">
-        <div className="listen-main">
-          {previewVisible && data.preview ? (
-            <PreviewGate
-              preview={data.preview}
-              onStart={() => void startFromPreview()}
-              onSkip={(reasonCode, reason) => void skipPreview(reasonCode, reason)}
-              onTrack={trackFromGate}
-            />
-          ) : (
-            <>
-              <MediaStage
-                data={data}
-                player={player}
-                activeCue={currentCue}
-                subtitle={subtitle}
-                subtitleLabel={`${subtitleModeLabel(subtitleMode)}字幕`}
-                captionsVisible={captionsVisible}
-                onCaptionsToggle={() => setCaptionsVisible((visible) => !visible)}
-                onToggle={toggle}
-                onScrubStart={scrubStart}
-                onScrub={scrub}
-                onScrubEnd={scrubEnd}
-                onRate={changeRate}
-                onSource={source}
-                onLoopToggle={toggleLoop}
-                onClearLoop={clearLoop}
-                onSeekCue={seekCue}
-                onSeekWord={seekWord}
+      <OnboardingCard moduleId="listening" controller={onboarding} />
+
+      <div className="study-workspace listen-workspace">
+        <div className="study-main listen-main">
+          <div className="stage-sticky">
+            {previewVisible && data.preview ? (
+              <PreviewGate
+                preview={data.preview}
+                onStart={() => void startFromPreview()}
+                onSkip={(reasonCode, reason) => void skipPreview(reasonCode, reason)}
+                onTrack={trackFromGate}
               />
-              <SubtitlePanel
-                cues={data.cues}
-                units={units}
-                time={player.time}
-                activeCueId={currentCue?.id ?? null}
-                mode={subtitleMode}
-                level={level}
-                loopUnitId={player.loop?.unitId ?? null}
-                document={subtitleDoc}
-                layers={subtitleLayers}
-                collapsedGroups={subtitleCollapsed}
-                onModeChange={changeMode}
-                onSeekCue={seekCue}
-                onSeekWord={seekWord}
-                onSeekPhenomenon={(unit) => seekTarget(unit)}
-                onTokenSeek={seekToken}
-                onFoldSeek={seekFold}
-                onFoldToggle={toggleSubtitleFold}
-                onLayerToggle={changeSubtitleLayer}
-              />
-            </>
-          )}
+            ) : (
+              <>
+                <MediaStage
+                  data={data}
+                  player={player}
+                  activeCue={currentCue}
+                  subtitle={subtitle}
+                  subtitleLabel={`${subtitleModeLabel(subtitleMode)}字幕`}
+                  captionsVisible={captionsVisible}
+                  onCaptionsToggle={() => setCaptionsVisible((visible) => !visible)}
+                  onToggle={toggle}
+                  onScrubStart={scrubStart}
+                  onScrub={scrub}
+                  onScrubEnd={scrubEnd}
+                  onRate={changeRate}
+                  onSource={source}
+                  onLoopToggle={toggleLoop}
+                  onClearLoop={clearLoop}
+                  onSeekCue={seekCue}
+                  onSeekWord={seekWord}
+                />
+                <div className="stage-toolbar">
+                  <div className="stage-focus" data-testid="selected-item">
+                    <span className="eyebrow">NOW</span>
+                    <b title={focusLabel}>{focusLabel}</b>
+                    <span className="stage-focus-time">{formatTime(focusTime)}</span>
+                  </div>
+                  <div className="stage-tools">
+                    <button
+                      type="button"
+                      className={follow ? "follow-status live" : "follow-status paused"}
+                      data-testid="follow-status"
+                      aria-pressed={follow}
+                      onClick={() => setFollow((current) => !current)}
+                      title="手动滚动或点选会暂停自动跟随；点此恢复"
+                    >
+                      {follow ? "跟随播放：开" : "跟随播放：关"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-small"
+                      data-testid="open-details"
+                      disabled={!detailsCue}
+                      onClick={() => detailsCue && openDetails(detailsCue)}
+                    >
+                      七层标注
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <details className="study-meta-drawer" data-testid="details-feedback">
+            <summary>
+              <span className="eyebrow">DETAILS · 详情 / 反馈</span>
+              <span>素材信息、会话遥测与材料反馈</span>
+            </summary>
+            <div className="study-meta-grid">
+              <section className="meta-card">
+                <p className="eyebrow">MATERIAL</p>
+                <dl className="meta-list">
+                  <div>
+                    <dt>来源</dt>
+                    <dd>{data.segment.source_title}</dd>
+                  </div>
+                  {data.segment.channel_name ? (
+                    <div>
+                      <dt>频道</dt>
+                      <dd>{data.segment.channel_name}</dd>
+                    </div>
+                  ) : null}
+                  <div>
+                    <dt>时长</dt>
+                    <dd>{formatTime(data.media.duration_seconds)}</dd>
+                  </div>
+                  <div>
+                    <dt>说话人</dt>
+                    <dd>{uniqueSpeakers(data.cues).join(" / ")}</dd>
+                  </div>
+                  <div>
+                    <dt>许可</dt>
+                    <dd>
+                      {data.media.license_status} · {data.media.retention_policy}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="meta-note">
+                  临时视频仅用于验证三同步交互，不写入 media_assets。正式发布前需替换为已授权素材。
+                </p>
+              </section>
+
+              <section className="telemetry-card">
+                <p className="eyebrow">SESSION TELEMETRY</p>
+                <div className="telemetry-rows">
+                  <div>
+                    <span>会话</span>
+                    <b>{tracker.sessionId ? tracker.sessionId.slice(0, 8) : "尚未建立"}</b>
+                  </div>
+                  <div>
+                    <span>当前层级</span>
+                    <b>{levelLabel(level)}</b>
+                  </div>
+                  <div>
+                    <span>循环次数</span>
+                    <b>{player.loopCount}</b>
+                  </div>
+                  <div>
+                    <span>预看决定</span>
+                    <b>
+                      {previewDecision.current === "none"
+                        ? "未预看"
+                        : previewDecision.current === "full"
+                          ? "完整预看"
+                          : "已跳过"}
+                    </b>
+                  </div>
+                </div>
+                <p className="telemetry-note">
+                  事件按匿名 UUID 记录，不包含账号身份；用于复习调度、难度自适应与内容质量评估。
+                </p>
+                {tracker.error ? <p className="tracker-error">遥测暂不可用：{tracker.error}</p> : null}
+              </section>
+
+              <section className="feedback-card">
+                <p className="eyebrow">FEEDBACK</p>
+                <h3>这段材料对你有帮助吗？</h3>
+                {feedbackGiven ? (
+                  <p className="feedback-thanks">已记录，谢谢。你的反馈会进入内容质量评估。</p>
+                ) : (
+                  <div className="feedback-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      data-testid="feedback-helpful"
+                      onClick={() => feedback(true)}
+                    >
+                      有帮助
+                    </button>
+                    <button type="button" className="btn btn-ghost" onClick={() => feedback(false)}>
+                      不太适合
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              <section className="license-card">
+                <p className="eyebrow">SOURCE &amp; LICENSE</p>
+                <p>
+                  素材：{data.segment.source_title}
+                  {data.segment.channel_name ? ` · ${data.segment.channel_name}` : ""}
+                </p>
+                <p>
+                  许可状态：{data.media.license_status}；
+                  {data.media.license_note ?? "仅限本地研究演示，不对外分发。"}
+                </p>
+                <p>本页只记录匿名学习事件与聚合反馈，不包含账号身份或原始录音。</p>
+              </section>
+            </div>
+          </details>
         </div>
 
-        <aside className="listen-side">
+        <aside className="study-side listen-side-scroll">
+          <SentenceModule
+            cues={data.cues}
+            mode={subtitleMode}
+            activeCueId={currentCue?.id ?? null}
+            follow={follow}
+            onModeChange={changeMode}
+            onFollowChange={setFollow}
+            onManualInteract={pauseFollow}
+            onSeekCue={seekCue}
+            onOpenDetails={openDetails}
+          />
+
           <AlignmentExplorer
             units={units}
             counts={data.levels}
             level={level}
             activeUnitId={activeUnitId}
             loopEnabled={player.loopEnabled}
+            follow={follow}
+            onManualInteract={pauseFollow}
             onLevelChange={changeLevel}
             onSelect={(unit) => seekTarget(unit)}
             onLoopToggle={toggleLoop}
           />
-
-          <section className="telemetry-card">
-            <p className="eyebrow">SESSION TELEMETRY</p>
-            <div className="telemetry-rows">
-              <div>
-                <span>会话</span>
-                <b>{tracker.sessionId ? tracker.sessionId.slice(0, 8) : "尚未建立"}</b>
-              </div>
-              <div>
-                <span>当前层级</span>
-                <b>{levelLabel(level)}</b>
-              </div>
-              <div>
-                <span>循环次数</span>
-                <b>{player.loopCount}</b>
-              </div>
-              <div>
-                <span>预看决定</span>
-                <b>{previewDecision.current === "none" ? "未预看" : previewDecision.current === "full" ? "完整预看" : "已跳过"}</b>
-              </div>
-            </div>
-            <p className="telemetry-note">
-              事件按匿名 UUID 记录，不包含账号身份；用于复习调度、难度自适应与内容质量评估。
-            </p>
-          </section>
-
-          <section className="feedback-card">
-            <p className="eyebrow">FEEDBACK</p>
-            <h3>这段材料对你有帮助吗？</h3>
-            {feedbackGiven ? (
-              <p className="feedback-thanks">已记录，谢谢。你的反馈会进入内容质量评估。</p>
-            ) : (
-              <div className="feedback-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => feedback(true)}>
-                  有帮助
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={() => feedback(false)}>
-                  不太适合
-                </button>
-              </div>
-            )}
-          </section>
-
-          <Slot id="guidance.panel" />
-
-          <section className="license-card">
-            <p className="eyebrow">SOURCE & LICENSE</p>
-            <p>
-              素材：{data.segment.source_title}
-              {data.segment.channel_name ? ` · ${data.segment.channel_name}` : ""}
-            </p>
-            <p>许可状态：{data.media.license_status}；{data.media.license_note ?? "仅限本地研究演示，不对外分发。"}</p>
-            <p>
-              临时视频仅用于验证三同步交互，不写入 media_assets。正式发布前需替换为已授权素材。
-            </p>
-          </section>
         </aside>
       </div>
+
+      <DetailsDrawer
+        open={detailsOpen}
+        title={
+          detailsCue
+            ? `第 ${data.cues.findIndex((cue) => cue.id === detailsCue.id) + 1} 句 · ${detailsCue.speaker}`
+            : "七层标注"
+        }
+        onClose={() => setDetailsOpen(false)}
+      >
+        <CueDetailsPanel
+          cue={detailsCue}
+          cues={data.cues}
+          units={units}
+          time={player.time}
+          mode={subtitleMode}
+          level={level}
+          loopUnitId={player.loop?.unitId ?? null}
+          document={subtitleDoc}
+          layers={subtitleLayers}
+          collapsedGroups={subtitleCollapsed}
+          follow={follow}
+          selectedUnitId={selectedUnitId}
+          onManualInteract={pauseFollow}
+          onSeekCue={seekCue}
+          onSeekWord={seekWord}
+          onSeekPhenomenon={(unit) => seekTarget(unit)}
+          onTokenSeek={seekToken}
+          onFoldSeek={seekFold}
+          onFoldToggle={toggleSubtitleFold}
+          onLayerToggle={changeSubtitleLayer}
+        />
+      </DetailsDrawer>
     </div>
   );
 }

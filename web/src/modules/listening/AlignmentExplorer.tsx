@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { formatTime, formatTimePrecise, levelLabel, phenomenonLabel } from "../../core/lib";
+import { useFollowScroll } from "../../core/useFollowScroll";
 import type { AlignmentUnit, Level, LevelCounts } from "../../core/types";
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
   level: Level;
   activeUnitId: string | null;
   loopEnabled: boolean;
+  follow: boolean;
+  onManualInteract: () => void;
   onLevelChange: (level: Level) => void;
   onSelect: (unit: AlignmentUnit) => void;
   onLoopToggle: (enabled: boolean) => void;
@@ -21,11 +24,15 @@ export function AlignmentExplorer({
   level,
   activeUnitId,
   loopEnabled,
+  follow,
+  onManualInteract,
   onLevelChange,
   onSelect,
   onLoopToggle,
 }: Props) {
   const [query, setQuery] = useState("");
+  const listRef = useRef<HTMLDivElement | null>(null);
+  useFollowScroll(listRef, activeUnitId, follow, onManualInteract);
 
   const items = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -84,7 +91,7 @@ export function AlignmentExplorer({
         <span>{items.length}</span>
       </div>
 
-      <div className="alignment-list">
+      <div className="alignment-list" ref={listRef}>
         {items.length === 0 ? <p className="empty-note">当前筛选没有匹配的标签。</p> : null}
         {items.map((unit) => {
           const active = unit.id === activeUnitId;
@@ -92,6 +99,8 @@ export function AlignmentExplorer({
             <button
               key={unit.id}
               type="button"
+              data-follow-id={unit.id}
+              data-unit={unit.id}
               className={active ? "align-row active" : "align-row"}
               onClick={() => onSelect(unit)}
             >

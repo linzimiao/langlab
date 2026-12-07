@@ -22,15 +22,15 @@ describe("guidance MVP surface", () => {
     expect(markup).toContain("guidance-knowledge-base");
   });
 
-  it("renders a persistent guidance rail with three layers", () => {
+  it("collapses the long guidance rail into a short entry by default", () => {
     const markup = renderToStaticMarkup(
       <GuidanceProvider>
         <GuidanceSidebar />
       </GuidanceProvider>,
     );
-    expect(markup).toContain('data-testid="guidance-sidebar"');
-    expect(markup).toContain("现在怎么练");
-    expect(markup).toContain("打开听力、阅读、口语或写作页后");
+    expect(markup).toContain('data-testid="guidance-open"');
+    expect(markup).toContain("引导");
+    expect(markup).not.toContain('data-testid="guidance-sidebar"');
   });
 
   it("renders an inline anchor button inside the provider", () => {

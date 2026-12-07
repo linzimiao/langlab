@@ -97,6 +97,17 @@ export function AppShell() {
             <span className="live-dot" />
             {format("app.module_count", { count: modules.length })}
           </div>
+
+          {GUIDANCE_ROUTES.includes(route) ? (
+            <button
+              type="button"
+              className="topbar-guide"
+              data-testid="replay-onboarding"
+              onClick={() => window.dispatchEvent(new CustomEvent("langlab:replay-onboarding"))}
+            >
+              重新看引导
+            </button>
+          ) : null}
         </header>
 
         <div className={GUIDANCE_ROUTES.includes(route) ? "shell-body with-guidance" : "shell-body"}>

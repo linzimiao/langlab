@@ -15,6 +15,8 @@ import type {
 } from "../../core/types";
 import { useGuidance } from "../../features/guidance/GuidanceProvider";
 import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
+import { OnboardingCard } from "../../features/onboarding/OnboardingCard";
+import { useOnboarding } from "../../features/onboarding/useOnboarding";
 import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import {
   LayerControls,
@@ -153,6 +155,7 @@ export function ReadingPage({ capability }: Props) {
   const { t, format, contentLanguage } = useLanguage();
   const [documents, setDocuments] = useState<ReadingDocumentSummary[]>([]);
   const [documentId, setDocumentId] = useState<string | null>(null);
+  const onboarding = useOnboarding("reading", documentId);
   const [detail, setDetail] = useState<ReadingDocumentDetail | null>(null);
   const [groups, setGroups] = useState<ReadingFoldGroup[]>([]);
   const [renders, setRenders] = useState<Record<ReadingLayer, ReadingRender | null>>(EMPTY_RENDERS);
@@ -298,9 +301,21 @@ export function ReadingPage({ capability }: Props) {
     if (!tokenId || selectedToken?.id !== tokenId) return;
     scrollTokenRef.current = null;
     window.requestAnimationFrame(() => {
-      document
-        .querySelector<HTMLElement>(`[data-token="${tokenId}"]`)
-        ?.scrollIntoView({ block: "center", behavior: "auto" });
+      const node = document.querySelector<HTMLElement>(`[data-token="${tokenId}"]`);
+      const container = node?.closest<HTMLElement>(".subtitle-renderer");
+      if (!node || !container) return;
+      const containerRect = container.getBoundingClientRect();
+      const nodeRect = node.getBoundingClientRect();
+      container.scrollTo({
+        top: Math.max(
+          0,
+          container.scrollTop +
+            nodeRect.top -
+            containerRect.top -
+            (container.clientHeight - nodeRect.height) / 2,
+        ),
+        behavior: "auto",
+      });
     });
   }, [selectedToken]);
 
@@ -512,8 +527,8 @@ export function ReadingPage({ capability }: Props) {
   const showWorkbench = loading || Boolean(detail);
 
   return (
-    <div className="domain-page">
-      <header className="page-hero">
+    <div className="domain-page study-page">
+      <header className="page-hero study-hero">
         <div className="hero-copy">
           <p className="eyebrow">READING · V0.4 STAGE 4</p>
           <h1>{t("page.reading.title")}</h1>
@@ -546,11 +561,19 @@ export function ReadingPage({ capability }: Props) {
         </div>
       </header>
 
-      <CapabilityCard
-        capability={capability}
-        title={t("reading.domain_title")}
-        description={t("reading.domain_description")}
-      />
+      <OnboardingCard moduleId="reading" controller={onboarding} />
+
+      <details className="study-meta-drawer study-contract-drawer" data-testid="reading-contract">
+        <summary>
+          <span className="eyebrow">DOMAIN CONTRACT · 模块边界</span>
+          <span>能力清单、成熟度与数据表</span>
+        </summary>
+        <CapabilityCard
+          capability={capability}
+          title={t("reading.domain_title")}
+          description={t("reading.domain_description")}
+        />
+      </details>
 
       {documents.length > 1 ? (
         <div className="reader-tabs">
@@ -883,10 +906,15 @@ export function ReadingPage({ capability }: Props) {
       </section>
       ) : null}
 
-      <aside className="panel reading-method-panel">
-        <Slot id="reading.margin" />
-        <p className="eyebrow">READING METHOD</p>
-        <h3>三层怎么用</h3>
+      <details className="study-meta-drawer" data-testid="reading-details">
+        <summary>
+          <span className="eyebrow">READING METHOD · 详情</span>
+          <span>三层怎么用与数据链路</span>
+        </summary>
+        <aside className="reading-method-panel">
+          <Slot id="reading.margin" />
+          <p className="eyebrow">READING METHOD</p>
+          <h3>三层怎么用</h3>
         <ol className="step-list">
           <li>
             <b>1</b>
@@ -918,7 +946,8 @@ export function ReadingPage({ capability }: Props) {
           → <code>reading.token_links</code>；同一段落复用 <code>core.alignment_units</code> 与{" "}
           <code>segment_id</code> 媒体。
         </p>
-      </aside>
+        </aside>
+      </details>
     </div>
   );
 }

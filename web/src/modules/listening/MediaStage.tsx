@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { formatTime } from "../../core/lib";
+import { activeWord, formatTime } from "../../core/lib";
 import type { PlayerData } from "../../core/types";
 import type { useMediaPlayer } from "../../core/useMediaPlayer";
 import type { SubtitleLines } from "../../core/lib";
@@ -66,6 +66,7 @@ export function MediaStage({
 }: Props) {
   const [mediaError, setMediaError] = useState<string | null>(null);
   const stageRef = useRef<HTMLElement | null>(null);
+  const currentWord = activeWord(activeCue, player.time);
 
   const handleError = () => {
     setMediaError("媒体文件未找到。请先运行 make demo-media 并确认 API 已启动。");
@@ -145,16 +146,21 @@ export function MediaStage({
             </button>
             <p className="stage-subtitle-primary">
               {activeCue && activeCue.words.length > 0 ? (
-                activeCue.words.map((word) => (
-                  <button
-                    key={word.id}
-                    type="button"
-                    className="stage-subtitle-token"
-                    onClick={() => onSeekWord(activeCue, word.id, word.start, word.end, word.surface)}
-                    title={`${formatTime(word.start)} – ${formatTime(word.end)} · 点击定位并循环`}
-                  >
-                    {word.surface}
-                  </button>
+                activeCue.words.map((word, index) => (
+                  <span key={word.id}>
+                    {index > 0 ? " " : null}
+                    <button
+                      type="button"
+                      className={
+                        currentWord?.id === word.id ? "stage-subtitle-token active" : "stage-subtitle-token"
+                      }
+                      data-follow-id={word.id}
+                      onClick={() => onSeekWord(activeCue, word.id, word.start, word.end, word.surface)}
+                      title={`${formatTime(word.start)} – ${formatTime(word.end)} · 点击定位并循环`}
+                    >
+                      {word.surface}
+                    </button>
+                  </span>
                 ))
               ) : (
                 subtitle.primary
@@ -164,6 +170,7 @@ export function MediaStage({
             {activeCue ? (
               <span className="stage-cue-meta">
                 {activeCue.speaker} · {formatTime(activeCue.start)}
+                {currentWord ? ` · ${currentWord.surface}` : ""}
               </span>
             ) : null}
           </div>

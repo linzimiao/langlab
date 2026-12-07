@@ -16,6 +16,8 @@ import type {
   WritingSourceModule,
 } from "../../core/types";
 import { useGuidance } from "../guidance/GuidanceProvider";
+import { OnboardingCard } from "../onboarding/OnboardingCard";
+import { useOnboarding } from "../onboarding/useOnboarding";
 import { requestSourceJump } from "./sourceJump";
 
 interface Props {
@@ -295,6 +297,7 @@ export function WritingPage({ capability }: Props) {
   const anon = useMemo(() => anonymousId(), []);
   const [prompts, setPrompts] = useState<WritingPrompt[]>([]);
   const [selectedPromptId, setSelectedPromptId] = useState<string | null>(null);
+  const onboarding = useOnboarding("writing", selectedPromptId);
   const [panel, setPanel] = useState<WritingPanel | null>(null);
   const [content, setContent] = useState("");
   const [items, setItems] = useState<WritingLearnedItem[]>([]);
@@ -614,8 +617,8 @@ export function WritingPage({ capability }: Props) {
   };
 
   return (
-    <div className="domain-page writing-studio">
-      <header className="page-hero">
+    <div className="domain-page study-page writing-studio">
+      <header className="page-hero study-hero">
         <div className="hero-copy">
           <p className="eyebrow">WRITING · RULES v1</p>
           <h1>{t("page.writing.title")}</h1>
@@ -630,11 +633,19 @@ export function WritingPage({ capability }: Props) {
         </div>
       </header>
 
-      <CapabilityCard
-        capability={capability}
-        title={t("writing.domain_title")}
-        description={t("writing.domain_description")}
-      />
+      <OnboardingCard moduleId="writing" controller={onboarding} />
+
+      <details className="study-meta-drawer study-contract-drawer" data-testid="writing-contract">
+        <summary>
+          <span className="eyebrow">DOMAIN CONTRACT · 模块边界</span>
+          <span>能力清单、成熟度与数据表</span>
+        </summary>
+        <CapabilityCard
+          capability={capability}
+          title={t("writing.domain_title")}
+          description={t("writing.domain_description")}
+        />
+      </details>
 
       {error ? (
         <div className="writing-alert error" role="alert">
@@ -649,7 +660,7 @@ export function WritingPage({ capability }: Props) {
 
       <div className="writing-layout">
         <div className="writing-column">
-          <section className="panel writing-task-card" data-testid="writing-task-card">
+          <section className="panel writing-task-card study-sticky-panel" data-testid="writing-task-card">
             <header className="panel-head">
               <div>
                 <p className="eyebrow">WRITING TASK</p>
