@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 695
-  total_bytes: 4953434351
+  total_files: 696
+  total_bytes: 4953437872
   missing_entries: 1
-  platform_files: 448
-  platform_bytes: 32993861
+  platform_files: 449
+  platform_bytes: 32997382
 counts:
   by_category:
     source: 2
@@ -14622,6 +14622,27 @@ files:
   used_by: []
   size_bytes: 75330
   checksum: md5:c3c2f03c583cd23dc35c4761cacc908d
+- path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-listening-ux-sync.md
+  category: evidence
+  purpose: Phase 2A 听力布局与双向联动预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
+  source: scripts/pre_merge_check.sh 于 2026-12-07 自动生成
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-07-feat-listening-ux-sync.md
+  scope: platform
+  id: EVD-233
+  derived_from: []
+  used_by: []
+  size_bytes: 3521
+  checksum: md5:f438ca188cae8d381ccd75d2a8e14bd1
+
 
 missing:
 - id: MIS-001
