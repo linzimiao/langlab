@@ -1,6 +1,6 @@
 # LangLab Health Snapshot v2
 
-- Generated: `2026-12-07T00:23:34Z`
+- Generated: `2026-12-07T01:06:15Z`
 - Gate: **PASS** (16/16 gate checks passed)
 - Quality Confidence: **49/100 · Medium** (raw 75.5, cap 49) — evidence confidence, not product quality
 - Production Evidence: **NONE** (E4=0)
@@ -12,18 +12,18 @@
 | --- | --- | --- | --- |
 | 文档完整性 / Docs | L0 | pass | 48 required documents present |
 | 静态检查 / Lint | L0 | pass | All checks passed! |
-| 全量测试 / Tests | L0 | pass | 226 tests passed; coverage 86.2% (reference) |
+| 全量测试 / Tests | L0 | pass | 231 tests passed; coverage 86.3% (reference) |
 | 性质/契约/故障测试 / Behavior | L1 | pass | property/contract/fault/seed suites passed |
-| 数据库与迁移 / Database | L0 | pass | verify.sql passed; 35 application tables; 0011_onboarding_progress (head) |
+| 数据库与迁移 / Database | L0 | pass | verify.sql passed; 35 application tables; 0012_hint_states (head) |
 | API 冒烟 / API | L0 | pass | health, auth 401, videos, cues, search, listening player, 5 domains, 28 knowledge entries, 404 envelope OK |
-| 密钥扫描 / Secrets | L0 | pass | scanned 481 file(s); findings: 0 |
-| 文件台账 / Manifest | L0 | pass | 697 entries (655 hashes), scope totals, no unregistered tracked files |
+| 密钥扫描 / Secrets | L0 | pass | scanned 488 file(s); findings: 0 |
+| 文件台账 / Manifest | L0 | pass | 720 entries (678 hashes), scope totals, no unregistered tracked files |
 | 工程骨架 / Structure | L0 | pass | 26 engineering files and CI/pre-commit/compose wiring present |
 | 安全基线 / Security | L0 | pass | headers, request id, error envelope, 1 MiB body cap verified |
 | 数据质量 / Data | L0 | pass | 66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold |
-| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 12.2 ms; min throughput 71.7 rps (local) |
-| 备份恢复 / Backup | L2 | pass | 36 tables / 1140 rows restored; checksums match; RTO 1.25s |
-| 变异测试 / Mutation | L1/L5 | pass | 67.3% (292 killed / 142 survived; threshold 60.0%) |
+| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 11.6 ms; min throughput 75.1 rps (local) |
+| 备份恢复 / Backup | L2 | pass | 36 tables / 1140 rows restored; checksums match; RTO 1.23s |
+| 变异测试 / Mutation | L1/L5 | pass | 68.0% (295 killed / 139 survived; threshold 60.0%) |
 | 检查检查器 / Check-the-checker | L5 | pass | baseline healthy; 7/7 injected defects detected |
 | 独立复核 / Independent review | L5 | pass | 16 checks; 0 mismatch(es); independence=scripted same-repo |
 
@@ -31,7 +31,7 @@
 
 | Evidence | Status | Value |
 | --- | --- | --- |
-| tests | pass | 226 tests |
+| tests | pass | 231 tests |
 | behavior | pass |  |
 | database | pass |  |
 | api | pass |  |
@@ -44,7 +44,7 @@
 | data | pass |  |
 | performance | pass | 5 endpoints |
 | backup_restore | pass | 36 tables / 1140 rows |
-| mutation | 67.3 | 292 killed / 142 survived |
+| mutation | 68.0 | 295 killed / 139 survived |
 | licenses | pass |  |
 | check_the_checker | pass | 7/7 detected |
 | independent_review | pass |  |

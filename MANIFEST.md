@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 472 | 33.8 MiB |
+| 平台文件（`/data/shared/langlab`） | 473 | 33.8 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 719 | 4.62 GiB |
+| 合计 | 720 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -36,13 +36,13 @@
 | 源文件（source） | 148 | 1.5 MiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 7 | 1.5 MiB | 对外交付物 |
-| 证据（evidence） | 110 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
+| 证据（evidence） | 111 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 103 | 848.7 KiB | 质检与校对文档 |
 | 脚本（script） | 103 | 1.2 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 472
+状态分布（平台文件）：使用中 473
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，472 项，完整字段）
+## 6. 平台文件（langlab，473 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -532,13 +532,14 @@
 | EVD-242 | `langlab/artifacts/phase2b/screenshots/08-desktop-error-hint.png` | 证据 | Phase 2B 桌面媒体错误：切换音源提示。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 213.9 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `5024202429e7` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
 | EVD-243 | `langlab/artifacts/phase2b/screenshots/09-mobile-hint-panel.png` | 证据 | Phase 2B 390px：提示抽屉适配与 44px 触控。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 79.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `d529d2ff03f1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
 | EVD-244 | `langlab/artifacts/phase2b/screenshots/10-mobile-pronunciation.png` | 证据 | Phase 2B 390px：句内发音面板不溢出。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 68.1 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `a75bbb0334b1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
+| EVD-245 | `langlab/docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md` | 证据 | Phase 2B 发音内嵌、情境提示与设计 tokens 预合并门禁证据：8/8 门禁、功能验证、日志摘要与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 4.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `6aa64e08b549` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
 | FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 608.7 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `e9e5f469a383` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
 | FIN-007 | `langlab/docs/erd.html` | 交付物 | 自包含中文 ERD：内联 SVG、领域分组、搜索/缩放/未来表 | 由 scripts/build_erd.py 生成 | INT-006 | EVD-135 | HTML | v0.1 | 148.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `bfd98c0b4d44` | 无外部请求；点击表查看行数与列。 |
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 291.1 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd613c76bdae` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |
 | FIN-009 | `langlab/docs/data-console.html` | 交付物 | 自包含数据验收台：目录/语料/词条/数据表/治理 | 由 scripts/export_console_data.py 生成 | FIN-008 | EVD-136 | HTML | v0.1 | 324.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `f7f4208d87fc` | 内嵌 console-data.json；无外部请求。 |
 | FIN-010 | `langlab/docs/audit/findings.json` | 交付物 | 机器可读整改发现：37 项；P0-05/P2-03 fixed，P0-10 法律审核 blocked，新增 P2-11 RLS。 | 人工维护 | — | — | JSON | v1.0 | 25.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `4e1bff6e3bf4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v2.0 | 93.2 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `bfc83b5c8cb8` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 63.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `6e1c7130b752` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-011 | `langlab/docs/audit/project-audit.html` | 交付物 | 自包含审计看板：Gate/置信度/生产证据/盲区、L0–L5、ISO 25010、测试有效性、性能/恢复、证据与发现。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v2.0 | 94.2 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `8fb245aeb6d8` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| FIN-012 | `langlab/docs/index.html` | 交付物 | 项目门户：审计看板、健康快照、文件台账、ERD、数据控制台与报告入口。 | 由 scripts/build_audit_dashboard.py 生成 | — | — | HTML | v1.0 | 64.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `cf1faaac8959` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | INT-006 | `langlab/docs/erd.dot` | 中间件 | Graphviz DOT 源：30 表 + 5 个规划表与关系边 | 由 scripts/build_erd.py 生成 | SCR-020 | FIN-007 | DOT | v0.1 | 36.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `6b717cf3f2d9` | 可单独用 dot -Tsvg 渲染。 |
 | SCR-013 | `langlab/scripts/build_ledger.py` | 脚本 | 从 MANIFEST.yaml 生成 MANIFEST.md 与自包含 file-ledger.html | 人工编写 | — | — | Python | v0.1 | 43.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/build_ledger.py | `3f28966dd19c` | 支持 project/platform/environment 三种 scope 与缺失记录；生成 MANIFEST.md 与自包含台账。 |
 | SCR-014 | `langlab/db/schema.sql` | 脚本 | PostgreSQL 30 张基线表 DDL：扩展、约束、索引、视图与触发器；认证表由迁移 0002 添加。 | 人工编写 | — | SCR-015, SCR-016, SCR-018, SCR-020, SCR-021, DOC-012, DOC-011, DOC-014, SCR-019 | SQL | v0.1 | 35.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · psql -d langlab -f db/schema.sql | `20f4f7ba8e0d` | 目标 PostgreSQL 16+，实测 14.24；含 pgvector HNSW 与点账本不可变触发器。 |

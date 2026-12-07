@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 719
-  total_bytes: 4955830030
+  total_files: 720
+  total_bytes: 4955836207
   missing_entries: 1
-  platform_files: 472
-  platform_bytes: 35389540
+  platform_files: 473
+  platform_bytes: 35395717
 counts:
   by_category:
     source: 2
@@ -6944,8 +6944,8 @@ files:
   id: FIN-011
   derived_from: []
   used_by: []
-  size_bytes: 95437
-  checksum: md5:bfc83b5c8cb88807b016ed1c04def4ef
+  size_bytes: 96416
+  checksum: md5:8fb245aeb6d8f6b5458d5dcca6bc5267
 - path: /data/shared/langlab/docs/audit/remediation-plan.md
   category: doc
   purpose: 整改计划：P0/P1/P2 状态、依赖、验收与关键路径；认证已落地、法律待审。
@@ -7124,8 +7124,8 @@ files:
   id: FIN-012
   derived_from: []
   used_by: []
-  size_bytes: 65482
-  checksum: md5:6e1c7130b752f08488036306384299f1
+  size_bytes: 66461
+  checksum: md5:cf1faaac8959cb9cd55728cfe2cde7cb
 - path: /data/shared/langlab/docs/index.md
   category: doc
   purpose: 文档索引与建议阅读路径（入口、产品、架构、工程、运维、治理）。
@@ -15116,6 +15116,27 @@ files:
   used_by: []
   size_bytes: 69696
   checksum: md5:a75bbb0334b1c88750ecca51283a1ba6
+
+- path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md
+  category: evidence
+  purpose: Phase 2B 发音内嵌、情境提示与设计 tokens 预合并门禁证据：8/8 门禁、功能验证、日志摘要与允许合并结论。
+  owner: langlab
+  source: scripts/pre_merge_check.sh 于 2026-12-07 自动生成
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md
+  scope: platform
+  id: EVD-245
+  derived_from: []
+  used_by: []
+  size_bytes: 4551
+  checksum: md5:6aa64e08b549be75630f12f01f5add3b
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s
