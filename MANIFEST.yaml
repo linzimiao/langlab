@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 720
-  total_bytes: 4955836207
+  total_files: 721
+  total_bytes: 4955844580
   missing_entries: 1
-  platform_files: 473
-  platform_bytes: 35395717
+  platform_files: 474
+  platform_bytes: 35404090
 counts:
   by_category:
     source: 2
@@ -5966,8 +5966,8 @@ files:
   used_by:
   - FIN-006
   - DOC-015
-  size_bytes: 29581
-  checksum: md5:4cf6856e6506bebfaee24cadb3bedc1a
+  size_bytes: 29582
+  checksum: md5:b22caa2d8b9f46856382991b96dc1107
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5988,8 +5988,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 623269
-  checksum: md5:e9e5f469a3830c67cb3427f19510032b
+  size_bytes: 623270
+  checksum: md5:64c257cf1508cf3e71abd0345d7d9429
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 26554
-  checksum: md5:5926c61caf08fadf5db77068d0659316
+  size_bytes: 29135
+  checksum: md5:fc7a7cd3eb63603a2a154965896c43b5
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -7044,8 +7044,8 @@ files:
   id: DOC-043
   derived_from: []
   used_by: []
-  size_bytes: 2941
-  checksum: md5:7af471a9173b1b4010a82e8366f550dc
+  size_bytes: 2942
+  checksum: md5:bfb7d749db935ff008d0f0a4ba987b2b
 - path: /data/shared/langlab/docs/engineering/testing-strategy.md
   category: doc
   purpose: 测试分层：单元、数据库约束、API、数据质量、治理与端到端。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 11072
-  checksum: md5:264593cc36593fa66d41e9b2ea0e05da
+  size_bytes: 11265
+  checksum: md5:02250788c134c55128f1e9aab705c91b
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7504,8 +7504,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 2249
-  checksum: md5:ad17768b03104de754bc7843430f4342
+  size_bytes: 2250
+  checksum: md5:69111e0cf402ae574150e0a75c041c16
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 11648
-  checksum: md5:f9b948fea465bc9efab9c12c8aab7e87
+  size_bytes: 11680
+  checksum: md5:3c6f1a419871c1f20223ab7a8d183ec7
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -8926,8 +8926,8 @@ files:
   id: SRC-008
   derived_from: []
   used_by: []
-  size_bytes: 592
-  checksum: md5:fd3b060806d443749830cd06cc169311
+  size_bytes: 593
+  checksum: md5:45d11d32bf5163fefbe3906cbb383faa
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8946,8 +8946,8 @@ files:
   id: SRC-009
   derived_from: []
   used_by: []
-  size_bytes: 100315
-  checksum: md5:31fabbfd0ab96de8dd887b9dc996ff86
+  size_bytes: 100317
+  checksum: md5:ec86a507a96623cf6758f15f7c1da436
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -13374,8 +13374,8 @@ files:
   id: SRC-120
   derived_from: []
   used_by: []
-  size_bytes: 24100
-  checksum: md5:2a28cac8fab808fc52e399f4f0746710
+  size_bytes: 23991
+  checksum: md5:95aa7ebbf365ad3a7b0391c6427ddcb8
 - path: /data/shared/langlab/web/src/core/i18n.tsx
   category: source
   purpose: 前端语言 Provider：服务端 UI 解析、localStorage 缓存、逐 key 回退与缺失 key 登记。
@@ -13394,8 +13394,8 @@ files:
   id: SRC-121
   derived_from: []
   used_by: []
-  size_bytes: 15014
-  checksum: md5:bdbce0606e0db32fc31801b48b145750
+  size_bytes: 14958
+  checksum: md5:11a92f8216a049e394385f4dcee7ee39
 - path: /data/shared/langlab/web/src/core/i18n.test.tsx
   category: source
   purpose: 前端语言底座测试：插值、默认 zh 回退与 language 模块注册。
@@ -15137,6 +15137,27 @@ files:
   used_by: []
   size_bytes: 4551
   checksum: md5:6aa64e08b549be75630f12f01f5add3b
+
+- path: /data/shared/langlab/docs/releases/v0.10.0.md
+  category: doc
+  purpose: v0.10.0 发布说明：句内发音现象、情境提示浮层、提示状态 API、听力设计 tokens、迁移与回滚。
+  owner: langlab
+  source: 本项目编写（Phase 2B 听力发音与情境引导）
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点记录，不重建；修订需新版本说明
+  notes: 配套 annotated tag v0.10.0 与 CHANGELOG。
+  future_path: docs/releases/v0.10.0.md
+  scope: platform
+  id: DOC-106
+  derived_from: []
+  used_by: []
+  size_bytes: 5393
+  checksum: md5:81ffaf0c10ccab1c364f0d2fb4021457
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

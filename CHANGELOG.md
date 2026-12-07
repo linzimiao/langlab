@@ -8,6 +8,35 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - 暂无。
 
+## [0.10.0] - 2026-12-07
+
+### Added
+
+- **句内发音现象（Phase 2B）**：逐句稿的句子行与语块行内嵌口语 ↔ 标准形式，支持展开/收起与当前句首条现象预览；句子、语块、现象共用 `AlignmentUnit` 锚点，独立发音现象列表与句内数据一致；七层详情面板复用同一组件。
+- **情境提示浮层**：移除听力页常驻右侧长文，改为「提示」FAB + 抽屉；按首访、回听 ≥3 次、小测低分、停滞 45 秒、媒体错误给出 1–3 张短卡，每张卡一个可执行动作和折叠「为什么」。
+- **提示状态持久化**：新增 `core.hint_states` 与 `GET/PUT /api/v1/hints/state`，按 owner + module + content + hint 记录 seen/dismissed/acted、出现次数与冷却；同一提示最多 3 次，关闭后 6 小时内不自动重开。
+- **怎么练**：提示抽屉保留 3 张短卡（盲听、0.75× 逐句循环、口语/标准对照），替代长文练习区块。
+- **听力设计 tokens**：字号阶梯、8pt 间距、文本色、圆角、阴影与动效时长应用到舞台、句子面板、按钮、语块/现象 chip 和提示浮层；触控 ≥44px，对比度 ≥4.5:1。
+
+### Changed
+
+- 听力页不再常驻显示完整引导 rail，仍可通过锚点/详情打开；提示 FAB 与引导入口互不遮挡。
+- 版本统一为 `0.10.0`：`pyproject.toml`、`web/package.json`、`web/package-lock.json`、`api/main.py`、`api/openapi.json`、UI 品牌副标题与 `CHANGELOG.md`。
+- UI 语言包种子品牌副标题/footer 更新为 v0.10.0；`make seed-language` 幂等更新。
+
+### Data & migration
+
+- 新增 Alembic `0012_hint_states`：`core.hint_states`、按登录/匿名 owner 的部分唯一索引、`module_id` / `status` 约束；仅增量表，不改四域业务表。
+- OpenAPI 增加 `/api/v1/hints/state` 的 GET/PUT，共 106 paths；`alembic current` 为 `0012_hint_states (head)`。
+- 回滚：`alembic downgrade 0011_onboarding_progress` 仅删除提示状态表；业务数据与评分不受影响。
+
+### Verification
+
+- 后端 231 tests；前端 107 tests（18 files）；coverage 86.3%；mutation 68.0%（295 killed / 139 survived，阈值 60%）。
+- 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16，Confidence 49/100 Medium（raw 75.5）。
+- 真实 Chromium E2E：40 项检查全部通过、0 console/page error；10 张桌面/390px 截图；覆盖句内发音一致性、提示触发/冷却/关闭、tokens 与移动端。
+- 无评分、排序或学习规则变更；无生产环境。
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

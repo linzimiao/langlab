@@ -53,6 +53,7 @@ REQUIRED_DOCS = [
     "docs/engineering/environments.md",
     "docs/engineering/merge-process.md",
     "docs/runbooks/rollback.md",
+    "docs/releases/v0.10.0.md",
     "docs/releases/v0.9.0.md",
     "docs/releases/v0.8.0.md",
     "docs/releases/v0.7.0.md",
