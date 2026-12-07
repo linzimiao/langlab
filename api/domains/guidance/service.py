@@ -19,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.content_registry import content_item_uuid
 from ...platform.events import record_ingest
 from ..ownership import OwnerContext, require_session_owner
 from .schemas import (
@@ -935,15 +936,21 @@ def create_session(
     context_hash = _canonical(snapshot)
     if auth is None and anonymous_id is None:
         anonymous_id = uuid4()
+    session_registry_id = content_item_uuid(
+        conn,
+        module=payload.module_id,
+        kind="guidance_content",
+        source_id=payload.content_item_id,
+    )
     row = conn.execute(
         text(
             """
             INSERT INTO guidance.sessions
                 (user_id, anonymous_id, client_session_id, module_id, content_item_id,
-                 language, context, context_hash, hints_enabled)
+                 content_item_uuid, language, context, context_hash, hints_enabled)
             VALUES
                 (:user_id, :anonymous_id, :client_session_id, :module_id, :content_item_id,
-                 :language, CAST(:context AS jsonb), :context_hash, true)
+                 :content_item_uuid, :language, CAST(:context AS jsonb), :context_hash, true)
             RETURNING id, user_id, anonymous_id, client_session_id, module_id, content_item_id,
                       language, context, context_hash, hints_enabled, status,
                       last_active_at, created_at
@@ -955,6 +962,7 @@ def create_session(
             "client_session_id": payload.client_session_id,
             "module_id": payload.module_id,
             "content_item_id": payload.content_item_id,
+            "content_item_uuid": session_registry_id,
             "language": payload.language,
             "context": json.dumps(snapshot, ensure_ascii=False),
             "context_hash": context_hash,
@@ -1392,15 +1400,23 @@ def evaluate_hint(
             "entry_id": explanation.knowledge_entry_id,
         },
     ).mappings().first()
+    event_registry_id = content_item_uuid(
+        conn,
+        module="guidance",
+        kind="guidance_content",
+        source_id=session["content_item_id"],
+    )
     conn.execute(
         text(
             """
             INSERT INTO guidance.events
                 (session_id, anonymous_id, client_event_id, event_type, module_id,
-                 content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                 content_item_id, content_item_uuid, annotation_id, trigger,
+                 knowledge_entry_id, confidence, payload)
             VALUES
                 (:sid, :anon, :client_id, 'hint_shown', 'guidance', :content_id,
-                 :annotation_id, 'proactive', :entry_id, :confidence, CAST(:payload AS jsonb))
+                 :content_item_uuid, :annotation_id, 'proactive', :entry_id, :confidence,
+                 CAST(:payload AS jsonb))
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             """
         ),
@@ -1409,6 +1425,7 @@ def evaluate_hint(
             "anon": session["anonymous_id"],
             "client_id": payload.client_event_id,
             "content_id": session["content_item_id"],
+            "content_item_uuid": event_registry_id,
             "annotation_id": anchor_payload.get("id"),
             "entry_id": explanation.knowledge_entry_id,
             "confidence": explanation.confidence,
@@ -1516,15 +1533,23 @@ def create_feedback(
             text("SELECT confidence FROM guidance.knowledge_entries WHERE id = :eid"),
             {"eid": payload.knowledge_entry_id},
         ).scalar_one_or_none()
+    feedback_registry_id = content_item_uuid(
+        conn,
+        module="guidance",
+        kind="guidance_content",
+        source_id=session["content_item_id"],
+    )
     conn.execute(
         text(
             """
             INSERT INTO guidance.events
                 (session_id, anonymous_id, client_event_id, event_type, module_id,
-                 content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                 content_item_id, content_item_uuid, annotation_id, trigger,
+                 knowledge_entry_id, confidence, payload)
             VALUES
-                (:sid, :anon, :client_id, 'feedback', 'guidance', :content_id, NULL,
-                 'user', :entry_id, :confidence, CAST(:payload AS jsonb))
+                (:sid, :anon, :client_id, 'feedback', 'guidance', :content_id,
+                 :content_item_uuid, NULL, 'user', :entry_id, :confidence,
+                 CAST(:payload AS jsonb))
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             """
         ),
@@ -1533,6 +1558,7 @@ def create_feedback(
             "anon": session["anonymous_id"],
             "client_id": f"fb-{row['id']}",
             "content_id": session["content_item_id"],
+            "content_item_uuid": feedback_registry_id,
             "entry_id": payload.knowledge_entry_id,
             "confidence": confidence,
             "payload": json.dumps({"rating": payload.rating, "reason": payload.reason}, ensure_ascii=False),
@@ -1600,15 +1626,21 @@ def ingest_events(
     duplicates = 0
     event_ids: list[UUID] = []
     for event in payload.events:
+        resolved_content_id = event.content_item_id or session["content_item_id"]
+        event_registry_id = content_item_uuid(
+            conn, module="guidance", kind="guidance_content", source_id=resolved_content_id
+        )
         row = conn.execute(
             text(
                 """
                 INSERT INTO guidance.events
                     (session_id, anonymous_id, client_event_id, event_type, module_id,
-                     content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                     content_item_id, content_item_uuid, annotation_id, trigger,
+                     knowledge_entry_id, confidence, payload)
                 VALUES
-                    (:sid, :anon, :client_id, :event_type, 'guidance', :content_id, :annotation_id,
-                     :trigger, :entry_id, :confidence, CAST(:payload AS jsonb))
+                    (:sid, :anon, :client_id, :event_type, 'guidance', :content_id,
+                     :content_item_uuid, :annotation_id, :trigger, :entry_id, :confidence,
+                     CAST(:payload AS jsonb))
                 ON CONFLICT (session_id, client_event_id) DO NOTHING
                 RETURNING id
                 """
@@ -1618,7 +1650,8 @@ def ingest_events(
                 "anon": payload.anonymous_id or session["anonymous_id"],
                 "client_id": event.client_event_id,
                 "event_type": event.event_type,
-                "content_id": event.content_item_id or session["content_item_id"],
+                "content_id": resolved_content_id,
+                "content_item_uuid": event_registry_id,
                 "annotation_id": event.annotation_id,
                 "trigger": event.trigger,
                 "entry_id": event.knowledge_entry_id,

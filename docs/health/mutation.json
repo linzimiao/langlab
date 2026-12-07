@@ -1,20 +1,20 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-07T01:09:11Z",
+  "generated_at": "2026-12-07T22:15:12Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
     "api/security.py": "41b23e6a016b0f004c5d1a546c7e7bf8d04ee5fe1d64025bfdccd85765a3df04",
     "db/seed_core.py": "667f37b43f7939f21b4cc467c96f5344e33f1b9a306c58e28ab21b021fc7dbc4",
-    "tests/test_api.py": "934a37df3e26360bb9f841372ddc8ca5462d1f49567ec4c97c8ebed7f5f23a7d",
+    "tests/test_api.py": "671a2a9c202bb5435b221288e660d6457699d4b0371a1fe7d087f0b73b4692f7",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
     "pyproject.toml": "95be328e04ff0268533d18245b90c26301ad5360661abfd15c9a9e9dff47ab17"
   },
   "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
   "stats": {
-    "killed": 295,
-    "survived": 139,
+    "killed": 292,
+    "survived": 142,
     "total": 436,
     "no_tests": 0,
     "skipped": 0,
@@ -23,9 +23,9 @@
     "check_was_interrupted_by_user": 0,
     "segfault": 0
   },
-  "score": 68.0,
-  "killed": 295,
-  "survived": 139,
+  "score": 67.3,
+  "killed": 292,
+  "survived": 142,
   "timeout": 2,
   "survivors_sample": [
     "api.security.x_get_request_id__mutmut_3",
@@ -44,23 +44,23 @@
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_38"
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37"
   ],
   "status": "pass",
   "run_exit_code": 0,
   "export_exit_code": 0,
   "run_output_tail": [
-    "⠧ Running forced fail test",
-    "⠇ Running forced fail test",
-    "    done",
-    "Running mutation testing",
-    "",
-    "⠏ 436/436  🎉 295 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
-    "⠋ 436/436  🎉 295 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
-    "0.00 mutations/second"
+    "⠴ 426/436  🎉 286 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
+    "⠦ 427/436  🎉 287 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
+    "⠧ 428/436  🎉 287 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
+    "⠇ 429/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
+    "⠏ 430/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 140  🔇 0  🧙 0",
+    "⠋ 431/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "⠙ 436/436  🎉 292 🫥 0  ⏰ 2  🤔 0  🙁 142  🔇 0  🧙 0",
+    "1.11 mutations/second"
   ],
-  "duration_seconds": 12.4
+  "duration_seconds": 357.3
 }

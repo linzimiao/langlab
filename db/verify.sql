@@ -1,4 +1,4 @@
--- LangLab data verification (9 schemas, 103 base tables, 12 views).
+-- LangLab data verification (9 schemas, 105 base tables, 12 views).
 -- Run after migrations + seeds:
 --   psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 -- Any failed assertion raises an exception and exits non-zero.
@@ -14,7 +14,7 @@ BEGIN
     WHERE table_schema IN ('public','core','listening','speaking','reading',
                            'writing','guidance','language','research')
       AND table_type = 'BASE TABLE';
-    IF n <> 103 THEN RAISE EXCEPTION 'expected 103 base tables, got %', n; END IF;
+    IF n <> 105 THEN RAISE EXCEPTION 'expected 105 base tables, got %', n; END IF;
 
     SELECT count(*) INTO n
     FROM information_schema.tables
@@ -31,7 +31,7 @@ BEGIN
 
     FOR expected IN
         SELECT * FROM (VALUES
-            ('public',36),('core',6),('listening',4),('speaking',6),('reading',12),
+            ('public',36),('core',8),('listening',4),('speaking',6),('reading',12),
             ('writing',9),('guidance',7),('language',7),('research',16)
         ) AS t(schema_name, table_count)
     LOOP
@@ -183,7 +183,89 @@ BEGIN
     END IF;
 END $$;
 
-\echo '== language content'
+\echo '== data identity (2A)'
+DO $$
+DECLARE
+    n integer;
+    t text;
+BEGIN
+    IF to_regclass('core.alignment_versions') IS NULL THEN
+        RAISE EXCEPTION 'core.alignment_versions missing';
+    END IF;
+    IF to_regclass('core.content_items') IS NULL THEN
+        RAISE EXCEPTION 'core.content_items missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'utterances'
+          AND column_name = 'subtitle_version_id'
+    ) THEN
+        RAISE EXCEPTION 'utterances.subtitle_version_id missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'core' AND table_name = 'alignment_units'
+          AND column_name = 'alignment_version_id'
+    ) THEN
+        RAISE EXCEPTION 'core.alignment_units.alignment_version_id missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'trg_subtitle_versions_immutable' AND NOT tgisinternal
+    ) THEN
+        RAISE EXCEPTION 'subtitle immutability trigger missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_trigger
+        WHERE tgname = 'trg_alignment_units_immutable' AND NOT tgisinternal
+    ) THEN
+        RAISE EXCEPTION 'alignment immutability trigger missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'public' AND indexname = 'uq_utterances_version_idx'
+    ) THEN
+        RAISE EXCEPTION 'utterances version uniqueness index missing';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_indexes
+        WHERE schemaname = 'core' AND indexname = 'uq_alignment_units_version'
+    ) THEN
+        RAISE EXCEPTION 'alignment version uniqueness index missing';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM core.alignment_versions) THEN
+        RAISE EXCEPTION 'no alignment version rows (run seed-listening)';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM public.subtitle_versions
+        WHERE content_hash IS DISTINCT FROM
+              encode(sha256(convert_to(COALESCE(content, ''), 'UTF8')), 'hex')
+    ) THEN
+        RAISE EXCEPTION 'subtitle content_hash mismatch';
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.utterances WHERE subtitle_version_id IS NULL) THEN
+        RAISE EXCEPTION 'utterances without subtitle_version_id';
+    END IF;
+    IF EXISTS (SELECT 1 FROM core.alignment_units WHERE alignment_version_id IS NULL) THEN
+        RAISE EXCEPTION 'alignment units without alignment_version_id';
+    END IF;
+
+    FOREACH t IN ARRAY ARRAY[
+        'core.activity_events', 'core.hint_states', 'core.onboarding_states',
+        'guidance.events', 'guidance.sessions', 'reading.events',
+        'writing.events', 'writing.item_usage', 'writing.sessions'
+    ] LOOP
+        EXECUTE format(
+            'SELECT count(*) FROM %s x JOIN core.content_items ci ON ci.id = x.content_item_uuid '
+            'WHERE x.content_item_id IS NOT NULL AND ci.source_id <> x.content_item_id', t
+        ) INTO n;
+        IF n <> 0 THEN
+            RAISE EXCEPTION '% has % content_item_uuid/content_item_id mismatches', t, n;
+        END IF;
+    END LOOP;
+END $$;
+
+
 DO $$
 BEGIN
     IF (SELECT count(*) FROM words WHERE normalized = 'commitment') <> 1 THEN
@@ -252,6 +334,9 @@ UNION ALL SELECT 'pauses', count(*)::text FROM pauses
 UNION ALL SELECT 'assets', count(*)::text FROM media_assets WHERE deleted_at IS NULL
 UNION ALL SELECT 'jobs', count(*)::text FROM processing_jobs
 UNION ALL SELECT 'subtitle_versions', count(*)::text FROM subtitle_versions
+UNION ALL SELECT 'alignment_versions', count(*)::text FROM core.alignment_versions
+UNION ALL SELECT 'content_items', count(*)::text FROM core.content_items
+UNION ALL SELECT 'content_items_legacy', count(*)::text FROM core.content_items WHERE is_legacy
 UNION ALL SELECT 'commitment_hits', count(*)::text FROM utterances
           WHERE text_tsv @@ websearch_to_tsquery('english', 'commitment');
 

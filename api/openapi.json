@@ -10866,6 +10866,18 @@
             "type": "array",
             "title": "Word Occurrence Ids"
           },
+          "alignment_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alignment Version Id"
+          },
           "note": {
             "anyOf": [
               {

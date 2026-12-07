@@ -32,16 +32,18 @@
 
 ### 4.1 数据
 
-- 9 个 schema、103 张基表（`public` 36 含 `alembic_version`；`core` 6、`listening` 4、`speaking` 6、`reading` 12、`writing` 9、`guidance` 7、`language` 7、`research` 16）、12 个视图（`public` 2、`core` 7、`research` 3）、扩展版本。
+- 9 个 schema、105 张基表（`public` 36 含 `alembic_version`；`core` 8、`listening` 4、`speaking` 6、`reading` 12、`writing` 9、`guidance` 7、`language` 7、`research` 16）、12 个视图（`public` 2、`core` 7、`research` 3）、扩展版本。
 - 迁移门禁：`alembic current` 必须等于 `alembic heads`，落后或分叉即失败（`scripts/healthcheck.py check_database`）。
 - 66 utterances、701 word_occurrences、275 words、2 speakers、13 pauses。
+- 2A 版本化：`subtitle_versions.content_hash` 与内容一致；`core.alignment_versions` 有 baseline；同内容 seed 不新增版本；改字幕/对齐后新版本生成且旧 unit/事件仍可解析；版本化 unit 的 UPDATE/DELETE 被触发器拒绝；`(version, level, ordinal)` 唯一。
+- 2A 内容注册表：9 张表非空 `content_item_id` 的 `content_item_uuid` 与注册表 `source_id` 一致；旧进程只写 text 列可插入；UUID/text 不匹配被触发器拒绝；回填脚本默认 dry-run、`--apply` 幂等。
 - `point_ledger` UPDATE/DELETE 被触发器拒绝。
 - 唯一约束/CHECK 生效（重复字幕版本、非法分数等）。
 - FTS 搜索 `commitment` 命中 ≥4；trigram 不报错。
 
 ### 4.2 API
 
-- `/health` 200 + `tables=103`/`views=12`/`schemas=9` + 实际迁移号；DB 故障 503 不含异常字符串。
+- `/health` 200 + `tables=105`/`views=12`/`schemas=9` + 实际迁移号；DB 故障 503 不含异常字符串。
 - 列表/详情/搜索/统计 200；未知 UUID 404；非法 UUID 422；空 q 422。
 - 归属隔离：writing/guidance 按 UUID 读写在跨用户、跨匿名、匿名读登录会话时 404；`tests/test_ownership.py` 覆盖 cookie/header/query 三种匿名凭证。
 - 密钥门禁：`LANG_LAB_ENV != local` 且 `RESEARCH_PII_KEY` 缺失/为空时启动失败；`tests/test_settings.py` 覆盖。

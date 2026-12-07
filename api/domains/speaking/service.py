@@ -21,6 +21,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.content_registry import content_item_uuid
 from ...platform.events import record_ingest
 from ...research import service as research_service
 from ..common import media_url
@@ -61,6 +62,10 @@ def list_prompts(conn: Connection, limit: int = 20) -> list[SpeakingPromptOut]:
             JOIN core.sentences s ON s.id = u.utterance_id
             JOIN core.materials m ON m.id = u.segment_id
             WHERE u.level = 'sentence'
+              AND u.alignment_version_id = (
+                  SELECT av.id FROM core.alignment_versions av
+                  WHERE av.segment_id = u.segment_id
+                  ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
             ORDER BY u.segment_id, u.ordinal
             LIMIT :limit
             """
@@ -115,6 +120,10 @@ def _unit_row(
                 FROM core.alignment_units a
                 JOIN core.materials m ON m.id = a.segment_id
                 WHERE a.segment_id = :sid AND a.level = :level
+                  AND a.alignment_version_id = (
+                      SELECT av.id FROM core.alignment_versions av
+                      WHERE av.segment_id = a.segment_id
+                      ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                 ORDER BY a.is_verified DESC, a.confidence DESC NULLS LAST, a.ordinal
                 LIMIT 1
                 """
@@ -395,17 +404,20 @@ def _attempt_event(
     annotation_id: str | None = None,
     model_version: str | None = None,
 ) -> None:
+    registry_id = content_item_uuid(
+        conn, module="speaking", kind="activity_content", source_id=content_item_id
+    )
     conn.execute(
         text(
             """
             INSERT INTO core.activity_events
                 (schema_version, module_id, session_id, anonymous_id, research_id,
                  client_event_id, event_type, experiment_id, variant,
-                 content_item_id, annotation_id, model_version, payload)
+                 content_item_id, content_item_uuid, annotation_id, model_version, payload)
             VALUES
                 ('1.0', 'speaking', :session_id, :anonymous_id, :research_id,
                  :client_event_id, :event_type, :experiment_id, :variant,
-                 :content_item_id, :annotation_id, :model_version,
+                 :content_item_id, :content_item_uuid, :annotation_id, :model_version,
                  CAST(:payload AS jsonb))
             ON CONFLICT (module_id, session_id, client_event_id) DO NOTHING
             """
@@ -419,6 +431,7 @@ def _attempt_event(
             "experiment_id": experiment_id,
             "variant": variant,
             "content_item_id": content_item_id,
+            "content_item_uuid": registry_id,
             "annotation_id": annotation_id,
             "model_version": model_version,
             "payload": json.dumps(payload, ensure_ascii=False),
@@ -1061,18 +1074,22 @@ def ingest_events(
     duplicates = 0
     event_ids: list[UUID] = []
     for event in payload.events:
+        registry_id = content_item_uuid(
+            conn, module="speaking", kind="activity_content", source_id=event.content_item_id
+        )
         row = conn.execute(
             text(
                 """
                 INSERT INTO core.activity_events
                     (schema_version, module_id, session_id, anonymous_id, research_id,
                      client_event_id, event_type, experiment_id, variant,
-                     content_item_id, annotation_id, model_version, client_ts, payload)
+                     content_item_id, content_item_uuid, annotation_id, model_version,
+                     client_ts, payload)
                 VALUES
                     (:schema_version, 'speaking', :session_id, :anonymous_id, :research_id,
                      :client_event_id, :event_type, :experiment_id, :variant,
-                     :content_item_id, :annotation_id, :model_version, :client_ts,
-                     CAST(:payload AS jsonb))
+                     :content_item_id, :content_item_uuid, :annotation_id, :model_version,
+                     :client_ts, CAST(:payload AS jsonb))
                 ON CONFLICT (module_id, session_id, client_event_id) DO NOTHING
                 RETURNING id
                 """
@@ -1087,6 +1104,7 @@ def ingest_events(
                 "experiment_id": event.experiment_id,
                 "variant": event.variant,
                 "content_item_id": event.content_item_id,
+                "content_item_uuid": registry_id,
                 "annotation_id": event.annotation_id,
                 "model_version": event.model_version,
                 "client_ts": event.client_ts,

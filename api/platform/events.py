@@ -10,6 +10,8 @@ from uuid import UUID
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import text
 
+from .content_registry import content_item_uuid
+
 ActivityEventType = Literal[
     "subtitle_fold",
     "subtitle_layer",
@@ -80,18 +82,25 @@ class ActivityEventSink:
         duplicates = 0
         event_ids: list[UUID] = []
         for event in batch.events:
+            registry_id = content_item_uuid(
+                conn,
+                module=module_id,
+                kind="activity_content",
+                source_id=event.content_item_id,
+            )
             row = conn.execute(
                 text(
                     """
                     INSERT INTO core.activity_events
                         (schema_version, module_id, session_id, anonymous_id,
                          research_id, client_event_id, event_type, experiment_id, variant,
-                         content_item_id, annotation_id, model_version, client_ts, payload)
+                         content_item_id, content_item_uuid, annotation_id,
+                         model_version, client_ts, payload)
                     VALUES
                         (:schema_version, :module_id, :session_id, :anonymous_id,
                          :research_id, :client_event_id, :event_type, :experiment_id, :variant,
-                         :content_item_id, :annotation_id, :model_version, :client_ts,
-                         CAST(:payload AS jsonb))
+                         :content_item_id, :content_item_uuid, :annotation_id, :model_version,
+                         :client_ts, CAST(:payload AS jsonb))
                     ON CONFLICT (module_id, session_id, client_event_id) DO NOTHING
                     RETURNING id
                     """
@@ -107,6 +116,7 @@ class ActivityEventSink:
                     "experiment_id": event.experiment_id,
                     "variant": event.variant,
                     "content_item_id": event.content_item_id,
+                    "content_item_uuid": registry_id,
                     "annotation_id": event.annotation_id,
                     "model_version": event.model_version,
                     "client_ts": event.client_ts,

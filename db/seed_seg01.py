@@ -28,6 +28,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from seed_core import display, normalize, png_size, sha256_file, uid
+from seed_versioning import ensure_subtitle_version
 
 ROOT = Path("/data/shared/langlab")
 MEDIA = Path(os.environ.get("LANG_LAB_MEDIA_ROOT", "/data/shared/media-lab"))
@@ -406,16 +407,39 @@ def main() -> None:
                     },
                 )
 
+            cur.execute(
+                "SELECT 1 FROM information_schema.columns "
+                "WHERE table_schema = 'public' AND table_name = 'subtitle_versions' "
+                "AND column_name = 'content_hash'"
+            )
+            versioned_subtitles = cur.fetchone() is not None
+
             for cue in cues:
                 cue_id = int(cue["id"])
                 cue_words = [o for o in occurrences if o["utterance_idx"] == cue_id]
                 avg = sum(o["prob"] for o in cue_words) / len(cue_words)
                 spoken_text = re.sub(r"\s*\[pause [^\]]+\]\s*", " ", cue["text"]).strip()
                 spoken_text = re.sub(r"\s{2,}", " ", spoken_text)
+                utterance_id = uid("utterance", f"seg01:{cue_id:02d}")
+                if versioned_subtitles:
+                    cur.execute(
+                        "SELECT text, subtitle_version_id FROM public.utterances WHERE id = %s",
+                        (utterance_id,),
+                    )
+                    existing_utterance = cur.fetchone()
+                    if (
+                        existing_utterance is not None
+                        and existing_utterance[1] is not None
+                        and existing_utterance[0] != spoken_text
+                    ):
+                        raise SystemExit(
+                            f"utterance {utterance_id} text changed; 2A keeps utterances "
+                            "pinned to their subtitle version (see ADR 0017)"
+                        )
                 upsert(
                     cur,
                     "utterances",
-                    uid("utterance", f"seg01:{cue_id:02d}"),
+                    utterance_id,
                     {
                         "segment_id": segment_id,
                         "idx": cue_id,
@@ -683,29 +707,47 @@ def main() -> None:
             # ---- subtitle versions ------------------------------------
             def add_subtitle(key, kind, fmt, path, *, cue_count, word_count, content, metadata, version="v1"):
                 raw = seed_input(path.name).read_bytes()
-                upsert(
-                    cur,
-                    "subtitle_versions",
-                    uid("subtitle", f"seg01:{key}"),
-                    {
-                        "video_source_id": video_id,
-                        "segment_id": segment_id,
-                        "kind": kind,
-                        "language": "en",
-                        "format": fmt,
-                        "version": version,
-                        "source_path": str(path),
-                        "content": content,
-                        "content_sha256": hashlib.sha256(raw).hexdigest(),
-                        "cue_count": cue_count,
-                        "word_count": word_count,
-                        "is_authoritative": key == "verbatim-srt",
-                        "metadata": metadata,
-                        "deleted_at": None,
-                    },
+                if not versioned_subtitles:
+                    upsert(
+                        cur,
+                        "subtitle_versions",
+                        uid("subtitle", f"seg01:{key}"),
+                        {
+                            "video_source_id": video_id,
+                            "segment_id": segment_id,
+                            "kind": kind,
+                            "language": "en",
+                            "format": fmt,
+                            "version": version,
+                            "source_path": str(path),
+                            "content": content,
+                            "content_sha256": hashlib.sha256(raw).hexdigest(),
+                            "cue_count": cue_count,
+                            "word_count": word_count,
+                            "is_authoritative": key == "verbatim-srt",
+                            "metadata": metadata,
+                            "deleted_at": None,
+                        },
+                    )
+                    return uid("subtitle", f"seg01:{key}")
+                version_id, _created = ensure_subtitle_version(
+                    conn,
+                    video_source_id=str(video_id),
+                    segment_id=str(segment_id),
+                    kind=kind,
+                    language="en",
+                    format=fmt,
+                    source_path=str(path),
+                    content=content,
+                    content_sha256=hashlib.sha256(raw).hexdigest(),
+                    cue_count=cue_count,
+                    word_count=word_count,
+                    is_authoritative=key == "verbatim-srt",
+                    metadata=metadata,
                 )
+                return version_id
 
-            add_subtitle(
+            verbatim_version_id = add_subtitle(
                 "verbatim-srt",
                 "verbatim",
                 "srt",
@@ -751,6 +793,13 @@ def main() -> None:
                 },
                 version="words-v1",
             )
+
+            if versioned_subtitles:
+                cur.execute(
+                    "UPDATE public.utterances SET subtitle_version_id = %s "
+                    "WHERE segment_id = %s AND subtitle_version_id IS NULL",
+                    (str(verbatim_version_id), segment_id),
+                )
 
             # ---- phrases ----------------------------------------------
             phrases = [

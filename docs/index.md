@@ -32,15 +32,16 @@
 11. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
 12. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
 13. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`、`merge-process.md`；一键门禁 `scripts/pre_merge_check.sh`。
-14. `docs/adr/0002`–`0016`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量决策。
-15. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
-16. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
-17. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
+14. `docs/adr/0002`–`0018`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量决策。
+15. `docs/adr/0017-subtitle-alignment-versioning.md`、`0018-content-item-registry.md`：2A 整轨版本/全局内容注册表决策。
+16. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+17. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+18. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
 
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
-2. `docs/data-model.md`：当前口径 9 schema/103 基表/12 视图的全表目录、关系、约束、索引与验收基线（含 `alembic_version`）。
+2. `docs/data-model.md`：当前口径 9 schema/105 基表/12 视图的全表目录、关系、约束、索引与验收基线（含 `alembic_version`）。
 3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
 4. `docs/data-model-v0.3.md`：v0.3 新增 29 表 + 字段增量、字幕/口语/阅读/引导/语言包/输出草稿、事件幂等。
 5. `docs/data-model-v0.4-reading.md`：v0.4 `reading` schema 10 表、三层 token/折叠树/链接/校正/事件、规模与读写原则。

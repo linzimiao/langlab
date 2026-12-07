@@ -50,7 +50,7 @@ curl -fsS http://127.0.0.1:8000/api/v1/listening/segments | python3 -m json.tool
 
 期望：
 
-- `/health`：`status=ok`，`tables=103`、`views=12`、`schemas=9`（`public` 35 个应用表不变）；
+- `/health`：`status=ok`，`tables=105`、`views=12`、`schemas=9`（`public` 35 个应用表不变）；
 - capabilities：`status=mvp`、`maturity=demo-ready`；
 - segments：1 条，`preview_ready=true`、`alignment_ready=true`、`sentence_count=66`。
 

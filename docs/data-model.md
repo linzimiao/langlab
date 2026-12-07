@@ -1,7 +1,7 @@
 # 数据模型（当前实现口径）
 
-> 状态：v0.10 · 最后校验：2026-12-07 · Alembic head：`0013_fk_leading_indexes`
-> 口径：PostgreSQL 14，9 个 schema，**103 张基表**（含 `public.alembic_version`）+ **12 个视图**。
+> 状态：v0.11 · 最后校验：2026-12-07 · Alembic head：`0015_content_registry`
+> 口径：PostgreSQL 14，9 个 schema，**105 张基表**（含 `public.alembic_version`）+ **12 个视图**。
 > 结构定义以 `db/schema.sql` + `migrations/versions/` 为准；本文档解释全量目录、领域划分、关键取舍与验收口径。历史版本说明见 `docs/data-model-v0.2.md` … `docs/data-model-v0.7-language.md`（仅作演进记录，数字已过时）。
 
 ## 1. 口径总览
@@ -9,7 +9,7 @@
 | schema | 基表数 | 视图数 | 归属 |
 |---|---:|---:|---|
 | `public` | 36 | 2 | v0.1 基线 35 表 + `alembic_version`；认证/目录/媒体/语料/学习记录 |
-| `core` | 6 | 7 | 平台内核：对齐、活动事件、引导进度、提示状态、发音事件 |
+| `core` | 8 | 7 | 平台内核：对齐与版本、内容注册表、活动事件、引导进度、提示状态、发音事件 |
 | `listening` | 4 | 0 | 听力模块 |
 | `speaking` | 6 | 0 | 口语模块 |
 | `reading` | 12 | 0 | 阅读模块 |
@@ -17,9 +17,9 @@
 | `guidance` | 7 | 0 | 引导模块 |
 | `language` | 7 | 0 | 语言注册表/设置/文案 |
 | `research` | 16 | 3 | 研究测量：受试者、同意、实验、指标、导出、PII |
-| **合计** | **103** | **12** | |
+| **合计** | **105** | **12** | |
 
-计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=103`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
+计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=105`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
 
 ## 2. 建模约定
 
@@ -82,7 +82,7 @@
 | `point_ledger` | 只追加积分账本：`idempotency_key UNIQUE`、UPDATE/DELETE 触发器禁止 |
 | `embeddings` | 多态向量：`UNIQUE(owner_type, owner_id, model)`、HNSW 部分索引 |
 
-### 3.2 `core`（6 表）
+### 3.2 `core`（8 表）
 
 | 表 | 作用 |
 |---|---|
@@ -92,6 +92,8 @@
 | `pronunciation_events` | 发音评分事件：对齐单元、词出现、音频资产、引擎、分数/反馈 |
 | `onboarding_states` | 引导进度：按用户/匿名身份记录步骤与完成状态（0011） |
 | `hint_states` | 提示状态：提示展示/接受/忽略的持久状态（0012） |
+| `alignment_versions` | 对齐整轨版本：segment + 字幕版本、内容哈希、基线标记、来源（0014） |
+| `content_items` | 全局内容注册表：`(module, kind, source_id)` 唯一 + UUID、legacy 标记（0015） |
 
 ### 3.3 `listening`（4 表）
 
@@ -227,7 +229,9 @@ v0.1 不做自动词形还原，`lemma = normalized`（小写、去边缘标点�
 
 ### 5.3 字幕版本
 
-`subtitle_versions` 用 `kind`（verbatim/cleaned/translated/platform）+ `format`（srt/vtt/json）+ `version` 区分。唯一索引使用 `COALESCE(segment_id, zero_uuid)`，允许视频级字幕（segment 为空）和片段级字幕共存。第 1 段有 3 个版本：verbatim SRT（权威）、cleaned SRT（参考）、word-level JSON（`version=words-v1`）。内容哈希用于与 `media_assets.sha256` 交叉校验。
+`subtitle_versions` 用 `kind`（verbatim/cleaned/translated/platform）+ `format`（srt/vtt/json）+ `version` 区分。唯一索引使用 `COALESCE(segment_id, zero_uuid)`，允许视频级字幕（segment 为空）和片段级字幕共存。第 1 段有 3 个版本：verbatim SRT（权威）、cleaned SRT（参考）、word-level JSON（`version=words-v1`）。
+
+0014 起增加 `content_hash`（内容规范化哈希）与 `is_baseline`；既有行标记为 baseline，之后只在内容哈希变化时插入新行，同一 scope 的相同内容由唯一索引去重。`subtitle_versions` 的 DELETE 与内容字段 UPDATE 被触发器拒绝，版本只增不改。`utterances.subtitle_version_id` 固定每条 cue 产生时的字幕版本；不同版本的 cue 各自有唯一 `(subtitle_version_id, idx)`，legacy 行仍由 `(segment_id, idx)` 部分唯一索引约束。`content_sha256` 继续用于与 `media_assets.sha256` 交叉校验。
 
 ### 5.4 模块事件与活动事件
 
@@ -264,6 +268,14 @@ v0.1 不做自动词形还原，`lemma = normalized`（小写、去边缘标点�
 ### 5.10 研究测量隔离
 
 PII 只进 `research.pii_vault`（密文），`research.subjects` 只存 `research_id` 与用户/匿名映射。同意状态由 `research.consents` 追加，`research.current_consents` / `consented_subjects` 视图解析最新有效同意。导出、质量检查、发现分别留记录，避免研究数据与产品数据混写。
+
+### 5.11 版本化对齐与内容注册表（2A）
+
+**对齐整轨版本。** `core.alignment_versions` 每个 segment 至少一条 baseline（迁移 0014 为既有数据生成 `baseline-v1`），列包括 `segment_id`、`subtitle_version_id`、`version`、`content_hash`、`source`、`is_baseline`、`metadata`。`(segment_id, version)` 与 `(segment_id, content_hash)` 唯一，因此相同内容重复 seed 不新增版本；内容变化时克隆整条对齐轨（sentence/chunk/word/phenomenon 全量 + 词映射），新版本共享原字幕版本，旧版本与其 unit id 保持不变。`core.alignment_units.alignment_version_id` 指向所属版本；唯一约束改为 `(alignment_version_id, level, ordinal)` 的部分唯一索引（legacy 行仍用 `(segment_id, level, ordinal)`）。版本化 unit 的内容字段与 DELETE 被触发器拒绝，只能通过创建新版本修改。
+
+读取端统一解析每个 segment 的最新对齐版本（`created_at DESC, version DESC`）：听力 player/list-alignments、阅读 pipeline、口语练习目标、写作 learned-items 都只取当前版本，避免多版本重复。旧事件中的 `alignment_unit_id` 仍指向旧版本 unit，旧版本可继续按 id 联查。
+
+**全局内容注册表。** `core.content_items` 以 `(module, kind, source_id)` 为命名空间唯一键，生成全局 UUID，`is_legacy` 标记迁移回填的旧 text 值。9 张表（`core.activity_events`、`core.hint_states`、`core.onboarding_states`、`guidance.events`、`guidance.sessions`、`reading.events`、`writing.events`、`writing.item_usage`、`writing.sessions`）新增可空 `content_item_uuid` 外键；新写入先 `register_content_item`（或 `content_item_uuid`）双写，旧进程只写 text 列仍然可用。`core.content_item_ref_guard()` 在 INSERT/UPDATE 时校验 UUID 与 `content_item_id` 的 `source_id` 一致。text 列保留一个兼容周期；`scripts/backfill_content_items.py` 默认 dry-run、按表/批次回填，append-only 表在回填时短暂禁用不可变触发器并在同一事务恢复。
 
 ## 6. 查询示例（已实测）
 
@@ -340,7 +352,7 @@ WHERE table_schema IN ('public','core','listening','speaking','reading','writing
 GROUP BY table_schema ORDER BY table_schema;
 ```
 
-期望：9 行，基表合计 103，视图合计 12。
+期望：9 行，基表合计 105，视图合计 12。
 
 ## 7. 索引与性能
 
@@ -391,7 +403,7 @@ GROUP BY table_schema ORDER BY table_schema;
 
 | 指标 | 值 |
 |---|---|
-| schema / 基表 / 视图 | 9 / 103 / 12 |
+| schema / 基表 / 视图 | 9 / 105 / 12 |
 | 片段 | 1（0–224.6 s） |
 | cue | 66 |
 | 词 occurrence | 701 |
@@ -408,10 +420,12 @@ GROUP BY table_schema ORDER BY table_schema;
 | 词义/语言笔记 | 3 / 4 |
 | 练习/掌握/积分/向量 | 0 / 0 / 0 / 0 |
 | 对齐单元/词映射 | 1089 / 2243 |
+| 对齐版本 | 1（`baseline-v1`，0014 回填） |
+| 内容注册表 | 迁移时按 9 表 distinct text 回填，`is_legacy=true` |
 | 阅读文档/句/token | 1 / 66 / 2103 |
 | 研究受试者 | 84（有效同意见 `research.current_consents`） |
 
-验收 SQL 见 `db/verify.sql`（断言 9/103/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
+验收 SQL 见 `db/verify.sql`（断言 9/105/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
 
 ## 11. 文档维护
 

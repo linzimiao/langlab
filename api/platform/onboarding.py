@@ -23,6 +23,7 @@ from sqlalchemy.engine import Connection
 
 from ..auth import AuthContext
 from ..domains.common import enforce_csrf_if_authenticated, optional_auth
+from .content_registry import content_item_uuid
 
 OnboardingModule = Literal["listening", "reading", "speaking", "writing"]
 OnboardingStatus = Literal["completed", "skipped"]
@@ -103,10 +104,14 @@ def put_state(
     payload: OnboardingStateIn,
 ) -> OnboardingStateOut:
     condition, params = _where(owner)
+    registry_id = content_item_uuid(
+        conn, module=payload.module_id, kind="onboarding_content", source_id=payload.content_item_id
+    )
     row = conn.execute(
         text(
             "UPDATE core.onboarding_states "
-            "SET status = :status, version = :version, updated_at = now() "
+            "SET content_item_uuid = :content_item_uuid, "
+            "status = :status, version = :version, updated_at = now() "
             f"WHERE {condition} AND module_id = :module_id "
             "AND content_item_id = :content_item_id "
             "RETURNING module_id, content_item_id, status, version, updated_at"
@@ -115,6 +120,7 @@ def put_state(
             **params,
             "module_id": payload.module_id,
             "content_item_id": payload.content_item_id,
+            "content_item_uuid": registry_id,
             "status": payload.status,
             "version": payload.version,
         },
@@ -123,8 +129,10 @@ def put_state(
         row = conn.execute(
             text(
                 "INSERT INTO core.onboarding_states "
-                "(user_id, anonymous_id, module_id, content_item_id, status, version) "
-                "VALUES (:user_id, :anonymous_id, :module_id, :content_item_id, :status, :version) "
+                "(user_id, anonymous_id, module_id, content_item_id, content_item_uuid, "
+                "status, version) "
+                "VALUES (:user_id, :anonymous_id, :module_id, :content_item_id, "
+                ":content_item_uuid, :status, :version) "
                 "RETURNING module_id, content_item_id, status, version, updated_at"
             ),
             {
@@ -132,6 +140,7 @@ def put_state(
                 "anonymous_id": owner.anonymous_id,
                 "module_id": payload.module_id,
                 "content_item_id": payload.content_item_id,
+                "content_item_uuid": registry_id,
                 "status": payload.status,
                 "version": payload.version,
             },

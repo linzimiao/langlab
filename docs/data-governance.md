@@ -6,7 +6,7 @@
 
 适用对象：
 
-- PostgreSQL `langlab` 数据库中的 9 个 schema、103 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 67 张）与 12 个视图；
+- PostgreSQL `langlab` 数据库中的 9 个 schema、105 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 69 张）与 12 个视图；
 - 对象存储中的音频、字幕、JSON、HTML、截图；
 - 种子脚本、处理任务、导出数据、验收台内嵌 JSON；
 - 与这些数据相关的日志、备份、临时文件。
@@ -132,7 +132,7 @@ discovery_queries(manual_url, URL)
 - 主键/外键/唯一约束：防止孤立 occurrence、重复 cue/词条/视频；
 - `CHECK`：时间非负、结束大于开始、分数 0–100、`delta <> 0`、`num_nonnulls` 边界；
 - 生成列：时长、`text_tsv` 自动计算，避免手工不一致；
-- 触发器：`updated_at` 自动更新；`point_ledger` 禁止 UPDATE/DELETE；
+- 触发器：`updated_at` 自动更新；`point_ledger` 禁止 UPDATE/DELETE；`subtitle_versions` 与版本化 `core.alignment_units` 禁止内容 UPDATE/DELETE；`core.content_item_ref_guard` 校验内容注册表 UUID 与 text 一致；
 - 校验和：`media_assets.sha256`、`subtitle_versions.content_sha256` 格式校验；
 - 索引：外键、FTS、trgm、HNSW、到期复习。
 
@@ -160,16 +160,17 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 
 `verify.sql` 会在以下情况直接报错退出：
 
-- schema/表/视图计数不是 9/103/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
+- schema/表/视图计数不是 9/105/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
 - cue/occurrence/词条/说话人/停顿计数不符；
 - 视频/选择理由/主题数不符；
 - 资产数、sha256 格式、字幕版本数、权威版本数、任务状态不符；
 - commitment/you/sit 出现次数不符；
 - 笔记不是 draft；
 - commitment FTS 不是 4 条；
-- 学习/积分/向量表非空。
+- 学习/积分/向量表非空；
+- 2A 结构缺失、字幕哈希不符、对齐/内容注册表引用不一致。
 
-API 层另有冒烟：`/health` 返回 103 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
+API 层另有冒烟：`/health` 返回 105 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
 
 ### 5.4 已知质量限制
 
@@ -192,9 +193,8 @@ API 层另有冒烟：`/health` 返回 103 表/12 视图/9 schema 与实际迁�
 
 ### 6.2 当前缺口
 
-- 没有 `schema_migrations` 表；
-- 没有迁移脚本目录/CI；
-- PostgreSQL 14 验证，未在 16 执行升级演练；
+- Alembic 版本表与 `migrations/versions/` 已建立，CI/健康门禁校验 head；尚未在 PostgreSQL 16 执行升级演练；
+- 迁移回滚已在临时库演练，生产回滚窗口与数据保留仍需运维确认；
 - pgvector 0.8.0 为源码编译安装，生产需固定版本/镜像。
 
 ### 6.3 迁移检查清单
@@ -384,13 +384,14 @@ tar -C /data/shared_restore -xzf /backup/media-YYYY-MM-DD.tgz
 - `practice_events`：追加式事件，含 seq/prompt/response/score；
 - `point_ledger`：不可变分录 + `idempotency_key`；
 - `content_selections`：选择理由/时间；
-- `subtitle_versions`：内容哈希/来源路径；
+- `subtitle_versions`：内容哈希/来源路径/基线标记；`core.alignment_versions`：整轨版本、内容哈希、来源；
+- `core.content_items`：内容 UUID 与 legacy 标记；9 张表的 `content_item_uuid` 双写；
 - `media_assets`：sha256/bytes；
 - 日志：uvicorn 访问/错误日志（未集中收集）。
 
 ### 12.2 缺口
 
-- 没有通用 `audit_log`（谁改了哪行、旧值/新值）；
+- 没有通用 `audit_log`（谁改了哪行、旧值/新值）；版本表记录了快照来源与编辑者 metadata，但不是通用审计；
 - 没有登录/权限变更审计；
 - 没有对象删除/下载审计；
 - 日志未集中/未设保留策略；
