@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 500 | 34.0 MiB |
+| 平台文件（`/data/shared/langlab`） | 501 | 34.0 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 747 | 4.62 GiB |
+| 合计 | 748 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -36,13 +36,13 @@
 | 源文件（source） | 162 | 1.6 MiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 7 | 1.5 MiB | 对外交付物 |
-| 证据（evidence） | 111 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
+| 证据（evidence） | 112 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 109 | 901.5 KiB | 质检与校对文档 |
 | 脚本（script） | 110 | 1.2 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 500
+状态分布（平台文件）：使用中 501
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，500 项，完整字段）
+## 6. 平台文件（langlab，501 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -339,7 +339,7 @@
 | DOC-020 | `langlab/.github/ISSUE_TEMPLATE/config.yml` | 文档 | Issue 模板选择页配置：禁用空白 issue，指向 SECURITY.md。 | 人工编写 | — | — | YAML | v1.0 | 28 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `74c7aebcc775` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-021 | `langlab/.github/ISSUE_TEMPLATE/feature_request.yml` | 文档 | 功能请求模板：问题、方案、范围与验收标准。 | 人工编写 | — | — | YAML | v1.0 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `90f5f71c9d2f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-022 | `langlab/.github/pull_request_template.md` | 文档 | PR 模板：变更摘要、验证证据、DoD 与风险检查。 | 人工编写 | — | — | Markdown | v1.0 | 1.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `30877f7461e0` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| DOC-023 | `langlab/CHANGELOG.md` | 文档 | Keep a Changelog 风格变更记录，覆盖 v0.1 里程碑。 | 人工编写 | — | — | Markdown | v1.0 | 31.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `f5ad7d58f247` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| DOC-023 | `langlab/CHANGELOG.md` | 文档 | Keep a Changelog 风格变更记录，覆盖 v0.1 里程碑。 | 人工编写 | — | — | Markdown | v1.0 | 31.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `b4982fa8bb69` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-024 | `langlab/CONTRIBUTING.md` | 文档 | 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。 | 人工编写 | — | — | Markdown | v1.0 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `f9ad05b3c86f` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-025 | `langlab/LICENSE` | 文档 | 专有许可草案：All rights reserved，版权人占位；明确排除第三方视频/字幕/截图权利。 | 人工编写 | — | — | Text | v1.0 | 2.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `8c9d10d7fb22` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | DOC-026 | `langlab/ROADMAP.md` | 文档 | 对外路线图摘要，指向 docs/product/roadmap.md。 | 人工编写 | — | — | Markdown | v1.0 | 3.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `13a24575f03e` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -427,7 +427,7 @@
 | DOC-108 | `langlab/docs/adr/0018-content-item-registry.md` | 文档 | ADR：全局内容注册表、9 表双写、legacy 标记、一致性触发器与分批回填。 | 人工编写 | — | — | Markdown | v0.1 | 4.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `d097d912d643` | 2A 数据身份；ADR：全局内容注册表、9 表双写、legacy 标记、一致性触发器与分批回填。 |
 | DOC-109 | `langlab/docs/adr/0019-research-event-envelope.md` | 文档 | ADR：listening 新事件同事务双写统一研究信封、SAVEPOINT 失败隔离、历史不回填与对账。 | 人工编写 | — | — | Markdown | v0.1 | 4.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `e3036ede8898` | 2B 研究信封；listening 事件统一研究信封决策。 |
 | DOC-110 | `langlab/docs/adr/0020-lexical-lemma-form-layer.md` | 文档 | ADR：保留 words 兼容，新增全局词元/词形层、稳定 UUID、跨素材复用与规则版本预留。 | 人工编写 | — | — | Markdown | v0.1 | 4.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `e78a42ff1033` | 2B 词元/词形；最小语言闭环决策。 |
-| DOC-111 | `langlab/docs/releases/v0.11.0.md` | 文档 | v0.11.0 发布说明：P0 加固、2A 内容身份、2B 研究信封与词元层、迁移与回滚。 | 本项目编写（后端数据身份三批） | — | — | Markdown | v1 | 5.6 KiB | 使用中 | 证据归档 | 项目归档且发布记录不再需要时 | langlab | 不可重建 · 发布时点记录，不重建；修订需新版本说明 | `43afe634e6b1` | 配套 annotated tag v0.11.0 与 CHANGELOG。 |
+| DOC-111 | `langlab/docs/releases/v0.11.0.md` | 文档 | v0.11.0 发布说明：P0 加固、2A 内容身份、2B 研究信封与词元层、迁移与回滚。 | 本项目编写（后端数据身份三批） | — | — | Markdown | v1 | 5.6 KiB | 使用中 | 证据归档 | 项目归档且发布记录不再需要时 | langlab | 不可重建 · 发布时点记录，不重建；修订需新版本说明 | `f2ccff92bef1` | 配套 annotated tag v0.11.0 与 CHANGELOG。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
 | EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 51.8 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `98e5308f8f25` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -539,6 +539,7 @@
 | EVD-243 | `langlab/artifacts/phase2b/screenshots/09-mobile-hint-panel.png` | 证据 | Phase 2B 390px：提示抽屉适配与 44px 触控。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 79.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `d529d2ff03f1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
 | EVD-244 | `langlab/artifacts/phase2b/screenshots/10-mobile-pronunciation.png` | 证据 | Phase 2B 390px：句内发音面板不溢出。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 68.1 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `a75bbb0334b1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
 | EVD-245 | `langlab/docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md` | 证据 | Phase 2B 发音内嵌、情境提示与设计 tokens 预合并门禁证据：8/8 门禁、功能验证、日志摘要与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 4.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `9fa73e59b699` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
+| EVD-246 | `langlab/docs/audit/merges/2026-12-07-feat-backend-data-identity-2b.md` | 证据 | 后端数据身份三批（P0 加固、2A 内容身份、2B 研究信封与词元层）预合并门禁证据：8/8 门禁、259 后端测试、107 前端测试与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 3.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `fd5bf1674aea` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
 | FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 609.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `0a83ee551cb1` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
 | FIN-007 | `langlab/docs/erd.html` | 交付物 | 自包含中文 ERD：内联 SVG、领域分组、搜索/缩放/未来表 | 由 scripts/build_erd.py 生成 | INT-006 | EVD-135 | HTML | v0.1 | 148.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `bfd98c0b4d44` | 无外部请求；点击表查看行数与列。 |
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 291.1 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd613c76bdae` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |

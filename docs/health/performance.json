@@ -1,6 +1,6 @@
 {
   "schema": "langlab-performance/v1",
-  "generated_at": "2026-12-07T22:49:21Z",
+  "generated_at": "2026-12-07T22:56:25Z",
   "environment": "local uvicorn + PostgreSQL",
   "samples_per_endpoint": 25,
   "warmup": 3,
@@ -19,10 +19,10 @@
       "statuses": [
         200
       ],
-      "p50_ms": 2.65,
-      "p95_ms": 3.02,
-      "max_ms": 3.85,
-      "throughput_rps": 372.1,
+      "p50_ms": 2.59,
+      "p95_ms": 2.92,
+      "max_ms": 3.41,
+      "throughput_rps": 378.0,
       "name": "health",
       "budget_p95_ms": 100.0,
       "p95_pass": true,
@@ -36,10 +36,10 @@
       "statuses": [
         200
       ],
-      "p50_ms": 2.18,
-      "p95_ms": 2.69,
-      "max_ms": 2.85,
-      "throughput_rps": 447.4,
+      "p50_ms": 2.03,
+      "p95_ms": 2.34,
+      "max_ms": 2.65,
+      "throughput_rps": 476.3,
       "name": "videos",
       "budget_p95_ms": 100.0,
       "p95_pass": true,
@@ -53,10 +53,10 @@
       "statuses": [
         200
       ],
-      "p50_ms": 3.72,
-      "p95_ms": 4.95,
-      "max_ms": 5.01,
-      "throughput_rps": 260.8,
+      "p50_ms": 3.59,
+      "p95_ms": 3.91,
+      "max_ms": 4.11,
+      "throughput_rps": 277.7,
       "name": "segment",
       "budget_p95_ms": 150.0,
       "p95_pass": true,
@@ -70,10 +70,10 @@
       "statuses": [
         200
       ],
-      "p50_ms": 11.29,
-      "p95_ms": 12.67,
-      "max_ms": 84.1,
-      "throughput_rps": 69.9,
+      "p50_ms": 10.58,
+      "p95_ms": 12.57,
+      "max_ms": 67.93,
+      "throughput_rps": 78.2,
       "name": "cues",
       "budget_p95_ms": 150.0,
       "p95_pass": true,
@@ -87,10 +87,10 @@
       "statuses": [
         200
       ],
-      "p50_ms": 2.07,
-      "p95_ms": 2.32,
+      "p50_ms": 1.97,
+      "p95_ms": 2.27,
       "max_ms": 2.32,
-      "throughput_rps": 479.9,
+      "throughput_rps": 501.8,
       "name": "search",
       "budget_p95_ms": 150.0,
       "p95_pass": true,

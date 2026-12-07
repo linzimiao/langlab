@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 747
-  total_bytes: 4956081873
+  total_files: 748
+  total_bytes: 4956085387
   missing_entries: 1
-  platform_files: 500
-  platform_bytes: 35641383
+  platform_files: 501
+  platform_bytes: 35644897
 counts:
   by_category:
     source: 2
@@ -6392,7 +6392,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 31984
-  checksum: md5:f5ad7d58f247e48a52679bda9de4f733
+  checksum: md5:b4982fa8bb69daf48ef1e25218ef1ee5
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -15145,6 +15145,26 @@ files:
   size_bytes: 4519
   checksum: md5:9fa73e59b69916787db8e72f917b15ee
 
+- path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-backend-data-identity-2b.md
+  category: evidence
+  purpose: 后端数据身份三批（P0 加固、2A 内容身份、2B 研究信封与词元层）预合并门禁证据：8/8 门禁、259 后端测试、107 前端测试与允许合并结论。
+  owner: langlab
+  source: scripts/pre_merge_check.sh 于 2026-12-07 自动生成
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-07-feat-backend-data-identity-2b.md
+  scope: platform
+  id: EVD-246
+  derived_from: []
+  used_by: []
+  size_bytes: 3514
+  checksum: md5:fd5bf1674aeadbb50546f0ba92645238
 - path: /data/shared/langlab/docs/releases/v0.11.0.md
   category: doc
   purpose: v0.11.0 发布说明：P0 加固、2A 内容身份、2B 研究信封与词元层、迁移与回滚。
@@ -15164,7 +15184,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 5726
-  checksum: md5:43afe634e6b113250da9bab144013561
+  checksum: md5:f2ccff92bef13584f2bdb474a4616dd6
 - path: /data/shared/langlab/docs/releases/v0.10.0.md
   category: doc
   purpose: v0.10.0 发布说明：句内发音现象、情境提示浮层、提示状态 API、听力设计 tokens、迁移与回滚。

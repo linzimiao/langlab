@@ -35,9 +35,9 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Verification
 
-- 后端 258 tests；前端 107 tests（18 files）；coverage 85.8%；mutation 67.7%（294 killed / 140 survived，阈值 60%）。
+- 后端 259 tests；前端 107 tests（18 files）；coverage 85.8%；mutation 67.7%（294 killed / 140 survived，阈值 60%）。
 - 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16。
-- `verify.sql`：107 表/12 视图/9 schema，275 lemmas/275 forms/701 occurrences 全挂接；备份恢复 15857 行、RTO 1.87s。
+- `verify.sql`：107 表/12 视图/9 schema，275 lemmas/275 forms/701 occurrences 全挂接；备份恢复 15857 行、RTO 1.67s。
 - 2B 对账场景 5 条新事件 missing/mismatched/core_only 均为 0、diff=0；同词第二素材复用同一 UUID，无唯一约束冲突。
 
 ## [0.10.0] - 2026-12-07
