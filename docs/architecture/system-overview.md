@@ -9,7 +9,7 @@
 ```text
 ┌─────────────┐   HTTP/JSON   ┌──────────────┐   SQL (psycopg3)   ┌────────────────┐
 │ 浏览器/原型  │ ────────────> │ FastAPI      │ ─────────────────> │ PostgreSQL 14/16│
-│ (单文件 HTML)│ <──────────── │ api/main.py  │ <───────────────── │ 9 schema/105 表 │
+│ (单文件 HTML)│ <──────────── │ api/main.py  │ <───────────────── │ 9 schema/107 表 │
 └─────────────┘               └──────┬───────┘                    └────────────────┘
                                      │ metadata only
                                      v
@@ -31,7 +31,7 @@
 | --- | --- | --- | --- |
 | Web 原型 | `docs`/`media-lab/out/seg01_prototype.html` | 单文件播放、字幕、逐词、搜索 | 无后端；媒体内嵌；7.26 MB |
 | API | `api/main.py` + `api/auth.py`/`schemas.py`/`settings.py`/`security.py` | 读接口、登录后写、认证/会话/CSRF、健康/统计 | 应用层隔离；无 RLS；无 OIDC 实接 |
-| 数据库 | `db/schema.sql` + Alembic | 9 schema、105 基表 + 12 视图、触发器、FTS/向量 | 无 RLS；14 本地/16 目标 |
+| 数据库 | `db/schema.sql` + Alembic | 9 schema、107 基表 + 12 视图、触发器、FTS/向量 | 无 RLS；14 本地/16 目标 |
 | 迁移 | `migrations/` | 版本化 schema | `0001_baseline` → `0002_auth_identity` |
 | 种子 | `db/seed_seg01.py` | 确定性 UUIDv5 写入 Segment 01 | 硬编码单片段（P2） |
 | 校验 | `db/verify.sql`、`tests/` | 计数/约束/FTS/数据质量 | 依赖本地 DB |

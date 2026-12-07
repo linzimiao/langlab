@@ -19,6 +19,7 @@ from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
 from ...platform.events import record_ingest
+from ...platform.research_envelope import mirror_listening_event
 from ...platform.versioning import clone_alignment_version_for_edit
 from ...research import service as research_service
 from ..common import media_url
@@ -688,26 +689,29 @@ def ingest_events(
     _check_owner(row, auth, payload.anonymous_id)
 
     unit_ids = {event.alignment_unit_id for event in payload.events if event.alignment_unit_id is not None}
+    unit_versions: dict[UUID, UUID | None] = {}
     if unit_ids:
-        known = {
-            item["id"]
-            for item in _rows(
-                conn,
-                """
-                SELECT id FROM core.alignment_units
-                WHERE segment_id = :sid AND id = ANY(:ids)
-                """,
-                {"sid": row["segment_id"], "ids": list(unit_ids)},
-            )
-        }
+        rows = _rows(
+            conn,
+            """
+            SELECT id, alignment_version_id FROM core.alignment_units
+            WHERE segment_id = :sid AND id = ANY(:ids)
+            """,
+            {"sid": row["segment_id"], "ids": list(unit_ids)},
+        )
+        known = {item["id"] for item in rows}
         unknown = unit_ids - known
         if unknown:
             raise HTTPException(status_code=422, detail="event references an alignment unit outside this segment")
+        unit_versions = {item["id"]: item["alignment_version_id"] for item in rows}
+
+    current_version_id = _current_alignment_version(conn, row["segment_id"])
 
     accepted = 0
     duplicates = 0
     seqs: list[int] = []
     for event in payload.events:
+        event_version_id = unit_versions.get(event.alignment_unit_id) or current_version_id
         inserted = _one(
             conn,
             """
@@ -715,12 +719,14 @@ def ingest_events(
                 (session_id, client_event_id, event_type, segment_id,
                  alignment_unit_id, level, position_ms, start_ms, end_ms,
                  playback_rate, loop_count, subtitle_mode, level_mode,
-                 reason_code, payload, client_ts, research_id)
+                 reason_code, payload, client_ts, research_id,
+                 content_version_id, envelope_version)
             VALUES
                 (:session_id, :client_event_id, :event_type, :segment_id,
                  :alignment_unit_id, :level, :position_ms, :start_ms, :end_ms,
                  :playback_rate, :loop_count, :subtitle_mode, :level_mode,
-                 :reason_code, CAST(:payload AS jsonb), :client_ts, :research_id)
+                 :reason_code, CAST(:payload AS jsonb), :client_ts, :research_id,
+                 :content_version_id, 1)
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             RETURNING seq
             """,
@@ -742,6 +748,7 @@ def ingest_events(
                 "payload": json.dumps(event.payload, ensure_ascii=False),
                 "client_ts": event.client_ts,
                 "research_id": row["research_id"],
+                "content_version_id": event_version_id,
             },
         )
         if inserted is None:
@@ -749,6 +756,28 @@ def ingest_events(
             continue
         accepted += 1
         seqs.append(int(inserted["seq"]))
+        mirror_listening_event(
+            conn,
+            session_id=session_id,
+            anonymous_id=row["anonymous_id"],
+            client_event_id=event.client_event_id,
+            event_type=event.event_type,
+            segment_id=row["segment_id"],
+            alignment_unit_id=event.alignment_unit_id,
+            content_version_id=event_version_id,
+            research_id=row["research_id"],
+            client_ts=event.client_ts,
+            payload=event.payload,
+            level=event.level,
+            position_ms=event.position_ms,
+            start_ms=event.start_ms,
+            end_ms=event.end_ms,
+            playback_rate=event.playback_rate,
+            loop_count=event.loop_count,
+            subtitle_mode=event.subtitle_mode,
+            level_mode=event.level_mode,
+            reason_code=event.reason_code,
+        )
         _append_preview_event(conn, session_id, event)
 
     if row["status"] != "active" and accepted:

@@ -28,6 +28,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from seed_core import display, normalize, png_size, sha256_file, uid
+from seed_lexicon import ensure_word
 from seed_versioning import ensure_subtitle_version
 
 ROOT = Path("/data/shared/langlab")
@@ -184,6 +185,29 @@ def main() -> None:
     # ---- identity --------------------------------------------------------
     with psycopg.connect(DSN) as conn:
         with conn.cursor() as cur:
+            has_lexicon = cur.execute(
+                "SELECT to_regclass('core.lemmas') IS NOT NULL"
+            ).fetchone()[0]
+            word_forms: dict[str, UUID] = {}
+            if has_lexicon:
+                for key, group in groups.items():
+                    word_id, _lemma_id, form_id = ensure_word(
+                        cur,
+                        language="en",
+                        normalized=group["normalized"],
+                        lemma=group["normalized"],
+                        display_form=group["display_form"],
+                        frequency=group["count"],
+                        metadata={
+                            "first_occurrence_seconds": group["first"],
+                            "source": "seg01_asr",
+                            "normalization": "lowercase + strip edge punctuation",
+                        },
+                        rule_set_version="seed-v1",
+                    )
+                    word_ids[key] = word_id
+                    word_forms[key] = form_id
+
             upsert(
                 cur,
                 "users",
@@ -458,49 +482,48 @@ def main() -> None:
                     },
                 )
 
-            for key, group in groups.items():
-                upsert(
-                    cur,
-                    "words",
-                    word_ids[key],
-                    {
-                        "language": "en",
-                        "lemma": group["normalized"],
-                        "normalized": group["normalized"],
-                        "display_form": group["display_form"],
-                        "part_of_speech": None,
-                        "frequency": group["count"],
-                        "morphology": {},
-                        "relations": {},
-                        "metadata": {
-                            "first_occurrence_seconds": group["first"],
-                            "source": "seg01_asr",
-                            "normalization": "lowercase + strip edge punctuation",
+            if not has_lexicon:
+                for key, group in groups.items():
+                    upsert(
+                        cur,
+                        "words",
+                        word_ids[key],
+                        {
+                            "language": "en",
+                            "lemma": group["normalized"],
+                            "normalized": group["normalized"],
+                            "display_form": group["display_form"],
+                            "part_of_speech": None,
+                            "frequency": group["count"],
+                            "morphology": {},
+                            "relations": {},
+                            "metadata": {
+                                "first_occurrence_seconds": group["first"],
+                                "source": "seg01_asr",
+                                "normalization": "lowercase + strip edge punctuation",
+                            },
                         },
-                    },
-                )
+                    )
 
             for occ, occ_id in zip(occurrences, occurrence_ids, strict=True):
                 key = normalize(occ["w"])
-                upsert(
-                    cur,
-                    "word_occurrences",
-                    occ_id,
-                    {
-                        "word_id": word_ids[key],
-                        "segment_id": segment_id,
-                        "utterance_id": uid("utterance", f"seg01:{occ['utterance_idx']:02d}"),
-                        "speaker_id": speaker_ids[occ["speaker"]],
-                        "idx": occ["global_idx"],
-                        "start_seconds": occ["start"],
-                        "end_seconds": occ["end"],
-                        "surface": occ["w"],
-                        "confidence": round(occ["prob"], 4),
-                        "is_uncertain": occ.get("is_uncertain", False),
-                        "correction_note": occ.get("correction_note"),
-                        "uncertainty_note": occ.get("uncertainty_note"),
-                    },
-                )
+                occurrence_cols = {
+                    "word_id": word_ids[key],
+                    "segment_id": segment_id,
+                    "utterance_id": uid("utterance", f"seg01:{occ['utterance_idx']:02d}"),
+                    "speaker_id": speaker_ids[occ["speaker"]],
+                    "idx": occ["global_idx"],
+                    "start_seconds": occ["start"],
+                    "end_seconds": occ["end"],
+                    "surface": occ["w"],
+                    "confidence": round(occ["prob"], 4),
+                    "is_uncertain": occ.get("is_uncertain", False),
+                    "correction_note": occ.get("correction_note"),
+                    "uncertainty_note": occ.get("uncertainty_note"),
+                }
+                if has_lexicon:
+                    occurrence_cols["word_form_id"] = word_forms[key]
+                upsert(cur, "word_occurrences", occ_id, occurrence_cols)
 
             for i, pause in enumerate(pauses):
                 link = pause["after"] if pause["kind"] == "between_words" else None

@@ -1,7 +1,7 @@
 # 数据模型（当前实现口径）
 
-> 状态：v0.11 · 最后校验：2026-12-07 · Alembic head：`0015_content_registry`
-> 口径：PostgreSQL 14，9 个 schema，**105 张基表**（含 `public.alembic_version`）+ **12 个视图**。
+> 状态：v0.12 · 最后校验：2026-12-07 · Alembic head：`0016_envelope_lexicon`
+> 口径：PostgreSQL 14，9 个 schema，**107 张基表**（含 `public.alembic_version`）+ **12 个视图**。
 > 结构定义以 `db/schema.sql` + `migrations/versions/` 为准；本文档解释全量目录、领域划分、关键取舍与验收口径。历史版本说明见 `docs/data-model-v0.2.md` … `docs/data-model-v0.7-language.md`（仅作演进记录，数字已过时）。
 
 ## 1. 口径总览
@@ -9,7 +9,7 @@
 | schema | 基表数 | 视图数 | 归属 |
 |---|---:|---:|---|
 | `public` | 36 | 2 | v0.1 基线 35 表 + `alembic_version`；认证/目录/媒体/语料/学习记录 |
-| `core` | 8 | 7 | 平台内核：对齐与版本、内容注册表、活动事件、引导进度、提示状态、发音事件 |
+| `core` | 10 | 7 | 平台内核：对齐与版本、内容注册表、活动事件、引导进度、提示状态、发音事件、词元/词形 |
 | `listening` | 4 | 0 | 听力模块 |
 | `speaking` | 6 | 0 | 口语模块 |
 | `reading` | 12 | 0 | 阅读模块 |
@@ -17,9 +17,9 @@
 | `guidance` | 7 | 0 | 引导模块 |
 | `language` | 7 | 0 | 语言注册表/设置/文案 |
 | `research` | 16 | 3 | 研究测量：受试者、同意、实验、指标、导出、PII |
-| **合计** | **105** | **12** | |
+| **合计** | **107** | **12** | |
 
-计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=105`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
+计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=107`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
 
 ## 2. 建模约定
 
@@ -64,8 +64,8 @@
 | `segments` | 视频内自然片段：`UNIQUE(video_source_id, idx)`、起止、生成时长 |
 | `speakers` | 片段内说话人：`UNIQUE(segment_id, label)`、角色、颜色 |
 | `utterances` | 时间轴 cue/句子：`UNIQUE(segment_id, idx)`、`text_tsv`、置信度 |
-| `words` | 词条/lemma：`UNIQUE(language, normalized)`、词频、形态/关系 JSONB |
-| `word_occurrences` | 每次真实出现：词/句/说话人外键、surface、置信度、QC 注记 |
+| `words` | 兼容词条：`UNIQUE(language, normalized)`、词频、形态/关系 JSONB、可空 `lemma_id`/`word_form_id`（0016） |
+| `word_occurrences` | 每次真实出现：词/句/说话人外键、`word_form_id`、surface、置信度、QC 注记 |
 | `pauses` | 停顿时段：`UNIQUE(segment_id, start_seconds)`、`after_occurrence_id`、种类 |
 | `media_assets` | 二进制对象元数据：后端/对象键、sha256、字节数、MIME、尺寸/时长 |
 | `processing_jobs` | 可复现处理任务：类型、状态、输入/输出资产、参数、错误/时间 |
@@ -82,7 +82,7 @@
 | `point_ledger` | 只追加积分账本：`idempotency_key UNIQUE`、UPDATE/DELETE 触发器禁止 |
 | `embeddings` | 多态向量：`UNIQUE(owner_type, owner_id, model)`、HNSW 部分索引 |
 
-### 3.2 `core`（8 表）
+### 3.2 `core`（10 表）
 
 | 表 | 作用 |
 |---|---|
@@ -94,6 +94,8 @@
 | `hint_states` | 提示状态：提示展示/接受/忽略的持久状态（0012） |
 | `alignment_versions` | 对齐整轨版本：segment + 字幕版本、内容哈希、基线标记、来源（0014） |
 | `content_items` | 全局内容注册表：`(module, kind, source_id)` 唯一 + UUID、legacy 标记（0015） |
+| `lemmas` | 全局词元：`UNIQUE(language, normalized)`、词性/词频、`rule_set_version`/`model_version`（0016） |
+| `word_forms` | 全局词形：`lemma_id` 外键、`UNIQUE(language, normalized)`、features/频率、规则/模型版本（0016） |
 
 ### 3.3 `listening`（4 表）
 
@@ -277,6 +279,14 @@ PII 只进 `research.pii_vault`（密文），`research.subjects` 只存 `resear
 
 **全局内容注册表。** `core.content_items` 以 `(module, kind, source_id)` 为命名空间唯一键，生成全局 UUID，`is_legacy` 标记迁移回填的旧 text 值。9 张表（`core.activity_events`、`core.hint_states`、`core.onboarding_states`、`guidance.events`、`guidance.sessions`、`reading.events`、`writing.events`、`writing.item_usage`、`writing.sessions`）新增可空 `content_item_uuid` 外键；新写入先 `register_content_item`（或 `content_item_uuid`）双写，旧进程只写 text 列仍然可用。`core.content_item_ref_guard()` 在 INSERT/UPDATE 时校验 UUID 与 `content_item_id` 的 `source_id` 一致。text 列保留一个兼容周期；`scripts/backfill_content_items.py` 默认 dry-run、按表/批次回填，append-only 表在回填时短暂禁用不可变触发器并在同一事务恢复。
 
+### 5.12 研究事件信封与最小词元/词形层（2B）
+
+**listening 研究信封。** `listening.events` 仍是听力事件权威表；新写入行带 `envelope_version=1` 与 `content_version_id`（逻辑指向 `core.alignment_versions.id`，不建外键以保持事件只追加）。同一事务内向 `core.activity_events` 追加统一信封：`module_id='listening'`、`schema_version='1.0'`、`content_item_id=segment_id::text`、`content_item_uuid` 由 2A 注册表按 `(listening, segment, segment_id)` 解析、`annotation_id=alignment_unit_id::text`、`research_id/client_ts` 照抄，模块专属字段放入 `payload.listening`。信封写入包在 SAVEPOINT 中，失败只回滚副本，模块事件仍提交。
+
+历史 2782 条事件不回填，`envelope_version IS NULL` 单独计数；对账脚本 `scripts/reconcile_activity_events.py` 按 `envelope_version=1` 输出 `missing/mismatched/core_only` 与样本，差异非 0 时退出码为 1。`db/verify.sql` 与 `scripts/healthcheck.py` 执行同一组断言。
+
+**词元/词形最小闭环。** 新增 `core.lemmas` 与 `core.word_forms`，均以 `(language, normalized)` 唯一；`words` 增加可空 `lemma_id`/`word_form_id` 外键，`word_occurrences` 增加可空 `word_form_id`。迁移 0016 为既有 275 词回填 275 lemma/275 form，并把 701 条 occurrence 挂到词形，回填词元标记 `rule_set_version='baseline-v1'`。ID 为固定 namespace 的 UUIDv5（`lemma:<language>:<normalized>`、`form:<language>:<normalized>`），seed 与后续素材按 `(language, normalized)` 解析复用；同一词在第二份素材出现时不新增 word/lemma/form，也不撞唯一约束。`core.lexemes` 视图保留为 `words` 的兼容读取入口；音素/字素/GPC 表未建立。
+
 ## 6. 查询示例（已实测）
 
 ### 6.1 按主题取视频（带平台、选择理由、保留策略）
@@ -352,7 +362,7 @@ WHERE table_schema IN ('public','core','listening','speaking','reading','writing
 GROUP BY table_schema ORDER BY table_schema;
 ```
 
-期望：9 行，基表合计 105，视图合计 12。
+期望：9 行，基表合计 107，视图合计 12。
 
 ## 7. 索引与性能
 
@@ -374,7 +384,7 @@ GROUP BY table_schema ORDER BY table_schema;
 | 视频源/发现记录 | `platforms`、`video_sources`、`discovery_queries`、`discovery_results`、`content_selections` |
 | 媒体/字幕/语料 | `media_assets`、`subtitle_versions`、`segments`、`speakers`、`utterances`、`pauses`、`word_occurrences` |
 | 对齐/发音 | `core.alignment_units`、`core.alignment_unit_words`、`core.pronunciation_events`、`speaking.attempt_scores` |
-| 词/词块/语法 | `words`、`word_senses`、`phrases`、`phrase_occurrences`、`grammar_patterns`、`grammar_occurrences` |
+| 词/词块/语法 | `words`、`core.lemmas`、`core.word_forms`、`word_senses`、`phrases`、`phrase_occurrences`、`grammar_patterns`、`grammar_occurrences` |
 | 词源/文化/用法 | `language_notes.note_type`（etymology/culture/usage/grammar/personal/editorial） |
 | 听力/口语/阅读/写作/引导 | 各自 schema 的 sessions/events + 内容表 |
 | 语言注册表/设置/文案 | `language.registry`、`learner_languages`、`settings`、`ui_messages`、`content_tags` |
@@ -403,7 +413,7 @@ GROUP BY table_schema ORDER BY table_schema;
 
 | 指标 | 值 |
 |---|---|
-| schema / 基表 / 视图 | 9 / 105 / 12 |
+| schema / 基表 / 视图 | 9 / 107 / 12 |
 | 片段 | 1（0–224.6 s） |
 | cue | 66 |
 | 词 occurrence | 701 |
@@ -421,11 +431,14 @@ GROUP BY table_schema ORDER BY table_schema;
 | 练习/掌握/积分/向量 | 0 / 0 / 0 / 0 |
 | 对齐单元/词映射 | 1089 / 2243 |
 | 对齐版本 | 1（`baseline-v1`，0014 回填） |
+| 词元 / 词形 | 275 / 275（0016 回填，`rule_set_version=baseline-v1`） |
+| occurrence 词形链接 | 701 / 701 |
+| 新 listening 信封事件 | 0（历史 2782 条保持 module-only） |
 | 内容注册表 | 迁移时按 9 表 distinct text 回填，`is_legacy=true` |
 | 阅读文档/句/token | 1 / 66 / 2103 |
 | 研究受试者 | 84（有效同意见 `research.current_consents`） |
 
-验收 SQL 见 `db/verify.sql`（断言 9/105/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
+验收 SQL 见 `db/verify.sql`（断言 9/107/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
 
 ## 11. 文档维护
 

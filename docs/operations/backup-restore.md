@@ -2,7 +2,7 @@
 
 > 状态：local baseline · 最后校验：2026-12-07 · 负责人角色：工程负责人（兼运维）
 > 目标：任何一次误删/迁移失败/磁盘故障后，能在可接受时间内恢复到已知良好状态。
-> 覆盖：9 个 schema、105 张基表、12 个视图；本地单机，生产存储位置未定。
+> 覆盖：9 个 schema、107 张基表、12 个视图；本地单机，生产存储位置未定。
 
 ## 1. 目标（本地基线）
 
@@ -62,7 +62,7 @@ systemctl start langlab-backup.service   # 手动触发一次
 ## 4. 恢复演练（不覆盖现库）
 
 ```bash
-make restore-check      # 最新 dump -> 临时库 + verify.sql（9/105/12 断言）
+make restore-check      # 最新 dump -> 临时库 + verify.sql（9/107/12 断言）
 make backup-verify      # 新 dump -> 临时库，逐表行数+md5、逐视图定义+行数比对
 # 等价：
 scripts/restore_db.sh --check
@@ -74,12 +74,12 @@ python3 scripts/backup_restore_check.py
 1. 校验 dump sha256。
 2. 创建临时库 `langlab_restore_check_<pid>` / `langlab_health_restore_<pid>`。
 3. `pg_restore --no-owner --no-privileges`。
-4. 在临时库执行 `db/verify.sql`，要求 `ALL CHECKS PASSED`（9 schema/105 基表/12 视图 + 语料基线）。
-5. `backup_restore_check.py` 额外比对全部 105 张表的行数与行内容 md5、12 个视图的定义与行数，并核对源/恢复库 `alembic_version` 一致。
+4. 在临时库执行 `db/verify.sql`，要求 `ALL CHECKS PASSED`（9 schema/107 基表/12 视图 + 语料基线）。
+5. `backup_restore_check.py` 额外比对全部 107 张表的行数与行内容 md5、12 个视图的定义与行数，并核对源/恢复库 `alembic_version` 一致。
 6. 删除临时库（仅临时库；不触碰 `langlab`）。
 7. 输出结果与耗时，写入 `docs/health/backup-restore.json`。
 
-2026-12-07 实测：`status=pass`、`tables=105`、`views=12`、`schemas=9`、`rows_total=15307`、`rto=1.66s`、`verify_sql_passed=true`、源/恢复 head 均为 `0015_content_registry`。
+2026-12-07 实测：`status=pass`、`tables=107`、`views=12`、`schemas=9`、`rows_total=15857`、`rto=1.66s`、`verify_sql_passed=true`、源/恢复 head 均为 `0016_envelope_lexicon`。
 
 ## 5. 真实恢复（谨慎）
 

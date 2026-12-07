@@ -388,8 +388,8 @@ def check_database() -> tuple[str, str]:
         return result("fail", "MANIFEST.yaml missing")
     _run_verify_sql()
     tables, views, schemas = _schema_counts()
-    if (tables, views, schemas) != (105, 12, 9):
-        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (105, 12, 9)")
+    if (tables, views, schemas) != (107, 12, 9):
+        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (107, 12, 9)")
     current = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if current.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(current.stderr)}")
@@ -429,7 +429,7 @@ def check_api() -> tuple[str, str]:
         health_body = health.json() if health.status_code == 200 else {}
         if (
             health.status_code != 200
-            or health_body.get("tables") != 105
+            or health_body.get("tables") != 107
             or health_body.get("views") != 12
             or health_body.get("schemas") != 9
             or not re.fullmatch(r"\d{4}_[a-z0-9_]+", str(health_body.get("schema_version", "")))
@@ -772,7 +772,7 @@ def check_data() -> tuple[str, str]:
                                        'writing','guidance','language','research'))
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 105, 12, 9)
+        expected = (66, 701, 275, 2, 13, 8, 6, 3, 107, 12, 9)
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])
@@ -802,7 +802,66 @@ def check_data() -> tuple[str, str]:
         ).fetchone()[0]
         if fts < 1:
             return result("fail", "full-text search returned no rows for 'commitment'")
-    EVIDENCE["data"] = {"status": "pass", "counts": list(expected), "bad_time": 0, "bad_word_count": 0}
+        unlinked_words, unlinked_occurrences, lemmas, forms = conn.execute(
+            """
+            SELECT
+              (SELECT count(*) FROM words WHERE lemma_id IS NULL OR word_form_id IS NULL),
+              (SELECT count(*) FROM word_occurrences WHERE word_form_id IS NULL),
+              (SELECT count(*) FROM core.lemmas),
+              (SELECT count(*) FROM core.word_forms)
+            """
+        ).fetchone()
+        if unlinked_words or unlinked_occurrences:
+            return result(
+                "fail",
+                f"lexicon links missing: {unlinked_words} words / {unlinked_occurrences} occurrences",
+            )
+        if lemmas != 275 or forms != 275:
+            return result("fail", f"expected 275 lemmas/forms, got {lemmas}/{forms}")
+        new_events, missing, core_only, mismatched = conn.execute(
+            """
+            SELECT
+              (SELECT count(*) FROM listening.events WHERE envelope_version = 1),
+              (SELECT count(*) FROM listening.events le
+                LEFT JOIN core.activity_events ae
+                  ON ae.module_id = 'listening' AND ae.session_id = le.session_id
+                 AND ae.client_event_id = le.client_event_id
+                WHERE le.envelope_version = 1 AND ae.id IS NULL),
+              (SELECT count(*) FROM core.activity_events ae
+                LEFT JOIN listening.events le
+                  ON le.session_id = ae.session_id AND le.client_event_id = ae.client_event_id
+                WHERE ae.module_id = 'listening' AND le.id IS NULL),
+              (SELECT count(*) FROM listening.events le
+                JOIN core.activity_events ae
+                  ON ae.module_id = 'listening' AND ae.session_id = le.session_id
+                 AND ae.client_event_id = le.client_event_id
+                WHERE le.envelope_version = 1 AND (
+                  ae.event_type IS DISTINCT FROM le.event_type
+                  OR ae.research_id IS DISTINCT FROM le.research_id
+                  OR ae.content_item_id IS DISTINCT FROM le.segment_id::text
+                  OR ae.content_version_id IS DISTINCT FROM le.content_version_id
+                  OR ae.annotation_id IS DISTINCT FROM le.alignment_unit_id::text
+                  OR ae.client_ts IS DISTINCT FROM le.client_ts))
+            """
+        ).fetchone()
+        if missing or core_only or mismatched:
+            return result(
+                "fail",
+                f"listening envelope diff: missing={missing} core_only={core_only} mismatched={mismatched}",
+            )
+    EVIDENCE["data"] = {
+        "status": "pass",
+        "counts": list(expected),
+        "bad_time": 0,
+        "bad_word_count": 0,
+        "lexicon": {"words": 275, "lemmas": lemmas, "forms": forms, "unlinked": 0},
+        "listening_envelope": {
+            "new_events": new_events,
+            "missing": missing,
+            "core_only": core_only,
+            "mismatched": mismatched,
+        },
+    }
     return result("pass", "66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold")
 
 
@@ -848,7 +907,7 @@ def check_backup() -> tuple[str, str]:
         and not data.get("missing_tables")
         and not data.get("missing_views")
         and not data.get("view_mismatches")
-        and data.get("tables") == 105
+        and data.get("tables") == 107
         and data.get("views") == 12
         and data.get("schemas") == 9
     )

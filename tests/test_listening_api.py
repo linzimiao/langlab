@@ -26,17 +26,26 @@ def _event(event_type: str, **extra) -> dict:
 
 
 def _delete_sessions(engine, *session_ids: str) -> None:
-    """Test-only cleanup: events are append-only, so suspend the guard briefly."""
+    """Test-only cleanup: events are append-only, so suspend the guards briefly."""
 
     with engine.begin() as connection:
         connection.execute(text("ALTER TABLE listening.events DISABLE TRIGGER USER"))
+        connection.execute(text("ALTER TABLE core.activity_events DISABLE TRIGGER USER"))
         try:
+            connection.execute(
+                text(
+                    "DELETE FROM core.activity_events "
+                    "WHERE module_id = 'listening' AND session_id::text = ANY(:ids)"
+                ),
+                {"ids": list(session_ids)},
+            )
             connection.execute(
                 text("DELETE FROM listening.sessions WHERE id::text = ANY(:ids)"),
                 {"ids": list(session_ids)},
             )
         finally:
             connection.execute(text("ALTER TABLE listening.events ENABLE TRIGGER USER"))
+            connection.execute(text("ALTER TABLE core.activity_events ENABLE TRIGGER USER"))
 
 
 def test_listening_capabilities(client):

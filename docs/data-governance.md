@@ -6,7 +6,7 @@
 
 适用对象：
 
-- PostgreSQL `langlab` 数据库中的 9 个 schema、105 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 69 张）与 12 个视图；
+- PostgreSQL `langlab` 数据库中的 9 个 schema、107 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 71 张）与 12 个视图；
 - 对象存储中的音频、字幕、JSON、HTML、截图；
 - 种子脚本、处理任务、导出数据、验收台内嵌 JSON；
 - 与这些数据相关的日志、备份、临时文件。
@@ -160,7 +160,7 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 
 `verify.sql` 会在以下情况直接报错退出：
 
-- schema/表/视图计数不是 9/105/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
+- schema/表/视图计数不是 9/107/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
 - cue/occurrence/词条/说话人/停顿计数不符；
 - 视频/选择理由/主题数不符；
 - 资产数、sha256 格式、字幕版本数、权威版本数、任务状态不符；
@@ -168,14 +168,24 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 - 笔记不是 draft；
 - commitment FTS 不是 4 条；
 - 学习/积分/向量表非空；
-- 2A 结构缺失、字幕哈希不符、对齐/内容注册表引用不一致。
+- 2A 结构缺失、字幕哈希不符、对齐/内容注册表引用不一致；
+- 2B 结构缺失、词元/词形链接不完整、新 listening 事件缺 core 信封副本或字段不一致。
 
-API 层另有冒烟：`/health` 返回 105 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
+API 层另有冒烟：`/health` 返回 107 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
 
-### 5.4 已知质量限制
+### 5.4 2B 研究信封与词元层
+
+- **模块表权威**：`listening.events` 仍是听力明细的唯一权威源；`core.activity_events` 只保存同事务追加的统一信封副本，历史 2782 条不回填，`envelope_version IS NULL` 明确标识。
+- **新事件必须可对账**：新写入行带 `envelope_version=1`；`scripts/reconcile_activity_events.py` 与 `db/verify.sql` 要求缺副本、字段差异、core-only 三类差异均为 0。
+- **双写失败不丢主事件**：信封写入包在 SAVEPOINT 中，失败只回滚副本并记录 error 日志；主事件保持成功，由对账脚本暴露为 `missing` 并触发健康门禁。
+- **信封字段**：`content_item_id` 使用 segment UUID 文本，`annotation_id` 使用 alignment unit UUID 文本，`content_version_id` 逻辑指向 `core.alignment_versions.id`（不建外键以保持事件只追加），`payload.listening` 保存模块上下文字段。
+- **词元/词形稳定 ID**：`core.lemmas`、`core.word_forms` 使用固定 namespace 的 UUIDv5（`lemma:<language>:<normalized>`、`form:<language>:<normalized>`）；同一词跨素材、重复 seed、跨进程得到同一 ID。
+- **兼容层**：`words` 保留原主键、唯一键与 `word_id` 外键；新增 `lemma_id`/`word_form_id` 可空外键，`word_occurrences.word_form_id` 挂到词形；音素/字素/GPC 表未建立，`rule_set_version`/`model_version` 仅预留。
+
+### 5.5 已知质量限制
 
 - ASR 置信度不是事实正确率；低置信度词需人工复核；
-- `lemma=normalized`，没有词形还原，`commit`/`commitment` 是不同词条；
+- 2B 的 `core.lemmas`/`core.word_forms` 只是最小闭环：`lemma=normalized`、一个 surface 对应一个 lemma/form，尚未处理同形异义（bank）与不规则词形（go/went）；
 - 纠错注记按时间重叠附加，长 span 可能覆盖多个词；
 - 1 个停顿落在词内部，无法用“前一个词”表达，DB 用 `kind='other'` 且 `after_occurrence_id` 为空；
 - cleaned SRT 是参考，不是学习事实源；API/学习默认用 verbatim；

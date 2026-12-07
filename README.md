@@ -9,9 +9,11 @@
 | 能力 | 状态 | 入口 |
 | --- | --- | --- |
 | Segment 01 逐字稿/词级数据/音频 | 已交付 | `MANIFEST.yaml`、`/data/shared/media-lab/out/` |
-| 9 schema / 105 基表 / 12 视图（`public` 35 应用表不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
+| 9 schema / 107 基表 / 12 视图（`public` 35 应用表不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
 | 四域 schema + 反腐蚀视图 + `core.activity_events` | 已入库 | `docs/data-model-v0.2.md`、`docs/data-model-v0.3.md` |
-| 版本化迁移 | 0001 基线 → 0015 内容注册表（15 个版本，单一 head） | `migrations/`、`alembic upgrade head` |
+| 版本化迁移 | 0001 基线 → 0016 研究信封与词元层（16 个版本，单一 head） | `migrations/`、`alembic upgrade head` |
+| 研究事件信封（listening 先行） | 已入库 | `core.activity_events`、`scripts/reconcile_activity_events.py` |
+| 全局词元/词形层 | 已入库 | `core.lemmas`、`core.word_forms`、`api/platform/lexicon.py` |
 | 六模块注册表 + 端口/依赖/启停 | 可运行 | `GET /api/v1/modules`、`api/platform/` |
 | 四域 FastAPI（听力 9 + 口语 7 个业务端点，另有 capabilities/prompts） | 可运行 | `api/domains/`、`api/openapi.json` |
 | 听力精听 Web 应用 | 可演示 | `web/`、`http://127.0.0.1:5173/#/listening` |
@@ -65,7 +67,7 @@ make web-build
 make health
 ```
 
-预期：`/health` 返回 `status=ok`、`tables=105`、`views=12`、`schemas=9` 与实际迁移号；`verify.sql` 输出 `ALL CHECKS PASSED`；`make health` 退出码 0 并刷新 `docs/health/health-snapshot.json`。
+预期：`/health` 返回 `status=ok`、`tables=107`、`views=12`、`schemas=9` 与实际迁移号；`verify.sql` 输出 `ALL CHECKS PASSED`；`make health` 退出码 0 并刷新 `docs/health/health-snapshot.json`。
 
 ### 登录（邮箱魔法链接）
 
@@ -137,7 +139,7 @@ langlab/
 | 学习数据沉淀 | `docs/product/learning-data-sedimentation.md` |
 | 系统/API/安全 | `docs/architecture/system-overview.md`、`api-conventions.md`、`security-architecture.md`、`threat-model.md` |
 | 数据架构/模型/治理 | `docs/data-architecture.md`、`data-model.md`、`data-model-v0.2.md`、`data-model-v0.3.md`、`data-governance.md` |
-| 技术决策 | `docs/adr/0001`–`0018` |
+| 技术决策 | `docs/adr/0001`–`0020` |
 | 工程规范 | `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md` |
 | 运维/演示 | `docs/operations/runbook.md`、`backup-restore.md`、`observability.md`、`incident-response.md`、`listening-demo.md` |
 | 流程/交接 | `docs/process/definition-of-done.md`、`code-review-checklist.md`、`change-management.md`、`onboarding.md` |
@@ -173,7 +175,7 @@ make ci            # CI 同款：安装/迁移/seed/lint/test/health
 | 项 | 值 |
 | --- | ---: |
 | `public` 表/视图 | 35 应用表 + 2 视图（+ `alembic_version`） |
-| 全部 schema | 9 schema / 105 基表 / 12 视图 |
+| 全部 schema | 9 schema / 107 基表 / 12 视图 |
 | 字幕 cue | 66 |
 | 词 occurrence | 701 |
 | 不同词 | 275 |

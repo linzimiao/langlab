@@ -27,7 +27,7 @@ APP_SCHEMAS: tuple[str, ...] = (
 # Base tables, including public.alembic_version (migration bookkeeping).
 EXPECTED_TABLE_COUNTS: dict[str, int] = {
     "public": 36,
-    "core": 8,
+    "core": 10,
     "listening": 4,
     "speaking": 6,
     "reading": 12,
