@@ -33,6 +33,17 @@ def _bool(name: str, default: bool) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _research_pii_key(env: str) -> str:
+    value = os.environ.get("RESEARCH_PII_KEY", "").strip()
+    if value:
+        return value
+    if env == "local":
+        return "local-dev-research-pii-key-not-for-production"
+    raise RuntimeError(
+        "RESEARCH_PII_KEY must be set when LANG_LAB_ENV is not 'local'"
+    )
+
+
 @dataclass(frozen=True)
 class Settings:
     database_url: str
@@ -97,9 +108,7 @@ class Settings:
             magic_link_per_email_per_hour=_int("MAGIC_LINK_PER_EMAIL_PER_HOUR", 5),
             magic_link_per_ip_per_hour=_int("MAGIC_LINK_PER_IP_PER_HOUR", 20),
             cookie_secure=_bool("COOKIE_SECURE", env == "production"),
-            research_pii_key=os.environ.get(
-                "RESEARCH_PII_KEY", "local-dev-research-pii-key-not-for-production"
-            ),
+            research_pii_key=_research_pii_key(env),
             research_export_dir=os.environ.get("RESEARCH_EXPORT_DIR", "research_exports"),
             research_consent_policy_version=os.environ.get(
                 "RESEARCH_CONSENT_POLICY_VERSION", "r0-1.0"

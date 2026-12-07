@@ -30,6 +30,7 @@ from .db import get_conn
 from .platform.catalog import build_registry
 from .platform.router import build_platform_router
 from .platform.runtime import build_context
+from .platform.schema import database_revision, schema_inventory
 from .schemas import (
     AssetOut,
     CueOut,
@@ -62,7 +63,6 @@ from .security import SecurityMiddleware, install_error_handlers
 from .settings import settings
 
 APP_VERSION = "0.10.0"
-SCHEMA_VERSION = "v0.4"
 
 logger = logging.getLogger("langlab.api")
 
@@ -155,14 +155,7 @@ def health(conn: Connection = Depends(get_conn)) -> HealthOut:
     started = time.perf_counter()
     try:
         database = one(conn, "SELECT current_database() AS name")
-        tables = one(
-            conn,
-            """
-            SELECT count(*) AS n FROM information_schema.tables
-            WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-              AND table_name <> 'alembic_version'
-            """,
-        )
+        inventory = schema_inventory(conn)
         extensions = {
             row["extname"]: row["extversion"]
             for row in rows(conn, "SELECT extname, extversion FROM pg_extension ORDER BY extname")
@@ -170,8 +163,10 @@ def health(conn: Connection = Depends(get_conn)) -> HealthOut:
         return HealthOut(
             status="ok",
             database=database["name"],
-            schema_version=SCHEMA_VERSION,
-            tables=tables["n"],
+            schema_version=database_revision(conn),
+            tables=inventory["tables"],
+            views=inventory["views"],
+            schemas=inventory["schemas"],
             extensions=extensions,
             latency_ms=round((time.perf_counter() - started) * 1000, 2),
         )
@@ -533,22 +528,17 @@ def stats(conn: Connection = Depends(get_conn)) -> StatsOut:
           (SELECT count(*) FROM embeddings) AS embeddings
         """,
     )
-    tables = one(
-        conn,
-        """
-        SELECT count(*) AS n FROM information_schema.tables
-        WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-          AND table_name <> 'alembic_version'
-        """,
-    )
+    inventory = schema_inventory(conn)
     extensions = {
         row["extname"]: row["extversion"]
         for row in rows(conn, "SELECT extname, extversion FROM pg_extension ORDER BY extname")
     }
     return StatsOut(
         database=db["name"],
-        schema_version=SCHEMA_VERSION,
-        tables=tables["n"],
+        schema_version=database_revision(conn),
+        tables=inventory["tables"],
+        views=inventory["views"],
+        schemas=inventory["schemas"],
         extensions=extensions,
         db_size_bytes=db["size"],
         generated_at=datetime.now(UTC),

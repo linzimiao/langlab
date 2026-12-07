@@ -185,3 +185,47 @@ def test_verify_sql_passes():
     )
     assert result.returncode == 0, result.stderr
     assert "ALL CHECKS PASSED" in result.stdout
+
+
+def test_foreign_keys_have_leading_index(conn):
+    missing = conn.execute(
+        text(
+            """
+            WITH fk AS (
+              SELECT c.conrelid, c.conkey,
+                     ARRAY(
+                       SELECT a.attname
+                       FROM unnest(c.conkey) WITH ORDINALITY k(attnum, ord)
+                       JOIN pg_attribute a
+                         ON a.attrelid = c.conrelid AND a.attnum = k.attnum
+                       ORDER BY k.ord
+                     ) AS cols
+              FROM pg_constraint c
+              WHERE c.contype = 'f'
+            )
+            SELECT n.nspname || '.' || cl.relname || '.' || fk.cols[1]
+            FROM fk
+            JOIN pg_class cl ON cl.oid = fk.conrelid
+            JOIN pg_namespace n ON n.oid = cl.relnamespace
+            WHERE n.nspname IN (
+              'public', 'core', 'listening', 'speaking', 'reading',
+              'writing', 'guidance', 'language', 'research'
+            )
+              AND NOT EXISTS (
+                SELECT 1
+                FROM pg_index i
+                WHERE i.indrelid = fk.conrelid
+                  AND i.indisvalid
+                  AND (
+                    SELECT array_agg(a.attname ORDER BY k.ord)
+                    FROM unnest(i.indkey) WITH ORDINALITY k(attnum, ord)
+                    JOIN pg_attribute a
+                      ON a.attrelid = i.indrelid AND a.attnum = k.attnum
+                    WHERE k.ord <= array_length(fk.cols, 1)
+                  ) = fk.cols
+              )
+            ORDER BY 1
+            """
+        )
+    ).scalars().all()
+    assert missing == []

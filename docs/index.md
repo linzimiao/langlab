@@ -40,7 +40,7 @@
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
-2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
+2. `docs/data-model.md`：当前口径 9 schema/103 基表/12 视图的全表目录、关系、约束、索引与验收基线（含 `alembic_version`）。
 3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
 4. `docs/data-model-v0.3.md`：v0.3 新增 29 表 + 字段增量、字幕/口语/阅读/引导/语言包/输出草稿、事件幂等。
 5. `docs/data-model-v0.4-reading.md`：v0.4 `reading` schema 10 表、三层 token/折叠树/链接/校正/事件、规模与读写原则。

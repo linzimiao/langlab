@@ -30,6 +30,7 @@ MAGIC_LINK_LOG = Path("/tmp/langlab-test-magic-links.log")
 os.environ["DATABASE_URL"] = SA_URL
 os.environ.setdefault("LANG_LAB_ENV", "test")
 os.environ.setdefault("EMAIL_ADAPTER", "console")
+os.environ.setdefault("RESEARCH_PII_KEY", "test-research-pii-key")
 os.environ.setdefault("MAGIC_LINK_LOG_PATH", str(MAGIC_LINK_LOG))
 os.environ.setdefault("APP_BASE_URL", "http://testserver")
 os.environ.setdefault("COOKIE_SECURE", "false")

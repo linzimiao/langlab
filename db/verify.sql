@@ -1,5 +1,5 @@
--- LangLab v0.1 data verification.
--- Run after schema.sql + seed_seg01.py:
+-- LangLab data verification (9 schemas, 103 base tables, 12 views).
+-- Run after migrations + seeds:
 --   psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 -- Any failed assertion raises an exception and exits non-zero.
 
@@ -7,12 +7,61 @@
 DO $$
 DECLARE
     n integer;
+    expected record;
 BEGIN
+    SELECT count(*) INTO n
+    FROM information_schema.tables
+    WHERE table_schema IN ('public','core','listening','speaking','reading',
+                           'writing','guidance','language','research')
+      AND table_type = 'BASE TABLE';
+    IF n <> 103 THEN RAISE EXCEPTION 'expected 103 base tables, got %', n; END IF;
+
+    SELECT count(*) INTO n
+    FROM information_schema.tables
+    WHERE table_schema IN ('public','core','listening','speaking','reading',
+                           'writing','guidance','language','research')
+      AND table_type = 'VIEW';
+    IF n <> 12 THEN RAISE EXCEPTION 'expected 12 views, got %', n; END IF;
+
+    SELECT count(DISTINCT table_schema) INTO n
+    FROM information_schema.tables
+    WHERE table_schema IN ('public','core','listening','speaking','reading',
+                           'writing','guidance','language','research');
+    IF n <> 9 THEN RAISE EXCEPTION 'expected 9 schemas, got %', n; END IF;
+
+    FOR expected IN
+        SELECT * FROM (VALUES
+            ('public',36),('core',6),('listening',4),('speaking',6),('reading',12),
+            ('writing',9),('guidance',7),('language',7),('research',16)
+        ) AS t(schema_name, table_count)
+    LOOP
+        SELECT count(*) INTO n
+        FROM information_schema.tables
+        WHERE table_schema = expected.schema_name AND table_type = 'BASE TABLE';
+        IF n <> expected.table_count THEN
+            RAISE EXCEPTION 'schema % expected % base tables, got %',
+                expected.schema_name, expected.table_count, n;
+        END IF;
+    END LOOP;
+
+    FOR expected IN
+        SELECT * FROM (VALUES ('public',2),('core',7),('research',3))
+            AS t(schema_name, view_count)
+    LOOP
+        SELECT count(*) INTO n
+        FROM information_schema.tables
+        WHERE table_schema = expected.schema_name AND table_type = 'VIEW';
+        IF n <> expected.view_count THEN
+            RAISE EXCEPTION 'schema % expected % views, got %',
+                expected.schema_name, expected.view_count, n;
+        END IF;
+    END LOOP;
+
     SELECT count(*) INTO n
     FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
       AND table_name <> 'alembic_version';
-    IF n <> 35 THEN RAISE EXCEPTION 'expected 35 base tables, got %', n; END IF;
+    IF n <> 35 THEN RAISE EXCEPTION 'expected 35 application tables in public, got %', n; END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector') THEN
         RAISE EXCEPTION 'pgvector extension missing';
@@ -181,10 +230,20 @@ BEGIN
 END $$;
 
 \echo '== summary'
-SELECT 'tables' AS metric, count(*)::text AS value
+SELECT 'schemas' AS metric, count(DISTINCT table_schema)::text AS value
 FROM information_schema.tables
-WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-  AND table_name <> 'alembic_version'
+WHERE table_schema IN ('public','core','listening','speaking','reading',
+                       'writing','guidance','language','research')
+UNION ALL SELECT 'tables', count(*)::text
+FROM information_schema.tables
+WHERE table_schema IN ('public','core','listening','speaking','reading',
+                       'writing','guidance','language','research')
+  AND table_type = 'BASE TABLE'
+UNION ALL SELECT 'views', count(*)::text
+FROM information_schema.tables
+WHERE table_schema IN ('public','core','listening','speaking','reading',
+                       'writing','guidance','language','research')
+  AND table_type = 'VIEW'
 UNION ALL SELECT 'utterances', count(*)::text FROM utterances
 UNION ALL SELECT 'word_occurrences', count(*)::text FROM word_occurrences
 UNION ALL SELECT 'distinct_words', count(*)::text FROM words

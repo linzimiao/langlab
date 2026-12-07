@@ -343,17 +343,21 @@ def check_behavior() -> tuple[str, str]:
     return result("pass" if not issues else "fail", "; ".join(issues) or "property/contract/fault/seed suites passed")
 
 
-def _table_count() -> int:
+def _schema_counts() -> tuple[int, int, int]:
     import psycopg
 
     with psycopg.connect(PLAIN_DATABASE_URL, connect_timeout=5) as conn:
-        return conn.execute(
+        row = conn.execute(
             """
-            SELECT count(*) FROM information_schema.tables
-            WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-              AND table_name <> 'alembic_version'
+            SELECT count(*) FILTER (WHERE table_type = 'BASE TABLE'),
+                   count(*) FILTER (WHERE table_type = 'VIEW'),
+                   count(DISTINCT table_schema)
+            FROM information_schema.tables
+            WHERE table_schema IN ('public','core','listening','speaking','reading',
+                                   'writing','guidance','language','research')
             """
-        ).fetchone()[0]
+        ).fetchone()
+        return int(row[0]), int(row[1]), int(row[2])
 
 
 def _run_verify_sql() -> None:
@@ -375,18 +379,45 @@ def _run_verify_sql() -> None:
         conn.execute(sql)
 
 
+def _revisions(text: str) -> set[str]:
+    return set(re.findall(r"\b(\d{4}_[a-z0-9_]+)\b", text))
+
+
 def check_database() -> tuple[str, str]:
     if not MANIFEST.exists():
         return result("fail", "MANIFEST.yaml missing")
     _run_verify_sql()
-    tables = _table_count()
-    proc = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
-    if proc.returncode != 0:
-        return result("fail", f"alembic current failed: {first_line(proc.stderr)}")
-    if not re.search(r"\d{4}_[a-z0-9_]+", proc.stdout):
-        return result("fail", f"database is not stamped at a known migration: {first_line(proc.stdout)}")
-    EVIDENCE["database"] = {"status": "pass", "tables": tables, "alembic": first_line(proc.stdout)}
-    return result("pass", f"verify.sql passed; {tables} application tables; {first_line(proc.stdout)}")
+    tables, views, schemas = _schema_counts()
+    if (tables, views, schemas) != (103, 12, 9):
+        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (103, 12, 9)")
+    current = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
+    if current.returncode != 0:
+        return result("fail", f"alembic current failed: {first_line(current.stderr)}")
+    heads = run([PYTHON, "-m", "alembic", "heads"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
+    if heads.returncode != 0:
+        return result("fail", f"alembic heads failed: {first_line(heads.stderr)}")
+    applied = _revisions(current.stdout)
+    head_set = _revisions(heads.stdout)
+    if not applied:
+        return result("fail", f"database is not stamped at a known migration: {first_line(current.stdout)}")
+    if not head_set:
+        return result("fail", f"alembic heads returned no revision: {first_line(heads.stdout)}")
+    if applied != head_set:
+        return result(
+            "fail",
+            f"database revision {sorted(applied)} is behind head {sorted(head_set)}",
+        )
+    EVIDENCE["database"] = {
+        "status": "pass",
+        "tables": tables,
+        "views": views,
+        "schemas": schemas,
+        "alembic": sorted(applied)[0],
+    }
+    return result(
+        "pass",
+        f"verify.sql passed; {tables} tables / {views} views / {schemas} schemas; head {sorted(applied)[0]}",
+    )
 
 
 def check_api() -> tuple[str, str]:
@@ -395,8 +426,15 @@ def check_api() -> tuple[str, str]:
 
     with TestClient(app) as client:
         health = client.get("/health")
-        if health.status_code != 200 or health.json().get("tables") != 35:
-            return result("fail", f"/health -> {health.status_code}")
+        health_body = health.json() if health.status_code == 200 else {}
+        if (
+            health.status_code != 200
+            or health_body.get("tables") != 103
+            or health_body.get("views") != 12
+            or health_body.get("schemas") != 9
+            or not re.fullmatch(r"\d{4}_[a-z0-9_]+", str(health_body.get("schema_version", "")))
+        ):
+            return result("fail", f"/health -> {health.status_code} {health_body}")
         headers_ok = (
             health.headers.get("x-content-type-options") == "nosniff"
             and bool(health.headers.get("x-request-id"))
@@ -722,11 +760,19 @@ def check_data() -> tuple[str, str]:
               (SELECT count(*) FROM processing_jobs),
               (SELECT count(*) FROM subtitle_versions WHERE deleted_at IS NULL),
               (SELECT count(*) FROM information_schema.tables
-                WHERE table_schema='public' AND table_type='BASE TABLE'
-                  AND table_name <> 'alembic_version')
+                WHERE table_schema IN ('public','core','listening','speaking','reading',
+                                       'writing','guidance','language','research')
+                  AND table_type='BASE TABLE'),
+              (SELECT count(*) FROM information_schema.tables
+                WHERE table_schema IN ('public','core','listening','speaking','reading',
+                                       'writing','guidance','language','research')
+                  AND table_type='VIEW'),
+              (SELECT count(DISTINCT table_schema) FROM information_schema.tables
+                WHERE table_schema IN ('public','core','listening','speaking','reading',
+                                       'writing','guidance','language','research'))
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 35)
+        expected = (66, 701, 275, 2, 13, 8, 6, 3, 103, 12, 9)
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])
@@ -800,14 +846,22 @@ def check_backup() -> tuple[str, str]:
         and not data.get("row_count_mismatches")
         and not data.get("checksum_mismatches")
         and not data.get("missing_tables")
+        and not data.get("missing_views")
+        and not data.get("view_mismatches")
+        and data.get("tables") == 103
+        and data.get("views") == 12
+        and data.get("schemas") == 9
     )
     EVIDENCE["backup_restore"] = {
         "status": "pass" if ok else "fail",
         "tables": data.get("tables"),
+        "views": data.get("views"),
+        "schemas": data.get("schemas"),
         "rows": data.get("rows_total"),
         "dump_bytes": data.get("dump_bytes"),
         "rto_seconds": data.get("rto_seconds"),
         "checksum_mismatches": data.get("checksum_mismatches", []),
+        "view_mismatches": data.get("view_mismatches", []),
         "verify_sql_passed": data.get("verify_sql_passed"),
         "alembic": data.get("alembic_restored"),
     }
@@ -815,7 +869,8 @@ def check_backup() -> tuple[str, str]:
         return result("fail", f"restore mismatch: {data.get('error') or 'see backup-restore.json'}")
     return result(
         "pass",
-        f"{data['tables']} tables / {data['rows_total']} rows restored; checksums match; RTO {data['rto_seconds']}s",
+        f"{data['tables']} tables / {data['views']} views / {data['schemas']} schemas / "
+        f"{data['rows_total']} rows restored; checksums match; RTO {data['rto_seconds']}s",
     )
 
 

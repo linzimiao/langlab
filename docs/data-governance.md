@@ -6,7 +6,7 @@
 
 适用对象：
 
-- PostgreSQL `langlab` 数据库中的 35 张表（30 基线 + 5 认证）与 2 个视图；
+- PostgreSQL `langlab` 数据库中的 9 个 schema、103 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 67 张）与 12 个视图；
 - 对象存储中的音频、字幕、JSON、HTML、截图；
 - 种子脚本、处理任务、导出数据、验收台内嵌 JSON；
 - 与这些数据相关的日志、备份、临时文件。
@@ -160,7 +160,7 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 
 `verify.sql` 会在以下情况直接报错退出：
 
-- 表数不是 30、缺 pgvector/HNSW/视图；
+- schema/表/视图计数不是 9/103/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
 - cue/occurrence/词条/说话人/停顿计数不符；
 - 视频/选择理由/主题数不符；
 - 资产数、sha256 格式、字幕版本数、权威版本数、任务状态不符；
@@ -169,7 +169,7 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 - commitment FTS 不是 4 条；
 - 学习/积分/向量表非空。
 
-API 层另有冒烟：`/health` 35 表、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
+API 层另有冒烟：`/health` 返回 103 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
 
 ### 5.4 已知质量限制
 

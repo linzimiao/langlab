@@ -14894,6 +14894,14 @@
             "type": "integer",
             "title": "Tables"
           },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "schemas": {
+            "type": "integer",
+            "title": "Schemas"
+          },
           "extensions": {
             "additionalProperties": {
               "type": "string"
@@ -14912,6 +14920,8 @@
           "database",
           "schema_version",
           "tables",
+          "views",
+          "schemas",
           "extensions",
           "latency_ms"
         ],
@@ -21719,6 +21729,14 @@
             "type": "integer",
             "title": "Tables"
           },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "schemas": {
+            "type": "integer",
+            "title": "Schemas"
+          },
           "extensions": {
             "additionalProperties": {
               "type": "string"
@@ -21825,6 +21843,8 @@
           "database",
           "schema_version",
           "tables",
+          "views",
+          "schemas",
           "extensions",
           "db_size_bytes",
           "videos",

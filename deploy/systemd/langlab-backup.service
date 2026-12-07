@@ -1,0 +1,15 @@
+[Unit]
+Description=LangLab PostgreSQL backup
+Documentation=file:/data/shared/langlab/docs/operations/backup-restore.md
+After=postgresql@14-main.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/data/shared/langlab
+Environment=DATABASE_URL=postgresql:///langlab
+Environment=BACKUP_RETENTION_DAYS=7
+ExecStartPre=/usr/bin/mkdir -p /data/shared/langlab/logs
+ExecStart=/usr/bin/bash scripts/backup_db.sh
+StandardOutput=append:/data/shared/langlab/logs/backup.log
+StandardError=append:/data/shared/langlab/logs/backup.log
+Nice=10

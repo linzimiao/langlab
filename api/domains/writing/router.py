@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.engine import Connection
 
 from ...db import get_conn
 from ..common import capability, enforce_csrf_if_authenticated, optional_auth
+from ..ownership import owner_from_request, remember_anonymous, require_session_owner
 from . import service
 from .schemas import (
     DraftSaveIn,
@@ -121,16 +122,28 @@ def list_learned_items(
 def create_session(
     payload: WritingSessionCreate,
     request: Request,
+    response: Response,
     conn: Connection = Depends(get_conn),
 ) -> WritingSessionPanelOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.create_session(conn, payload, auth)
+    anonymous_id = payload.anonymous_id
+    if auth is None and anonymous_id is None:
+        anonymous_id = uuid4()
+    panel = service.create_session(conn, payload, auth, anonymous_id=anonymous_id)
+    if auth is None:
+        remember_anonymous(response, request, anonymous_id)
+    return panel
 
 
 @router.get("/api/v1/writing/sessions/{session_id}", response_model=WritingSessionPanelOut)
-def get_session(session_id: UUID, conn: Connection = Depends(get_conn)) -> WritingSessionPanelOut:
-    return service.session_panel(conn, service.get_session(conn, session_id))
+def get_session(
+    session_id: UUID, request: Request, conn: Connection = Depends(get_conn)
+) -> WritingSessionPanelOut:
+    auth = optional_auth(request, conn)
+    session = service.get_session(conn, session_id)
+    require_session_owner(session, owner_from_request(request, auth), detail="writing session not found")
+    return service.session_panel(conn, session)
 
 
 @router.patch("/api/v1/writing/sessions/{session_id}", response_model=WritingSessionOut)
@@ -142,7 +155,7 @@ def patch_session(
 ) -> WritingSessionOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.patch_session(conn, session_id, payload)
+    return service.patch_session(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.put("/api/v1/writing/sessions/{session_id}/draft", response_model=DraftSaveOut)
@@ -154,7 +167,7 @@ def save_draft(
 ) -> DraftSaveOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.save_draft(conn, session_id, payload)
+    return service.save_draft(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.get(
@@ -163,9 +176,13 @@ def save_draft(
 )
 def list_revisions(
     session_id: UUID,
+    request: Request,
     conn: Connection = Depends(get_conn),
 ) -> list[RevisionOut]:
-    panel = service.session_panel(conn, service.get_session(conn, session_id))
+    auth = optional_auth(request, conn)
+    session = service.get_session(conn, session_id)
+    require_session_owner(session, owner_from_request(request, auth), detail="writing session not found")
+    panel = service.session_panel(conn, session)
     return panel.revisions
 
 
@@ -182,15 +199,17 @@ def evaluate(
 ) -> EvaluateOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.evaluate(conn, session_id, payload)
+    return service.evaluate(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.get("/api/v1/writing/sessions/{session_id}/items", response_model=UsageListOut)
 def list_item_usage(
     session_id: UUID,
+    request: Request,
     conn: Connection = Depends(get_conn),
 ) -> UsageListOut:
-    return service.list_item_usage(conn, session_id)
+    auth = optional_auth(request, conn)
+    return service.list_item_usage(conn, session_id, owner_from_request(request, auth))
 
 
 @router.post(
@@ -206,7 +225,7 @@ def record_item_usage(
 ) -> ItemUsageRecordOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.record_item_usage(conn, session_id, payload)
+    return service.record_item_usage(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.post(
@@ -222,7 +241,7 @@ def ingest_events(
 ) -> WritingEventBatchOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.ingest_events(conn, session_id, payload)
+    return service.ingest_events(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.patch("/api/v1/writing/feedback/{feedback_id}", response_model=FeedbackOut)
@@ -234,4 +253,4 @@ def patch_feedback(
 ) -> FeedbackOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.patch_feedback(conn, feedback_id, payload)
+    return service.patch_feedback(conn, feedback_id, payload, owner_from_request(request, auth))

@@ -9,9 +9,9 @@
 | 能力 | 状态 | 入口 |
 | --- | --- | --- |
 | Segment 01 逐字稿/词级数据/音频 | 已交付 | `MANIFEST.yaml`、`/data/shared/media-lab/out/` |
-| 35 表 PostgreSQL 数据底座（`public` 不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
+| 9 schema / 103 基表 / 12 视图（`public` 35 应用表不变） | 已入库 | `db/schema.sql`、`docs/data-model.md` |
 | 四域 schema + 反腐蚀视图 + `core.activity_events` | 已入库 | `docs/data-model-v0.2.md`、`docs/data-model-v0.3.md` |
-| 版本化迁移 | 0001 基线 + 0002 认证 + 0003 四域 + 0004 事件账本 + 0005 口语评分 | `migrations/`、`alembic upgrade head` |
+| 版本化迁移 | 0001 基线 → 0013 外键索引（13 个版本，单一 head） | `migrations/`、`alembic upgrade head` |
 | 六模块注册表 + 端口/依赖/启停 | 可运行 | `GET /api/v1/modules`、`api/platform/` |
 | 四域 FastAPI（听力 9 + 口语 7 个业务端点，另有 capabilities/prompts） | 可运行 | `api/domains/`、`api/openapi.json` |
 | 听力精听 Web 应用 | 可演示 | `web/`、`http://127.0.0.1:5173/#/listening` |
@@ -65,7 +65,7 @@ make web-build
 make health
 ```
 
-预期：`/health` 返回 `status=ok`、`tables=35`；`verify.sql` 输出 `ALL CHECKS PASSED`；`make health` 退出码 0 并刷新 `docs/health/health-snapshot.json`。
+预期：`/health` 返回 `status=ok`、`tables=103`、`views=12`、`schemas=9` 与实际迁移号；`verify.sql` 输出 `ALL CHECKS PASSED`；`make health` 退出码 0 并刷新 `docs/health/health-snapshot.json`。
 
 ### 登录（邮箱魔法链接）
 
@@ -172,8 +172,8 @@ make ci            # CI 同款：安装/迁移/seed/lint/test/health
 
 | 项 | 值 |
 | --- | ---: |
-| `public` 表/视图 | 35 表 + 2 视图（不变） |
-| 四域新增表/视图 | 12 表 + 7 视图（`core`/`listening`/`speaking`/`reading`/`writing`） |
+| `public` 表/视图 | 35 应用表 + 2 视图（+ `alembic_version`） |
+| 全部 schema | 9 schema / 103 基表 / 12 视图 |
 | 字幕 cue | 66 |
 | 词 occurrence | 701 |
 | 不同词 | 275 |

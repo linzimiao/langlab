@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy.engine import Connection
 
 from ...db import get_conn
 from ..common import capability, enforce_csrf_if_authenticated, optional_auth
+from ..ownership import owner_from_request, remember_anonymous, require_session_owner
 from . import service
 from .schemas import (
     FeedbackIn,
@@ -107,19 +108,30 @@ def get_knowledge(
 def create_session(
     payload: SessionCreate,
     request: Request,
+    response: Response,
     conn: Connection = Depends(get_conn),
 ) -> SessionPanelOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.create_session(conn, payload, auth)
+    anonymous_id = payload.anonymous_id
+    if auth is None and anonymous_id is None:
+        anonymous_id = uuid4()
+    panel = service.create_session(conn, payload, auth, anonymous_id=anonymous_id)
+    if auth is None:
+        remember_anonymous(response, request, anonymous_id)
+    return panel
 
 
 @router.get("/api/v1/guidance/sessions/{session_id}", response_model=SessionPanelOut)
 def get_session(
     session_id: UUID,
+    request: Request,
     conn: Connection = Depends(get_conn),
 ) -> SessionPanelOut:
-    return service.session_panel(conn, service.get_session(conn, session_id))
+    auth = optional_auth(request, conn)
+    session = service.get_session(conn, session_id)
+    require_session_owner(session, owner_from_request(request, auth), detail="guidance session not found")
+    return service.session_panel(conn, session)
 
 
 @router.patch("/api/v1/guidance/sessions/{session_id}", response_model=SessionOut)
@@ -131,16 +143,20 @@ def patch_session(
 ) -> SessionOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.patch_session(conn, session_id, payload)
+    return service.patch_session(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.get("/api/v1/guidance/sessions/{session_id}/messages", response_model=list[MessageOut])
 def list_messages(
     session_id: UUID,
+    request: Request,
     limit: int = Query(default=100, ge=1, le=200),
     conn: Connection = Depends(get_conn),
 ) -> list[MessageOut]:
-    return service.list_messages(conn, session_id, limit)
+    auth = optional_auth(request, conn)
+    return service.list_messages(
+        conn, session_id, limit, owner_from_request(request, auth)
+    )
 
 
 @router.post(
@@ -156,12 +172,16 @@ def create_message(
 ) -> MessageExchangeOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.create_message(conn, session_id, payload)
+    return service.create_message(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.get("/api/v1/guidance/sessions/{session_id}/hints", response_model=HintListOut)
-def list_hints(session_id: UUID, conn: Connection = Depends(get_conn)) -> HintListOut:
-    return HintListOut(items=service.list_hints(conn, session_id))
+def list_hints(
+    session_id: UUID, request: Request, conn: Connection = Depends(get_conn)
+) -> HintListOut:
+    auth = optional_auth(request, conn)
+    owner = owner_from_request(request, auth)
+    return HintListOut(items=service.list_hints(conn, session_id, owner))
 
 
 @router.post(
@@ -177,7 +197,7 @@ def evaluate_hint(
 ) -> HintEvaluateOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.evaluate_hint(conn, session_id, payload)
+    return service.evaluate_hint(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.patch("/api/v1/guidance/hints/{hint_id}", response_model=HintOut)
@@ -189,7 +209,7 @@ def patch_hint(
 ) -> HintOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.patch_hint(conn, hint_id, payload)
+    return service.patch_hint(conn, hint_id, payload, owner_from_request(request, auth))
 
 
 @router.post(
@@ -205,7 +225,7 @@ def create_feedback(
 ) -> FeedbackOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.create_feedback(conn, session_id, payload)
+    return service.create_feedback(conn, session_id, payload, owner_from_request(request, auth))
 
 
 @router.post(
@@ -221,4 +241,6 @@ def ingest_events(
 ) -> GuidanceEventBatchOut:
     auth = optional_auth(request, conn)
     enforce_csrf_if_authenticated(request, auth)
-    return service.ingest_events(conn, session_id, payload, auth)
+    return service.ingest_events(
+        conn, session_id, payload, auth, owner_from_request(request, auth)
+    )
