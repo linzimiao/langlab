@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 748
-  total_bytes: 4956085387
+  total_files: 749
+  total_bytes: 4956089291
   missing_entries: 1
-  platform_files: 501
-  platform_bytes: 35644897
+  platform_files: 502
+  platform_bytes: 35648801
 counts:
   by_category:
     source: 2
@@ -15165,6 +15165,26 @@ files:
   used_by: []
   size_bytes: 3514
   checksum: md5:fd5bf1674aeadbb50546f0ba92645238
+- path: /data/shared/langlab/docs/audit/smoke/2026-12-07-v0.11.0.md
+  category: evidence
+  purpose: v0.11.0 合并、受控重启与线上冒烟证据：PIDs、health/stats/首页/登录、writing/guidance 跨主体 404、listening 事件 3/3 对账与重启后 16/16 门禁。
+  owner: langlab
+  source: 2026-12-07 发布冒烟脚本与人工核验记录
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布/冒烟记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点冒烟记录，不重建
+  notes: 公网隧道在发布前已不可达，未重启/修改；本地 5173 首页与登录页 200。
+  future_path: docs/audit/smoke/2026-12-07-v0.11.0.md
+  scope: platform
+  id: EVD-247
+  derived_from: []
+  used_by: []
+  size_bytes: 3904
+  checksum: md5:9becd1948851d1d5be987fca3b94e3f3
 - path: /data/shared/langlab/docs/releases/v0.11.0.md
   category: doc
   purpose: v0.11.0 发布说明：P0 加固、2A 内容身份、2B 研究信封与词元层、迁移与回滚。

@@ -1,6 +1,6 @@
 # LangLab Health Snapshot v2
 
-- Generated: `2026-12-07T22:56:34Z`
+- Generated: `2026-12-07T23:02:31Z`
 - Gate: **PASS** (16/16 gate checks passed)
 - Quality Confidence: **49/100 · Medium** (raw 75.5, cap 49) — evidence confidence, not product quality
 - Production Evidence: **NONE** (E4=0)
@@ -16,13 +16,13 @@
 | 性质/契约/故障测试 / Behavior | L1 | pass | property/contract/fault/seed suites passed |
 | 数据库与迁移 / Database | L0 | pass | verify.sql passed; 107 tables / 12 views / 9 schemas; head 0016_envelope_lexicon |
 | API 冒烟 / API | L0 | pass | health, auth 401, videos, cues, search, listening player, 5 domains, 28 knowledge entries, 404 envelope OK |
-| 密钥扫描 / Secrets | L0 | pass | scanned 633 file(s); findings: 0 |
-| 文件台账 / Manifest | L0 | pass | 747 entries (705 hashes), scope totals, no unregistered tracked files |
+| 密钥扫描 / Secrets | L0 | pass | scanned 636 file(s); findings: 0 |
+| 文件台账 / Manifest | L0 | pass | 748 entries (706 hashes), scope totals, no unregistered tracked files |
 | 工程骨架 / Structure | L0 | pass | 26 engineering files and CI/pre-commit/compose wiring present |
 | 安全基线 / Security | L0 | pass | headers, request id, error envelope, 1 MiB body cap verified |
 | 数据质量 / Data | L0 | pass | 66 cues / 701 occurrences / 275 words / 13 pauses; timing and FTS invariants hold |
-| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 12.6 ms; min throughput 78.2 rps (local) |
-| 备份恢复 / Backup | L2 | pass | 107 tables / 12 views / 9 schemas / 15857 rows restored; checksums match; RTO 1.67s |
+| 性能预算 / Performance | L2 | pass | 5 endpoints; worst p95 11.6 ms; min throughput 79.2 rps (local) |
+| 备份恢复 / Backup | L2 | pass | 107 tables / 12 views / 9 schemas / 15862 rows restored; checksums match; RTO 1.59s |
 | 变异测试 / Mutation | L1/L5 | pass | 67.7% (294 killed / 140 survived; threshold 60.0%) |
 | 检查检查器 / Check-the-checker | L5 | pass | baseline healthy; 7/7 injected defects detected |
 | 独立复核 / Independent review | L5 | pass | 16 checks; 0 mismatch(es); independence=scripted same-repo |
@@ -43,7 +43,7 @@
 | security_headers | pass |  |
 | data | pass |  |
 | performance | pass | 5 endpoints |
-| backup_restore | pass | 107 tables / 15857 rows |
+| backup_restore | pass | 107 tables / 15862 rows |
 | mutation | 67.7 | 294 killed / 140 survived |
 | licenses | pass |  |
 | check_the_checker | pass | 7/7 detected |
