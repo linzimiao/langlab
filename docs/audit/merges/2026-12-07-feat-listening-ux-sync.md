@@ -1,10 +1,10 @@
 # Pre-merge evidence — feat/listening-ux-sync
 
-- 执行时间（UTC）：20261207T000645Z
+- 执行时间（UTC）：20261207T002157Z
 - 分支：`feat/listening-ux-sync`
-- HEAD：`1f1e293880a99d3710742b5f653d2bdd88e7ea85` (1f1e293) — feat(study): add Phase 2A sticky workspace and once-only onboarding
+- HEAD：`ebb0f0602f9b2b92b0d26616ac0e0d5c5d417af9` (ebb0f06) — chore(release): prepare v0.9.0
 - merge-base：`fadb6dbd6a7c8555639a7a0f2bf776b6018e24d2`
-- 范围： 48 files changed, 4448 insertions(+), 563 deletions(-)
+- 范围： 71 files changed, 4927 insertions(+), 761 deletions(-)
 - 复核：self-review only (no second executor)
 
 ## Gate 结果
@@ -27,7 +27,7 @@
 - Health Gate：PASS 16/16
 - Confidence：49/100 Medium（raw 75.5）
 - Production Evidence：NONE
-- Tests：225 passed / 0 failed
+- Tests：226 passed / 0 failed
 - Coverage：86.2%
 - Mutation：67.3%（292 killed / 142 survived；status pass）
 - Findings：26 fixed / 1 blocked / 10 planned
@@ -52,18 +52,18 @@ All checks passed!
 ### test
 
 ```text
-........................................................................ [ 64%]
-........................................................................ [ 96%]
-.........                                                                [100%]
-225 passed in 19.06s
+........................................................................ [ 63%]
+........................................................................ [ 95%]
+..........                                                               [100%]
+226 passed in 19.47s
 ```
 
 ### web-test
 
 ```text
       Tests  91 passed (91)
-   Start at  00:07:06
-   Duration  2.04s (transform 506ms, setup 0ms, collect 1.18s, tests 490ms, environment 1.70s, prepare 805ms)
+   Start at  00:22:18
+   Duration  2.05s (transform 536ms, setup 0ms, collect 1.21s, tests 493ms, environment 1.70s, prepare 852ms)
 
 ```
 
@@ -71,7 +71,7 @@ All checks passed!
 
 ```text
 python3 scripts/run_mutation.py
-mutation: pass · score=67.3% (292 killed / 142 survived) threshold=60.0% · 411.6s
+mutation: pass · score=67.3% (292 killed / 142 survived) threshold=60.0% · 12.2s
 survivors sample: api.security.x_get_request_id__mutmut_3, api.security.x_get_request_id__mutmut_6, api.security.x_get_request_id__mutmut_9, api.security.xǁRateLimiterǁ__init____mutmut_1, api.security.xǁRateLimiterǁallow__mutmut_2
 ```
 
@@ -80,15 +80,15 @@ survivors sample: api.security.x_get_request_id__mutmut_3, api.security.x_get_re
 ```text
 snapshot: docs/health/health-snapshot.json
 python3 scripts/build_audit_dashboard.py
-wrote docs/audit/project-audit.html (95,815 bytes)
-wrote docs/index.html (65,860 bytes)
+wrote docs/audit/project-audit.html (95,914 bytes)
+wrote docs/index.html (65,959 bytes)
 ```
 
 ### secrets
 
 ```text
 python3 scripts/scan_secrets.py
-scanned 478 file(s); findings: 0
+scanned 481 file(s); findings: 0
 ```
 
 ### build
@@ -96,8 +96,8 @@ scanned 478 file(s); findings: 0
 ```text
 dist/index.html                   0.76 kB │ gzip:   0.51 kB
 dist/assets/index-DnHk2jLj.css  127.70 kB │ gzip:  21.49 kB
-dist/assets/index-BjLtdrDR.js   371.42 kB │ gzip: 119.09 kB
-✓ built in 980ms
+dist/assets/index-mk--mzoQ.js   371.42 kB │ gzip: 119.09 kB
+✓ built in 939ms
 ```
 
 ## 门禁后的工作树
@@ -125,4 +125,4 @@ dist/assets/index-BjLtdrDR.js   371.42 kB │ gzip: 119.09 kB
 - `docs/health/pytest.xml`
 - `docs/health/coverage.json`
 - `docs/health/mutation.json`
-- 完整命令日志：`logs/pre-merge/20261207T000645Z-feat-listening-ux-sync`（gitignored）
+- 完整命令日志：`logs/pre-merge/20261207T002157Z-feat-listening-ux-sync`（gitignored）

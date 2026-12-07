@@ -1,6 +1,6 @@
 {
   "schema": "langlab-independent-review/v1",
-  "generated_at": "2026-12-07T00:15:06Z",
+  "generated_at": "2026-12-07T00:23:34Z",
   "independence": "scripted, same repository; not an external audit (E2, not E3)",
   "snapshot": "docs/health/.provisional-snapshot.json",
   "checks": [
@@ -37,7 +37,7 @@
     {
       "id": "junit_math",
       "status": "pass",
-      "detail": "declared=225 recomputed=225"
+      "detail": "declared=226 recomputed=226"
     },
     {
       "id": "required_suites",

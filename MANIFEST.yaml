@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 697
-  total_bytes: 4953446564
+  total_bytes: 4953446526
   missing_entries: 1
   platform_files: 450
-  platform_bytes: 33006074
+  platform_bytes: 33006036
 counts:
   by_category:
     source: 2
@@ -14640,8 +14640,8 @@ files:
   id: EVD-233
   derived_from: []
   used_by: []
-  size_bytes: 3521
-  checksum: md5:f438ca188cae8d381ccd75d2a8e14bd1
+  size_bytes: 3483
+  checksum: md5:b9e86f228ed9f7760b6fcebba5239658
 - path: /data/shared/langlab/docs/releases/v0.9.0.md
   category: doc
   purpose: v0.9.0 发布说明：固定舞台/逐句工作区、容器内跟随、七层抽屉、一次性引导、迁移与回滚。
