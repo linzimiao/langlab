@@ -3,7 +3,6 @@ import {
   activeWord,
   formatTime,
   formatTimePrecise,
-  phenomenonLabel,
   subtitleLines,
   subtitleModeLabel,
 } from "../../core/lib";
@@ -20,6 +19,7 @@ import {
   type RenderVariant,
 } from "../../packages/subtitles";
 import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
+import { PronunciationInline, phenomenaForChunk, sentencePhenomena } from "./PronunciationInline";
 
 interface Props {
   cue: Cue | null;
@@ -78,6 +78,10 @@ export function CueDetailsPanel({
   const lines = subtitleLines(cue, mode === "off" ? "standard" : mode);
   const chunks = useMemo(
     () => (cue ? units.filter((unit) => unit.level === "chunk" && unit.parent_id === cue.id) : []),
+    [units, cue],
+  );
+  const phenomena = useMemo(
+    () => (cue ? sentencePhenomena(units, cue.id) : []),
     [units, cue],
   );
   const activeChunk = useMemo(() => {
@@ -185,35 +189,41 @@ export function CueDetailsPanel({
 
       {level === "chunk" && chunks.length > 0 ? (
         <div className="chunk-track" aria-label="语块标签" ref={chunkRef}>
-          {chunks.map((chunk) => (
-            <button
-              key={chunk.id}
-              type="button"
-              data-follow-id={chunk.id}
-              className={activeChunk?.id === chunk.id ? "chunk-chip active" : "chunk-chip"}
-              onClick={() => onSeekPhenomenon(chunk)}
-            >
-              <span>{formatTime(chunk.start)}</span>
-              {chunk.text}
-            </button>
-          ))}
+          {chunks.map((chunk) => {
+            const matched = phenomenaForChunk(phenomena, chunk);
+            return (
+              <div key={chunk.id} className="chunk-entry" data-testid="detail-chunk-row">
+                <button
+                  type="button"
+                  data-follow-id={chunk.id}
+                  className={activeChunk?.id === chunk.id ? "chunk-chip active" : "chunk-chip"}
+                  onClick={() => onSeekPhenomenon(chunk)}
+                >
+                  <span>{formatTime(chunk.start)}</span>
+                  {chunk.text}
+                </button>
+                {matched.length > 0 ? (
+                  <PronunciationInline
+                    phenomena={matched}
+                    onSeek={onSeekPhenomenon}
+                    className="compact"
+                    testId="detail-chunk-pron"
+                  />
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
-      {cue.phenomena.length > 0 ? (
+      {phenomena.length > 0 ? (
         <div className="phenomena-row" aria-label="发音现象标签">
-          {cue.phenomena.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={loopUnitId === item.id ? "phenomenon-chip active" : "phenomenon-chip"}
-              title={item.note ?? undefined}
-              onClick={() => onSeekPhenomenon(item)}
-            >
-              <span className="phenomenon-kind">{phenomenonLabel(item.phenomenon_kind)}</span>
-              <span className="phenomenon-text">{item.spoken_text ?? item.text}</span>
-            </button>
-          ))}
+          <PronunciationInline
+            phenomena={phenomena}
+            onSeek={onSeekPhenomenon}
+            className="compact"
+            testId="detail-pron-inline"
+          />
         </div>
       ) : null}
 

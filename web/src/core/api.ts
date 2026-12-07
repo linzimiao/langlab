@@ -21,6 +21,8 @@ import type {
   GuidanceSession,
   GuidanceSessionCreate,
   GuidanceSessionPatch,
+  HintStateItem,
+  HintStateList,
   LanguageContent,
   LanguageContentType,
   LanguageInfo,
@@ -680,6 +682,32 @@ export const api = {
     version?: string;
   }) {
     return request<OnboardingState>("/api/v1/onboarding/state", {
+      method: "PUT",
+      body: payload,
+    });
+  },
+  hintStates(params: {
+    module_id: OnboardingModule;
+    content_item_id: string;
+    anonymous_id?: string;
+  }) {
+    const query = new URLSearchParams({
+      module_id: params.module_id,
+      content_item_id: params.content_item_id,
+    });
+    if (params.anonymous_id) query.set("anonymous_id", params.anonymous_id);
+    return request<HintStateList>(`/api/v1/hints/state?${query.toString()}`);
+  },
+  saveHintState(payload: {
+    module_id: OnboardingModule;
+    content_item_id: string;
+    hint_key: string;
+    status: "seen" | "dismissed" | "acted";
+    anonymous_id?: string;
+    version?: string;
+    cooldown_seconds?: number;
+  }) {
+    return request<HintStateItem>("/api/v1/hints/state", {
       method: "PUT",
       body: payload,
     });

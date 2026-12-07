@@ -208,7 +208,7 @@ function KnowledgeCard({
   );
 }
 
-export function GuidanceSidebar() {
+export function GuidanceSidebar({ hideFabWhenClosed = false }: { hideFabWhenClosed?: boolean }) {
   const guidance = useGuidance();
   const i18n = useLanguage();
   const { t, format } = i18n;
@@ -241,6 +241,7 @@ export function GuidanceSidebar() {
   const recentMessages = useMemo(() => messages.slice(-6), [messages]);
 
   if (!open) {
+    if (hideFabWhenClosed) return null;
     return (
       <button
         type="button"

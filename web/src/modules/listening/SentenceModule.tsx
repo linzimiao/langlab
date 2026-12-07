@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatTime, subtitleLines, subtitleModeLabel } from "../../core/lib";
 import { useFollowScroll } from "../../core/useFollowScroll";
-import type { Cue, SubtitleMode } from "../../core/types";
+import type { AlignmentUnit, Cue, SubtitleMode } from "../../core/types";
+import { PronunciationInline, phenomenaForChunk, sentencePhenomena } from "./PronunciationInline";
 
 interface Props {
   cues: Cue[];
   mode: SubtitleMode;
   activeCueId: string | null;
   follow: boolean;
+  units?: AlignmentUnit[];
   onModeChange: (mode: SubtitleMode) => void;
   onFollowChange: (follow: boolean) => void;
   onManualInteract: () => void;
   onSeekCue: (cue: Cue) => void;
   onOpenDetails: (cue: Cue) => void;
+  onSeekUnit?: (unit: AlignmentUnit) => void;
+  pronunciationRequest?: { cueId: string; nonce: number } | null;
 }
 
 type TranscriptView = "sentence" | "full";
@@ -23,15 +27,32 @@ export function SentenceModule({
   mode,
   activeCueId,
   follow,
+  units = [],
   onModeChange,
   onFollowChange,
   onManualInteract,
   onSeekCue,
   onOpenDetails,
+  onSeekUnit,
+  pronunciationRequest = null,
 }: Props) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<TranscriptView>("sentence");
+  const [openPronunciation, setOpenPronunciation] = useState<string | null>(null);
   useFollowScroll(listRef, activeCueId, follow, onManualInteract);
+
+  const chunksBySentence = useMemo(() => {
+    const map = new Map<string, AlignmentUnit[]>();
+    units
+      .filter((unit) => unit.level === "chunk" && unit.parent_id)
+      .forEach((chunk) => {
+        const list = map.get(chunk.parent_id as string) ?? [];
+        list.push(chunk);
+        map.set(chunk.parent_id as string, list);
+      });
+    map.forEach((list) => list.sort((left, right) => left.start - right.start));
+    return map;
+  }, [units]);
 
   const activeIndex = useMemo(
     () => cues.findIndex((cue) => cue.id === activeCueId),
@@ -64,6 +85,18 @@ export function SentenceModule({
     // Re-anchor when switching between sentence rows and full text.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
+
+  useEffect(() => {
+    if (!pronunciationRequest) return;
+    setView("sentence");
+    setOpenPronunciation(pronunciationRequest.cueId);
+    const timer = window.setTimeout(() => {
+      listRef.current
+        ?.querySelector<HTMLElement>(`[data-cue="${pronunciationRequest.cueId}"]`)
+        ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [pronunciationRequest]);
 
   return (
     <section className="panel sentence-module" aria-label="句子逐字稿">
@@ -117,6 +150,11 @@ export function SentenceModule({
             const lines = subtitleLines(cue, mode === "spoken" ? "spoken" : "standard");
             if (!lines) return null;
             const active = cue.id === activeCueId;
+            const phenomena = sentencePhenomena(units, cue.id);
+            const chunks = chunksBySentence.get(cue.id) ?? [];
+            const expanded = openPronunciation === cue.id;
+            const first = phenomena[0];
+            const seekUnit = onSeekUnit ?? (() => undefined);
             return (
               <div
                 key={cue.id}
@@ -124,32 +162,100 @@ export function SentenceModule({
                 data-cue={cue.id}
                 className={active ? "sentence-row active" : "sentence-row"}
               >
-                <button
-                  type="button"
-                  className="sentence-seek"
-                  onClick={() => onSeekCue(cue)}
-                  aria-label={`跳到第 ${index + 1} 句并播放`}
-                >
-                  <span className="sentence-index">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="sentence-time">{formatTime(cue.start)}</span>
-                  <span className="sentence-text" lang="en">
-                    {lines.primary}
-                  </span>
-                  {mode === "dual" && cue.spoken_text !== cue.text ? (
-                    <span className="sentence-spoken" lang="en">
-                      {cue.spoken_text}
+                <div className="sentence-main">
+                  <button
+                    type="button"
+                    className="sentence-seek"
+                    onClick={() => onSeekCue(cue)}
+                    aria-label={`跳到第 ${index + 1} 句并播放`}
+                  >
+                    <span className="sentence-index">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="sentence-time">{formatTime(cue.start)}</span>
+                    <span className="sentence-text" lang="en">
+                      {lines.primary}
                     </span>
+                    {mode === "dual" && cue.spoken_text !== cue.text ? (
+                      <span className="sentence-spoken" lang="en">
+                        {cue.spoken_text}
+                      </span>
+                    ) : null}
+                  </button>
+                  {phenomena.length > 0 ? (
+                    <button
+                      type="button"
+                      className={expanded ? "sentence-pron-toggle active" : "sentence-pron-toggle"}
+                      data-testid="sentence-pron-toggle"
+                      aria-expanded={expanded}
+                      aria-controls={`${cue.id}-pron`}
+                      title="展开本句的口语形式与标准形式"
+                      onClick={() =>
+                        setOpenPronunciation((current) => (current === cue.id ? null : cue.id))
+                      }
+                    >
+                      发音 {phenomena.length}
+                      <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                    </button>
                   ) : null}
-                </button>
-                <button
-                  type="button"
-                  className="sentence-detail"
-                  onClick={() => onOpenDetails(cue)}
-                  title="打开本句的七层标注"
-                  aria-label={`查看第 ${index + 1} 句详情`}
-                >
-                  ⋯
-                </button>
+                  <button
+                    type="button"
+                    className="sentence-detail"
+                    onClick={() => onOpenDetails(cue)}
+                    title="打开本句的七层标注"
+                    aria-label={`查看第 ${index + 1} 句详情`}
+                  >
+                    ⋯
+                  </button>
+                </div>
+
+                {active && first && !expanded ? (
+                  <div className="sentence-pron-preview" data-testid="sentence-pron-preview">
+                    <span>口语</span>
+                    <b lang="en">{first.spoken_text ?? first.text}</b>
+                    <span aria-hidden="true">↔</span>
+                    <span>标准</span>
+                    <b lang="en">{first.text}</b>
+                  </div>
+                ) : null}
+
+                {expanded ? (
+                  <div
+                    className="sentence-pron-panel"
+                    id={`${cue.id}-pron`}
+                    data-testid="sentence-pron-panel"
+                  >
+                    <PronunciationInline
+                      phenomena={phenomena}
+                      onSeek={seekUnit}
+                      testId="sentence-pron-inline"
+                    />
+                    {chunks.map((chunk) => {
+                      const matched = phenomenaForChunk(phenomena, chunk);
+                      if (matched.length === 0) return null;
+                      return (
+                        <div
+                          key={chunk.id}
+                          className="chunk-pron-row"
+                          data-testid="chunk-pron-row"
+                          data-chunk={chunk.id}
+                        >
+                          <button
+                            type="button"
+                            className="chunk-pron-label"
+                            onClick={() => seekUnit(chunk)}
+                            title="定位并循环这个语块"
+                          >
+                            {chunk.text}
+                          </button>
+                          <PronunciationInline
+                            phenomena={matched}
+                            onSeek={seekUnit}
+                            testId="chunk-pron-inline"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
             );
           })}

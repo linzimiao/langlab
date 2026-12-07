@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 450 | 31.5 MiB |
+| 平台文件（`/data/shared/langlab`） | 472 | 33.8 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 697 | 4.61 GiB |
+| 合计 | 719 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -33,16 +33,16 @@
 
 | 类别 | 数量 | 大小 | 说明 |
 | --- | ---: | ---: | --- |
-| 源文件（source） | 138 | 1.4 MiB | 公开源流与原型模板 |
+| 源文件（source） | 148 | 1.5 MiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 7 | 1.5 MiB | 对外交付物 |
-| 证据（evidence） | 99 | 26.5 MiB | ASR/VAD/截图/日志等证据 |
+| 证据（evidence） | 110 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 103 | 848.7 KiB | 质检与校对文档 |
-| 脚本（script） | 102 | 1.1 MiB | 可复用脚本 |
+| 脚本（script） | 103 | 1.2 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 450
+状态分布（平台文件）：使用中 472
 
 ## 3. 关键交付物与待处理项
 
@@ -69,7 +69,7 @@
 | SCR-015 | `langlab/db/seed_seg01.py` | 44.5 KiB | 使用中 | 项目周期 | `a6740f5fee53` |
 | SCR-016 | `langlab/db/verify.sql` | 8.0 KiB | 使用中 | 项目周期 | `2bb2062b1e89` |
 | SCR-019 | `langlab/api/main.py` | 28.9 KiB | 使用中 | 项目周期 | `4cf6856e6506` |
-| FIN-006 | `langlab/api/openapi.json` | 600.0 KiB | 使用中 | 新版替代 | `8931df7345b2` |
+| FIN-006 | `langlab/api/openapi.json` | 608.7 KiB | 使用中 | 新版替代 | `e9e5f469a383` |
 | DOC-011 | `langlab/docs/data-architecture.md` | 19.9 KiB | 使用中 | 项目周期 | `546a1dcd393f` |
 | DOC-012 | `langlab/docs/data-model.md` | 20.9 KiB | 使用中 | 项目周期 | `4d070a60d8a1` |
 | DOC-013 | `langlab/docs/data-governance.md` | 20.4 KiB | 使用中 | 项目周期 | `d5a896a7af90` |
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，450 项，完整字段）
+## 6. 平台文件（langlab，472 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -521,7 +521,18 @@
 | EVD-231 | `langlab/artifacts/phase2a/12-mobile-top.png` | 证据 | Phase 2A 390px 移动端舞台与固定字幕行高。 | 人工编写 | SCR-113 | — | PNG | v0.9 | 113.8 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重跑 Phase 2A Playwright 采集 | `f1864a8ad7a9` | 390x844 视口；Chromium headless；移动端舞台自然滚动。 |
 | EVD-232 | `langlab/artifacts/phase2a/13-mobile-transcript.png` | 证据 | Phase 2A 390px 移动端点句跟随与句子列表。 | 人工编写 | SCR-113 | — | PNG | v0.9 | 73.6 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重跑 Phase 2A Playwright 采集 | `c3c2f03c583c` | 390x844 视口；Chromium headless；点句后第 2 句选中。 |
 | EVD-233 | `langlab/docs/audit/merges/2026-12-07-feat-listening-ux-sync.md` | 证据 | Phase 2A 听力布局与双向联动预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 3.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `b9e86f228ed9` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
-| FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 600.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `8931df7345b2` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
+| EVD-234 | `langlab/artifacts/phase2b/verification.json` | 证据 | Phase 2B Playwright 报告：40/40 检查、10 张截图、tokens/对比度与控制台错误。 | 人工编写 | SCR-114 | — | JSON | v0.9 | 7.0 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `95044c7a605a` | Phase 2B；自动生成；Chromium headless；0 控制台错误。 |
+| EVD-235 | `langlab/artifacts/phase2b/screenshots/01-desktop-hint-first-visit-low-score.png` | 证据 | Phase 2B 桌面首访：低分与首访情境提示卡、FAB。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 264.1 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `967ffb86727e` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-236 | `langlab/artifacts/phase2b/screenshots/02-desktop-hint-why.png` | 证据 | Phase 2B 桌面提示：展开「为什么」说明。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 267.0 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `b95d176815ae` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-237 | `langlab/artifacts/phase2b/screenshots/03-desktop-pronunciation-inline.png` | 证据 | Phase 2B 桌面句内发音：口语↔标准形式与语块行。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 254.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `94005cc80604` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-238 | `langlab/artifacts/phase2b/screenshots/04-desktop-phenomenon-list.png` | 证据 | Phase 2B 桌面独立发音现象列表：与句内锚点一致。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 268.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `9fb5d93c6775` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-239 | `langlab/artifacts/phase2b/screenshots/05-desktop-replay-hint.png` | 证据 | Phase 2B 桌面回听三次：提示命名锚点并给出拆句动作。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 275.8 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `a6eab431e1b3` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-240 | `langlab/artifacts/phase2b/screenshots/06-desktop-practice-cards.png` | 证据 | Phase 2B 桌面怎么练：三张短卡。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 256.9 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `f0d1ee696f38` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-241 | `langlab/artifacts/phase2b/screenshots/07-desktop-stalled-hint.png` | 证据 | Phase 2B 桌面停滞 45 秒：继续播放提示。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 266.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `7ceff2504a12` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-242 | `langlab/artifacts/phase2b/screenshots/08-desktop-error-hint.png` | 证据 | Phase 2B 桌面媒体错误：切换音源提示。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 213.9 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `5024202429e7` | Phase 2B；1440x900；Chromium headless；0 控制台错误。 |
+| EVD-243 | `langlab/artifacts/phase2b/screenshots/09-mobile-hint-panel.png` | 证据 | Phase 2B 390px：提示抽屉适配与 44px 触控。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 79.5 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `d529d2ff03f1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
+| EVD-244 | `langlab/artifacts/phase2b/screenshots/10-mobile-pronunciation.png` | 证据 | Phase 2B 390px：句内发音面板不溢出。 | 人工编写 | SCR-114 | — | PNG | v0.9 | 68.1 KiB | 使用中 | 随交付物 | 验收后由新版证据替代 | langlab | 可重建 · 重新运行 artifacts/phase2b/capture_phase2b.py | `a75bbb0334b1` | Phase 2B；390x844；Chromium headless；0 控制台错误。 |
+| FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 608.7 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `e9e5f469a383` | 作为前后端契约与回归基线；10 路径 / 28 schema。 |
 | FIN-007 | `langlab/docs/erd.html` | 交付物 | 自包含中文 ERD：内联 SVG、领域分组、搜索/缩放/未来表 | 由 scripts/build_erd.py 生成 | INT-006 | EVD-135 | HTML | v0.1 | 148.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `bfd98c0b4d44` | 无外部请求；点击表查看行数与列。 |
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 291.1 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `cd613c76bdae` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |
 | FIN-009 | `langlab/docs/data-console.html` | 交付物 | 自包含数据验收台：目录/语料/词条/数据表/治理 | 由 scripts/export_console_data.py 生成 | FIN-008 | EVD-136 | HTML | v0.1 | 324.4 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `f7f4208d87fc` | 内嵌 console-data.json；无外部请求。 |
@@ -561,7 +572,7 @@
 | SCR-042 | `langlab/scripts/restore_db.sh` | 脚本 | --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。 | 人工编写 | — | — | Shell | v1.0 | 1.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `5c89d1155ba4` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-043 | `langlab/scripts/scan_secrets.py` | 脚本 | 扫描密钥、敏感文件名、私钥与签名 URL；支持 --staged / --json。 | 人工编写 | — | — | Python | v1.0 | 4.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `f2c732aa36f2` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-044 | `langlab/tests/conftest.py` | 脚本 | pytest 夹具：真实 PostgreSQL 迁移/清理、TestClient、魔法链接读取与登录用户夹具。 | 人工编写 | — | — | Python | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `223529e919ca` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-045 | `langlab/tests/test_api.py` | 脚本 | API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流、登录后练习写入。 | 人工编写 | — | — | Python | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `92c8291b4845` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-045 | `langlab/tests/test_api.py` | 脚本 | API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流、登录后练习写入。 | 人工编写 | — | — | Python | v1.0 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `512b810da9d3` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-046 | `langlab/tests/test_data_quality.py` | 脚本 | 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。 | 人工编写 | — | — | Python | v1.0 | 5.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `9473d5b4ccad` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-047 | `langlab/tests/test_db_constraints.py` | 脚本 | 数据库约束与触发器测试：账本不可变、时间/置信度、唯一性与软删除。 | 人工编写 | — | — | Python | v1.0 | 5.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `cae7cc9030b8` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-048 | `langlab/tests/test_governance.py` | 脚本 | 治理门禁测试：必需文档、findings、MANIFEST、许可证占位与忽略规则。 | 人工编写 | — | — | Python | v1.0 | 11.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `f9b948fea465` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -572,7 +583,7 @@
 | SCR-053 | `langlab/scripts/independent_review.py` | 脚本 | 脚本化独立复核：复算 Gate/Confidence/变异/性能/恢复/checker，抽样 findings 与看板 payload | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 14.1 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `fb45adf9b07c` | 14,422 B；md5 fb45adf9b07cdf819fea9bdea4071791 |
 | SCR-054 | `langlab/scripts/run_mutation.py` | 脚本 | 变异测试运行器：mutmut 核心模块、输入哈希、分数与幸存样本，写 mutation.json | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py, Makefile | Python | v1 | 6.0 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `78b68bbc8fcc` | 5,118 B；md5 7d7f035d11d8f65c1a82947790b44cfe |
 | SCR-055 | `langlab/tests/test_seed_core.py` | 脚本 | 种子核心单测：UUID 确定性、归一化/显示、sha256、PNG 尺寸、非法 PNG | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 1.2 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `e757d1c33253` | 1,254 B；md5 e757d1c33253e243111cf43a67a1cb61 |
-| SCR-056 | `langlab/tests/test_contract.py` | 脚本 | OpenAPI 契约快照与关键响应结构测试（16 条路径含认证）。 | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 4.3 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `845cf1717a83` | 4,405 B；md5 6270e95e01f4d2de9579b8b2fe9c3408 |
+| SCR-056 | `langlab/tests/test_contract.py` | 脚本 | OpenAPI 契约快照与关键响应结构测试（16 条路径含认证）。 | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 4.3 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `35f028a0d488` | 4,405 B；md5 6270e95e01f4d2de9579b8b2fe9c3408 |
 | SCR-057 | `langlab/tests/test_fault_injection.py` | 脚本 | 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。 | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 3.5 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `aa86e9057276` | 3,631 B；md5 0fbad2b7b4c0655c90140b2bfe6461a0 |
 | SCR-058 | `langlab/tests/test_properties.py` | 脚本 | Hypothesis 性质测试：cue 时间单调、词落在句内、词数一致、无孤儿、分页边界 | 2026-12-06 质量体系 v2 新增 | — | healthcheck.py | Python | v1 | 3.8 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `e78ff8c247c8` | 3,850 B；md5 e78ff8c247c861988f4aaa50912cbc7e |
 | SCR-059 | `langlab/db/seed_core.py` | 脚本 | 种子核心纯函数：确定性 UUID、文件名归一化、sha256、PNG 尺寸校验 | 2026-12-06 质量体系 v2 新增 | — | db/seed_seg01.py, tests/test_seed_core.py | Python | v1 | 1.1 KiB | 使用中 | 项目周期 | 随项目生命周期保留；废弃后归档 | langlab | 不可重建 · 人工维护代码；由 Git 历史可追溯 | `a7524b29b080` | 1,145 B；md5 a7524b29b080f9578c6c4af49e065b60 |
@@ -630,6 +641,7 @@
 | SCR-111 | `langlab/scripts/local_up.sh` | 脚本 | 一键启动/停止本地 PostgreSQL 检查、Alembic 迁移、演示数据检查、FastAPI 与 Vite 开发服务（仅绑定回环地址）。 | 本项目编写（治理加固 Phase 0 纳入版本控制） | — | — | Shell | v1 | 7.7 KiB | 使用中 | 项目周期 | 被新的统一启动方式取代并记录后 | langlab | 可重建 · 本项目源文件，可直接维护 | `2937153d9ebf` | 仅支持 Linux/WSL2/Git Bash 环境；绑定 127.0.0.1，不对外网开放；用法见脚本头部。 |
 | SCR-112 | `langlab/scripts/pre_merge_check.sh` | 脚本 | 预合并门禁：依次运行 verify/lint/test/web-test/mutation/health/secrets/build，全过才写合并证据。 | 本项目编写（治理加固 Phase 0） | — | — | Shell | v1 | 6.1 KiB | 使用中 | 项目周期 | 被 CI/PR 平台强制门禁取代并记录后 | langlab | 可重建 · 本项目源文件，可直接维护 | `bbc673a5df0c` | 拒绝在 master/main 或脏工作树上运行；完整日志写入 gitignored 的 logs/pre-merge/。 |
 | SCR-113 | `langlab/artifacts/phase2a/capture_phase2a.py` | 脚本 | Phase 2A Playwright 采集：固定舞台、跟随滚动、点击不跳页、详情抽屉、引导一次、四域与 390px。 | 人工编写 | — | — | Python | v0.9 | 22.6 KiB | 使用中 | 永久 | 项目归档时 | langlab | 可重建 · 重跑 Playwright 流程 | `a918ffe1e0b3` | 连接本地 API 8010 与 Vite 5175；使用 Chromium；输出 62 项检查与 13 张截图。 |
+| SCR-114 | `langlab/artifacts/phase2b/capture_phase2b.py` | 脚本 | Phase 2B Playwright 采集：发音内嵌一致性、情境提示触发/冷却/关闭、设计 tokens 与 390px。 | 人工编写 | — | — | Python | v0.9 | 18.5 KiB | 使用中 | 永久 | 项目归档时 | langlab | 可重建 · 重跑 Playwright 流程 | `654616348e38` | 连接隔离 API 8012 与 Vite 5176；使用 Chromium；输出 40 项检查与 10 张截图。 |
 | SRC-003 | `langlab/data/seed/media_assets.json` | 源文件 | 8 个媒体资产的便携 fixture（相对路径、字节数、sha256、PNG 尺寸），供无媒体环境重建 seed。 | 从 media-lab 实测资产提取 | — | — | JSON | v1.0 | 1.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c0fda08b69e7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-004 | `langlab/data/seed/seg01_cleaned_reference_only.srt` | 源文件 | 清理版参考字幕便携副本，仅作参考，不作为逐字事实源。 | 复制自 media-lab/out/seg01_cleaned_reference_only.srt | — | — | SRT | v1.0 | 6.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c002d1207e07` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-005 | `langlab/data/seed/seg01_verbatim.srt` | 源文件 | Segment 01 逐字 SRT 便携副本，供 seed 与 CI 使用，不改动原交付物。 | 复制自 media-lab/out/seg01_verbatim.srt | — | — | SRT | v1.0 | 6.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `911b62a81fcc` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -640,20 +652,20 @@
 | SRC-010 | `langlab/web/tsconfig.json` | 源文件 | TypeScript 配置：strict、bundler 解析、React JSX。 | 人工编写 | — | — | JSON | v0.2 | 539 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的编译配置 | `799f50c73c2c` | source v0.2；TypeScript 配置：strict、bundler 解析、React JSX。 |
 | SRC-011 | `langlab/web/vite.config.ts` | 源文件 | Vite/Vitest 配置：5173 端口、/api 与 /media 代理、node 测试环境。 | 人工编写 | — | — | TypeScript | v0.2 | 397 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的构建配置 | `d075f649d263` | source v0.2；Vite/Vitest 配置：5173 端口、/api 与 /media 代理、node 测试环境。 |
 | SRC-012 | `langlab/web/src/main.tsx` | 源文件 | React 入口：注册六模块、挂载 AppShell 与全局样式。 | 人工编写 | — | — | TypeScript | v0.2 | 1.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `072aaef053bc` | source v0.2；React 入口：挂载 AppShell 与全局样式。 |
-| SRC-013 | `langlab/web/src/app/AppShell.tsx` | 源文件 | 应用壳：注册表六模块导航、状态徽章、ModuleHost 与页脚。 | 人工编写 | — | — | TypeScript | v0.2 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `b68d2a0810e7` | source v0.2；应用壳：hash 路由、四域导航、能力徽章与页脚。 |
+| SRC-013 | `langlab/web/src/app/AppShell.tsx` | 源文件 | 应用壳：注册表六模块导航、状态徽章、ModuleHost 与页脚。 | 人工编写 | — | — | TypeScript | v0.2 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `d63eb958bf1d` | source v0.2；应用壳：hash 路由、四域导航、能力徽章与页脚。 |
 | SRC-014 | `langlab/web/src/core/anonymous.ts` | 源文件 | 匿名 ID 持久化：localStorage UUID，失败时内存回退。 | 人工编写 | — | — | TypeScript | v0.2 | 377 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `919b61a26a5f` | source v0.2；匿名 ID 持久化：localStorage UUID，失败时内存回退。 |
-| SRC-015 | `langlab/web/src/core/api.ts` | 源文件 | 前端 API 客户端：四域 + 模块/语言/字幕渲染/事件。 | 人工编写 | — | — | TypeScript | v0.2 | 21.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `01eaa5949164` | source v0.2；类型化 API 客户端：四域 GET、会话/事件、错误包络解析。 |
+| SRC-015 | `langlab/web/src/core/api.ts` | 源文件 | 前端 API 客户端：四域 + 模块/语言/字幕渲染/事件。 | 人工编写 | — | — | TypeScript | v0.2 | 22.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `13a118a2e809` | source v0.2；类型化 API 客户端：四域 GET、会话/事件、错误包络解析。 |
 | SRC-016 | `langlab/web/src/core/CapabilityCard.tsx` | 源文件 | 能力卡：展示域状态、特性与下一步。 | 人工编写 | — | — | TypeScript | v0.2 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `20b348244d6a` | source v0.2；能力卡：展示域状态、特性与下一步。 |
 | SRC-017 | `langlab/web/src/core/lib.test.ts` | 源文件 | 前端单测：时间格式、当前 cue/词、字幕行、标签、百分比。 | 人工编写 | — | — | TypeScript | v0.2 | 4.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · Vitest 测试文件；可重复运行 | `ee2c3e8e0202` | source v0.2；前端单测：时间格式、当前 cue/词、字幕行、标签、百分比。 |
 | SRC-018 | `langlab/web/src/core/lib.ts` | 源文件 | 前端纯函数：时间/速率格式化、cue/词定位、字幕行、标签映射。 | 人工编写 | — | — | TypeScript | v0.2 | 3.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `3cb18c8ef930` | source v0.2；前端纯函数：时间/速率格式化、cue/词定位、字幕行、标签映射。 |
-| SRC-019 | `langlab/web/src/core/styles.css` | 源文件 | 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 | 人工编写 | — | — | CSS | v0.2 | 65.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端样式 | `9fa857fad509` | source v0.2；设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 |
-| SRC-020 | `langlab/web/src/core/types.ts` | 源文件 | 共享类型：四域 + 模块清单/语言包。 | 人工编写 | — | — | TypeScript | v0.2 | 33.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端类型 | `974e24c5ad27` | source v0.2；前端类型：播放器载荷、对齐单元、预看、事件、四域响应。 |
+| SRC-019 | `langlab/web/src/core/styles.css` | 源文件 | 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 | 人工编写 | — | — | CSS | v0.2 | 78.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端样式 | `fc92d9023c2a` | source v0.2；设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。 |
+| SRC-020 | `langlab/web/src/core/types.ts` | 源文件 | 共享类型：四域 + 模块清单/语言包。 | 人工编写 | — | — | TypeScript | v0.2 | 33.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端类型 | `498d40f2fadf` | source v0.2；前端类型：播放器载荷、对齐单元、预看、事件、四域响应。 |
 | SRC-021 | `langlab/web/src/core/useModuleRoute.ts` | 源文件 | 六模块 hash 路由与注册表校验。 | 人工编写 | — | — | TypeScript | v0.3 | 887 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `cb4a1c89154d` | source v0.3；六模块 hash 路由与注册表校验。 |
 | SRC-022 | `langlab/web/src/core/useMediaPlayer.ts` | 源文件 | 媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 | 人工编写 | — | — | TypeScript | v0.2 | 8.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `88eda878c9ba` | source v0.2；媒体状态 hook：视频/音频切换、播放速率、A-B 循环、rAF 计数、恢复进度。 |
-| SRC-023 | `langlab/web/src/modules/listening/AlignmentExplorer.tsx` | 源文件 | 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 | 人工编写 | — | — | TypeScript | v0.3 | 4.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `c3bc8fb87efe` | source v0.3；对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 |
-| SRC-024 | `langlab/web/src/modules/listening/ListeningPage.tsx` | 源文件 | 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 | 人工编写 | — | — | TypeScript | v0.3 | 33.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `d4fe09819752` | source v0.3；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 |
-| SRC-025 | `langlab/web/src/modules/listening/MediaStage.tsx` | 源文件 | 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 | 人工编写 | — | — | TypeScript | v0.3 | 7.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `be786ec59e31` | source v0.3；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 |
-| SRC-026 | `langlab/web/src/modules/listening/PreviewGate.tsx` | 源文件 | 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 | 人工编写 | — | — | TypeScript | v0.3 | 8.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `cb24959ec464` | source v0.3；预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 |
+| SRC-023 | `langlab/web/src/modules/listening/AlignmentExplorer.tsx` | 源文件 | 对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 | 人工编写 | — | — | TypeScript | v0.3 | 6.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `b1ba3997d994` | source v0.3；对齐浏览器：四级切换、搜索、点击/循环、校对/置信度标记。 |
+| SRC-024 | `langlab/web/src/modules/listening/ListeningPage.tsx` | 源文件 | 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 | 人工编写 | — | — | TypeScript | v0.3 | 37.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `396924e772f0` | source v0.3；听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。 |
+| SRC-025 | `langlab/web/src/modules/listening/MediaStage.tsx` | 源文件 | 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 | 人工编写 | — | — | TypeScript | v0.3 | 8.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `281992ef4e45` | source v0.3；媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。 |
+| SRC-026 | `langlab/web/src/modules/listening/PreviewGate.tsx` | 源文件 | 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 | 人工编写 | — | — | TypeScript | v0.3 | 9.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `38925075ecf7` | source v0.3；预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。 |
 | SRC-028 | `langlab/web/src/modules/listening/useTracker.ts` | 源文件 | 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。 | 人工编写 | — | — | TypeScript | v0.3 | 4.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端源码 | `a1769fe0f87e` | source v0.3；遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。 |
 | SRC-029 | `langlab/web/src/features/reading/ReadingPage.tsx` | 源文件 | 阅读页：字幕三层占位、层/折叠/锚点事件。 | 人工编写 | — | — | TypeScript | v0.2 | 35.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `8a0094cddc52` | source v0.2；阅读页：文章加载、逐行说话人解析、字号切换、方法侧栏。 |
 | SRC-030 | `langlab/web/src/features/speaking/SpeakingPage.tsx` | 源文件 | 口语页：影子跟读提示、能力边界与阶段 2 说明。 | 人工编写 | — | — | TypeScript | v0.2 | 40.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端组件 | `c757b135a921` | source v0.2；口语页：影子跟读提示、能力边界与阶段 2 说明。 |
@@ -676,7 +688,7 @@
 | SRC-047 | `langlab/api/platform/languages.py` | 源文件 | 语言包注册表与能力回退（exact→base→en）。 | 人工编写 | — | — | PY | v0.3 | 7.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `d090bfbe95db` | v0.3 阶段 0–2；语言包注册表与能力回退（exact→base→en）。 |
 | SRC-048 | `langlab/api/platform/modules.py` | 源文件 | ModuleSpec/ModuleContext/ModuleRegistry、依赖/端口校验与启停。 | 人工编写 | — | — | PY | v0.3 | 5.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `e3e44e3e42a9` | v0.3 阶段 0–2；ModuleSpec/ModuleContext/ModuleRegistry、依赖/端口校验与启停。 |
 | SRC-049 | `langlab/api/platform/ports.py` | 源文件 | language.pack / transcript.source / event.sink 端口协议。 | 人工编写 | — | — | PY | v0.3 | 992 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `4f8ac97a743e` | v0.3 阶段 0–2；language.pack / transcript.source / event.sink 端口协议。 |
-| SRC-050 | `langlab/api/platform/router.py` | 源文件 | 平台 API：模块清单与语言包。 | 人工编写 | — | — | PY | v0.3 | 2.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `0a420f93cff5` | v0.3 阶段 0–2；平台 API：模块清单与语言包。 |
+| SRC-050 | `langlab/api/platform/router.py` | 源文件 | 平台 API：模块清单与语言包。 | 人工编写 | — | — | PY | v0.3 | 3.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `9fd34c4e44e0` | v0.3 阶段 0–2；平台 API：模块清单与语言包。 |
 | SRC-051 | `langlab/api/platform/runtime.py` | 源文件 | 运行时构建注册表、注入连接与端口、读取禁用清单。 | 人工编写 | — | — | PY | v0.3 | 712 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `413eb0bbc1f1` | v0.3 阶段 0–2；运行时构建注册表、注入连接与端口、读取禁用清单。 |
 | SRC-052 | `langlab/contracts/subtitles/render-document.v1.json` | 源文件 | 字幕 RenderDocument v1.0.0 JSON Schema（跨端冻结契约）。 | 人工编写 | — | — | JSON | v0.3 | 4.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `bcaa900291c1` | v0.3 阶段 0–2；字幕 RenderDocument v1.0.0 JSON Schema（跨端冻结契约）。 |
 | SRC-053 | `langlab/migrations/versions/0004_platform_activity_events.py` | 源文件 | Migration 0004：core.activity_events append-only 事件账本与研究字段。 | 人工编写 | — | — | PY | v0.3 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 v0.3 源文件或证据 | `24cc1b606836` | v0.3 阶段 0–2；Migration 0004：core.activity_events append-only 事件账本与研究字段。 |
@@ -729,7 +741,7 @@
 | SRC-101 | `langlab/api/domains/guidance/service.py` | 源文件 | 引导确定性规则：冻结上下文、三层解释、提示限频、知识匹配、反馈与事件。 | 人工编写 | — | — | Python | v0.5 | 62.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 人工编写的源码；可由仓库恢复 | `2d56fed10ac4` | v0.5 阶段 5；guidance-rules-v1，无云 LLM。 |
 | SRC-102 | `langlab/migrations/versions/0008_guidance_foundation.py` | 源文件 | Migration 0008：guidance schema 7 表、索引、updated_at 与事件不可变触发器。 | 人工编写 | — | — | Python | v0.5 | 11.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 人工编写的源码；可由仓库恢复 | `635157d9e813` | v0.5 阶段 5；down_revision 0007_reading_pipeline，public 35 表不变。 |
 | SRC-103 | `langlab/web/src/features/guidance/GuidanceProvider.tsx` | 源文件 | 引导上下文：会话创建/复用、快照同步、提问/解释、语言切换、提示与事件。 | 人工编写 | — | — | TSX | v0.5 | 17.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端模块 | `06a6216e9abe` | v0.5 阶段 5；含 React context 与 hash 会话复用。 |
-| SRC-104 | `langlab/web/src/features/guidance/GuidanceSidebar.tsx` | 源文件 | 引导侧栏：地图/解释/研究三卡、提示、反馈、提问与快照 footer。 | 人工编写 | — | — | TSX | v0.5 | 20.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端模块 | `50fbb68595df` | v0.5 阶段 5；桌面右栏与移动抽屉。 |
+| SRC-104 | `langlab/web/src/features/guidance/GuidanceSidebar.tsx` | 源文件 | 引导侧栏：地图/解释/研究三卡、提示、反馈、提问与快照 footer。 | 人工编写 | — | — | TSX | v0.5 | 20.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端模块 | `669b76e355e7` | v0.5 阶段 5；桌面右栏与移动抽屉。 |
 | SRC-105 | `langlab/web/src/features/guidance/GuidanceAnchorButton.tsx` | 源文件 | 行内引导锚点按钮：听力字幕、阅读 token、口语目标。 | 人工编写 | — | — | TSX | v0.5 | 773 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的前端模块 | `70552b7c2104` | v0.5 阶段 5；不遮挡播放控制。 |
 | SRC-106 | `langlab/web/src/features/guidance/guidance.css` | 源文件 | 引导样式：常驻右栏、抽屉/背板、三卡与移动端断点。 | 人工编写 | — | — | CSS | v0.5 | 19.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的样式文件 | `841e55aa7377` | v0.5 阶段 5；≤1180 px 抽屉，≤720 px 宽 min(400px,94vw)。 |
 | SRC-107 | `langlab/web/src/features/guidance/guidance.test.tsx` | 脚本 | 引导前端测试：模块注册、工作台、侧栏空态与行内锚点按钮。 | 人工编写 | — | — | TSX | v0.5 | 1.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · npm test -- --run | `3a58a7109522` | v0.5 阶段 5；4 项 Vitest。 |
@@ -764,11 +776,21 @@
 | SRC-136 | `langlab/web/src/core/useFollowScroll.ts` | 源文件 | 容器内跟随滚动 hook：按 data-follow-id 居中当前项，手动滚轮/触摸/指针暂停，不调用 scrollIntoView。 | 人工编写 | — | — | TypeScript | v0.9 | 2.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `bc6daec6b2e3` | Phase 2A 跟随播放；只滚动自身容器。 |
 | SRC-137 | `langlab/web/src/features/onboarding/OnboardingCard.tsx` | 源文件 | 四域共享的首次引导卡：短文案、开始/跳过，按用户、素材、模块只出现一次。 | 人工编写 | — | — | TSX | v0.9 | 3.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `b065bae452dc` | Phase 2A 引导；四个模块复用同一卡片。 |
 | SRC-138 | `langlab/web/src/features/onboarding/useOnboarding.ts` | 源文件 | 引导状态控制器：服务端为准、localStorage 防闪烁、重看事件与失败静默。 | 人工编写 | — | — | TypeScript | v0.9 | 4.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `4bea5681eb9b` | Phase 2A 引导；localStorage key 含 guide 版本。 |
-| SRC-139 | `langlab/web/src/modules/listening/CueDetailsPanel.tsx` | 源文件 | 七层标注详情面板：词/语块/现象锚点、层开关、折叠组与抽屉内跟随滚动。 | 人工编写 | — | — | TSX | v0.9 | 7.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `0b0e3dd88ef3` | Phase 2A 从字幕面板拆出；只保留选中项详情。 |
+| SRC-139 | `langlab/web/src/modules/listening/CueDetailsPanel.tsx` | 源文件 | 七层标注详情面板：词/语块/现象锚点、层开关、折叠组与抽屉内跟随滚动。 | 人工编写 | — | — | TSX | v0.9 | 7.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `afc49122c6dd` | Phase 2A 从字幕面板拆出；只保留选中项详情。 |
 | SRC-140 | `langlab/web/src/modules/listening/DetailsDrawer.tsx` | 源文件 | 右侧详情抽屉：固定定位、Escape/遮罩关闭、打开时聚焦但不滚动页面。 | 人工编写 | — | — | TSX | v0.9 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `15745b005822` | Phase 2A 详情抽屉；替代页内长区块。 |
-| SRC-141 | `langlab/web/src/modules/listening/SentenceModule.tsx` | 源文件 | 句子逐字稿模块：默认按句、全文折叠、跟随开关、点击定位与详情入口。 | 人工编写 | — | — | TSX | v0.9 | 6.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `0e369ae79f5d` | Phase 2A 右侧句子模块；合并原独立逐字稿。 |
-| SRC-142 | `langlab/web/src/modules/listening/SentenceModule.test.tsx` | 源文件 | 句子模块 jsdom 测试：默认按句、全文切换、seek/详情回调与跟随开关。 | 人工编写 | — | — | TSX | v0.9 | 3.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `5d3fba65c97b` | Phase 2A 前端单测；4 个用例。 |
+| SRC-141 | `langlab/web/src/modules/listening/SentenceModule.tsx` | 源文件 | 句子逐字稿模块：默认按句、全文折叠、跟随开关、点击定位与详情入口。 | 人工编写 | — | — | TSX | v0.9 | 10.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `aa29a7de3e1f` | Phase 2A 右侧句子模块；合并原独立逐字稿。 |
+| SRC-142 | `langlab/web/src/modules/listening/SentenceModule.test.tsx` | 源文件 | 句子模块 jsdom 测试：默认按句、全文切换、seek/详情回调与跟随开关。 | 人工编写 | — | — | TSX | v0.9 | 5.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `7745d99860e9` | Phase 2A 前端单测；4 个用例。 |
 | SRC-143 | `langlab/web/src/modules/listening/DetailsDrawer.test.tsx` | 源文件 | 详情抽屉 jsdom 测试：关闭不渲染、Escape 与遮罩关闭。 | 人工编写 | — | — | TSX | v0.9 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2A 源文件 | `024b28a761da` | Phase 2A 前端单测；3 个用例。 |
+| SRC-144 | `langlab/api/platform/hints.py` | 源文件 | 情境提示状态 API：按 owner、module、content 读取与 upsert seen/dismissed/acted，含冷却与次数。 | 人工编写 | — | — | PY | v0.9 | 6.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `5e0fd0f51628` | Phase 2B 提示状态；独立于四域学习表。 |
+| SRC-145 | `langlab/migrations/versions/0012_hint_states.py` | 源文件 | Phase 2B 提示状态迁移：core.hint_states、按 owner 唯一索引与状态/模块约束。 | 人工编写 | — | — | PY | v0.9 | 2.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `eeffd7982c5a` | 增量迁移；只新增 core.hint_states，不改四域业务表。 |
+| SRC-146 | `langlab/tests/test_hint_api.py` | 源文件 | 情境提示 API 测试：匿名/登录隔离、upsert 次数与冷却、状态校验。 | 人工编写 | — | — | PY | v0.9 | 4.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `0a7146bbb805` | Phase 2B；5 个 API 用例。 |
+| SRC-147 | `langlab/web/src/modules/listening/hints.ts` | 源文件 | 听力情境提示规则：首访/回听/低分/停滞/错误信号、冷却与去重选择。 | 人工编写 | — | — | TypeScript | v0.9 | 7.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `8fa0ac205917` | Phase 2B；与 ListeningHintDock/useHintStates 共用。 |
+| SRC-148 | `langlab/web/src/modules/listening/hints.test.ts` | 源文件 | 听力情境提示规则测试：优先级、首访、冷却、acted 抑制与冷却单位边界。 | 人工编写 | — | — | TypeScript | v0.9 | 3.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `b525890ecd61` | Phase 2B；6 个 Vitest 用例。 |
+| SRC-149 | `langlab/web/src/modules/listening/useHintStates.ts` | 源文件 | 提示状态 hook：localStorage 首屏 + API 合并，记录 seen/dismissed/acted 与自动开关。 | 人工编写 | — | — | TypeScript | v0.9 | 6.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `ad4f58e3119b` | Phase 2B；匿名与登录 owner 共用接口。 |
+| SRC-150 | `langlab/web/src/modules/listening/ListeningHintDock.tsx` | 源文件 | 听力提示浮层：FAB/抽屉、1–3 张情境卡、为什么、怎么练三张短卡与冷却。 | 人工编写 | — | — | TypeScript | v0.9 | 7.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `4cd543352ce3` | Phase 2B；仅在听力页渲染。 |
+| SRC-151 | `langlab/web/src/modules/listening/ListeningHintDock.test.tsx` | 源文件 | 听力提示浮层测试：自动打开、卡片动作、关闭、练习卡与 API 失败降级。 | 人工编写 | — | — | TypeScript | v0.9 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `57dcdfb1b35b` | Phase 2B；5 个 Vitest 用例。 |
+| SRC-152 | `langlab/web/src/modules/listening/PronunciationInline.tsx` | 源文件 | 发音现象内嵌组件：句子/语块共用 AlignmentUnit 口语↔标准形式与定位。 | 人工编写 | — | — | TypeScript | v0.9 | 2.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `0d26992d291d` | Phase 2B；与独立发音现象列表共用数据。 |
+| SRC-153 | `langlab/web/src/modules/listening/PronunciationInline.test.tsx` | 源文件 | 发音内嵌测试：句内现象排序、语块匹配与折叠渲染。 | 人工编写 | — | — | TypeScript | v0.9 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的 Phase 2B 源文件 | `2f62f484c86c` | Phase 2B；4 个 Vitest 用例。 |
 
 ## 7. 环境缓存（38 项，不计入项目 Git，完整字段）
 

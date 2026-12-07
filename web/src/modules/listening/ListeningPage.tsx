@@ -33,9 +33,12 @@ import {
 import { AlignmentExplorer } from "./AlignmentExplorer";
 import { CueDetailsPanel } from "./CueDetailsPanel";
 import { DetailsDrawer } from "./DetailsDrawer";
+import { ListeningHintDock } from "./ListeningHintDock";
 import { MediaStage } from "./MediaStage";
 import { PreviewGate } from "./PreviewGate";
+import { sentencePhenomena } from "./PronunciationInline";
 import { SentenceModule } from "./SentenceModule";
+import type { ListeningHintAction, ListeningHintSnapshot } from "./hints";
 import { useTracker, type PreviewMode } from "./useTracker";
 
 interface SeekTarget {
@@ -80,6 +83,14 @@ export function ListeningPage() {
   const [follow, setFollow] = useState(true);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [detailsCueId, setDetailsCueId] = useState<string | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaRetryKey, setMediaRetryKey] = useState(0);
+  const [quizResult, setQuizResult] = useState({ answered: 0, correct: 0 });
+  const [replaySignal, setReplaySignal] = useState<{ count: number; text: string } | null>(null);
+  const [stalled, setStalled] = useState(false);
+  const [pronunciationRequest, setPronunciationRequest] = useState<{ cueId: string; nonce: number } | null>(
+    null,
+  );
   const onboarding = useOnboarding("listening", data?.segment.id ?? null);
 
   const jumpRef = useRef<WritingJump | null>(readWritingJump("listening"));
@@ -90,6 +101,7 @@ export function ListeningPage() {
   const completedCues = useRef<Set<string>>(new Set());
   const guidanceReplay = useRef<{ id: string; count: number }>({ id: "", count: 0 });
   const scrubFrom = useRef(0);
+  const lastInteraction = useRef(Date.now());
   const stats = useRef({
     maxPosition: 0,
     loops: 0,
@@ -119,6 +131,11 @@ export function ListeningPage() {
     fallbackDuration: data?.media.duration_seconds ?? 0,
     onLoop: handleLoop,
   });
+
+  const markInteraction = useCallback(() => {
+    lastInteraction.current = Date.now();
+    setStalled(false);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -165,6 +182,11 @@ export function ListeningPage() {
     setFollow(true);
     setDetailsOpen(false);
     setDetailsCueId(null);
+    setMediaError(null);
+    setQuizResult({ answered: 0, correct: 0 });
+    setReplaySignal(null);
+    setStalled(false);
+    setPronunciationRequest(null);
     completedCues.current = new Set();
     stats.current = {
       maxPosition: 0,
@@ -256,6 +278,23 @@ export function ListeningPage() {
   useEffect(() => {
     stats.current.maxPosition = Math.max(stats.current.maxPosition, player.time);
   }, [player.time]);
+
+  useEffect(() => {
+    if (!data || previewVisible) {
+      setStalled(false);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (!player.playing && Date.now() - lastInteraction.current > 45_000) setStalled(true);
+    }, 5_000);
+    return () => window.clearInterval(timer);
+  }, [data, previewVisible, player.playing]);
+
+  useEffect(() => {
+    if (!player.playing) return;
+    lastInteraction.current = Date.now();
+    setStalled(false);
+  }, [player.playing]);
 
   const timeTick = Math.floor(player.time * 4);
   useEffect(() => {
@@ -388,6 +427,19 @@ export function ListeningPage() {
     return [...data.units, ...words];
   }, [data]);
 
+  const hintSnapshot = useMemo<ListeningHintSnapshot>(
+    () => ({
+      ready: Boolean(data) && !loading,
+      replayCount: replaySignal?.count ?? 0,
+      replayText: replaySignal?.text ?? null,
+      quizAnswered: quizResult.answered,
+      quizCorrect: quizResult.correct,
+      stalled,
+      error: mediaError,
+    }),
+    [data, loading, replaySignal, quizResult, stalled, mediaError],
+  );
+
   const nearestUnitId = useMemo(() => {
     if (!data) return null;
     let best: AlignmentUnit | null = null;
@@ -478,6 +530,7 @@ export function ListeningPage() {
   };
 
   const seekTarget = (target: SeekTarget) => {
+    markInteraction();
     if (previewVisible) {
       previewDecision.current = "skipped";
       setPreviewVisible(false);
@@ -499,6 +552,7 @@ export function ListeningPage() {
     setSelectedUnitId(target.id);
     const repeats = guidanceReplay.current.id === target.id ? guidanceReplay.current.count + 1 : 1;
     guidanceReplay.current = { id: target.id, count: repeats };
+    setReplaySignal({ count: repeats, text: target.text });
     if (repeats >= 2) {
       const anchor = guidanceAnchorFor(target);
       if (anchor) {
@@ -547,6 +601,7 @@ export function ListeningPage() {
 
   const toggle = () => {
     if (!data) return;
+    markInteraction();
     ensureSession("none");
     const position = Math.round(player.time * 1000);
     if (player.playing) {
@@ -559,12 +614,14 @@ export function ListeningPage() {
   };
 
   const changeRate = (rate: number) => {
+    markInteraction();
     player.setRate(rate);
     stats.current.rates.add(rate);
     tracker.track("rate_change", { playback_rate: rate, position_ms: Math.round(player.time * 1000) });
   };
 
   const changeMode = (mode: SubtitleMode) => {
+    markInteraction();
     setSubtitleMode(mode);
     stats.current.subtitleModes.add(mode);
     tracker.track("subtitle_mode", { subtitle_mode: mode, position_ms: Math.round(player.time * 1000) });
@@ -650,12 +707,14 @@ export function ListeningPage() {
   };
 
   const changeLevel = (next: Level) => {
+    markInteraction();
     setLevel(next);
     setSelectedUnitId(null);
     tracker.track("level_mode", { level_mode: next, position_ms: Math.round(player.time * 1000) });
   };
 
   const scrubStart = () => {
+    markInteraction();
     scrubFrom.current = player.time;
   };
 
@@ -695,6 +754,45 @@ export function ListeningPage() {
   };
 
   const source = (next: "video" | "audio") => player.switchSource(next);
+
+  const handleHintAction = useCallback(
+    (action: ListeningHintAction) => {
+      markInteraction();
+      switch (action) {
+        case "play_current":
+          if (!player.playing) toggle();
+          break;
+        case "slow_listen":
+          changeRate(0.75);
+          if (!player.playing) toggle();
+          break;
+        case "loop_sentence":
+          if (currentCue) seekCue(currentCue);
+          break;
+        case "open_pronunciation": {
+          const cue = focusCue ?? currentCue;
+          if (!cue) break;
+          if (sentencePhenomena(units, cue.id).length > 0) {
+            setPronunciationRequest({ cueId: cue.id, nonce: Date.now() });
+          } else {
+            seekCue(cue);
+          }
+          break;
+        }
+        case "retry_media":
+          setMediaError(null);
+          setMediaRetryKey((current) => current + 1);
+          if (player.source === "video" && data?.media.audio_url) source("audio");
+          else if (data?.media.video_url) source("video");
+          break;
+        case "play_blind":
+          setCaptionsVisible(false);
+          if (!player.playing) toggle();
+          break;
+      }
+    },
+    [currentCue, data, focusCue, player.playing, player.source, units],
+  );
 
   const feedback = (helpful: boolean) => {
     setFeedbackGiven(helpful ? "up" : "down");
@@ -785,6 +883,7 @@ export function ListeningPage() {
                 onStart={() => void startFromPreview()}
                 onSkip={(reasonCode, reason) => void skipPreview(reasonCode, reason)}
                 onTrack={trackFromGate}
+                onQuizResult={setQuizResult}
               />
             ) : (
               <>
@@ -806,6 +905,8 @@ export function ListeningPage() {
                   onClearLoop={clearLoop}
                   onSeekCue={seekCue}
                   onSeekWord={seekWord}
+                  onMediaError={setMediaError}
+                  errorResetKey={mediaRetryKey}
                 />
                 <div className="stage-toolbar">
                   <div className="stage-focus" data-testid="selected-item">
@@ -954,11 +1055,14 @@ export function ListeningPage() {
             mode={subtitleMode}
             activeCueId={currentCue?.id ?? null}
             follow={follow}
+            units={units}
             onModeChange={changeMode}
             onFollowChange={setFollow}
             onManualInteract={pauseFollow}
             onSeekCue={seekCue}
             onOpenDetails={openDetails}
+            onSeekUnit={(unit) => seekTarget(unit)}
+            pronunciationRequest={pronunciationRequest}
           />
 
           <AlignmentExplorer
@@ -1008,6 +1112,15 @@ export function ListeningPage() {
           onLayerToggle={changeSubtitleLayer}
         />
       </DetailsDrawer>
+
+      {!guidance.open ? (
+        <ListeningHintDock
+          contentItemId={data.segment.id}
+          snapshot={hintSnapshot}
+          blocked={previewVisible}
+          onAction={handleHintAction}
+        />
+      ) : null}
     </div>
   );
 }

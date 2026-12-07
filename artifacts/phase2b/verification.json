@@ -1,0 +1,334 @@
+{
+  "checks": [
+    {
+      "name": "low-score hint is raised from preview quiz",
+      "ok": true,
+      "detail": [
+        "low_quiz_score",
+        "first_visit"
+      ]
+    },
+    {
+      "name": "first visit hint is raised",
+      "ok": true,
+      "detail": [
+        "low_quiz_score",
+        "first_visit"
+      ]
+    },
+    {
+      "name": "hint drawer shows 1–3 cards",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "every hint card has an executable action",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "hint card has an expandable why",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "why details expands on click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hint drawer closes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seen hints no longer badge the FAB",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sentence rows expose a pronunciation toggle",
+      "ok": true,
+      "detail": 55
+    },
+    {
+      "name": "expanded sentence shows chunk-level pronunciation rows",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "sentence inline shows oral and standard forms",
+      "ok": true,
+      "detail": [
+        {
+          "id": "deab0c37-f45e-5b74-b023-9b272a9170b6",
+          "standard": "to",
+          "spoken": "tə"
+        },
+        {
+          "id": "be2ff3c4-a06a-5336-84b5-5a97077962dc",
+          "standard": "the",
+          "spoken": "ðə"
+        }
+      ]
+    },
+    {
+      "name": "chunk forms reuse the same sentence data",
+      "ok": true,
+      "detail": [
+        {
+          "id": "deab0c37-f45e-5b74-b023-9b272a9170b6",
+          "standard": "to",
+          "spoken": "tə"
+        },
+        {
+          "id": "be2ff3c4-a06a-5336-84b5-5a97077962dc",
+          "standard": "the",
+          "spoken": "ðə"
+        }
+      ]
+    },
+    {
+      "name": "independent phenomenon list exposes all inline anchors",
+      "ok": true,
+      "detail": 102
+    },
+    {
+      "name": "inline and independent lists agree on forms",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "replay badge appears after three replays",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "replay hint names the repeated anchor",
+      "ok": true,
+      "detail": [
+        "replay_three_times"
+      ]
+    },
+    {
+      "name": "token · 44px tap target",
+      "ok": true,
+      "detail": "44px"
+    },
+    {
+      "name": "token · 8pt spacing",
+      "ok": true,
+      "detail": {
+        "tap": "44px",
+        "space1": "8px",
+        "space2": "16px",
+        "radiusPill": "999px",
+        "textXs": "0.75rem",
+        "textMuted": "#a9aaa2",
+        "textFaint": "#8b8d85",
+        "durFast": "140ms",
+        "sentencePadding": "16px",
+        "toolbarGap": "16px"
+      }
+    },
+    {
+      "name": "token · type scale and motion",
+      "ok": true,
+      "detail": {
+        "tap": "44px",
+        "space1": "8px",
+        "space2": "16px",
+        "radiusPill": "999px",
+        "textXs": "0.75rem",
+        "textMuted": "#a9aaa2",
+        "textFaint": "#8b8d85",
+        "durFast": "140ms",
+        "sentencePadding": "16px",
+        "toolbarGap": "16px"
+      }
+    },
+    {
+      "name": "tokens applied to listening panels",
+      "ok": true,
+      "detail": {
+        "tap": "44px",
+        "space1": "8px",
+        "space2": "16px",
+        "radiusPill": "999px",
+        "textXs": "0.75rem",
+        "textMuted": "#a9aaa2",
+        "textFaint": "#8b8d85",
+        "durFast": "140ms",
+        "sentencePadding": "16px",
+        "toolbarGap": "16px"
+      }
+    },
+    {
+      "name": "contrast · hint body ≥ 4.5",
+      "ok": true,
+      "detail": "8.06 (rgb(169, 170, 162) on rgb(14, 17, 23))"
+    },
+    {
+      "name": "contrast · hint label ≥ 4.5",
+      "ok": true,
+      "detail": "5.62 (rgb(139, 141, 133))"
+    },
+    {
+      "name": "contrast · sentence footnote ≥ 4.5",
+      "ok": true,
+      "detail": "5.39 (rgb(139, 141, 133))"
+    },
+    {
+      "name": "seen replay hint is not repeated inside cooldown",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "怎么练 keeps exactly three short cards",
+      "ok": true,
+      "detail": 3
+    },
+    {
+      "name": "stalled badge appears after 45s of inactivity",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "stalled hint suggests continuing",
+      "ok": true,
+      "detail": [
+        "stalled_45s"
+      ]
+    },
+    {
+      "name": "hint states persist through the API",
+      "ok": true,
+      "detail": [
+        "first_visit",
+        "low_quiz_score",
+        "replay_three_times",
+        "stalled_45s"
+      ]
+    },
+    {
+      "name": "seen hints carry a cooldown",
+      "ok": true,
+      "detail": "2026-12-08T00:49:41.579630Z"
+    },
+    {
+      "name": "no uncaught page errors on desktop",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "media error raises the error hint",
+      "ok": true,
+      "detail": [
+        "media_error",
+        "first_visit"
+      ]
+    },
+    {
+      "name": "mobile · hint drawer fits 390px",
+      "ok": true,
+      "detail": {
+        "x": 12,
+        "y": 328.84375,
+        "width": 366,
+        "height": 439.15625
+      }
+    },
+    {
+      "name": "mobile · hint FAB is a 44px target",
+      "ok": true,
+      "detail": {
+        "x": 282,
+        "y": 784,
+        "width": 96,
+        "height": 48
+      }
+    },
+    {
+      "name": "mobile · hint action is a 44px target",
+      "ok": true,
+      "detail": {
+        "x": 48,
+        "y": 629,
+        "width": 104,
+        "height": 44
+      }
+    },
+    {
+      "name": "mobile · key listening controls keep ≥44px height",
+      "ok": true,
+      "detail": [
+        {
+          "selector": ".stage-toolbar .btn-small",
+          "height": 44,
+          "width": 82
+        },
+        {
+          "selector": ".stage-toolbar .follow-status",
+          "height": 44,
+          "width": 106
+        },
+        {
+          "selector": ".sentence-seek",
+          "height": 58,
+          "width": 232
+        },
+        {
+          "selector": ".sentence-detail",
+          "height": 58,
+          "width": 44
+        },
+        {
+          "selector": ".mode-btn",
+          "height": 44,
+          "width": 56
+        },
+        {
+          "selector": "[data-testid=hint-fab]",
+          "height": 48,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "name": "mobile · no horizontal overflow",
+      "ok": true,
+      "detail": [
+        390,
+        390
+      ]
+    },
+    {
+      "name": "mobile · stage is intentionally not sticky",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile · sentence pronunciation toggle exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile · pronunciation panel stays inside viewport",
+      "ok": true,
+      "detail": {
+        "x": 28,
+        "y": 623.484375,
+        "width": 341,
+        "height": 238
+      }
+    },
+    {
+      "name": "no uncaught page errors on mobile",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": 40,
+  "failed": 0,
+  "failures": []
+}

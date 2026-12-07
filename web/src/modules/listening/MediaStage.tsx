@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { activeWord, formatTime } from "../../core/lib";
 import type { PlayerData } from "../../core/types";
 import type { useMediaPlayer } from "../../core/useMediaPlayer";
@@ -25,6 +25,8 @@ interface Props {
   onClearLoop: () => void;
   onSeekCue: (cue: Cue) => void;
   onSeekWord: (cue: Cue, wordId: string, start: number, end: number, surface: string) => void;
+  onMediaError?: (message: string | null) => void;
+  errorResetKey?: number;
 }
 
 function Icon({ name }: { name: "play" | "pause" | "back" | "forward" | "loop" | "video" | "audio" | "close" }) {
@@ -63,14 +65,29 @@ export function MediaStage({
   onClearLoop,
   onSeekCue,
   onSeekWord,
+  onMediaError,
+  errorResetKey = 0,
 }: Props) {
   const [mediaError, setMediaError] = useState<string | null>(null);
   const stageRef = useRef<HTMLElement | null>(null);
   const currentWord = activeWord(activeCue, player.time);
 
+  useEffect(() => {
+    setMediaError(null);
+    onMediaError?.(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [errorResetKey]);
+
   const handleError = () => {
-    setMediaError("媒体文件未找到。请先运行 make demo-media 并确认 API 已启动。");
+    const message = "媒体文件未找到。请先运行 make demo-media 并确认 API 已启动。";
+    setMediaError(message);
+    onMediaError?.(message);
     if (player.source === "video" && data.media.audio_url) onSource("audio");
+  };
+
+  const handleLoaded = () => {
+    setMediaError(null);
+    onMediaError?.(null);
   };
 
   return (
@@ -109,11 +126,18 @@ export function MediaStage({
             playsInline
             preload="metadata"
             onError={handleError}
+            onLoadedData={handleLoaded}
             onClick={onToggle}
           />
         ) : (
           <>
-            <audio ref={player.audioRef} src={data.media.audio_url ?? undefined} preload="metadata" onError={handleError} />
+            <audio
+              ref={player.audioRef}
+              src={data.media.audio_url ?? undefined}
+              preload="metadata"
+              onError={handleError}
+              onLoadedData={handleLoaded}
+            />
             <div
               className="audio-cover"
               style={{ backgroundImage: data.media.poster_url ? `url(${data.media.poster_url})` : undefined }}
