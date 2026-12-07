@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { formatTime, formatTimePrecise, levelLabel, phenomenonLabel } from "../../core/lib";
 import { useFollowScroll } from "../../core/useFollowScroll";
 import type { AlignmentUnit, Level, LevelCounts } from "../../core/types";
+import { phenomenaForChunk } from "./PronunciationInline";
 
 interface Props {
   units: AlignmentUnit[];
@@ -49,6 +50,11 @@ export function AlignmentExplorer({
       .sort((left, right) => left.start - right.start);
   }, [level, query, units]);
 
+  const phenomena = useMemo(
+    () => units.filter((unit) => unit.level === "phenomenon"),
+    [units],
+  );
+
   return (
     <section className="alignment-panel" aria-label="多粒度文本标签">
       <header className="panel-head">
@@ -95,12 +101,16 @@ export function AlignmentExplorer({
         {items.length === 0 ? <p className="empty-note">当前筛选没有匹配的标签。</p> : null}
         {items.map((unit) => {
           const active = unit.id === activeUnitId;
+          const matched = unit.level === "chunk" ? phenomenaForChunk(phenomena, unit) : [];
           return (
             <button
               key={unit.id}
               type="button"
               data-follow-id={unit.id}
               data-unit={unit.id}
+              data-phenomenon-id={unit.level === "phenomenon" ? unit.id : undefined}
+              data-standard={unit.level === "phenomenon" ? unit.text : undefined}
+              data-spoken={unit.level === "phenomenon" ? unit.spoken_text ?? undefined : undefined}
               className={active ? "align-row active" : "align-row"}
               onClick={() => onSelect(unit)}
             >
@@ -109,11 +119,30 @@ export function AlignmentExplorer({
               </span>
               <span className="align-body">
                 <span className="align-text" lang="en">
-                  {unit.text}
+                  {unit.level === "phenomenon" && unit.spoken_text ? (
+                    <>
+                      <b className="align-spoken">{unit.spoken_text}</b>
+                      <span className="align-arrow" aria-hidden="true">
+                        ↔
+                      </span>
+                      {unit.text}
+                    </>
+                  ) : (
+                    unit.text
+                  )}
                 </span>
-                {unit.spoken_text && unit.spoken_text !== unit.text ? (
+                {unit.level !== "phenomenon" && unit.spoken_text && unit.spoken_text !== unit.text ? (
                   <span className="align-spoken" lang="en">
                     {unit.spoken_text}
+                  </span>
+                ) : null}
+                {matched.length > 0 ? (
+                  <span className="align-pron-summary">
+                    {matched
+                      .slice(0, 2)
+                      .map((item) => `${item.spoken_text ?? item.text} ↔ ${item.text}`)
+                      .join(" · ")}
+                    {matched.length > 2 ? ` +${matched.length - 2}` : ""}
                   </span>
                 ) : null}
               </span>

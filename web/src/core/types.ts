@@ -1447,3 +1447,22 @@ export interface OnboardingState {
   owner_type: "user" | "anonymous";
   updated_at: string | null;
 }
+
+export type HintStatus = "seen" | "dismissed" | "acted";
+
+export interface HintStateItem {
+  module_id: OnboardingModule;
+  content_item_id: string;
+  hint_key: string;
+  status: HintStatus;
+  version: string;
+  seen_count: number;
+  last_shown_at: string | null;
+  cooldown_until: string | null;
+  updated_at: string;
+  owner_type: "user" | "anonymous";
+}
+
+export interface HintStateList {
+  items: HintStateItem[];
+}

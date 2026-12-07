@@ -114,7 +114,7 @@ export function AppShell() {
           <main className="page">
             <ModuleHost moduleId={route} capability={capability} manifest={activeManifest} />
           </main>
-          {GUIDANCE_ROUTES.includes(route) ? <GuidanceSidebar /> : null}
+          {GUIDANCE_ROUTES.includes(route) ? <GuidanceSidebar hideFabWhenClosed={route === "listening"} /> : null}
         </div>
 
         <footer className="site-footer">

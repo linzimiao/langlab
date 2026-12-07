@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.engine import Connection
 
 from ..db import get_conn
-from . import onboarding
+from . import hints, onboarding
 from .languages import language_packs
 from .modules import ModuleContext, ModuleRegistry
 
@@ -70,5 +70,31 @@ def build_platform_router(registry: ModuleRegistry, context: ModuleContext) -> A
         conn: Connection = Depends(get_conn),
     ) -> onboarding.OnboardingStateOut:
         return onboarding.update_state(request, conn, payload)
+
+    @router.get(
+        "/api/v1/hints/state",
+        response_model=hints.HintStateListOut,
+    )
+    def get_hint_states(
+        request: Request,
+        module_id: hints.HintModule = Query(),
+        content_item_id: str = Query(min_length=1, max_length=120),
+        anonymous_id: UUID | None = Query(default=None),
+        conn: Connection = Depends(get_conn),
+    ) -> hints.HintStateListOut:
+        return hints.state_from_request(
+            request, conn, module_id, content_item_id, anonymous_id
+        )
+
+    @router.put(
+        "/api/v1/hints/state",
+        response_model=hints.HintStateOut,
+    )
+    def put_hint_state(
+        payload: hints.HintStateIn,
+        request: Request,
+        conn: Connection = Depends(get_conn),
+    ) -> hints.HintStateOut:
+        return hints.update_state(request, conn, payload)
 
     return router

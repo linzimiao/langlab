@@ -9,6 +9,7 @@ interface Props {
   onStart: () => void;
   onSkip: (reasonCode: string, reason: string) => void;
   onTrack: (type: EventType, payload?: Record<string, unknown>, reasonCode?: string) => void;
+  onQuizResult?: (result: { answered: number; correct: number; total: number }) => void;
 }
 
 const TABS: { id: Tab; label: string }[] = [
@@ -43,7 +44,7 @@ function Branch({ branch, depth = 0 }: { branch: MindMapBranch; depth?: number }
   );
 }
 
-export function PreviewGate({ preview, onStart, onSkip, onTrack }: Props) {
+export function PreviewGate({ preview, onStart, onSkip, onTrack, onQuizResult }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [reason, setReason] = useState("know_topic");
@@ -59,7 +60,16 @@ export function PreviewGate({ preview, onStart, onSkip, onTrack }: Props) {
 
   const answer = (questionIndex: number, choice: number, correct: number | undefined) => {
     if (answers[questionIndex] !== undefined) return;
-    setAnswers((current) => ({ ...current, [questionIndex]: choice }));
+    const nextAnswers = { ...answers, [questionIndex]: choice };
+    setAnswers(nextAnswers);
+    if (onQuizResult) {
+      const answered = Object.keys(nextAnswers).length;
+      const correctCount = preview.quiz.reduce(
+        (total, question, index) => total + (nextAnswers[index] === question.answer_index ? 1 : 0),
+        0,
+      );
+      onQuizResult({ answered, correct: correctCount, total: preview.quiz.length });
+    }
     onTrack("preview_quiz_answer", {
       question_index: questionIndex,
       choice,

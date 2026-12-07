@@ -3,7 +3,7 @@
   "info": {
     "title": "LangLab Data API",
     "description": "Read API for the langlab v0.1 data foundation. PostgreSQL is the source of truth; object binaries stay in local/S3 storage.",
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "paths": {
     "/api/v1/auth/magic-link/request": {
@@ -1121,6 +1121,181 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OnboardingStateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error (details are not exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hints/state": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Get Hint States",
+        "operationId": "get_hint_states_api_v1_hints_state_get",
+        "parameters": [
+          {
+            "name": "module_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "listening",
+                "reading",
+                "speaking",
+                "writing"
+              ],
+              "type": "string",
+              "title": "Module Id"
+            }
+          },
+          {
+            "name": "content_item_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Content Item Id"
+            }
+          },
+          {
+            "name": "anonymous_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Anonymous Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HintStateListOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error (details are not exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Put Hint State",
+        "operationId": "put_hint_state_api_v1_hints_state_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HintStateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HintStateOut"
                 }
               }
             }
@@ -14984,6 +15159,180 @@
           "action"
         ],
         "title": "HintPatchIn"
+      },
+      "HintStateIn": {
+        "properties": {
+          "anonymous_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anonymous Id"
+          },
+          "module_id": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "reading",
+              "speaking",
+              "writing"
+            ],
+            "title": "Module Id"
+          },
+          "content_item_id": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Content Item Id"
+          },
+          "hint_key": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9_]+$",
+            "title": "Hint Key"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version",
+            "default": "v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "seen",
+              "dismissed",
+              "acted"
+            ],
+            "title": "Status"
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 0.0,
+            "title": "Cooldown Seconds",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "module_id",
+          "content_item_id",
+          "hint_key",
+          "status"
+        ],
+        "title": "HintStateIn"
+      },
+      "HintStateListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HintStateOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "HintStateListOut"
+      },
+      "HintStateOut": {
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "enum": [
+              "listening",
+              "reading",
+              "speaking",
+              "writing"
+            ],
+            "title": "Module Id"
+          },
+          "content_item_id": {
+            "type": "string",
+            "title": "Content Item Id"
+          },
+          "hint_key": {
+            "type": "string",
+            "title": "Hint Key"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "seen",
+              "dismissed",
+              "acted"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "seen_count": {
+            "type": "integer",
+            "title": "Seen Count"
+          },
+          "last_shown_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Shown At"
+          },
+          "cooldown_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooldown Until"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "owner_type": {
+            "type": "string",
+            "enum": [
+              "user",
+              "anonymous"
+            ],
+            "title": "Owner Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "module_id",
+          "content_item_id",
+          "hint_key",
+          "status",
+          "version",
+          "seen_count",
+          "updated_at",
+          "owner_type"
+        ],
+        "title": "HintStateOut"
       },
       "IdentityOut": {
         "properties": {
