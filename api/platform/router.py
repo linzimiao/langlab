@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from uuid import UUID
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy.engine import Connection
+
+from ..db import get_conn
+from . import onboarding
 from .languages import language_packs
 from .modules import ModuleContext, ModuleRegistry
 
@@ -39,5 +44,31 @@ def build_platform_router(registry: ModuleRegistry, context: ModuleContext) -> A
         if language_packs.get(tag) is None:
             raise HTTPException(status_code=404, detail="language pack not found")
         return {"tag": tag, "messages": dict(language_packs.messages(tag))}
+
+    @router.get(
+        "/api/v1/onboarding/state",
+        response_model=onboarding.OnboardingStateOut,
+    )
+    def get_onboarding_state(
+        request: Request,
+        module_id: onboarding.OnboardingModule = Query(),
+        content_item_id: str = Query(min_length=1, max_length=120),
+        anonymous_id: UUID | None = Query(default=None),
+        conn: Connection = Depends(get_conn),
+    ) -> onboarding.OnboardingStateOut:
+        return onboarding.state_from_request(
+            request, conn, module_id, content_item_id, anonymous_id
+        )
+
+    @router.put(
+        "/api/v1/onboarding/state",
+        response_model=onboarding.OnboardingStateOut,
+    )
+    def put_onboarding_state(
+        payload: onboarding.OnboardingStateIn,
+        request: Request,
+        conn: Connection = Depends(get_conn),
+    ) -> onboarding.OnboardingStateOut:
+        return onboarding.update_state(request, conn, payload)
 
     return router

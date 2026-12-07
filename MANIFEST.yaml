@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-06'
+generated_at: '2026-12-07'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 670
-  total_bytes: 4949476985
+  total_files: 697
+  total_bytes: 4953446526
   missing_entries: 1
-  platform_files: 423
-  platform_bytes: 29036495
+  platform_files: 450
+  platform_bytes: 33006036
 counts:
   by_category:
     source: 2
@@ -5966,8 +5966,8 @@ files:
   used_by:
   - FIN-006
   - DOC-015
-  size_bytes: 29574
-  checksum: md5:650469dfea86ef2a095f5b3f17a698c6
+  size_bytes: 29581
+  checksum: md5:4cf6856e6506bebfaee24cadb3bedc1a
 - path: /data/shared/langlab/api/openapi.json
   category: final
   purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
@@ -5988,8 +5988,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 606653
-  checksum: md5:525709dd21889b890810dd6956009e21
+  size_bytes: 614353
+  checksum: md5:8931df7345b205a2b243eec770e1a889
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6384,8 +6384,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 23430
-  checksum: md5:886e2bfac948f6b69715cf49e5748913
+  size_bytes: 26554
+  checksum: md5:5926c61caf08fadf5db77068d0659316
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -7045,7 +7045,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2941
-  checksum: md5:f7085de8f3a2215b236645d45ac222de
+  checksum: md5:7af471a9173b1b4010a82e8366f550dc
 - path: /data/shared/langlab/docs/engineering/testing-strategy.md
   category: doc
   purpose: 测试分层：单元、数据库约束、API、数据质量、治理与端到端。
@@ -7144,8 +7144,8 @@ files:
   id: DOC-045
   derived_from: []
   used_by: []
-  size_bytes: 10908
-  checksum: md5:f5b2ad792e93bf1e80725beb63140fcd
+  size_bytes: 11072
+  checksum: md5:264593cc36593fa66d41e9b2ea0e05da
 - path: /data/shared/langlab/docs/legal/README.md
   category: doc
   purpose: 法律基线：许可证待决策、第三方素材、隐私与敏感数据处理注意事项。
@@ -7505,7 +7505,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 2249
-  checksum: md5:d4ee6b74c7f4d244eadceb29a82d8971
+  checksum: md5:ad17768b03104de754bc7843430f4342
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
@@ -7685,7 +7685,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8276
-  checksum: md5:8f161cee08bb693443cdad639f310436
+  checksum: md5:92c8291b48456dcc9cba837c8f18a1bb
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -7744,8 +7744,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 11617
-  checksum: md5:e70336981b89557243c31b68d5085886
+  size_bytes: 11648
+  checksum: md5:f9b948fea465bc9efab9c12c8aab7e87
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
@@ -8003,7 +8003,7 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4406
-  checksum: md5:92c8bab9f01c83e21c255ed52cf0c401
+  checksum: md5:845cf1717a83f76e2eb8b40e600819ac
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
   purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
@@ -8927,7 +8927,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 592
-  checksum: md5:bc8dc1de120fd4c53f5b8c05e08bd637
+  checksum: md5:fd3b060806d443749830cd06cc169311
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8947,7 +8947,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 100315
-  checksum: md5:e6b580a785a997af966535684605f9cd
+  checksum: md5:31fabbfd0ab96de8dd887b9dc996ff86
 - path: /data/shared/langlab/web/tsconfig.json
   category: source
   purpose: TypeScript 配置：strict、bundler 解析、React JSX。
@@ -9026,8 +9026,8 @@ files:
   id: SRC-013
   derived_from: []
   used_by: []
-  size_bytes: 4306
-  checksum: md5:2dcbad0b3d19d9bde2d3480472ee807e
+  size_bytes: 4670
+  checksum: md5:b68d2a0810e7a524f686c4ebf46f9fd0
 - path: /data/shared/langlab/web/src/core/anonymous.ts
   category: source
   purpose: 匿名 ID 持久化：localStorage UUID，失败时内存回退。
@@ -9066,8 +9066,8 @@ files:
   id: SRC-015
   derived_from: []
   used_by: []
-  size_bytes: 21705
-  checksum: md5:2839e0bb324a99d1d5e8c20c64213760
+  size_bytes: 22474
+  checksum: md5:01eaa59491642dcff7040c502f36f8ea
 - path: /data/shared/langlab/web/src/core/CapabilityCard.tsx
   category: source
   purpose: 能力卡：展示域状态、特性与下一步。
@@ -9146,8 +9146,8 @@ files:
   id: SRC-019
   derived_from: []
   used_by: []
-  size_bytes: 52853
-  checksum: md5:734a7574f8f39643d0497c91c63f44bc
+  size_bytes: 67103
+  checksum: md5:9fa857fad5092fa4dcaf2981782aa323
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
   purpose: 共享类型：四域 + 模块清单/语言包。
@@ -9166,8 +9166,8 @@ files:
   id: SRC-020
   derived_from: []
   used_by: []
-  size_bytes: 33509
-  checksum: md5:506469c68cf111c90fa9537710fd1234
+  size_bytes: 33820
+  checksum: md5:974e24c5ad27d06f6c4389785282830b
 - path: /data/shared/langlab/web/src/core/useModuleRoute.ts
   category: source
   purpose: 六模块 hash 路由与注册表校验。
@@ -9226,8 +9226,8 @@ files:
   id: SRC-023
   derived_from: []
   used_by: []
-  size_bytes: 4466
-  checksum: md5:62235deee907578553a2b4a9a67f076f
+  size_bytes: 4827
+  checksum: md5:c3bc8fb87efeef23e0aa1ff266904b31
 - path: /data/shared/langlab/web/src/modules/listening/ListeningPage.tsx
   category: source
   purpose: 听力页：加载播放器/会话、预看流程、层级/字幕/速度、循环遥测。
@@ -9246,8 +9246,8 @@ files:
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 28653
-  checksum: md5:9a91a1928c596dbbb4d6c53a98fe8dce
+  size_bytes: 34113
+  checksum: md5:d4fe098197524a9beb5634b3347df2d3
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
@@ -9266,8 +9266,8 @@ files:
   id: SRC-025
   derived_from: []
   used_by: []
-  size_bytes: 7333
-  checksum: md5:822bd1ac81e773bad3070d233c1ffaec
+  size_bytes: 7727
+  checksum: md5:be786ec59e314a7341a8ae5c47f8c64f
 - path: /data/shared/langlab/web/src/modules/listening/PreviewGate.tsx
   category: source
   purpose: 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
@@ -9288,26 +9288,6 @@ files:
   used_by: []
   size_bytes: 8935
   checksum: md5:cb24959ec464d1662de905526c7a482a
-- path: /data/shared/langlab/web/src/modules/listening/SubtitlePanel.tsx
-  category: source
-  purpose: 字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。
-  owner: langlab
-  source: 人工编写
-  format: TypeScript
-  version: v0.3
-  status: active
-  retention: project-lifetime
-  delete_when: 项目归档时
-  rebuildable: 'no'
-  rebuild_note: 人工编写的前端组件
-  notes: source v0.3；字幕面板：标准/口语/双语/关闭、当前句词高亮、块/现象标签、逐字稿。
-  future_path: web/src/modules/listening/SubtitlePanel.tsx
-  scope: platform
-  id: SRC-027
-  derived_from: []
-  used_by: []
-  size_bytes: 10572
-  checksum: md5:adddb62a9e27909e1b3b1af21fca41ac
 - path: /data/shared/langlab/web/src/modules/listening/useTracker.ts
   category: source
   purpose: 遥测队列 hook：匿名会话、批量 flush、幂等 event id、keepalive session_end。
@@ -9346,8 +9326,8 @@ files:
   id: SRC-029
   derived_from: []
   used_by: []
-  size_bytes: 35414
-  checksum: md5:693d829420ac5a69e8c937590da511f5
+  size_bytes: 36696
+  checksum: md5:8a0094cddc52a099ceb3731bf3b5be2d
 - path: /data/shared/langlab/web/src/features/speaking/SpeakingPage.tsx
   category: source
   purpose: 口语页：影子跟读提示、能力边界与阶段 2 说明。
@@ -9366,8 +9346,8 @@ files:
   id: SRC-030
   derived_from: []
   used_by: []
-  size_bytes: 40161
-  checksum: md5:c5d325cf8a4760b2e57fc8730c011cf4
+  size_bytes: 41070
+  checksum: md5:c757b135a92183d900ecdbf8ec3a8d94
 - path: /data/shared/langlab/web/src/features/writing/WritingPage.tsx
   category: source
   purpose: 写作页：题目/rubric 权重、本地草稿字数、阶段 2 提交占位。
@@ -9386,8 +9366,8 @@ files:
   id: SRC-031
   derived_from: []
   used_by: []
-  size_bytes: 40255
-  checksum: md5:bf560c715eef0a98dffbf6d6f68b1f81
+  size_bytes: 40852
+  checksum: md5:90fbc59879367261e2ab5cdded4ddf8b
 - path: /data/shared/langlab/artifacts/listening/01-preview.png
   category: evidence
   purpose: 预看卡片与概览页。
@@ -10166,8 +10146,8 @@ files:
   id: SRC-050
   derived_from: []
   used_by: []
-  size_bytes: 1544
-  checksum: md5:cb88796976e8017203d9ff2857689b31
+  size_bytes: 2613
+  checksum: md5:0a420f93cff5347bc8c710b1253f1d97
 - path: /data/shared/langlab/api/platform/runtime.py
   category: source
   purpose: 运行时构建注册表、注入连接与端口、读取禁用清单。
@@ -10706,8 +10686,8 @@ files:
   id: SRC-068
   derived_from: []
   used_by: []
-  size_bytes: 9274
-  checksum: md5:1a2e6881dc725d6baa91d9560d926f21
+  size_bytes: 9322
+  checksum: md5:c001e42533f24912916b38318abf96d5
 - path: /data/shared/langlab/web/src/packages/subtitles/document.ts
   category: source
   purpose: 字幕包文档逻辑：校验、句子/token 可见性、折叠与阅读演示文档。
@@ -12193,8 +12173,8 @@ files:
   id: SRC-103
   derived_from: []
   used_by: []
-  size_bytes: 18011
-  checksum: md5:11f2898634b6c83448eef86d4f10798f
+  size_bytes: 17986
+  checksum: md5:06a6216e9abee4aa5dbf167cb1801ff8
 - path: /data/shared/langlab/web/src/features/guidance/GuidanceSidebar.tsx
   category: source
   purpose: 引导侧栏：地图/解释/研究三卡、提示、反馈、提问与快照 footer。
@@ -12273,8 +12253,8 @@ files:
   id: SRC-107
   derived_from: []
   used_by: []
-  size_bytes: 1938
-  checksum: md5:a8254ac5d6005f1adee279ef72217344
+  size_bytes: 1925
+  checksum: md5:3a58a71095227e0fd30d02ea4ff2e54a
 - path: /data/shared/langlab/data/guidance/knowledge_seed.json
   category: source
   purpose: 引导知识库 seed：28 条词/块/语法/现象/结构条目，含词源、来源与 confidence。
@@ -13395,7 +13375,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 24100
-  checksum: md5:7376d6b4c30addb34ccea37991f23efd
+  checksum: md5:2a28cac8fab808fc52e399f4f0746710
 - path: /data/shared/langlab/web/src/core/i18n.tsx
   category: source
   purpose: 前端语言 Provider：服务端 UI 解析、localStorage 缓存、逐 key 回退与缺失 key 登记。
@@ -13414,8 +13394,8 @@ files:
   id: SRC-121
   derived_from: []
   used_by: []
-  size_bytes: 15017
-  checksum: md5:a03bca02a10305362e9f550df1596b4d
+  size_bytes: 15014
+  checksum: md5:bdbce0606e0db32fc31801b48b145750
 - path: /data/shared/langlab/web/src/core/i18n.test.tsx
   category: source
   purpose: 前端语言底座测试：插值、默认 zh 回退与 language 模块注册。
@@ -14108,6 +14088,581 @@ files:
   used_by: []
   size_bytes: 3260
   checksum: md5:b1fe427240aeb6e94551dc9dab93ab3b
+- path: /data/shared/langlab/api/platform/onboarding.py
+  category: source
+  purpose: 学习引导状态 API：按 owner、module、content 读取与 upsert completed/skipped，兼容匿名与登录用户。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 引导进度；独立于四域学习表。
+  future_path: api/platform/onboarding.py
+  scope: platform
+  id: SRC-133
+  derived_from: []
+  used_by: []
+  size_bytes: 5316
+  checksum: md5:37cbc742bb150dd6451153e67ebb0666
+- path: /data/shared/langlab/migrations/versions/0011_onboarding_progress.py
+  category: source
+  purpose: Phase 2A 引导进度迁移：core.onboarding_states、双唯一索引与模块/状态约束。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: 增量迁移；只新增 core.onboarding_states，不改四域业务表。
+  future_path: migrations/versions/0011_onboarding_progress.py
+  scope: platform
+  id: SRC-134
+  derived_from: []
+  used_by: []
+  size_bytes: 2407
+  checksum: md5:44fe22c6cebc3dd3adeae0215c387175
+- path: /data/shared/langlab/tests/test_onboarding_api.py
+  category: source
+  purpose: 引导状态 API 测试：首次为空、按 owner/module 隔离、upsert、登录归属与参数校验。
+  owner: langlab
+  source: 人工编写
+  format: PY
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 引导进度；4 个 API 用例。
+  future_path: tests/test_onboarding_api.py
+  scope: platform
+  id: SRC-135
+  derived_from: []
+  used_by: []
+  size_bytes: 4251
+  checksum: md5:cb94868e66651ea0dd3f18f05a647dd5
+- path: /data/shared/langlab/web/src/core/useFollowScroll.ts
+  category: source
+  purpose: 容器内跟随滚动 hook：按 data-follow-id 居中当前项，手动滚轮/触摸/指针暂停，不调用 scrollIntoView。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 跟随播放；只滚动自身容器。
+  future_path: web/src/core/useFollowScroll.ts
+  scope: platform
+  id: SRC-136
+  derived_from: []
+  used_by: []
+  size_bytes: 2569
+  checksum: md5:bc6daec6b2e317e8f5f6d3e15df81946
+- path: /data/shared/langlab/web/src/features/onboarding/OnboardingCard.tsx
+  category: source
+  purpose: 四域共享的首次引导卡：短文案、开始/跳过，按用户、素材、模块只出现一次。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 引导；四个模块复用同一卡片。
+  future_path: web/src/features/onboarding/OnboardingCard.tsx
+  scope: platform
+  id: SRC-137
+  derived_from: []
+  used_by: []
+  size_bytes: 3420
+  checksum: md5:b065bae452dc5145807675d04047db13
+- path: /data/shared/langlab/web/src/features/onboarding/useOnboarding.ts
+  category: source
+  purpose: 引导状态控制器：服务端为准、localStorage 防闪烁、重看事件与失败静默。
+  owner: langlab
+  source: 人工编写
+  format: TypeScript
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 引导；localStorage key 含 guide 版本。
+  future_path: web/src/features/onboarding/useOnboarding.ts
+  scope: platform
+  id: SRC-138
+  derived_from: []
+  used_by: []
+  size_bytes: 4144
+  checksum: md5:4bea5681eb9b4a2e184d4daf0ebecece
+- path: /data/shared/langlab/web/src/modules/listening/CueDetailsPanel.tsx
+  category: source
+  purpose: 七层标注详情面板：词/语块/现象锚点、层开关、折叠组与抽屉内跟随滚动。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 从字幕面板拆出；只保留选中项详情。
+  future_path: web/src/modules/listening/CueDetailsPanel.tsx
+  scope: platform
+  id: SRC-139
+  derived_from: []
+  used_by: []
+  size_bytes: 7667
+  checksum: md5:0b0e3dd88ef38fceb840efe1c80e8f2e
+- path: /data/shared/langlab/web/src/modules/listening/DetailsDrawer.tsx
+  category: source
+  purpose: 右侧详情抽屉：固定定位、Escape/遮罩关闭、打开时聚焦但不滚动页面。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 详情抽屉；替代页内长区块。
+  future_path: web/src/modules/listening/DetailsDrawer.tsx
+  scope: platform
+  id: SRC-140
+  derived_from: []
+  used_by: []
+  size_bytes: 1490
+  checksum: md5:15745b0058220e5ece765b6e627dacdf
+- path: /data/shared/langlab/web/src/modules/listening/SentenceModule.tsx
+  category: source
+  purpose: 句子逐字稿模块：默认按句、全文折叠、跟随开关、点击定位与详情入口。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 右侧句子模块；合并原独立逐字稿。
+  future_path: web/src/modules/listening/SentenceModule.tsx
+  scope: platform
+  id: SRC-141
+  derived_from: []
+  used_by: []
+  size_bytes: 6397
+  checksum: md5:0e369ae79f5dcbb6a31a03c2a86dcd65
+- path: /data/shared/langlab/web/src/modules/listening/SentenceModule.test.tsx
+  category: source
+  purpose: 句子模块 jsdom 测试：默认按句、全文切换、seek/详情回调与跟随开关。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 前端单测；4 个用例。
+  future_path: web/src/modules/listening/SentenceModule.test.tsx
+  scope: platform
+  id: SRC-142
+  derived_from: []
+  used_by: []
+  size_bytes: 3272
+  checksum: md5:5d3fba65c97babaf66796a1fe5454462
+- path: /data/shared/langlab/web/src/modules/listening/DetailsDrawer.test.tsx
+  category: source
+  purpose: 详情抽屉 jsdom 测试：关闭不渲染、Escape 与遮罩关闭。
+  owner: langlab
+  source: 人工编写
+  format: TSX
+  version: v0.9
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的 Phase 2A 源文件
+  notes: Phase 2A 前端单测；3 个用例。
+  future_path: web/src/modules/listening/DetailsDrawer.test.tsx
+  scope: platform
+  id: SRC-143
+  derived_from: []
+  used_by: []
+  size_bytes: 1722
+  checksum: md5:024b28a761da84a7d366e85caa312a91
+- path: /data/shared/langlab/artifacts/phase2a/capture_phase2a.py
+  category: script
+  purpose: Phase 2A Playwright 采集：固定舞台、跟随滚动、点击不跳页、详情抽屉、引导一次、四域与 390px。
+  owner: langlab
+  source: 人工编写
+  format: Python
+  version: v0.9
+  status: active
+  retention: 永久
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Playwright 流程
+  notes: 连接本地 API 8010 与 Vite 5175；使用 Chromium；输出 62 项检查与 13 张截图。
+  future_path: artifacts/phase2a/capture_phase2a.py
+  scope: platform
+  id: SCR-113
+  derived_from: []
+  used_by: []
+  size_bytes: 23116
+  checksum: md5:a918ffe1e0b39a241e9ad14ac72529ed
+- path: /data/shared/langlab/artifacts/phase2a/phase2a-report.json
+  category: evidence
+  purpose: Phase 2A Playwright 报告：62 项检查、13 张截图、0 控制台错误。
+  owner: langlab
+  source: 人工编写
+  format: JSON
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重新运行 artifacts/phase2a/capture_phase2a.py
+  notes: Phase 2A；自动生成。
+  future_path: artifacts/phase2a/phase2a-report.json
+  scope: platform
+  id: EVD-219
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 8644
+  checksum: md5:39e75ccb85a1397c64e060fc3f078146
+- path: /data/shared/langlab/artifacts/phase2a/01-desktop-onboarding.png
+  category: evidence
+  purpose: Phase 2A 桌面首访：听力引导卡、预看与固定工作区。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；0 控制台错误。
+  future_path: artifacts/phase2a/01-desktop-onboarding.png
+  scope: platform
+  id: EVD-220
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 414791
+  checksum: md5:0083f8696ae31f4462ad7883f885af10
+- path: /data/shared/langlab/artifacts/phase2a/02-desktop-meta-open.png
+  category: evidence
+  purpose: Phase 2A 详情/反馈折叠展开：素材、遥测、反馈与许可。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；0 控制台错误。
+  future_path: artifacts/phase2a/02-desktop-meta-open.png
+  scope: platform
+  id: EVD-221
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 409112
+  checksum: md5:63434677b700321cc6ce5d50b8438c74
+- path: /data/shared/langlab/artifacts/phase2a/03-desktop-sticky.png
+  category: evidence
+  purpose: Phase 2A 桌面滚动后舞台与句子栏固定在顶部。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 视口；Chromium headless；滚动后舞台 y 约 74px。
+  future_path: artifacts/phase2a/03-desktop-sticky.png
+  scope: platform
+  id: EVD-222
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 279456
+  checksum: md5:2194cd0dc818c2027cab632b6e2110cf
+- path: /data/shared/langlab/artifacts/phase2a/04-desktop-details-drawer.png
+  category: evidence
+  purpose: Phase 2A 七层标注详情抽屉：选中句、层开关与 token。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 视口；Chromium headless；打开抽屉不改变页面滚动。
+  future_path: artifacts/phase2a/04-desktop-details-drawer.png
+  scope: platform
+  id: EVD-223
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 187536
+  checksum: md5:7dcb8733b7438c5f845ff5fb09029395
+- path: /data/shared/langlab/artifacts/phase2a/05-desktop-follow-active.png
+  category: evidence
+  purpose: Phase 2A 播放跟随：当前句与词高亮、句子栏容器内滚动。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 视口；Chromium headless；当前句 15、词 be 高亮。
+  future_path: artifacts/phase2a/05-desktop-follow-active.png
+  scope: platform
+  id: EVD-224
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 300138
+  checksum: md5:90071a23be927840341da5090087d303
+- path: /data/shared/langlab/artifacts/phase2a/06-desktop-full-transcript.png
+  category: evidence
+  purpose: Phase 2A 句子模块全文折叠视图。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；全文视图可切回按句。
+  future_path: artifacts/phase2a/06-desktop-full-transcript.png
+  scope: platform
+  id: EVD-225
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 332306
+  checksum: md5:2b4c1384d1badaf46fdb629156ee5e7e
+- path: /data/shared/langlab/artifacts/phase2a/07-reading-desktop.png
+  category: evidence
+  purpose: Phase 2A 阅读共享布局：引导卡、折叠契约与独立滚动。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；无横向溢出。
+  future_path: artifacts/phase2a/07-reading-desktop.png
+  scope: platform
+  id: EVD-226
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 247102
+  checksum: md5:ce0eba797e1c6007b1c942a92421cc85
+- path: /data/shared/langlab/artifacts/phase2a/08-speaking-desktop.png
+  category: evidence
+  purpose: Phase 2A 口语共享布局：参考片段固定、折叠契约。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；无横向溢出。
+  future_path: artifacts/phase2a/08-speaking-desktop.png
+  scope: platform
+  id: EVD-227
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 300270
+  checksum: md5:0963bad366636c9280044691fbf8874d
+- path: /data/shared/langlab/artifacts/phase2a/09-writing-desktop.png
+  category: evidence
+  purpose: Phase 2A 写作共享布局：任务卡固定、折叠契约。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；无横向溢出。
+  future_path: artifacts/phase2a/09-writing-desktop.png
+  scope: platform
+  id: EVD-228
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 425786
+  checksum: md5:673959ab980959e5fb671c326947d48a
+- path: /data/shared/langlab/artifacts/phase2a/10-desktop-onboarding-replay.png
+  category: evidence
+  purpose: Phase 2A 菜单重看引导：听力引导卡再次出现。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 1440x900 全页；Chromium headless；重看后可跳过并持久化。
+  future_path: artifacts/phase2a/10-desktop-onboarding-replay.png
+  scope: platform
+  id: EVD-229
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 414920
+  checksum: md5:404af402a02e17c0f7bea38f8d497ebe
+- path: /data/shared/langlab/artifacts/phase2a/11-mobile-onboarding.png
+  category: evidence
+  purpose: Phase 2A 390px 移动端首访引导卡。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 390x844 全页；Chromium headless；无横向溢出。
+  future_path: artifacts/phase2a/11-mobile-onboarding.png
+  scope: platform
+  id: EVD-230
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 343294
+  checksum: md5:8f526b53dc4ab8a1a4bf4bff535ffa7a
+- path: /data/shared/langlab/artifacts/phase2a/12-mobile-top.png
+  category: evidence
+  purpose: Phase 2A 390px 移动端舞台与固定字幕行高。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 390x844 视口；Chromium headless；移动端舞台自然滚动。
+  future_path: artifacts/phase2a/12-mobile-top.png
+  scope: platform
+  id: EVD-231
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 116550
+  checksum: md5:f1864a8ad7a934bbb868470cb4f17524
+- path: /data/shared/langlab/artifacts/phase2a/13-mobile-transcript.png
+  category: evidence
+  purpose: Phase 2A 390px 移动端点句跟随与句子列表。
+  owner: langlab
+  source: 人工编写
+  format: PNG
+  version: v0.9
+  status: active
+  retention: with-artifact
+  delete_when: 验收后由新版证据替代
+  rebuildable: 'yes'
+  rebuild_note: 重跑 Phase 2A Playwright 采集
+  notes: 390x844 视口；Chromium headless；点句后第 2 句选中。
+  future_path: artifacts/phase2a/13-mobile-transcript.png
+  scope: platform
+  id: EVD-232
+  derived_from:
+  - SCR-113
+  used_by: []
+  size_bytes: 75330
+  checksum: md5:c3c2f03c583cd23dc35c4761cacc908d
+- path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-listening-ux-sync.md
+  category: evidence
+  purpose: Phase 2A 听力布局与双向联动预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
+  source: scripts/pre_merge_check.sh 于 2026-12-07 自动生成
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且合并审计记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh
+  notes: reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。
+  future_path: docs/audit/merges/2026-12-07-feat-listening-ux-sync.md
+  scope: platform
+  id: EVD-233
+  derived_from: []
+  used_by: []
+  size_bytes: 3483
+  checksum: md5:b9e86f228ed9f7760b6fcebba5239658
+- path: /data/shared/langlab/docs/releases/v0.9.0.md
+  category: doc
+  purpose: v0.9.0 发布说明：固定舞台/逐句工作区、容器内跟随、七层抽屉、一次性引导、迁移与回滚。
+  source: 本项目编写（Phase 2A 听力布局与共享容器）
+  owner: langlab
+  format: Markdown
+  version: v1
+  status: active
+  retention: evidence-archive
+  delete_when: 项目归档且发布记录不再需要时
+  rebuildable: 'no'
+  rebuild_note: 发布时点记录，不重建；修订需新版本说明
+  notes: 配套 annotated tag v0.9.0 与 CHANGELOG。
+  future_path: docs/releases/v0.9.0.md
+  scope: platform
+  id: DOC-105
+  derived_from: []
+  used_by: []
+  size_bytes: 5385
+  checksum: md5:5a34946aa6c4dc93f293bd691628a230
+
 
 missing:
 - id: MIS-001
@@ -14279,8 +14834,8 @@ missing:
   rebuildable: external
   rebuild_note: 仅能从公开视频重新获取；本地已删除
   notes: 台账保留墓碑；缺失记录不计入文件总数。
-  size_bytes: 1723
-  checksum: md5:5918b63acdb9115b11b091e3a88dd79e
+  size_bytes: 5385
+  checksum: md5:5a34946aa6c4dc93f293bd691628a230
   former_size_bytes: 20012193
   evidence: 2026-12-06 对 /data/shared 全量检查：该路径不存在；仅存 src/audio_raw.m4s 与 work/proto_media.mp4。
   impact: 90 张烧录字幕截图、关键帧与临时 MP4 无法再从本地原视频重建；proto_media.mp4 是唯一独立视频片段。

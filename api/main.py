@@ -61,7 +61,7 @@ from .schemas import (
 from .security import SecurityMiddleware, install_error_handlers
 from .settings import settings
 
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
 SCHEMA_VERSION = "v0.4"
 
 logger = logging.getLogger("langlab.api")
@@ -80,7 +80,7 @@ if settings.cors_origins:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["content-type", "x-request-id", "x-csrf-token"],
         allow_credentials=True,
         max_age=600,

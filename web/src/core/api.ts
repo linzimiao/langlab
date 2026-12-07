@@ -31,6 +31,8 @@ import type {
   LanguageSettingsUpdate,
   LanguageSwitchInput,
   ListeningSession,
+  OnboardingModule,
+  OnboardingState,
   PlayerData,
   ReadingComparison,
   ReadingCorrection,
@@ -657,6 +659,30 @@ export const api = {
       "/api/v1/language/ui/missing",
       { method: "POST", body: payload },
     );
+  },
+  onboardingState(params: {
+    module_id: OnboardingModule;
+    content_item_id: string;
+    anonymous_id?: string;
+  }) {
+    const query = new URLSearchParams({
+      module_id: params.module_id,
+      content_item_id: params.content_item_id,
+    });
+    if (params.anonymous_id) query.set("anonymous_id", params.anonymous_id);
+    return request<OnboardingState>(`/api/v1/onboarding/state?${query.toString()}`);
+  },
+  saveOnboardingState(payload: {
+    module_id: OnboardingModule;
+    content_item_id: string;
+    status: "completed" | "skipped";
+    anonymous_id?: string;
+    version?: string;
+  }) {
+    return request<OnboardingState>("/api/v1/onboarding/state", {
+      method: "PUT",
+      body: payload,
+    });
   },
   subtitleRender(sourceId: string, mode: RenderMode = "faithful", layers?: LayerId[]) {
     const params = new URLSearchParams({

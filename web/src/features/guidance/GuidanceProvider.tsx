@@ -98,7 +98,7 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<GuidanceMessage[]>([]);
   const [language, setLanguage] = useState<GuidanceLanguage>(guidanceLanguage);
   const [activeTab, setActiveTabState] = useState<GuidanceTab>("map");
-  const [open, setOpenState] = useState(true);
+  const [open, setOpenState] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentHint, setCurrentHint] = useState<GuidanceHint | null>(null);
@@ -223,7 +223,6 @@ export function GuidanceProvider({ children }: { children: ReactNode }) {
       sessionRef.current = null;
       setCurrentHint(null);
       setHintReason(null);
-      setOpenState(true);
       void createSession(snapshot);
     },
     [createSession],

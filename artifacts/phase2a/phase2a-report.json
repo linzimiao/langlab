@@ -1,0 +1,410 @@
+{
+  "generated_at": "2026-12-07T00:00:51Z",
+  "base_url": "http://127.0.0.1:5175",
+  "api": "http://127.0.0.1:8010",
+  "segment_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+  "anonymous_id": "042a6ec2-7087-4f7f-a225-f91086db43c7",
+  "checks": [
+    {
+      "name": "onboarding first visit visible",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "guidance rail starts collapsed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "no standalone full transcript",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sentence transcript is default",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sentence rows rendered",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "stage token spacing and highlight hook",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "subtitle band fixed-height",
+      "ok": true,
+      "detail": 161.578125
+    },
+    {
+      "name": "developer metadata folded",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback button hidden by default",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "developer metadata opens",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "feedback button visible when opened",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "page actually scrolls for sticky test",
+      "ok": true,
+      "detail": [
+        240.0,
+        650
+      ]
+    },
+    {
+      "name": "stage stays pinned near top",
+      "ok": true,
+      "detail": 74
+    },
+    {
+      "name": "sentence column stays pinned",
+      "ok": true,
+      "detail": 74
+    },
+    {
+      "name": "sentence click does not scroll page",
+      "ok": true,
+      "detail": [
+        110.0,
+        110.0
+      ]
+    },
+    {
+      "name": "sentence click activates row",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sentence click seeks to cue",
+      "ok": true,
+      "detail": [
+        6.178292,
+        5.58
+      ]
+    },
+    {
+      "name": "selected state updates",
+      "ok": true,
+      "detail": "NOW\n句子 · Nick is a B2B sales coach with over 30 years of experience.\n0:05"
+    },
+    {
+      "name": "word token click updates selected state",
+      "ok": true,
+      "detail": [
+        "Nick",
+        "NOW\n词 · Nick\n0:05"
+      ]
+    },
+    {
+      "name": "play does not scroll page",
+      "ok": true,
+      "detail": [
+        110.0,
+        110.0
+      ]
+    },
+    {
+      "name": "play starts media",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "details drawer opens",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "drawer opening keeps page position",
+      "ok": true,
+      "detail": [
+        110.0,
+        110.0
+      ]
+    },
+    {
+      "name": "drawer exposes seven layers",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "Escape closes drawer",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "row anchor click keeps page position",
+      "ok": true,
+      "detail": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "row anchor seek lands",
+      "ok": true,
+      "detail": [
+        "2fa2b35d-7134-571b-b460-bd4466e58ba7",
+        "2fa2b35d-7134-571b-b460-bd4466e58ba7"
+      ]
+    },
+    {
+      "name": "follow switch on",
+      "ok": true,
+      "detail": "跟随播放：开"
+    },
+    {
+      "name": "playback advances active sentence",
+      "ok": true,
+      "detail": [
+        11,
+        14
+      ]
+    },
+    {
+      "name": "active sentence auto-scrolls its own container",
+      "ok": true,
+      "detail": [
+        543.0,
+        681.0
+      ]
+    },
+    {
+      "name": "followed row stays inside container",
+      "ok": true,
+      "detail": [
+        {
+          "x": 1037,
+          "y": 413.6875,
+          "width": 356,
+          "height": 324
+        },
+        {
+          "x": 1037,
+          "y": 546.84375,
+          "width": 356,
+          "height": 56
+        }
+      ]
+    },
+    {
+      "name": "manual wheel pauses follow",
+      "ok": true,
+      "detail": "跟随播放：关"
+    },
+    {
+      "name": "follow checkbox mirrors paused state",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "follow can be resumed",
+      "ok": true,
+      "detail": "跟随播放：开"
+    },
+    {
+      "name": "full-text toggle shows full view",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sentence list hidden in full view",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "sentence view restores",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "onboarding does not repeat after reload",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reading gets its own onboarding",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reading contract folded",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reading details folded",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "reading has no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "speaking gets onboarding",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "speaking contract folded",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "speaking clip panel sticky",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "speaking has no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "writing gets onboarding",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "writing contract folded",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "writing task card sticky",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "writing has no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "listening onboarding stays gone after round trip",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "server stores listening onboarding",
+      "ok": true,
+      "detail": {
+        "module_id": "listening",
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+        "status": "completed",
+        "version": "v1",
+        "owner_type": "anonymous",
+        "updated_at": "2026-12-07T00:00:53.870804Z"
+      }
+    },
+    {
+      "name": "replay reopens the guide",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "skip also persists",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "server stores skip",
+      "ok": true,
+      "detail": {
+        "module_id": "listening",
+        "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+        "status": "skipped",
+        "version": "v1",
+        "owner_type": "anonymous",
+        "updated_at": "2026-12-07T00:01:16.213049Z"
+      }
+    },
+    {
+      "name": "mobile onboarding fits 390px",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile has no horizontal overflow",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "mobile stage is not sticky",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mobile subtitle band bounded",
+      "ok": true,
+      "detail": 129.984375
+    },
+    {
+      "name": "mobile sentence seek works",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mobile interaction keeps width",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    "01-desktop-onboarding.png",
+    "02-desktop-meta-open.png",
+    "03-desktop-sticky.png",
+    "04-desktop-details-drawer.png",
+    "05-desktop-follow-active.png",
+    "06-desktop-full-transcript.png",
+    "07-reading-desktop.png",
+    "08-speaking-desktop.png",
+    "09-writing-desktop.png",
+    "10-desktop-onboarding-replay.png",
+    "11-mobile-onboarding.png",
+    "12-mobile-top.png",
+    "13-mobile-transcript.png"
+  ],
+  "console_errors": [],
+  "onboarding_state": {
+    "module_id": "listening",
+    "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+    "status": "completed",
+    "version": "v1",
+    "owner_type": "anonymous",
+    "updated_at": "2026-12-07T00:00:53.870804Z"
+  },
+  "onboarding_state_after_skip": {
+    "module_id": "listening",
+    "content_item_id": "68a23d2b-f631-525e-a77b-aadb94ea7db5",
+    "status": "skipped",
+    "version": "v1",
+    "owner_type": "anonymous",
+    "updated_at": "2026-12-07T00:01:16.213049Z"
+  },
+  "passed": true,
+  "finished_at": "2026-12-07T00:01:21Z"
+}

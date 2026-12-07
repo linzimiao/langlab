@@ -7,6 +7,8 @@ import { useLanguage } from "../../core/i18n";
 import { formatTime } from "../../core/lib";
 import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
 import { useGuidance } from "../../features/guidance/GuidanceProvider";
+import { OnboardingCard } from "../../features/onboarding/OnboardingCard";
+import { useOnboarding } from "../../features/onboarding/useOnboarding";
 import { clearWritingJump, readWritingJump, type WritingJump } from "../../features/writing/sourceJump";
 import type {
   AlignmentUnit,
@@ -232,6 +234,7 @@ export function SpeakingPage({ capability }: Props) {
   const { t, contentLanguage } = useLanguage();
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
   const [segmentId, setSegmentId] = useState<string | null>(null);
+  const onboarding = useOnboarding("speaking", segmentId);
   const jumpRef = useRef<WritingJump | null>(readWritingJump("speaking"));
   const [level, setLevel] = useState<Level>(() => {
     const type = jumpRef.current?.item_type;
@@ -652,8 +655,8 @@ export function SpeakingPage({ capability }: Props) {
   const practiceAnchor = targetAnchor();
 
   return (
-    <div className="domain-page speaking-page">
-      <header className="page-hero">
+    <div className="domain-page study-page speaking-page">
+      <header className="page-hero study-hero">
         <div className="hero-copy">
           <p className="eyebrow">SPEAKING · STAGE 3 MVP</p>
           <h1>{t("page.speaking.title")}</h1>
@@ -668,11 +671,19 @@ export function SpeakingPage({ capability }: Props) {
         </div>
       </header>
 
-      <CapabilityCard
-        capability={capability}
-        title={t("speaking.domain_title")}
-        description={t("speaking.domain_description")}
-      />
+      <OnboardingCard moduleId="speaking" controller={onboarding} />
+
+      <details className="study-meta-drawer study-contract-drawer" data-testid="speaking-contract">
+        <summary>
+          <span className="eyebrow">DOMAIN CONTRACT · 模块边界</span>
+          <span>能力清单、成熟度与数据表</span>
+        </summary>
+        <CapabilityCard
+          capability={capability}
+          title={t("speaking.domain_title")}
+          description={t("speaking.domain_description")}
+        />
+      </details>
 
       <section className="panel speaking-toolbar">
         <label>
@@ -729,7 +740,7 @@ export function SpeakingPage({ capability }: Props) {
       {eventError ? <p className="panel-footnote">{eventError}</p> : null}
 
       <div className="speaking-grid">
-        <section className="panel speaking-clip-panel">
+        <section className="panel speaking-clip-panel study-sticky-panel">
           <header className="panel-head">
             <div>
               <p className="eyebrow">REFERENCE CLIP · {direction === "reverse" ? "REVERSED" : "FORWARD"}</p>
@@ -1036,9 +1047,14 @@ export function SpeakingPage({ capability }: Props) {
           )}
         </section>
 
-        <aside className="panel">
-          <p className="eyebrow">BASELINE & LIMITS</p>
-          <h3>这版评分做了什么</h3>
+        <details className="study-meta-drawer" data-testid="speaking-details">
+          <summary>
+            <span className="eyebrow">BASELINE &amp; LIMITS · 详情</span>
+            <span>评分方法与限制</span>
+          </summary>
+          <aside className="speaking-baseline-body">
+            <p className="eyebrow">BASELINE &amp; LIMITS</p>
+            <h3>这版评分做了什么</h3>
           <dl className="anchor-list">
             <div>
               <dt>音段</dt>
@@ -1065,7 +1081,8 @@ export function SpeakingPage({ capability }: Props) {
             隐私：默认只发送特征数组（约 250 帧 × 18 个数）；勾选保存时才上传原始音频，并记录在
             speaking.attempts.audio_object_key。
           </p>
-        </aside>
+          </aside>
+        </details>
       </div>
     </div>
   );

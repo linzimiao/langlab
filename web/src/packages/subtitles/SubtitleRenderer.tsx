@@ -144,6 +144,7 @@ export function SubtitleRenderer({
                       type="button"
                       className={classes.join(" ")}
                       data-token={token.id}
+                      data-follow-id={token.id}
                       data-anchor={token.anchor.alignment_unit_id}
                       title={`${formatMs(token.start_ms)} – ${formatMs(token.end_ms)}${flags.length ? ` · ${flags.join(" / ")}` : ""}`}
                       aria-current={token.id === activeTokenId ? "true" : undefined}

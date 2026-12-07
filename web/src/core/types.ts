@@ -1436,3 +1436,14 @@ export interface GuidanceEventInput {
   confidence?: GuidanceConfidence | null;
   payload?: Record<string, unknown>;
 }
+
+export type OnboardingModule = "listening" | "reading" | "speaking" | "writing";
+
+export interface OnboardingState {
+  module_id: OnboardingModule;
+  content_item_id: string;
+  status: "completed" | "skipped" | null;
+  version: string | null;
+  owner_type: "user" | "anonymous";
+  updated_at: string | null;
+}
