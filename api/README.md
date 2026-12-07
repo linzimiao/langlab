@@ -25,7 +25,7 @@ DATABASE_URL='postgresql+psycopg://user:pass@127.0.0.1:5432/langlab' \
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/health` | 数据库、35 张表、扩展版本、延迟 |
+| GET | `/health` | 数据库、9 schema/107 基表/12 视图、实际迁移号、扩展版本、延迟 |
 | GET | `/api/v1/videos` | 视频目录；筛选 `platform`、`topic`、`selection_reason`、`retention` |
 | GET | `/api/v1/videos/{id}` | 视频详情：话题、发现查询、选择理由、片段、资产 |
 | GET | `/api/v1/segments/{id}` | 片段详情：统计、说话人、字幕版本、资产 |
@@ -71,7 +71,7 @@ curl -sG "$BASE/api/v1/videos" \
 
 ## 演示写入
 
-写接口没有认证，只查找 `demo@langlab.local`，生产环境必须替换为真实认证/授权。写入只追加 `practice_sessions` / `practice_events`，不结算积分、不更新 mastery，避免在演示中伪造学习成果。
+写接口使用登录会话 + CSRF（`X-CSRF-Token`）；匿名学习接口（writing/guidance 等）用 `langlab_anon` cookie 或 `X-Anonymous-Id` 证明归属，跨用户/跨匿名一律 404。旧的 `/api/v1/practice-sessions` 演示写入只允许已登录用户。生产环境仍需接入真实邮件投递、限流与数据库 RLS。
 
 ```bash
 SID=68a23d2b-f631-525e-a77b-aadb94ea7db5
@@ -122,8 +122,8 @@ SQL 仍是 `db/schema.sql`，API 不通过 ORM 隐式建表。当前故意使用
 
 ## 已知限制
 
-- 没有认证、授权、速率限制、CORS 或审计中间件；
-- 演示写接口只能操作 demo 用户；
+- 已有会话认证、CSRF 与应用层资源归属；仍缺速率限制、CORS 白名单、数据库 RLS 与集中审计；
+- 演示写接口要求登录，匿名学习接口按匿名凭证归属；
 - 搜索只做英文 FTS，未接 pgvector/语义搜索，`embeddings` 表为空；
 - 没有缓存层，所有请求直接读 PostgreSQL；
 - `v_video_catalog` 的 `topics` 聚合只用于展示，复杂筛选应显式 join `video_topics`；

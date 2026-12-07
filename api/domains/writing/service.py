@@ -17,7 +17,9 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.content_registry import content_item_uuid
 from ...platform.events import record_ingest
+from ..ownership import OwnerContext, require_session_owner
 from . import metrics
 from .schemas import (
     AttemptOut,
@@ -171,6 +173,10 @@ LEARNED_QUERIES = {
         JOIN segments s ON s.id = au.segment_id AND s.deleted_at IS NULL
         LEFT JOIN core.alignment_units p ON p.id = au.parent_id
         WHERE au.level = 'sentence' AND (CAST(:q AS text) IS NULL OR au.text ILIKE :q)
+          AND au.alignment_version_id = (
+              SELECT av.id FROM core.alignment_versions av
+              WHERE av.segment_id = au.segment_id
+              ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
         ORDER BY au.ordinal LIMIT :cap
     """,
     ("listening", "chunk"): """
@@ -182,6 +188,10 @@ LEARNED_QUERIES = {
         JOIN segments s ON s.id = au.segment_id AND s.deleted_at IS NULL
         LEFT JOIN core.alignment_units p ON p.id = au.parent_id
         WHERE au.level = 'chunk' AND (CAST(:q AS text) IS NULL OR au.text ILIKE :q)
+          AND au.alignment_version_id = (
+              SELECT av.id FROM core.alignment_versions av
+              WHERE av.segment_id = au.segment_id
+              ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
         ORDER BY au.ordinal LIMIT :cap
     """,
     ("listening", "word"): """
@@ -193,6 +203,10 @@ LEARNED_QUERIES = {
         JOIN segments s ON s.id = au.segment_id AND s.deleted_at IS NULL
         LEFT JOIN core.alignment_units p ON p.id = au.parent_id
         WHERE au.level = 'word' AND (CAST(:q AS text) IS NULL OR au.text ILIKE :q)
+          AND au.alignment_version_id = (
+              SELECT av.id FROM core.alignment_versions av
+              WHERE av.segment_id = au.segment_id
+              ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
         ORDER BY au.ordinal LIMIT :cap
     """,
     ("reading", "sentence"): """
@@ -473,16 +487,21 @@ def _record_event(
     metric_version: str | None = None,
     payload: dict[str, Any] | None = None,
 ) -> None:
+    resolved_content_id = content_item_id or session.get("content_item_id")
+    event_registry_id = content_item_uuid(
+        conn, module="writing", kind="writing_content", source_id=resolved_content_id
+    )
     conn.execute(
         text(
             """
             INSERT INTO writing.events
                 (session_id, anonymous_id, client_event_id, event_type, module_id,
-                 content_item_id, annotation_id, prompt_id, draft_id, metric_version, payload)
+                 content_item_id, content_item_uuid, annotation_id, prompt_id, draft_id,
+                 metric_version, payload)
             VALUES
                 (:sid, :anon, :client_id, :event_type, 'writing',
-                 :content_id, :annotation_id, :prompt_id, :draft_id, :metric_version,
-                 CAST(:payload AS jsonb))
+                 :content_id, :content_item_uuid, :annotation_id, :prompt_id, :draft_id,
+                 :metric_version, CAST(:payload AS jsonb))
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             """
         ),
@@ -491,7 +510,8 @@ def _record_event(
             "anon": session.get("anonymous_id"),
             "client_id": client_event_id or f"srv-{uuid4().hex}",
             "event_type": event_type,
-            "content_id": content_item_id or session.get("content_item_id"),
+            "content_id": resolved_content_id,
+            "content_item_uuid": event_registry_id,
             "annotation_id": annotation_id,
             "prompt_id": prompt_id or session["prompt_id"],
             "draft_id": draft_id,
@@ -785,15 +805,19 @@ def generate_prompt(conn: Connection, payload: PromptGenerateIn) -> WritingPromp
 
 
 def create_session(
-    conn: Connection, payload: WritingSessionCreate, auth: AuthContext | None
+    conn: Connection,
+    payload: WritingSessionCreate,
+    auth: AuthContext | None,
+    anonymous_id: UUID | None = None,
 ) -> WritingSessionPanelOut:
-    if payload.client_session_id and payload.anonymous_id:
+    anonymous_id = payload.anonymous_id or anonymous_id
+    if payload.client_session_id and anonymous_id:
         existing = conn.execute(
             text(
                 SESSION_SELECT
                 + " WHERE anonymous_id = :anon AND client_session_id = :client"
             ),
-            {"anon": payload.anonymous_id, "client": payload.client_session_id},
+            {"anon": anonymous_id, "client": payload.client_session_id},
         ).mappings().first()
         if existing:
             return session_panel(conn, dict(existing))
@@ -806,9 +830,11 @@ def create_session(
         content_item_id = str(prompt["source_segment_id"])
     goal = payload.goal or prompt["goal"]
     interests = payload.interests or list(prompt["interests"] or [])
-    anonymous_id = payload.anonymous_id
     if auth is None and anonymous_id is None:
         anonymous_id = uuid4()
+    session_registry_id = content_item_uuid(
+        conn, module="writing", kind="writing_content", source_id=content_item_id
+    )
     context = {
         "goal": goal,
         "interests": interests,
@@ -821,10 +847,10 @@ def create_session(
             """
             INSERT INTO writing.sessions
                 (user_id, anonymous_id, client_session_id, prompt_id, content_item_id,
-                 goal, interests, context)
+                 content_item_uuid, goal, interests, context)
             VALUES
                 (:user_id, :anonymous_id, :client_session_id, :prompt_id, :content_item_id,
-                 :goal, :interests, CAST(:context AS jsonb))
+                 :content_item_uuid, :goal, :interests, CAST(:context AS jsonb))
             RETURNING id, user_id, anonymous_id, prompt_id, content_item_id, goal, interests,
                       status, started_at, last_active_at, ended_at, created_at, updated_at
             """
@@ -835,6 +861,7 @@ def create_session(
             "client_session_id": payload.client_session_id,
             "prompt_id": payload.prompt_id,
             "content_item_id": content_item_id,
+            "content_item_uuid": session_registry_id,
             "goal": goal,
             "interests": interests,
             "context": json.dumps(context, ensure_ascii=False),
@@ -865,9 +892,11 @@ def create_session(
 
 
 def patch_session(
-    conn: Connection, session_id: UUID, payload: WritingSessionPatch
+    conn: Connection, session_id: UUID, payload: WritingSessionPatch, owner: OwnerContext
 ) -> WritingSessionOut:
-    get_session(conn, session_id)
+    require_session_owner(
+        get_session(conn, session_id), owner, detail="writing session not found"
+    )
     updates = []
     params: dict[str, Any] = {"sid": session_id}
     if payload.status is not None:
@@ -1008,8 +1037,11 @@ def session_panel(conn: Connection, session: dict) -> WritingSessionPanelOut:
     )
 
 
-def save_draft(conn: Connection, session_id: UUID, payload: DraftSaveIn) -> DraftSaveOut:
+def save_draft(
+    conn: Connection, session_id: UUID, payload: DraftSaveIn, owner: OwnerContext
+) -> DraftSaveOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="writing session not found")
     draft = get_draft(conn, session_id)
     prompt = get_prompt(conn, draft["prompt_id"])
     targets = _prompt_targets(prompt)
@@ -1094,8 +1126,11 @@ def save_draft(conn: Connection, session_id: UUID, payload: DraftSaveIn) -> Draf
     )
 
 
-def evaluate(conn: Connection, session_id: UUID, payload: EvaluateIn) -> EvaluateOut:
+def evaluate(
+    conn: Connection, session_id: UUID, payload: EvaluateIn, owner: OwnerContext
+) -> EvaluateOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="writing session not found")
     draft = get_draft(conn, session_id)
     prompt = get_prompt(conn, draft["prompt_id"])
     if payload.revision_id:
@@ -1236,27 +1271,35 @@ def _item_used(normalized: str, content: str) -> bool:
 
 
 def record_item_usage(
-    conn: Connection, session_id: UUID, payload: ItemUsageIn
+    conn: Connection, session_id: UUID, payload: ItemUsageIn, owner: OwnerContext
 ) -> ItemUsageRecordOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="writing session not found")
     draft = get_draft(conn, session_id)
     prompt = get_prompt(conn, draft["prompt_id"])
     normalized = metrics.normalize_text(payload.normalized or payload.text)
     if not normalized:
         raise HTTPException(status_code=422, detail="item text has no matchable characters")
     used = _item_used(normalized, draft["content"])
+    item_registry_id = content_item_uuid(
+        conn,
+        module=payload.source_module,
+        kind="writing_item",
+        source_id=payload.content_item_id,
+    )
     row = conn.execute(
         text(
             """
             INSERT INTO writing.item_usage
-                (session_id, draft_id, source_module, content_item_id, anchor_id,
-                 item_type, text, normalized, used, metadata)
+                (session_id, draft_id, source_module, content_item_id, content_item_uuid,
+                 anchor_id, item_type, text, normalized, used, metadata)
             VALUES
-                (:sid, :did, :source_module, :content_item_id, :anchor_id,
-                 :item_type, :text, :normalized, :used, CAST(:metadata AS jsonb))
+                (:sid, :did, :source_module, :content_item_id, :content_item_uuid,
+                 :anchor_id, :item_type, :text, :normalized, :used, CAST(:metadata AS jsonb))
             ON CONFLICT (draft_id, source_module, content_item_id, anchor_id, normalized)
             DO UPDATE SET
                 count = writing.item_usage.count + 1,
+                content_item_uuid = EXCLUDED.content_item_uuid,
                 used = EXCLUDED.used,
                 text = EXCLUDED.text,
                 metadata = EXCLUDED.metadata,
@@ -1270,6 +1313,7 @@ def record_item_usage(
             "did": draft["id"],
             "source_module": payload.source_module,
             "content_item_id": payload.content_item_id,
+            "content_item_uuid": item_registry_id,
             "anchor_id": payload.anchor_id,
             "item_type": payload.item_type,
             "text": payload.text,
@@ -1303,8 +1347,10 @@ def record_item_usage(
     )
 
 
-def list_item_usage(conn: Connection, session_id: UUID) -> UsageListOut:
-    get_session(conn, session_id)
+def list_item_usage(conn: Connection, session_id: UUID, owner: OwnerContext) -> UsageListOut:
+    require_session_owner(
+        get_session(conn, session_id), owner, detail="writing session not found"
+    )
     draft = get_draft(conn, session_id)
     prompt = get_prompt(conn, draft["prompt_id"])
     rows = _rows(
@@ -1319,7 +1365,7 @@ def list_item_usage(conn: Connection, session_id: UUID) -> UsageListOut:
 
 
 def patch_feedback(
-    conn: Connection, feedback_id: UUID, payload: FeedbackPatchIn
+    conn: Connection, feedback_id: UUID, payload: FeedbackPatchIn, owner: OwnerContext
 ) -> FeedbackOut:
     row = conn.execute(
         text(
@@ -1337,6 +1383,7 @@ def patch_feedback(
         "writing attempt",
     )
     session = get_session(conn, attempt["session_id"])
+    require_session_owner(session, owner, detail="writing feedback not found")
     status = "accepted" if payload.action == "accept" else "dismissed"
     updated = conn.execute(
         text(
@@ -1363,23 +1410,29 @@ def patch_feedback(
 
 
 def ingest_events(
-    conn: Connection, session_id: UUID, payload: WritingEventBatchIn
+    conn: Connection, session_id: UUID, payload: WritingEventBatchIn, owner: OwnerContext
 ) -> WritingEventBatchOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="writing session not found")
     accepted = 0
     duplicates = 0
     event_ids: list[UUID] = []
     for event in payload.events:
+        resolved_content_id = event.content_item_id or session["content_item_id"]
+        event_registry_id = content_item_uuid(
+            conn, module="writing", kind="writing_content", source_id=resolved_content_id
+        )
         row = conn.execute(
             text(
                 """
                 INSERT INTO writing.events
                     (session_id, anonymous_id, client_event_id, event_type, module_id,
-                     content_item_id, annotation_id, prompt_id, draft_id, metric_version, payload)
+                     content_item_id, content_item_uuid, annotation_id, prompt_id, draft_id,
+                     metric_version, payload)
                 VALUES
                     (:sid, :anon, :client_id, :event_type, 'writing', :content_id,
-                     :annotation_id, :prompt_id, :draft_id, :metric_version,
-                     CAST(:payload AS jsonb))
+                     :content_item_uuid, :annotation_id, :prompt_id, :draft_id,
+                     :metric_version, CAST(:payload AS jsonb))
                 ON CONFLICT (session_id, client_event_id) DO NOTHING
                 RETURNING id
                 """
@@ -1389,7 +1442,8 @@ def ingest_events(
                 "anon": payload.anonymous_id or session["anonymous_id"],
                 "client_id": event.client_event_id,
                 "event_type": event.event_type,
-                "content_id": event.content_item_id or session["content_item_id"],
+                "content_id": resolved_content_id,
+                "content_item_uuid": event_registry_id,
                 "annotation_id": event.annotation_id,
                 "prompt_id": event.prompt_id or session["prompt_id"],
                 "draft_id": event.draft_id,

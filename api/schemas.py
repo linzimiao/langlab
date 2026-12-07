@@ -14,6 +14,8 @@ class HealthOut(BaseModel):
     database: str
     schema_version: str
     tables: int
+    views: int
+    schemas: int
     extensions: dict[str, str]
     latency_ms: float
 
@@ -261,6 +263,8 @@ class StatsOut(BaseModel):
     database: str
     schema_version: str
     tables: int
+    views: int
+    schemas: int
     extensions: dict[str, str]
     db_size_bytes: int
     videos: int

@@ -24,6 +24,7 @@ from sqlalchemy.engine import Connection
 
 from ..auth import AuthContext
 from ..domains.common import enforce_csrf_if_authenticated, optional_auth
+from .content_registry import content_item_uuid
 
 HintModule = Literal["listening", "reading", "speaking", "writing"]
 HintStatus = Literal["seen", "dismissed", "acted"]
@@ -104,6 +105,9 @@ def list_states(
 
 def put_state(conn: Connection, owner: _Owner, payload: HintStateIn) -> HintStateOut:
     condition, params = _where(owner)
+    registry_id = content_item_uuid(
+        conn, module=payload.module_id, kind="hint_content", source_id=payload.content_item_id
+    )
     values = {
         **params,
         "module_id": payload.module_id,
@@ -112,10 +116,12 @@ def put_state(conn: Connection, owner: _Owner, payload: HintStateIn) -> HintStat
         "version": payload.version,
         "status": payload.status,
         "cooldown_seconds": payload.cooldown_seconds,
+        "content_item_uuid": registry_id,
     }
     row = conn.execute(
         text(
             "UPDATE core.hint_states SET "
+            "content_item_uuid = :content_item_uuid, "
             "status = :status, version = :version, "
             "seen_count = seen_count + CASE WHEN :status = 'seen' THEN 1 ELSE 0 END, "
             "last_shown_at = CASE WHEN :status = 'seen' THEN now() ELSE last_shown_at END, "
@@ -133,10 +139,11 @@ def put_state(conn: Connection, owner: _Owner, payload: HintStateIn) -> HintStat
         row = conn.execute(
             text(
                 "INSERT INTO core.hint_states "
-                "(user_id, anonymous_id, module_id, content_item_id, hint_key, version, "
-                "status, seen_count, last_shown_at, cooldown_until) "
-                "VALUES (:user_id, :anonymous_id, :module_id, :content_item_id, :hint_key, "
-                ":version, :status, CASE WHEN :status = 'seen' THEN 1 ELSE 0 END, "
+                "(user_id, anonymous_id, module_id, content_item_id, content_item_uuid, "
+                "hint_key, version, status, seen_count, last_shown_at, cooldown_until) "
+                "VALUES (:user_id, :anonymous_id, :module_id, :content_item_id, "
+                ":content_item_uuid, :hint_key, :version, :status, "
+                "CASE WHEN :status = 'seen' THEN 1 ELSE 0 END, "
                 "CASE WHEN :status = 'seen' THEN now() ELSE NULL END, "
                 "CASE WHEN :status = 'seen' "
                 "THEN now() + (:cooldown_seconds * interval '1 second') ELSE NULL END) "

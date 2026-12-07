@@ -12,14 +12,16 @@ import json
 import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.content_registry import content_item_uuid
 from ...platform.events import record_ingest
+from ..ownership import OwnerContext, require_session_owner
 from .schemas import (
     AnchorExplanationOut,
     AnchorIn,
@@ -914,29 +916,41 @@ def _snapshot_for_message(session: dict, anchor: AnchorIn | None, language: str)
 
 
 def create_session(
-    conn: Connection, payload: SessionCreate, auth: AuthContext | None
+    conn: Connection,
+    payload: SessionCreate,
+    auth: AuthContext | None,
+    anonymous_id: UUID | None = None,
 ) -> SessionPanelOut:
-    if payload.client_session_id and payload.anonymous_id:
+    anonymous_id = payload.anonymous_id or anonymous_id
+    if payload.client_session_id and anonymous_id:
         existing = conn.execute(
             text(
                 SESSION_SELECT
                 + " WHERE anonymous_id = :anon AND client_session_id = :client"
             ),
-            {"anon": payload.anonymous_id, "client": payload.client_session_id},
+            {"anon": anonymous_id, "client": payload.client_session_id},
         ).mappings().first()
         if existing:
             return session_panel(conn, dict(existing))
     snapshot = freeze_context(conn, payload, auth)
     context_hash = _canonical(snapshot)
+    if auth is None and anonymous_id is None:
+        anonymous_id = uuid4()
+    session_registry_id = content_item_uuid(
+        conn,
+        module=payload.module_id,
+        kind="guidance_content",
+        source_id=payload.content_item_id,
+    )
     row = conn.execute(
         text(
             """
             INSERT INTO guidance.sessions
                 (user_id, anonymous_id, client_session_id, module_id, content_item_id,
-                 language, context, context_hash, hints_enabled)
+                 content_item_uuid, language, context, context_hash, hints_enabled)
             VALUES
                 (:user_id, :anonymous_id, :client_session_id, :module_id, :content_item_id,
-                 :language, CAST(:context AS jsonb), :context_hash, true)
+                 :content_item_uuid, :language, CAST(:context AS jsonb), :context_hash, true)
             RETURNING id, user_id, anonymous_id, client_session_id, module_id, content_item_id,
                       language, context, context_hash, hints_enabled, status,
                       last_active_at, created_at
@@ -944,10 +958,11 @@ def create_session(
         ),
         {
             "user_id": auth.user_id if auth else None,
-            "anonymous_id": payload.anonymous_id,
+            "anonymous_id": anonymous_id,
             "client_session_id": payload.client_session_id,
             "module_id": payload.module_id,
             "content_item_id": payload.content_item_id,
+            "content_item_uuid": session_registry_id,
             "language": payload.language,
             "context": json.dumps(snapshot, ensure_ascii=False),
             "context_hash": context_hash,
@@ -1001,8 +1016,11 @@ def session_panel(conn: Connection, session: dict) -> SessionPanelOut:
     )
 
 
-def patch_session(conn: Connection, session_id: UUID, payload: SessionPatch) -> SessionOut:
+def patch_session(
+    conn: Connection, session_id: UUID, payload: SessionPatch, owner: OwnerContext
+) -> SessionOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="guidance session not found")
     context = _json(session["context"], {})
     fields = payload.model_fields_set
     updates = []
@@ -1133,9 +1151,10 @@ def _compose_answer(
 
 
 def create_message(
-    conn: Connection, session_id: UUID, payload: MessageIn
+    conn: Connection, session_id: UUID, payload: MessageIn, owner: OwnerContext
 ) -> MessageExchangeOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="guidance session not found")
     language = payload.language or session["language"]
     anchor = payload.anchor
     if anchor is None:
@@ -1242,8 +1261,12 @@ def create_message(
     )
 
 
-def list_messages(conn: Connection, session_id: UUID, limit: int = 100) -> list[MessageOut]:
-    get_session(conn, session_id)
+def list_messages(
+    conn: Connection, session_id: UUID, limit: int = 100, owner: OwnerContext | None = None
+) -> list[MessageOut]:
+    session = get_session(conn, session_id)
+    if owner is not None:
+        require_session_owner(session, owner, detail="guidance session not found")
     rows = _rows(
         conn,
         """
@@ -1302,9 +1325,10 @@ def _hint_prompt(
 
 
 def evaluate_hint(
-    conn: Connection, session_id: UUID, payload: HintEvaluateIn
+    conn: Connection, session_id: UUID, payload: HintEvaluateIn, owner: OwnerContext
 ) -> HintEvaluateOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="guidance session not found")
     language = payload.language or session["language"]
     if not session["hints_enabled"]:
         return HintEvaluateOut(hint=None, reason="disabled", cooldown_seconds=HINT_COOLDOWN_SECONDS)
@@ -1376,15 +1400,23 @@ def evaluate_hint(
             "entry_id": explanation.knowledge_entry_id,
         },
     ).mappings().first()
+    event_registry_id = content_item_uuid(
+        conn,
+        module="guidance",
+        kind="guidance_content",
+        source_id=session["content_item_id"],
+    )
     conn.execute(
         text(
             """
             INSERT INTO guidance.events
                 (session_id, anonymous_id, client_event_id, event_type, module_id,
-                 content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                 content_item_id, content_item_uuid, annotation_id, trigger,
+                 knowledge_entry_id, confidence, payload)
             VALUES
                 (:sid, :anon, :client_id, 'hint_shown', 'guidance', :content_id,
-                 :annotation_id, 'proactive', :entry_id, :confidence, CAST(:payload AS jsonb))
+                 :content_item_uuid, :annotation_id, 'proactive', :entry_id, :confidence,
+                 CAST(:payload AS jsonb))
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             """
         ),
@@ -1393,6 +1425,7 @@ def evaluate_hint(
             "anon": session["anonymous_id"],
             "client_id": payload.client_event_id,
             "content_id": session["content_item_id"],
+            "content_item_uuid": event_registry_id,
             "annotation_id": anchor_payload.get("id"),
             "entry_id": explanation.knowledge_entry_id,
             "confidence": explanation.confidence,
@@ -1407,7 +1440,23 @@ def evaluate_hint(
     )
 
 
-def patch_hint(conn: Connection, hint_id: UUID, payload: HintPatchIn) -> HintOut:
+def patch_hint(
+    conn: Connection, hint_id: UUID, payload: HintPatchIn, owner: OwnerContext
+) -> HintOut:
+    session = conn.execute(
+        text(
+            """
+            SELECT s.id, s.user_id, s.anonymous_id
+            FROM guidance.hints h
+            JOIN guidance.sessions s ON s.id = h.session_id
+            WHERE h.id = :hid
+            """
+        ),
+        {"hid": hint_id},
+    ).mappings().first()
+    if session is None:
+        raise HTTPException(status_code=404, detail="guidance hint not found")
+    require_session_owner(dict(session), owner, detail="guidance hint not found")
     status = {"accept": "accepted", "ignore": "ignored", "later": "later", "dismiss": "dismissed"}[
         payload.action
     ]
@@ -1428,8 +1477,10 @@ def patch_hint(conn: Connection, hint_id: UUID, payload: HintPatchIn) -> HintOut
     return _hint_out(_with_hint_confidence(conn, dict(row)))
 
 
-def list_hints(conn: Connection, session_id: UUID) -> list[HintOut]:
-    get_session(conn, session_id)
+def list_hints(conn: Connection, session_id: UUID, owner: OwnerContext) -> list[HintOut]:
+    require_session_owner(
+        get_session(conn, session_id), owner, detail="guidance session not found"
+    )
     rows = _rows(
         conn,
         "SELECT * FROM guidance.hints WHERE session_id = :sid ORDER BY created_at DESC",
@@ -1438,8 +1489,11 @@ def list_hints(conn: Connection, session_id: UUID) -> list[HintOut]:
     return [_hint_out(_with_hint_confidence(conn, row)) for row in rows]
 
 
-def create_feedback(conn: Connection, session_id: UUID, payload: FeedbackIn) -> FeedbackOut:
+def create_feedback(
+    conn: Connection, session_id: UUID, payload: FeedbackIn, owner: OwnerContext
+) -> FeedbackOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="guidance session not found")
     if payload.message_id:
         _one(
             conn,
@@ -1479,15 +1533,23 @@ def create_feedback(conn: Connection, session_id: UUID, payload: FeedbackIn) -> 
             text("SELECT confidence FROM guidance.knowledge_entries WHERE id = :eid"),
             {"eid": payload.knowledge_entry_id},
         ).scalar_one_or_none()
+    feedback_registry_id = content_item_uuid(
+        conn,
+        module="guidance",
+        kind="guidance_content",
+        source_id=session["content_item_id"],
+    )
     conn.execute(
         text(
             """
             INSERT INTO guidance.events
                 (session_id, anonymous_id, client_event_id, event_type, module_id,
-                 content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                 content_item_id, content_item_uuid, annotation_id, trigger,
+                 knowledge_entry_id, confidence, payload)
             VALUES
-                (:sid, :anon, :client_id, 'feedback', 'guidance', :content_id, NULL,
-                 'user', :entry_id, :confidence, CAST(:payload AS jsonb))
+                (:sid, :anon, :client_id, 'feedback', 'guidance', :content_id,
+                 :content_item_uuid, NULL, 'user', :entry_id, :confidence,
+                 CAST(:payload AS jsonb))
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             """
         ),
@@ -1496,6 +1558,7 @@ def create_feedback(conn: Connection, session_id: UUID, payload: FeedbackIn) -> 
             "anon": session["anonymous_id"],
             "client_id": f"fb-{row['id']}",
             "content_id": session["content_item_id"],
+            "content_item_uuid": feedback_registry_id,
             "entry_id": payload.knowledge_entry_id,
             "confidence": confidence,
             "payload": json.dumps({"rating": payload.rating, "reason": payload.reason}, ensure_ascii=False),
@@ -1551,22 +1614,33 @@ def get_knowledge(conn: Connection, entry_id: UUID, language: str = "zh") -> Kno
 
 
 def ingest_events(
-    conn: Connection, session_id: UUID, payload: GuidanceEventBatchIn, auth: AuthContext | None
+    conn: Connection,
+    session_id: UUID,
+    payload: GuidanceEventBatchIn,
+    auth: AuthContext | None,
+    owner: OwnerContext,
 ) -> GuidanceEventBatchOut:
     session = get_session(conn, session_id)
+    require_session_owner(session, owner, detail="guidance session not found")
     accepted = 0
     duplicates = 0
     event_ids: list[UUID] = []
     for event in payload.events:
+        resolved_content_id = event.content_item_id or session["content_item_id"]
+        event_registry_id = content_item_uuid(
+            conn, module="guidance", kind="guidance_content", source_id=resolved_content_id
+        )
         row = conn.execute(
             text(
                 """
                 INSERT INTO guidance.events
                     (session_id, anonymous_id, client_event_id, event_type, module_id,
-                     content_item_id, annotation_id, trigger, knowledge_entry_id, confidence, payload)
+                     content_item_id, content_item_uuid, annotation_id, trigger,
+                     knowledge_entry_id, confidence, payload)
                 VALUES
-                    (:sid, :anon, :client_id, :event_type, 'guidance', :content_id, :annotation_id,
-                     :trigger, :entry_id, :confidence, CAST(:payload AS jsonb))
+                    (:sid, :anon, :client_id, :event_type, 'guidance', :content_id,
+                     :content_item_uuid, :annotation_id, :trigger, :entry_id, :confidence,
+                     CAST(:payload AS jsonb))
                 ON CONFLICT (session_id, client_event_id) DO NOTHING
                 RETURNING id
                 """
@@ -1576,7 +1650,8 @@ def ingest_events(
                 "anon": payload.anonymous_id or session["anonymous_id"],
                 "client_id": event.client_event_id,
                 "event_type": event.event_type,
-                "content_id": event.content_item_id or session["content_item_id"],
+                "content_id": resolved_content_id,
+                "content_item_uuid": event_registry_id,
                 "annotation_id": event.annotation_id,
                 "trigger": event.trigger,
                 "entry_id": event.knowledge_entry_id,

@@ -1,7 +1,7 @@
 # 多粒度对齐设计（v0.2）
 
 > 状态：baseline · 最后校验：2026-12-06 · 负责人角色：工程 + 语料
-> 实现：`migrations/versions/0003_four_domains.py`、`db/seed_listening.py`、`api/domains/listening/`
+> 实现：`migrations/versions/0003_four_domains.py`、`0014_subtitle_alignment_versioning.py`、`db/seed_listening.py`、`api/domains/listening/`
 > 数据：Segment 01（0–224.6 s）；701 词 / 220 块 / 66 句 / 102 现象，2243 条词链接。
 
 ## 1. 为什么“一句字幕”不够
@@ -24,7 +24,7 @@
 | 句 | `sentence` | 完成/复习/跟读的最小单元 | 1–12 s | 66 |
 | 现象 | `phenomenon` | 横切标签：连读、弱读、同化、省音、缩约、闪音、填充词、自我修正 | 0.2–1.5 s | 102 |
 
-**层级不是四选一，而是同时存在。** 前端可以切换“词/块/句/现象”显示模式，但数据层始终保留全部层级；切换只影响交互焦点，不改变事实。
+**层级不是四选一，而是同时存在。** 0014 起每套完整对齐轨属于 `core.alignment_versions` 的一个版本：既有数据在迁移时生成 `baseline-v1`，seed 只有在整轨内容哈希变化时才克隆新版本；unit 的内容不可修改，旧事件引用的 unit 永久保留。读取端默认解析每个 segment 的最新版本，历史版本仍可按 `alignment_version_id` 查询。 前端可以切换“词/块/句/现象”显示模式，但数据层始终保留全部层级；切换只影响交互焦点，不改变事实。
 
 ### 2.1 树：sentence → chunk → word
 

@@ -28,6 +28,8 @@ from typing import Any, Iterable
 
 import psycopg
 
+from seed_versioning import ensure_alignment_version, latest_verbatim_version
+
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = uuid.UUID("5d8a2e52-5e7b-4a1c-9a06-6f4f2d3f0f01")
 SEED_VERSION = "rule-v1"
@@ -774,87 +776,31 @@ def seed(conn: psycopg.Connection, segment_id: str | None = None) -> dict[str, i
             ),
         )
 
-        current_ids = [unit["id"] for unit in units]
-        conn.execute(
-            """
-            DELETE FROM core.alignment_units
-            WHERE segment_id = %s AND source = 'rule' AND is_verified = false
-              AND NOT (id = ANY(%s::uuid[]))
-            """,
-            (segment["id"], current_ids),
+        subtitle = latest_verbatim_version(conn, segment["id"])
+        subtitle_version_id, subtitle_hash = subtitle if subtitle is not None else (None, None)
+        version_id, created = ensure_alignment_version(
+            conn,
+            segment_id=segment["id"],
+            subtitle_version_id=subtitle_version_id,
+            subtitle_hash=subtitle_hash,
+            units=units,
+            links=links,
+            source="seed",
+            metadata={"seed_version": SEED_VERSION},
         )
-        conn.execute(
-            """
-            DELETE FROM core.alignment_unit_words
-            WHERE unit_id IN (
-                SELECT id FROM core.alignment_units
-                WHERE segment_id = %s AND source = 'rule' AND is_verified = false
-            )
-            """,
-            (segment["id"],),
-        )
-
-        with conn.cursor() as cur:
-            cur.executemany(
-                """
-                INSERT INTO core.alignment_units
-                    (id, segment_id, utterance_id, parent_id, level, ordinal,
-                     start_ms, end_ms, text, spoken_text, phenomenon_kind,
-                     source, confidence, is_verified, metadata)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (id) DO UPDATE SET
-                    utterance_id = EXCLUDED.utterance_id,
-                    parent_id = EXCLUDED.parent_id,
-                    start_ms = EXCLUDED.start_ms,
-                    end_ms = EXCLUDED.end_ms,
-                    text = EXCLUDED.text,
-                    spoken_text = EXCLUDED.spoken_text,
-                    phenomenon_kind = EXCLUDED.phenomenon_kind,
-                    source = EXCLUDED.source,
-                    confidence = EXCLUDED.confidence,
-                    metadata = EXCLUDED.metadata,
-                    updated_at = now()
-                """,
-                [
-                    (
-                        unit["id"],
-                        unit["segment_id"],
-                        unit["utterance_id"],
-                        unit["parent_id"],
-                        unit["level"],
-                        unit["ordinal"],
-                        unit["start_ms"],
-                        unit["end_ms"],
-                        unit["text"],
-                        unit["spoken_text"],
-                        unit["phenomenon_kind"],
-                        unit["source"],
-                        unit["confidence"],
-                        unit["is_verified"],
-                        unit["metadata"],
-                    )
-                    for unit in units
-                ],
-            )
-            cur.executemany(
-                """
-                INSERT INTO core.alignment_unit_words (unit_id, word_occurrence_id, ordinal)
-                VALUES (%s, %s, %s)
-                ON CONFLICT DO NOTHING
-                """,
-                links,
-            )
 
     counts = conn.execute(
         """
         SELECT level, count(*) FROM core.alignment_units
-        WHERE segment_id = %s GROUP BY level ORDER BY level
+        WHERE alignment_version_id = %s GROUP BY level ORDER BY level
         """,
-        (segment["id"],),
+        (version_id,),
     ).fetchall()
     return {
         "segment_id": segment["id"],
         "preview": 1,
+        "alignment_version_id": str(version_id),
+        "alignment_version_created": created,
         "units": dict(counts),
         "links": len(links),
     }

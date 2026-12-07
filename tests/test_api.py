@@ -17,7 +17,10 @@ def test_health(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["database"] == "langlab_test" or body["database"].startswith("langlab")
-    assert body["tables"] == 35
+    assert body["tables"] == 107
+    assert body["views"] == 12
+    assert body["schemas"] == 9
+    assert body["schema_version"].startswith("001")
     assert "vector" in body["extensions"]
     assert body["latency_ms"] >= 0
 
@@ -151,7 +154,10 @@ def test_stats(client):
     response = client.get("/api/v1/stats")
     assert response.status_code == 200
     body = response.json()
-    assert body["tables"] == 35
+    assert body["tables"] == 107
+    assert body["views"] == 12
+    assert body["schemas"] == 9
+    assert body["schema_version"].startswith("001")
     assert body["videos"] == 1
     assert body["segments"] == 1
     assert body["utterances"] == 66

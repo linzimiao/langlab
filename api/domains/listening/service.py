@@ -19,6 +19,8 @@ from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
 from ...platform.events import record_ingest
+from ...platform.research_envelope import mirror_listening_event
+from ...platform.versioning import clone_alignment_version_for_edit
 from ...research import service as research_service
 from ..common import media_url
 from .schemas import (
@@ -94,26 +96,45 @@ def _unit_out(row: dict, links: dict[UUID, list[UUID]]) -> AlignmentUnitOut:
         confidence=float(row["confidence"]) if row["confidence"] is not None else None,
         is_verified=bool(row["is_verified"]),
         word_occurrence_ids=links.get(row["id"], []),
+        alignment_version_id=row.get("alignment_version_id"),
         note=_note(row.get("metadata")),
     )
 
 
-def _links_by_unit(conn: Connection, segment_id: UUID) -> dict[UUID, list[UUID]]:
+def _links_by_unit(
+    conn: Connection, segment_id: UUID, version_id: UUID | None = None
+) -> dict[UUID, list[UUID]]:
+    version_clause = "AND a.alignment_version_id = :version_id" if version_id is not None else ""
     rows = _rows(
         conn,
-        """
+        f"""
         SELECT l.unit_id, l.word_occurrence_id
         FROM core.alignment_unit_words l
         JOIN core.alignment_units a ON a.id = l.unit_id
-        WHERE a.segment_id = :sid
+        WHERE a.segment_id = :sid {version_clause}
         ORDER BY l.unit_id, l.ordinal
         """,
-        {"sid": segment_id},
+        {"sid": segment_id, "version_id": version_id},
     )
     grouped: dict[UUID, list[UUID]] = {}
     for row in rows:
         grouped.setdefault(row["unit_id"], []).append(row["word_occurrence_id"])
     return grouped
+
+
+def _current_alignment_version(conn: Connection, segment_id: UUID) -> UUID | None:
+    row = conn.execute(
+        text(
+            """
+            SELECT id FROM core.alignment_versions
+            WHERE segment_id = :sid
+            ORDER BY created_at DESC, version DESC
+            LIMIT 1
+            """
+        ),
+        {"sid": segment_id},
+    ).first()
+    return row[0] if row is not None else None
 
 
 def list_segments(conn: Connection, language: str | None = None) -> list[SegmentListItemOut]:
@@ -140,9 +161,17 @@ def list_segments(conn: Connection, language: str | None = None) -> list[Segment
                EXISTS (
                    SELECT 1 FROM core.alignment_units a
                    WHERE a.segment_id = m.id AND a.level = 'sentence'
+                     AND a.alignment_version_id = (
+                         SELECT av.id FROM core.alignment_versions av
+                         WHERE av.segment_id = m.id
+                         ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                ) AS alignment_ready,
                (SELECT count(*) FROM core.alignment_units a
-                 WHERE a.segment_id = m.id AND a.level = 'sentence') AS sentence_count,
+                 WHERE a.segment_id = m.id AND a.level = 'sentence'
+                   AND a.alignment_version_id = (
+                       SELECT av.id FROM core.alignment_versions av
+                       WHERE av.segment_id = m.id
+                       ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS sentence_count,
                (SELECT count(*) FROM listening.sessions s
                  WHERE s.segment_id = m.id) AS session_count
         FROM core.materials m
@@ -164,13 +193,29 @@ def _material(conn: Connection, segment_id: UUID) -> dict:
                m.duration_seconds, m.source_title, m.source_url, m.channel_name,
                m.license_status, m.license_note, m.retention_policy,
                (SELECT count(*) FROM core.alignment_units a
-                 WHERE a.segment_id = m.id AND a.level = 'word') AS word_count,
+                 WHERE a.segment_id = m.id AND a.level = 'word'
+                   AND a.alignment_version_id = (
+                       SELECT av.id FROM core.alignment_versions av
+                       WHERE av.segment_id = m.id
+                       ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS word_count,
                (SELECT count(*) FROM core.alignment_units a
-                 WHERE a.segment_id = m.id AND a.level = 'chunk') AS chunk_count,
+                 WHERE a.segment_id = m.id AND a.level = 'chunk'
+                   AND a.alignment_version_id = (
+                       SELECT av.id FROM core.alignment_versions av
+                       WHERE av.segment_id = m.id
+                       ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS chunk_count,
                (SELECT count(*) FROM core.alignment_units a
-                 WHERE a.segment_id = m.id AND a.level = 'sentence') AS sentence_count,
+                 WHERE a.segment_id = m.id AND a.level = 'sentence'
+                   AND a.alignment_version_id = (
+                       SELECT av.id FROM core.alignment_versions av
+                       WHERE av.segment_id = m.id
+                       ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS sentence_count,
                (SELECT count(*) FROM core.alignment_units a
-                 WHERE a.segment_id = m.id AND a.level = 'phenomenon') AS phenomenon_count
+                 WHERE a.segment_id = m.id AND a.level = 'phenomenon'
+                   AND a.alignment_version_id = (
+                       SELECT av.id FROM core.alignment_versions av
+                       WHERE av.segment_id = m.id
+                       ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS phenomenon_count
         FROM core.materials m
         WHERE m.id = :sid
         """,
@@ -227,19 +272,21 @@ def _preview(conn: Connection, segment_id: UUID) -> PreviewOut | None:
 
 
 def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[AlignmentUnitOut], LevelCountsOut]:
+    version_id = _current_alignment_version(conn, segment_id)
     sentences = _rows(
         conn,
         """
         SELECT a.id, a.utterance_id, a.level, a.parent_id, a.ordinal, a.start_ms, a.end_ms,
                a.text, a.spoken_text, a.phenomenon_kind, a.source, a.confidence,
-               a.is_verified, a.metadata,
+               a.is_verified, a.metadata, a.alignment_version_id,
                s.idx AS cue_idx, s.speaker, s.speaker_color
         FROM core.alignment_units a
         JOIN core.sentences s ON s.id = a.utterance_id
         WHERE a.segment_id = :sid AND a.level = 'sentence'
+          AND a.alignment_version_id = :avid
         ORDER BY a.ordinal
         """,
-        {"sid": segment_id},
+        {"sid": segment_id, "avid": version_id},
     )
     words = _rows(
         conn,
@@ -252,22 +299,25 @@ def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[Alignm
         JOIN core.alignment_unit_words l ON l.unit_id = a.id AND l.ordinal = 0
         JOIN word_occurrences wo ON wo.id = l.word_occurrence_id
         WHERE a.segment_id = :sid AND a.level = 'word'
+          AND a.alignment_version_id = :avid
         ORDER BY a.ordinal
         """,
-        {"sid": segment_id},
+        {"sid": segment_id, "avid": version_id},
     )
     others = _rows(
         conn,
         """
         SELECT id, utterance_id, level, parent_id, ordinal, start_ms, end_ms, text,
-               spoken_text, phenomenon_kind, source, confidence, is_verified, metadata
+               spoken_text, phenomenon_kind, source, confidence, is_verified, metadata,
+               alignment_version_id
         FROM core.alignment_units
         WHERE segment_id = :sid AND level IN ('chunk', 'phenomenon')
+          AND alignment_version_id = :avid
         ORDER BY level, ordinal
         """,
-        {"sid": segment_id},
+        {"sid": segment_id, "avid": version_id},
     )
-    links = _links_by_unit(conn, segment_id)
+    links = _links_by_unit(conn, segment_id, version_id)
 
     words_by_utterance: dict[UUID, list[dict]] = {}
     for row in words:
@@ -384,18 +434,21 @@ def get_preview(conn: Connection, segment_id: UUID) -> PreviewOut:
 
 def list_alignments(conn: Connection, segment_id: UUID, level: str) -> AlignmentPageOut:
     _require(conn, "SELECT id FROM core.materials WHERE id = :sid", {"sid": segment_id}, "segment")
+    version_id = _current_alignment_version(conn, segment_id)
     rows = _rows(
         conn,
         """
         SELECT id, level, parent_id, ordinal, start_ms, end_ms, text, spoken_text,
-               phenomenon_kind, source, confidence, is_verified, metadata
+               phenomenon_kind, source, confidence, is_verified, metadata,
+               alignment_version_id
         FROM core.alignment_units
         WHERE segment_id = :sid AND level = :level
+          AND alignment_version_id = :avid
         ORDER BY ordinal
         """,
-        {"sid": segment_id, "level": level},
+        {"sid": segment_id, "level": level, "avid": version_id},
     )
-    links = _links_by_unit(conn, segment_id)
+    links = _links_by_unit(conn, segment_id, version_id)
     return AlignmentPageOut(
         segment_id=segment_id,
         level=level,
@@ -636,26 +689,29 @@ def ingest_events(
     _check_owner(row, auth, payload.anonymous_id)
 
     unit_ids = {event.alignment_unit_id for event in payload.events if event.alignment_unit_id is not None}
+    unit_versions: dict[UUID, UUID | None] = {}
     if unit_ids:
-        known = {
-            item["id"]
-            for item in _rows(
-                conn,
-                """
-                SELECT id FROM core.alignment_units
-                WHERE segment_id = :sid AND id = ANY(:ids)
-                """,
-                {"sid": row["segment_id"], "ids": list(unit_ids)},
-            )
-        }
+        rows = _rows(
+            conn,
+            """
+            SELECT id, alignment_version_id FROM core.alignment_units
+            WHERE segment_id = :sid AND id = ANY(:ids)
+            """,
+            {"sid": row["segment_id"], "ids": list(unit_ids)},
+        )
+        known = {item["id"] for item in rows}
         unknown = unit_ids - known
         if unknown:
             raise HTTPException(status_code=422, detail="event references an alignment unit outside this segment")
+        unit_versions = {item["id"]: item["alignment_version_id"] for item in rows}
+
+    current_version_id = _current_alignment_version(conn, row["segment_id"])
 
     accepted = 0
     duplicates = 0
     seqs: list[int] = []
     for event in payload.events:
+        event_version_id = unit_versions.get(event.alignment_unit_id) or current_version_id
         inserted = _one(
             conn,
             """
@@ -663,12 +719,14 @@ def ingest_events(
                 (session_id, client_event_id, event_type, segment_id,
                  alignment_unit_id, level, position_ms, start_ms, end_ms,
                  playback_rate, loop_count, subtitle_mode, level_mode,
-                 reason_code, payload, client_ts, research_id)
+                 reason_code, payload, client_ts, research_id,
+                 content_version_id, envelope_version)
             VALUES
                 (:session_id, :client_event_id, :event_type, :segment_id,
                  :alignment_unit_id, :level, :position_ms, :start_ms, :end_ms,
                  :playback_rate, :loop_count, :subtitle_mode, :level_mode,
-                 :reason_code, CAST(:payload AS jsonb), :client_ts, :research_id)
+                 :reason_code, CAST(:payload AS jsonb), :client_ts, :research_id,
+                 :content_version_id, 1)
             ON CONFLICT (session_id, client_event_id) DO NOTHING
             RETURNING seq
             """,
@@ -690,6 +748,7 @@ def ingest_events(
                 "payload": json.dumps(event.payload, ensure_ascii=False),
                 "client_ts": event.client_ts,
                 "research_id": row["research_id"],
+                "content_version_id": event_version_id,
             },
         )
         if inserted is None:
@@ -697,6 +756,28 @@ def ingest_events(
             continue
         accepted += 1
         seqs.append(int(inserted["seq"]))
+        mirror_listening_event(
+            conn,
+            session_id=session_id,
+            anonymous_id=row["anonymous_id"],
+            client_event_id=event.client_event_id,
+            event_type=event.event_type,
+            segment_id=row["segment_id"],
+            alignment_unit_id=event.alignment_unit_id,
+            content_version_id=event_version_id,
+            research_id=row["research_id"],
+            client_ts=event.client_ts,
+            payload=event.payload,
+            level=event.level,
+            position_ms=event.position_ms,
+            start_ms=event.start_ms,
+            end_ms=event.end_ms,
+            playback_rate=event.playback_rate,
+            loop_count=event.loop_count,
+            subtitle_mode=event.subtitle_mode,
+            level_mode=event.level_mode,
+            reason_code=event.reason_code,
+        )
         _append_preview_event(conn, session_id, event)
 
     if row["status"] != "active" and accepted:
@@ -764,6 +845,47 @@ def update_alignment(
     if payload.phenomenon_kind is not None and payload.phenomenon_kind not in PHENOMENON_KINDS:
         raise HTTPException(status_code=422, detail="unknown phenomenon_kind")
 
+    target = _one(
+        conn,
+        "SELECT segment_id, alignment_version_id FROM core.alignment_units WHERE id = :uid",
+        {"uid": unit_id},
+    )
+    if target is None:
+        conn.rollback()
+        raise HTTPException(status_code=404, detail="alignment unit not found")
+    versioned = target["alignment_version_id"] is not None
+    if versioned:
+        edits = {
+            "text": payload.text,
+            "spoken_text": payload.spoken_text,
+            "start_ms": payload.start_ms,
+            "end_ms": payload.end_ms,
+            "phenomenon_kind": payload.phenomenon_kind,
+            "is_verified": payload.is_verified,
+            "metadata": {
+                "corrected_by": str(auth.user_id),
+                "corrected_at": datetime.now(UTC).isoformat(),
+            },
+        }
+        new_unit_id = clone_alignment_version_for_edit(
+            conn, unit_id=unit_id, edits=edits, actor_id=auth.user_id
+        )
+        if new_unit_id != unit_id:
+            row = _one(
+                conn,
+                """
+                SELECT id, level, parent_id, ordinal, start_ms, end_ms, text,
+                       spoken_text, phenomenon_kind, source, confidence, is_verified,
+                       metadata, alignment_version_id
+                FROM core.alignment_units WHERE id = :uid
+                """,
+                {"uid": new_unit_id},
+            )
+            links = _links_by_unit(conn, target["segment_id"])
+            conn.commit()
+            assert row is not None
+            return _unit_out(row, links)
+
     assignments = [
         "text = COALESCE(:text, text)",
         "spoken_text = COALESCE(:spoken_text, spoken_text)",
@@ -783,7 +905,8 @@ def update_alignment(
         SET {", ".join(assignments)}
         WHERE id = :uid
         RETURNING id, level, parent_id, ordinal, start_ms, end_ms, text,
-                  spoken_text, phenomenon_kind, source, confidence, is_verified, metadata
+                  spoken_text, phenomenon_kind, source, confidence, is_verified,
+                  metadata, alignment_version_id
         """,
         {
             "uid": unit_id,
@@ -802,6 +925,6 @@ def update_alignment(
     if row is None:
         conn.rollback()
         raise HTTPException(status_code=404, detail="alignment unit not found")
-    links = _links_by_unit(conn, _one(conn, "SELECT segment_id FROM core.alignment_units WHERE id = :uid", {"uid": unit_id})["segment_id"])
+    links = _links_by_unit(conn, target["segment_id"])
     conn.commit()
     return _unit_out(row, links)

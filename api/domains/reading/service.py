@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from ...auth import AuthContext
+from ...platform.content_registry import content_item_uuid
 from ...research import service as research_service
 from ..common import media_url
 from .schemas import (
@@ -787,19 +788,23 @@ def ingest_events(
     duplicates = 0
     seqs: list[int] = []
     for event in payload.events:
+        resolved_content_id = event.content_item_id or str(document_id)
+        event_registry_id = content_item_uuid(
+            conn, module="reading", kind="reading_content", source_id=resolved_content_id
+        )
         inserted = conn.execute(
             text(
                 """
                 INSERT INTO reading.events
                     (document_id, session_id, anonymous_id, research_id, client_event_id,
-                     event_type, module_id, content_item_id, annotation_id, layer,
-                     fold_group_id, sentence_id, token_id, position_ms, start_ms, end_ms,
+                     event_type, module_id, content_item_id, content_item_uuid, annotation_id,
+                     layer, fold_group_id, sentence_id, token_id, position_ms, start_ms, end_ms,
                      payload, client_ts)
                 VALUES
                     (:document_id, :session_id, :anonymous_id, :research_id, :client_event_id,
-                     :event_type, 'reading', :content_item_id, :annotation_id, :layer,
-                     :fold_group_id, :sentence_id, :token_id, :position_ms, :start_ms, :end_ms,
-                     CAST(:payload AS jsonb), :client_ts)
+                     :event_type, 'reading', :content_item_id, :content_item_uuid, :annotation_id,
+                     :layer, :fold_group_id, :sentence_id, :token_id, :position_ms, :start_ms,
+                     :end_ms, CAST(:payload AS jsonb), :client_ts)
                 ON CONFLICT (document_id, session_id, client_event_id) DO NOTHING
                 RETURNING seq
                 """
@@ -811,7 +816,8 @@ def ingest_events(
                 "research_id": research_id,
                 "client_event_id": event.client_event_id,
                 "event_type": event.event_type,
-                "content_item_id": event.content_item_id or str(document_id),
+                "content_item_id": resolved_content_id,
+                "content_item_uuid": event_registry_id,
                 "annotation_id": event.annotation_id,
                 "layer": event.layer,
                 "fold_group_id": event.fold_group_id,

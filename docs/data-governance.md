@@ -6,7 +6,7 @@
 
 适用对象：
 
-- PostgreSQL `langlab` 数据库中的 35 张表（30 基线 + 5 认证）与 2 个视图；
+- PostgreSQL `langlab` 数据库中的 9 个 schema、107 张基表（`public` 36 含 `alembic_version`，其余 8 个 schema 71 张）与 12 个视图；
 - 对象存储中的音频、字幕、JSON、HTML、截图；
 - 种子脚本、处理任务、导出数据、验收台内嵌 JSON；
 - 与这些数据相关的日志、备份、临时文件。
@@ -132,7 +132,7 @@ discovery_queries(manual_url, URL)
 - 主键/外键/唯一约束：防止孤立 occurrence、重复 cue/词条/视频；
 - `CHECK`：时间非负、结束大于开始、分数 0–100、`delta <> 0`、`num_nonnulls` 边界；
 - 生成列：时长、`text_tsv` 自动计算，避免手工不一致；
-- 触发器：`updated_at` 自动更新；`point_ledger` 禁止 UPDATE/DELETE；
+- 触发器：`updated_at` 自动更新；`point_ledger` 禁止 UPDATE/DELETE；`subtitle_versions` 与版本化 `core.alignment_units` 禁止内容 UPDATE/DELETE；`core.content_item_ref_guard` 校验内容注册表 UUID 与 text 一致；
 - 校验和：`media_assets.sha256`、`subtitle_versions.content_sha256` 格式校验；
 - 索引：外键、FTS、trgm、HNSW、到期复习。
 
@@ -160,21 +160,32 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 
 `verify.sql` 会在以下情况直接报错退出：
 
-- 表数不是 30、缺 pgvector/HNSW/视图；
+- schema/表/视图计数不是 9/107/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
 - cue/occurrence/词条/说话人/停顿计数不符；
 - 视频/选择理由/主题数不符；
 - 资产数、sha256 格式、字幕版本数、权威版本数、任务状态不符；
 - commitment/you/sit 出现次数不符；
 - 笔记不是 draft；
 - commitment FTS 不是 4 条；
-- 学习/积分/向量表非空。
+- 学习/积分/向量表非空；
+- 2A 结构缺失、字幕哈希不符、对齐/内容注册表引用不一致；
+- 2B 结构缺失、词元/词形链接不完整、新 listening 事件缺 core 信封副本或字段不一致。
 
-API 层另有冒烟：`/health` 35 表、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
+API 层另有冒烟：`/health` 返回 107 表/12 视图/9 schema 与实际迁移号、`/api/v1/search?q=commitment` 4 条、`/api/v1/stats` 66/701/275/13/2/8/3、匿名 `/api/v1/auth/me` 401。
 
-### 5.4 已知质量限制
+### 5.4 2B 研究信封与词元层
+
+- **模块表权威**：`listening.events` 仍是听力明细的唯一权威源；`core.activity_events` 只保存同事务追加的统一信封副本，历史 2782 条不回填，`envelope_version IS NULL` 明确标识。
+- **新事件必须可对账**：新写入行带 `envelope_version=1`；`scripts/reconcile_activity_events.py` 与 `db/verify.sql` 要求缺副本、字段差异、core-only 三类差异均为 0。
+- **双写失败不丢主事件**：信封写入包在 SAVEPOINT 中，失败只回滚副本并记录 error 日志；主事件保持成功，由对账脚本暴露为 `missing` 并触发健康门禁。
+- **信封字段**：`content_item_id` 使用 segment UUID 文本，`annotation_id` 使用 alignment unit UUID 文本，`content_version_id` 逻辑指向 `core.alignment_versions.id`（不建外键以保持事件只追加），`payload.listening` 保存模块上下文字段。
+- **词元/词形稳定 ID**：`core.lemmas`、`core.word_forms` 使用固定 namespace 的 UUIDv5（`lemma:<language>:<normalized>`、`form:<language>:<normalized>`）；同一词跨素材、重复 seed、跨进程得到同一 ID。
+- **兼容层**：`words` 保留原主键、唯一键与 `word_id` 外键；新增 `lemma_id`/`word_form_id` 可空外键，`word_occurrences.word_form_id` 挂到词形；音素/字素/GPC 表未建立，`rule_set_version`/`model_version` 仅预留。
+
+### 5.5 已知质量限制
 
 - ASR 置信度不是事实正确率；低置信度词需人工复核；
-- `lemma=normalized`，没有词形还原，`commit`/`commitment` 是不同词条；
+- 2B 的 `core.lemmas`/`core.word_forms` 只是最小闭环：`lemma=normalized`、一个 surface 对应一个 lemma/form，尚未处理同形异义（bank）与不规则词形（go/went）；
 - 纠错注记按时间重叠附加，长 span 可能覆盖多个词；
 - 1 个停顿落在词内部，无法用“前一个词”表达，DB 用 `kind='other'` 且 `after_occurrence_id` 为空；
 - cleaned SRT 是参考，不是学习事实源；API/学习默认用 verbatim；
@@ -192,9 +203,8 @@ API 层另有冒烟：`/health` 35 表、`/api/v1/search?q=commitment` 4 条、`
 
 ### 6.2 当前缺口
 
-- 没有 `schema_migrations` 表；
-- 没有迁移脚本目录/CI；
-- PostgreSQL 14 验证，未在 16 执行升级演练；
+- Alembic 版本表与 `migrations/versions/` 已建立，CI/健康门禁校验 head；尚未在 PostgreSQL 16 执行升级演练；
+- 迁移回滚已在临时库演练，生产回滚窗口与数据保留仍需运维确认；
 - pgvector 0.8.0 为源码编译安装，生产需固定版本/镜像。
 
 ### 6.3 迁移检查清单
@@ -384,13 +394,14 @@ tar -C /data/shared_restore -xzf /backup/media-YYYY-MM-DD.tgz
 - `practice_events`：追加式事件，含 seq/prompt/response/score；
 - `point_ledger`：不可变分录 + `idempotency_key`；
 - `content_selections`：选择理由/时间；
-- `subtitle_versions`：内容哈希/来源路径；
+- `subtitle_versions`：内容哈希/来源路径/基线标记；`core.alignment_versions`：整轨版本、内容哈希、来源；
+- `core.content_items`：内容 UUID 与 legacy 标记；9 张表的 `content_item_uuid` 双写；
 - `media_assets`：sha256/bytes；
 - 日志：uvicorn 访问/错误日志（未集中收集）。
 
 ### 12.2 缺口
 
-- 没有通用 `audit_log`（谁改了哪行、旧值/新值）；
+- 没有通用 `audit_log`（谁改了哪行、旧值/新值）；版本表记录了快照来源与编辑者 metadata，但不是通用审计；
 - 没有登录/权限变更审计；
 - 没有对象删除/下载审计；
 - 日志未集中/未设保留策略；

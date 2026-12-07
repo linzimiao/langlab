@@ -2,10 +2,12 @@
 """Backup and restore verification with row/checksum parity.
 
 Creates a temporary custom-format dump of the live database, restores it into a
-throwaway database, then compares every public table:
+throwaway database, then compares every table and view in the nine application
+schemas:
 
 * row count
-* md5 of the ordered text representation of all rows
+* md5 of the ordered text representation of all rows (tables)
+* view definition and row count (views)
 
 It also runs db/verify.sql against the restored database. The temporary
 database and dump are always removed. Writes docs/health/backup-restore.json.
@@ -30,6 +32,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from api.platform.schema import APP_SCHEMAS, EXPECTED_SCHEMAS, EXPECTED_TABLES, EXPECTED_VIEWS  # noqa: E402
+
 DEFAULT_OUT = ROOT / "docs" / "health" / "backup-restore.json"
 RAW_URL = os.environ.get("DATABASE_URL", "postgresql:///langlab").replace("postgresql+psycopg://", "postgresql://", 1)
 _PARSED = urlsplit(RAW_URL)
@@ -45,30 +51,54 @@ def run(cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True) -> subpro
     return proc
 
 
-def table_stats(dsn: str) -> tuple[dict[str, dict], str | None]:
+def _ident(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def database_stats(dsn: str) -> tuple[dict[str, dict], dict[str, dict], str | None]:
     import psycopg
 
     with psycopg.connect(dsn, connect_timeout=5) as conn:
-        tables = [
-            row[0]
-            for row in conn.execute(
+        tables = list(
+            conn.execute(
                 """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-                ORDER BY table_name
-                """
+                SELECT table_schema, table_name
+                FROM information_schema.tables
+                WHERE table_schema = ANY(%s) AND table_type = 'BASE TABLE'
+                ORDER BY table_schema, table_name
+                """,
+                (list(APP_SCHEMAS),),
             )
-        ]
+        )
         stats = {}
-        for table in tables:
-            ident = '"' + table.replace('"', '""') + '"'
-            rows = conn.execute(f"SELECT count(*) FROM public.{ident}").fetchone()[0]
+        for schema, table in tables:
+            qualified = f"{_ident(schema)}.{_ident(table)}"
+            rows = conn.execute(f"SELECT count(*) FROM {qualified}").fetchone()[0]
             checksum = conn.execute(
-                f"SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM public.{ident} t"
+                f"SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM {qualified} t"
             ).fetchone()[0]
-            stats[table] = {"rows": rows, "md5": checksum}
-        alembic = conn.execute("SELECT version_num FROM alembic_version").fetchone()
-    return stats, alembic[0] if alembic else None
+            stats[f"{schema}.{table}"] = {"rows": rows, "md5": checksum}
+
+        views = list(
+            conn.execute(
+                """
+                SELECT schemaname, viewname, definition
+                FROM pg_views
+                WHERE schemaname = ANY(%s)
+                ORDER BY schemaname, viewname
+                """,
+                (list(APP_SCHEMAS),),
+            )
+        )
+        view_stats = {}
+        for schema, view, definition in views:
+            qualified = f"{_ident(schema)}.{_ident(view)}"
+            rows = conn.execute(f"SELECT count(*) FROM {qualified}").fetchone()[0]
+            digest = hashlib.md5(definition.encode("utf-8")).hexdigest()
+            view_stats[f"{schema}.{view}"] = {"rows": rows, "md5": digest}
+
+        alembic = conn.execute("SELECT version_num FROM public.alembic_version").fetchone()
+    return stats, view_stats, alembic[0] if alembic else None
 
 
 def sha256_file(path: Path) -> str:
@@ -90,11 +120,11 @@ def verify_restore(dump: Path, started: float) -> dict:
     }
     created = False
     try:
-        source_stats, source_alembic = table_stats(RAW_URL)
+        source_stats, source_views, source_alembic = database_stats(RAW_URL)
         run(["createdb", target])
         created = True
         run(["pg_restore", "--dbname", target, "--no-owner", "--no-privileges", str(dump)])
-        restored_stats, restored_alembic = table_stats(f"postgresql:///{target}")
+        restored_stats, restored_views, restored_alembic = database_stats(f"postgresql:///{target}")
         verify = run(["psql", f"postgresql:///{target}", "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
         verify_ok = "ALL CHECKS PASSED" in verify.stdout
 
@@ -110,17 +140,48 @@ def verify_restore(dump: Path, started: float) -> dict:
             for table in sorted(set(source_stats) & set(restored_stats))
             if source_stats[table]["md5"] != restored_stats[table]["md5"]
         ]
+        missing_views = sorted(set(source_views) - set(restored_views))
+        extra_views = sorted(set(restored_views) - set(source_views))
+        view_mismatch = [
+            {
+                "view": view,
+                "source_rows": source_views[view]["rows"],
+                "restored_rows": restored_views[view]["rows"],
+                "definition_matches": source_views[view]["md5"] == restored_views[view]["md5"],
+            }
+            for view in sorted(set(source_views) & set(restored_views))
+            if source_views[view] != restored_views[view]
+        ]
+        schemas = len({name.split(".", 1)[0] for name in source_stats})
         rto = round(time.perf_counter() - started, 2)
-        ok = not missing and not extra and not row_mismatch and not checksum_mismatch and verify_ok
+        ok = (
+            not missing
+            and not extra
+            and not row_mismatch
+            and not checksum_mismatch
+            and not missing_views
+            and not extra_views
+            and not view_mismatch
+            and verify_ok
+            and len(source_stats) >= EXPECTED_TABLES
+            and len(source_views) >= EXPECTED_VIEWS
+            and schemas >= EXPECTED_SCHEMAS
+        )
         result.update(
             {
                 "status": "pass" if ok else "fail",
+                "schemas": schemas,
                 "tables": len(source_stats),
+                "views": len(source_views),
                 "rows_total": sum(item["rows"] for item in source_stats.values()),
+                "view_rows_total": sum(item["rows"] for item in source_views.values()),
                 "missing_tables": missing,
                 "extra_tables": extra,
+                "missing_views": missing_views,
+                "extra_views": extra_views,
                 "row_count_mismatches": row_mismatch,
                 "checksum_mismatches": checksum_mismatch,
+                "view_mismatches": view_mismatch,
                 "verify_sql_passed": verify_ok,
                 "alembic_source": source_alembic,
                 "alembic_restored": restored_alembic,
@@ -131,6 +192,13 @@ def verify_restore(dump: Path, started: float) -> dict:
             result["error"] = "verify.sql did not print ALL CHECKS PASSED"
         if missing or extra or row_mismatch or checksum_mismatch:
             result["error"] = "restored database does not match source"
+        if missing_views or extra_views or view_mismatch:
+            result["error"] = "restored views do not match source"
+        if len(source_stats) < EXPECTED_TABLES or len(source_views) < EXPECTED_VIEWS:
+            result["error"] = (
+                f"source inventory {len(source_stats)} tables / {len(source_views)} views "
+                f"is smaller than expected {EXPECTED_TABLES}/{EXPECTED_VIEWS}"
+            )
     finally:
         if created:
             subprocess.run(["dropdb", "--if-exists", target], capture_output=True, text=True, timeout=60)
@@ -175,9 +243,10 @@ def main() -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
-        f"backup restore: {result['status']} · tables={result.get('tables', '—')} "
-        f"rows={result.get('rows_total', '—')} rto={result.get('rto_seconds', '—')}s "
-        f"checksum_mismatch={len(result.get('checksum_mismatches', []))}"
+        f"backup restore: {result['status']} · "
+        f"tables={result.get('tables', '—')} views={result.get('views', '—')} "
+        f"schemas={result.get('schemas', '—')} rows={result.get('rows_total', '—')} "
+        f"rto={result.get('rto_seconds', '—')}s"
     )
     if result.get("error"):
         print(result["error"], file=sys.stderr)

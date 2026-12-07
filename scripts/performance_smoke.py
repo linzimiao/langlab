@@ -104,6 +104,9 @@ def main() -> int:
         "DATABASE_URL": DATABASE_URL,
         "RATE_LIMIT_PER_MINUTE": "100000",
         "LANG_LAB_ENV": "performance",
+        "RESEARCH_PII_KEY": os.environ.get(
+            "RESEARCH_PII_KEY", "performance-research-pii-key-not-for-production"
+        ),
     }
     log = open("/tmp/langlab-performance-uvicorn.log", "wb")  # noqa: SIM115 - streamed to child process
     process = subprocess.Popen(

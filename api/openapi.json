@@ -3,7 +3,7 @@
   "info": {
     "title": "LangLab Data API",
     "description": "Read API for the langlab v0.1 data foundation. PostgreSQL is the source of truth; object binaries stay in local/S3 storage.",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "paths": {
     "/api/v1/auth/magic-link/request": {
@@ -10866,6 +10866,18 @@
             "type": "array",
             "title": "Word Occurrence Ids"
           },
+          "alignment_version_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alignment Version Id"
+          },
           "note": {
             "anyOf": [
               {
@@ -14894,6 +14906,14 @@
             "type": "integer",
             "title": "Tables"
           },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "schemas": {
+            "type": "integer",
+            "title": "Schemas"
+          },
           "extensions": {
             "additionalProperties": {
               "type": "string"
@@ -14912,6 +14932,8 @@
           "database",
           "schema_version",
           "tables",
+          "views",
+          "schemas",
           "extensions",
           "latency_ms"
         ],
@@ -21719,6 +21741,14 @@
             "type": "integer",
             "title": "Tables"
           },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "schemas": {
+            "type": "integer",
+            "title": "Schemas"
+          },
           "extensions": {
             "additionalProperties": {
               "type": "string"
@@ -21825,6 +21855,8 @@
           "database",
           "schema_version",
           "tables",
+          "views",
+          "schemas",
           "extensions",
           "db_size_bytes",
           "videos",

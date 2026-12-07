@@ -8,6 +8,38 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 - 暂无。
 
+## [0.11.0] - 2026-12-07
+
+### Added
+
+- **资源归属校验（P0 加固）**：writing/guidance 会话按创建时的登录用户或匿名主体校验，跨主体读写统一 404；匿名凭证由 HttpOnly cookie 下发，支持 header/query 复用。
+- **研究密钥 fail-closed**：`RESEARCH_PII_KEY` 在非 local 环境缺失时启动失败，本地默认仅用于开发。
+- **字幕/对齐版本化（2A）**：字幕与对齐轨道按内容哈希生成不可变版本，utterance 固定字幕版本，四域读取解析最新对齐版本。
+- **内容注册表（2A）**：新增 `core.content_items` 统一 UUID 注册表，9 张内容表同事务双写，提供批量 dry-run 回填脚本，旧文本列保留兼容。
+- **听力研究信封（2B）**：新 listening 事件在模块行权威写入后以逐事件 SAVEPOINT 镜像到 `core.activity_events`；模块表仍是权威，镜像失败不丢主事件；新增对账脚本。
+- **词元/词形层（2B）**：新增 `core.lemmas`、`core.word_forms` 与确定性 UUIDv5；同词跨素材复用同一词元/词形，`words` 与 `word_occurrences` 完成回填，seed 幂等。
+
+### Changed
+
+- `/health`、`/api/v1/stats`、`verify.sql`、healthcheck 与备份校验统一为 9 schema、107 基表/12 视图与 Alembic head。
+- 备份/恢复覆盖全部 9 schema、逐表行数与视图定义，默认保留 7 天，并附 systemd 每日定时单元。
+- 版本统一为 `0.11.0`：`pyproject.toml`、`web/package.json`、`web/package-lock.json`、`api/main.py`、`api/openapi.json`、UI 品牌副标题与 `CHANGELOG.md`。
+- UI 语言包种子品牌副标题/footer 更新为 v0.11.0；`make seed-language` 幂等更新。
+
+### Data & migration
+
+- 新增 Alembic `0013_fk_leading_indexes`：补齐 69 个 FK 前导索引与 3 个事件查询索引，`CREATE INDEX CONCURRENTLY` + `lock_timeout`。
+- 新增 `0014_subtitle_alignment_versioning`、`0015_content_item_registry`、`0016_envelope_lexicon`：字幕/对齐版本、内容注册表、事件 `content_version_id`/`envelope_version` 与词元/词形表；均为加法式迁移。
+- 主库 head 为 `0016_envelope_lexicon`；`0016` 在克隆库完成 up/down/up。
+- 历史 2782 条 listening 事件不回填，保持模块表唯一权威；新事件 100% 双写并可通过对账脚本核验。
+
+### Verification
+
+- 后端 259 tests；前端 107 tests（18 files）；coverage 85.8%；mutation 67.7%（294 killed / 140 survived，阈值 60%）。
+- 预合并 8/8：verify/lint/test/web-test/mutation/health/secrets/build；Health Gate 16/16。
+- `verify.sql`：107 表/12 视图/9 schema，275 lemmas/275 forms/701 occurrences 全挂接；备份恢复 15857 行、RTO 1.67s。
+- 2B 对账场景 5 条新事件 missing/mismatched/core_only 均为 0、diff=0；同词第二素材复用同一 UUID，无唯一约束冲突。
+
 ## [0.10.0] - 2026-12-07
 
 ### Added

@@ -736,6 +736,10 @@ def _fetch(conn: Connection, segment_id: uuid.UUID) -> tuple[dict, list[dict], l
                 JOIN utterances u ON u.id = a.utterance_id
                 JOIN speakers sp ON sp.id = u.speaker_id
                 WHERE a.segment_id = :sid AND a.level = 'sentence'
+                  AND a.alignment_version_id = (
+                      SELECT av.id FROM core.alignment_versions av
+                      WHERE av.segment_id = a.segment_id
+                      ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                 ORDER BY a.ordinal
                 """
             ),
@@ -754,6 +758,10 @@ def _fetch(conn: Connection, segment_id: uuid.UUID) -> tuple[dict, list[dict], l
                 JOIN core.alignment_unit_words l ON l.unit_id = a.id AND l.ordinal = 0
                 JOIN word_occurrences wo ON wo.id = l.word_occurrence_id
                 WHERE a.segment_id = :sid AND a.level = 'word'
+                  AND a.alignment_version_id = (
+                      SELECT av.id FROM core.alignment_versions av
+                      WHERE av.segment_id = a.segment_id
+                      ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                 ORDER BY a.ordinal
                 """
             ),
@@ -768,6 +776,10 @@ def _fetch(conn: Connection, segment_id: uuid.UUID) -> tuple[dict, list[dict], l
                 SELECT id, utterance_id, start_ms, end_ms, text, spoken_text, phenomenon_kind
                 FROM core.alignment_units
                 WHERE segment_id = :sid AND level = 'phenomenon'
+                  AND alignment_version_id = (
+                      SELECT av.id FROM core.alignment_versions av
+                      WHERE av.segment_id = :sid
+                      ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                 ORDER BY start_ms
                 """
             ),
@@ -782,6 +794,10 @@ def _fetch(conn: Connection, segment_id: uuid.UUID) -> tuple[dict, list[dict], l
                 SELECT id, utterance_id, parent_id, start_ms, end_ms, level, ordinal
                 FROM core.alignment_units
                 WHERE segment_id = :sid AND level = 'chunk'
+                  AND alignment_version_id = (
+                      SELECT av.id FROM core.alignment_versions av
+                      WHERE av.segment_id = :sid
+                      ORDER BY av.created_at DESC, av.version DESC LIMIT 1)
                 ORDER BY start_ms
                 """
             ),

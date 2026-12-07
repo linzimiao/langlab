@@ -32,15 +32,17 @@
 11. `docs/architecture/api-conventions.md`：路径/错误/分页/鉴权/限流。
 12. `docs/architecture/security-architecture.md` + `threat-model.md`：安全设计与 STRIDE。
 13. `docs/engineering/coding-standards.md`、`testing-strategy.md`、`git-workflow.md`、`release-process.md`、`environments.md`、`merge-process.md`；一键门禁 `scripts/pre_merge_check.sh`。
-14. `docs/adr/0002`–`0016`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量决策。
-15. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
-16. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
-17. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
+14. `docs/adr/0002`–`0020`：技术栈/数据库/对象存储/API/部署/测试/身份/许可/四域/对齐遥测/模块注册表/字幕独立包/语言包/引导服务/研究测量/事件信封/词元词形决策。
+15. `docs/adr/0017-subtitle-alignment-versioning.md`、`0018-content-item-registry.md`：2A 整轨版本/全局内容注册表决策。
+16. `docs/adr/0019-research-event-envelope.md`、`0020-lexical-lemma-form-layer.md`：2B listening 统一研究信封与最小词元/词形层决策。
+16. `tests/`、`web/src/**/*.test.ts`、`scripts/healthcheck.py`、`.github/workflows/ci.yml`：可执行门禁。
+17. 认证：`api/auth.py`、`migrations/versions/0002_auth_identity.py`、`docs/adr/0008-auth-identity-model.md`。
+18. 前端：`web/src/core/`（通用）+ `web/src/core/modules/`（宿主/插槽/注册表）+ `web/src/modules/`（六模块）+ `web/src/packages/subtitles/`（字幕包）；演示脚本 `docs/operations/listening-demo.md`。
 
 ### 数据
 
 1. `docs/data-architecture.md`：存储/检索/容量/取舍。
-2. `docs/data-model.md`：35 表/关系/约束/索引（含 5 张认证表）。
+2. `docs/data-model.md`：当前口径 9 schema/107 基表/12 视图的全表目录、关系、约束、索引与验收基线（含 `alembic_version`）。
 3. `docs/data-model-v0.2.md`：四域 12 表 + 7 视图、`listening.events`、对齐模型、容量/迁移。
 4. `docs/data-model-v0.3.md`：v0.3 新增 29 表 + 字段增量、字幕/口语/阅读/引导/语言包/输出草稿、事件幂等。
 5. `docs/data-model-v0.4-reading.md`：v0.4 `reading` schema 10 表、三层 token/折叠树/链接/校正/事件、规模与读写原则。
@@ -87,6 +89,7 @@
 | 看 v0.8 交互基础改造 | `docs/releases/v0.8.0.md`；`web/src/core/PlayerControls.tsx`；`web/src/core/seek.ts`；`#/listening`、`#/reading`、`#/subtitles` |
 | 看 v0.9 固定舞台与引导 | `docs/releases/v0.9.0.md`；`web/src/modules/listening/SentenceModule.tsx`；`web/src/core/useFollowScroll.ts`；`#/listening` |
 | 看 v0.10 发音内嵌与情境提示 | `docs/releases/v0.10.0.md`；`web/src/modules/listening/PronunciationInline.tsx`；`web/src/modules/listening/ListeningHintDock.tsx`；`#/listening` |
+| 看 v0.11 数据身份与发布 | `docs/releases/v0.11.0.md`；`docs/adr/0019-research-event-envelope.md`；`docs/adr/0020-lexical-lemma-form-layer.md`；`docs/data-model.md` |
 | 查 v0.3 数据/API 增量 | `docs/data-model-v0.3.md`；`docs/architecture/domain-api-contracts-v0.3.md` |
 | 改对齐/加语料 | `docs/architecture/multi-granularity-alignment.md`；`db/seed_listening.py` |
 | 记学习行为 | `docs/product/learning-data-sedimentation.md`；`api/domains/listening/schemas.py` |

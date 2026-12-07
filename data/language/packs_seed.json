@@ -135,11 +135,11 @@
   "ui_messages": {
     "en": {
       "app.title": "LangLab Language Lab",
-      "app.brand_subtitle": "Language Lab · v0.10.0",
+      "app.brand_subtitle": "Language Lab · v0.11.0",
       "app.module_count": "{count} modules · local demo",
       "app.local_demo": "Local demo",
       "app.footer_demo": "Demo media: HQTS podcast excerpt (Listening · Segment 01). License status unknown_public; local research demo only, not for redistribution.",
-      "app.footer_stage": "v0.10 R0: inline pronunciation anchors, contextual hint dock and listening design tokens; learning logic unchanged.",
+      "app.footer_stage": "v0.11 R0: unified research event envelope and lemma/form layer; learning logic unchanged.",
       "nav.listening": "Listening",
       "nav.speaking": "Speaking",
       "nav.reading": "Reading",
@@ -300,11 +300,11 @@
     },
     "zh": {
       "app.title": "LangLab 语言实验室",
-      "app.brand_subtitle": "语言实验室 · v0.10.0",
+      "app.brand_subtitle": "语言实验室 · v0.11.0",
       "app.module_count": "{count} 模块 · 本地演示",
       "app.local_demo": "本地演示",
       "app.footer_demo": "演示素材：HQTS 播客片段（Listening · Segment 01）。许可状态为 unknown_public，仅在本地用于研究型演示，不对外分发；正式上线前须替换为已授权素材。",
-      "app.footer_stage": "v0.10 R0：发音现象内嵌、情境提示浮层与听力设计 tokens；不改变学习逻辑。",
+      "app.footer_stage": "v0.11 R0：研究事件统一信封与词元/词形层；不改变学习逻辑。",
       "nav.listening": "听力",
       "nav.speaking": "口语",
       "nav.reading": "阅读",
@@ -465,7 +465,7 @@
     },
     "ja": {
       "app.title": "LangLab 言語ラボ",
-      "app.brand_subtitle": "言語ラボ · v0.10.0",
+      "app.brand_subtitle": "言語ラボ · v0.11.0",
       "nav.language": "言語",
       "language.title": "言語設定",
       "language.base": "基盤言語",

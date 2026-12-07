@@ -104,6 +104,7 @@ class AlignmentUnitOut(BaseModel):
     confidence: float | None
     is_verified: bool
     word_occurrence_ids: list[UUID] = Field(default_factory=list)
+    alignment_version_id: UUID | None = None
     note: str | None
 
 
