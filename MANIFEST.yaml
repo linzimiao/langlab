@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-07'
+generated_at: '2026-12-08'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 749
-  total_bytes: 4956089291
+  total_files: 758
+  total_bytes: 4956559218
   missing_entries: 1
-  platform_files: 502
-  platform_bytes: 35648801
+  platform_files: 511
+  platform_bytes: 36118728
 counts:
   by_category:
     source: 2
@@ -44,28 +44,28 @@ counts:
   by_category_platform:
     source: 162
     intermediate: 1
-    final: 7
+    final: 13
     evidence: 111
-    doc: 108
+    doc: 111
     script: 110
     temp: 0
     environment: 0
   by_category_all:
     source: 164
     intermediate: 6
-    final: 12
+    final: 18
     evidence: 245
-    doc: 110
+    doc: 113
     script: 122
     temp: 49
     environment: 38
   by_status_platform:
-    active: 499
+    active: 508
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 548
+    active: 557
     temp: 53
     archived: 144
     deprecated: 1
@@ -15742,6 +15742,187 @@ files:
   used_by: []
   size_bytes: 4153
   checksum: md5:e78a42ff103377bff1db854368abc0b0
+
+- path: /data/shared/langlab/docs/adr/0021-material-brief-page.md
+  category: doc
+  purpose: ADR 0021：素材导览页（Material Brief）为何从听力页内嵌预看拆为独立页，及其职责、信息架构、桌面/移动布局、首访/已看状态与训练页边界。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 ADR 文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。
+  future_path: docs/adr/0021-material-brief-page.md
+  scope: platform
+  id: DOC-112
+  derived_from: []
+  used_by: []
+  size_bytes: 12696
+  checksum: md5:2429a556186c4ea52e0e792ce547d429
+- path: /data/shared/langlab/docs/adr/0022-material-brief-data-events.md
+  category: doc
+  purpose: ADR 0022：素材导览的数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 ADR 文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改数据库。
+  future_path: docs/adr/0022-material-brief-data-events.md
+  scope: platform
+  id: DOC-113
+  derived_from: []
+  used_by: []
+  size_bytes: 33981
+  checksum: md5:6d3e8acf02617d219092e66fa6041f74
+- path: /data/shared/langlab/docs/product/material-brief-spec.md
+  category: doc
+  purpose: 产品规格：素材导览页区域、状态矩阵、交互与文案、移动端首屏与 23 条验收标准。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的产品规格
+  notes: 设计分支 design/material-brief-v1；配套 ADR 0021/0022 与静态原型。
+  future_path: docs/product/material-brief-spec.md
+  scope: platform
+  id: DOC-114
+  derived_from: []
+  used_by: []
+  size_bytes: 23176
+  checksum: md5:39fbbf9bf0be8a176f76aedccd30e4d3
+- path: /data/shared/langlab/prototypes/material-brief/index.html
+  category: final
+  purpose: 素材导览可点击原型入口：状态切换、语言切换、真实 seg01 数据与 27 秒试听。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: HTML
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型的权威入口文件
+  notes: 静态原型，无后端；显著标注“交互原型·不是正式页面”。
+  future_path: prototypes/material-brief/index.html
+  scope: platform
+  id: FIN-013
+  derived_from: []
+  used_by: []
+  size_bytes: 2325
+  checksum: md5:608edb4392069c0e5dba01d5976577c7
+- path: /data/shared/langlab/prototypes/material-brief/brief.css
+  category: final
+  purpose: 素材导览原型样式系统：LangLab 暗色 tokens、桌面双栏、移动单栏与底部操作栏。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: CSS
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型的权威样式文件
+  notes: 无外部字体/图片依赖。
+  future_path: prototypes/material-brief/brief.css
+  scope: platform
+  id: FIN-014
+  derived_from: []
+  used_by: []
+  size_bytes: 38000
+  checksum: md5:e419a4b8e3fc5235d7d985fc2f07069a
+- path: /data/shared/langlab/prototypes/material-brief/brief.js
+  category: final
+  purpose: 素材导览原型交互：时间轴/树选择、筛选、句子详情、右栏、备注问答模拟、交接与已看态。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: JavaScript
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型的权威交互文件
+  notes: 无构建步骤；direct DOM 渲染；仅内存状态。
+  future_path: prototypes/material-brief/brief.js
+  scope: platform
+  id: FIN-015
+  derived_from: []
+  used_by: []
+  size_bytes: 63787
+  checksum: md5:5ac1dd6f2b75c43daf16ca5dd9dae18d
+- path: /data/shared/langlab/prototypes/material-brief/data.js
+  category: final
+  purpose: 原型数据：seg01 标题、6 章/16 段/66 句、摘要/要点/词汇，由真实 player payload 生成。
+  owner: langlab
+  source: 由 seg01 player payload 生成（/tmp/brief-player.json）
+  format: JavaScript
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'yes'
+  rebuild_note: 由 seg01 语料与 brief-player.json 重新生成
+  notes: 真实数据快照；难度 B2 与口音为示意标注。
+  future_path: prototypes/material-brief/data.js
+  scope: platform
+  id: FIN-016
+  derived_from: []
+  used_by: []
+  size_bytes: 37331
+  checksum: md5:18c9293cb390375c60eca92b0c31fe73
+- path: /data/shared/langlab/prototypes/material-brief/assets/brief-preview.mp3
+  category: final
+  purpose: 原型试听音频：seg01 16 kHz 单声道 00:26.18–00:52.82 截取，27 秒。
+  owner: langlab
+  source: ffmpeg 截取 media-lab/audio/seg01_16k_mono.wav
+  format: MP3
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'yes'
+  rebuild_note: 可从 seg01 16 kHz 单声道音频重新截取
+  notes: 仅原型试听；正式页面复用听力媒体。
+  future_path: prototypes/material-brief/assets/brief-preview.mp3
+  scope: platform
+  id: FIN-017
+  derived_from: []
+  used_by: []
+  size_bytes: 216909
+  checksum: md5:15e2507ada40ac65a07564e49a195eb4
+- path: /data/shared/langlab/prototypes/material-brief/assets/poster.jpg
+  category: final
+  purpose: 原型封面：seg01 poster 复制。
+  owner: langlab
+  source: 复制 seg01 poster
+  format: JPEG
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 设计被正式页面替代并归档时
+  rebuildable: 'yes'
+  rebuild_note: 可从 seg01 poster 重新复制
+  notes: 仅原型使用。
+  future_path: prototypes/material-brief/assets/poster.jpg
+  scope: platform
+  id: FIN-018
+  derived_from: []
+  used_by: []
+  size_bytes: 41722
+  checksum: md5:e77e8124378bed179ae2adb183e22344
 
 missing:
 - id: MIS-001
