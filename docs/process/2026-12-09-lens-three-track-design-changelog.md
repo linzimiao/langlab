@@ -90,7 +90,7 @@ SQL 文件头部均标注 `DRAFT ONLY — do not execute as a migration`，仅�
 | 前端 | 工作台外壳、五镜头切换、键盘 1–4、移动端底部页签；替换 `MediaStage` 的 `source-switch` 为轨道显隐；统一 Selection Store / Playback Bus / LayerVisibility；三轨遮罩与一键恢复；Preview 镜头与旧路由重定向；检查器渐进披露；150–250ms 过渡与状态保持 |
 | 原型 | 将 `prototypes/material-brief/` 从独立页视觉稿对齐到工作台外壳（顶栏/左树/中舞台/右检查器/底传输条）；保留为视觉参考，不冒充最终 IA |
 | 外部素材 | A/B/C 能力探测、官方 embed 适配、能力徽章、禁用解释、B/C 级降级与升级引导；不实现下载/转存 |
-| 转写与版本 | Alembic 迁移（需新 revision）、旧 cleaned 字幕回填为 normalized baseline、双写/读开关、Transcript/ContentVersion API 与 DTO、审核后台、发布指针与回滚、个人覆盖层/快照、派生数据重算任务、知识条目版本与影响分析 |
+| 转写与版本 | Alembic 迁移（需新 revision）、旧 cleaned 字幕回填为 normalized baseline、双写/读开关、Transcript/ContentVersion API 与 DTO、创作者审核 UI（转写/版本/知识条目）、发布指针与回滚、个人覆盖层/快照、派生数据重算任务、知识条目版本与影响分析 |
 | 回忆与尝试 | 刮开渲染与调度、reveal_only/recall_first 采集、跨模态 Attempt API、错误分类与作废、指纹聚合任务、掌握度概率/衰减、Recite 录音与 AI 评分 |
 | AI 治理 | 来源/置信度展示、智能默认解释与覆盖、同意与 PII、保留/删除/导出、审计、人工复核门、训练 opt-in |
 | 迁移与运维 | 三份 SQL 草案转正式 Alembic（按 content_versions → transcript → attempts 顺序）、生产回填 dry-run、回滚演练、监控与对账；未获指令前不执行 |
