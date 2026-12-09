@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 771
-  total_bytes: 4956755600
+  total_files: 777
+  total_bytes: 4957351355
   missing_entries: 1
-  platform_files: 524
-  platform_bytes: 36315110
+  platform_files: 530
+  platform_bytes: 36910865
 counts:
   by_category:
     source: 2
@@ -44,7 +44,7 @@ counts:
   by_category_platform:
     source: 162
     intermediate: 1
-    final: 13
+    final: 19
     evidence: 111
     doc: 124
     script: 110
@@ -53,19 +53,19 @@ counts:
   by_category_all:
     source: 164
     intermediate: 6
-    final: 18
+    final: 24
     evidence: 245
     doc: 126
     script: 122
     temp: 49
     environment: 38
   by_status_platform:
-    active: 521
+    active: 527
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 570
+    active: 576
     temp: 53
     archived: 144
     deprecated: 1
@@ -15923,6 +15923,132 @@ files:
   used_by: []
   size_bytes: 41722
   checksum: md5:e77e8124378bed179ae2adb183e22344
+
+- path: /data/shared/langlab/prototypes/lens-workbench/index.html
+  category: final
+  purpose: 镜头工作台可点击原型入口：五镜头、三轨舞台、结构树、上下文检查器、底部传输条与问 AI 抽屉。
+  owner: langlab
+  source: 人工编写（原型任务）；原型的权威入口文件
+  format: HTML
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 静态原型，无后端；与 material-brief 原型互相独立。
+  future_path: prototypes/lens-workbench/index.html
+  scope: platform
+  id: FIN-019
+  derived_from: []
+  used_by: []
+  size_bytes: 9200
+  checksum: md5:d427249e5bf9cb6ab7e09bc97fed51b2
+
+- path: /data/shared/langlab/prototypes/lens-workbench/workbench.css
+  category: final
+  purpose: 镜头工作台原型视觉系统：暗色工作台、三栏布局、镜头过渡、轨道遮罩、底部 Tab 与移动端适配。
+  owner: langlab
+  source: 人工编写（原型任务）；原型的权威样式文件
+  format: CSS
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 无外部字体/图片依赖；绝对路径 /proto/lens-workbench/ 适配同源代理。
+  future_path: prototypes/lens-workbench/workbench.css
+  scope: platform
+  id: FIN-020
+  derived_from: []
+  used_by: []
+  size_bytes: 46765
+  checksum: md5:2b58c18ac268681071b4a10ae9781c9d
+
+- path: /data/shared/langlab/prototypes/lens-workbench/app.js
+  category: final
+  purpose: 镜头工作台交互：五镜头切换与状态保持、三轨显隐/遮罩、播放/循环/倍速、句词联动、Review 草稿、Recite 评分演示、Create 片单。
+  owner: langlab
+  source: 人工编写（原型任务）；原型的权威交互文件
+  format: JavaScript
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 无构建步骤；仅内存状态；视频经 fetch→Blob 获得可 seek 的媒体源。
+  future_path: prototypes/lens-workbench/app.js
+  scope: platform
+  id: FIN-021
+  derived_from: []
+  used_by: []
+  size_bytes: 71015
+  checksum: md5:6f5aecf221bbcb78f7cb4548ed41954b
+
+- path: /data/shared/langlab/prototypes/lens-workbench/data.js
+  category: final
+  purpose: 镜头工作台样片数据：27 秒英语播客片段、2 章/8 句、词汇表与 Preview 摘要。
+  owner: langlab
+  source: 人工编写（原型任务）；由本地样片整理
+  format: JavaScript
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 样片为本地生成，未下载外部内容；B2 与说话人为示意。
+  future_path: prototypes/lens-workbench/data.js
+  scope: platform
+  id: FIN-022
+  derived_from: []
+  used_by: []
+  size_bytes: 6040
+  checksum: md5:93a9291a0172ddcfe0e9bfc14c95cafc
+
+- path: /data/shared/langlab/prototypes/lens-workbench/assets/poster.jpg
+  category: final
+  purpose: 镜头工作台样片封面：复用 seg01 poster。
+  owner: langlab
+  source: 人工编写（原型任务）；复制 seg01 poster
+  format: JPEG
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 仅原型使用。
+  future_path: prototypes/lens-workbench/assets/poster.jpg
+  scope: platform
+  id: FIN-023
+  derived_from: []
+  used_by: []
+  size_bytes: 41722
+  checksum: md5:e77e8124378bed179ae2adb183e22344
+
+- path: /data/shared/langlab/prototypes/lens-workbench/assets/sample.mp4
+  category: final
+  purpose: 镜头工作台本地样片：由 seg01 poster 与 27 秒试听音频合成的 960×540 H.264/AAC 视频。
+  owner: langlab
+  source: 人工编写（原型任务）；ffmpeg 合成 material-brief 封面与试听音频
+  format: MP4
+  version: v0.1
+  status: active
+  retention: until-superseded
+  delete_when: 原型被正式页面替代并归档时
+  rebuildable: 'no'
+  rebuild_note: 原型资产，随原型保留
+  notes: 27.0s，仅原型演示，未下载外部内容。
+  future_path: prototypes/lens-workbench/assets/sample.mp4
+  scope: platform
+  id: FIN-024
+  derived_from: []
+  used_by: []
+  size_bytes: 421013
+  checksum: md5:9fd15ce319f66a32bb09bbb4a05f47f4
 
 - path: /data/shared/langlab/docs/product/frontend-interaction-spec-v0.1.md
   category: doc

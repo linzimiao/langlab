@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 524 | 34.6 MiB |
+| 平台文件（`/data/shared/langlab`） | 530 | 35.2 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 771 | 4.62 GiB |
+| 合计 | 777 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -35,14 +35,14 @@
 | --- | ---: | ---: | --- |
 | 源文件（source） | 162 | 1.6 MiB | 公开源流与原型模板 |
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
-| 交付物（final） | 13 | 1.9 MiB | 对外交付物 |
+| 交付物（final） | 19 | 2.5 MiB | 对外交付物 |
 | 证据（evidence） | 113 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
 | 文档（doc） | 125 | 1.1 MiB | 质检与校对文档 |
 | 脚本（script） | 110 | 1.2 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 524
+状态分布（平台文件）：使用中 530
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，524 项，完整字段）
+## 6. 平台文件（langlab，530 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -570,6 +570,12 @@
 | FIN-016 | `langlab/prototypes/material-brief/data.js` | 交付物 | 原型数据：seg01 标题、6 章/16 段/66 句、摘要/要点/词汇，由真实 player payload 生成。 | 由 seg01 player payload 生成（/tmp/brief-player.json） | — | — | JavaScript | v0.1 | 36.5 KiB | 使用中 | 新版替代 | 设计被正式页面替代并归档时 | langlab | 可重建 · 由 seg01 语料与 brief-player.json 重新生成 | `18c9293cb390` | 真实数据快照；难度 B2 与口音为示意标注。 |
 | FIN-017 | `langlab/prototypes/material-brief/assets/brief-preview.mp3` | 交付物 | 原型试听音频：seg01 16 kHz 单声道 00:26.18–00:52.82 截取，27 秒。 | ffmpeg 截取 media-lab/audio/seg01_16k_mono.wav | — | — | MP3 | v0.1 | 211.8 KiB | 使用中 | 新版替代 | 设计被正式页面替代并归档时 | langlab | 可重建 · 可从 seg01 16 kHz 单声道音频重新截取 | `15e2507ada40` | 仅原型试听；正式页面复用听力媒体。 |
 | FIN-018 | `langlab/prototypes/material-brief/assets/poster.jpg` | 交付物 | 原型封面：seg01 poster 复制。 | 复制 seg01 poster | — | — | JPEG | v0.1 | 40.7 KiB | 使用中 | 新版替代 | 设计被正式页面替代并归档时 | langlab | 可重建 · 可从 seg01 poster 重新复制 | `e77e8124378b` | 仅原型使用。 |
+| FIN-019 | `langlab/prototypes/lens-workbench/index.html` | 交付物 | 镜头工作台可点击原型入口：五镜头、三轨舞台、结构树、上下文检查器、底部传输条与问 AI 抽屉。 | 人工编写（原型任务）；原型的权威入口文件 | — | — | HTML | v0.1 | 9.0 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `d427249e5bf9` | 静态原型，无后端；与 material-brief 原型互相独立。 |
+| FIN-020 | `langlab/prototypes/lens-workbench/workbench.css` | 交付物 | 镜头工作台原型视觉系统：暗色工作台、三栏布局、镜头过渡、轨道遮罩、底部 Tab 与移动端适配。 | 人工编写（原型任务）；原型的权威样式文件 | — | — | CSS | v0.1 | 45.7 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `2b58c18ac268` | 无外部字体/图片依赖；绝对路径 /proto/lens-workbench/ 适配同源代理。 |
+| FIN-021 | `langlab/prototypes/lens-workbench/app.js` | 交付物 | 镜头工作台交互：五镜头切换与状态保持、三轨显隐/遮罩、播放/循环/倍速、句词联动、Review 草稿、Recite 评分演示、Create 片单。 | 人工编写（原型任务）；原型的权威交互文件 | — | — | JavaScript | v0.1 | 69.4 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `6f5aecf221bb` | 无构建步骤；仅内存状态；视频经 fetch→Blob 获得可 seek 的媒体源。 |
+| FIN-022 | `langlab/prototypes/lens-workbench/data.js` | 交付物 | 镜头工作台样片数据：27 秒英语播客片段、2 章/8 句、词汇表与 Preview 摘要。 | 人工编写（原型任务）；由本地样片整理 | — | — | JavaScript | v0.1 | 5.9 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `93a9291a0172` | 样片为本地生成，未下载外部内容；B2 与说话人为示意。 |
+| FIN-023 | `langlab/prototypes/lens-workbench/assets/poster.jpg` | 交付物 | 镜头工作台样片封面：复用 seg01 poster。 | 人工编写（原型任务）；复制 seg01 poster | — | — | JPEG | v0.1 | 40.7 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `e77e8124378b` | 仅原型使用。 |
+| FIN-024 | `langlab/prototypes/lens-workbench/assets/sample.mp4` | 交付物 | 镜头工作台本地样片：由 seg01 poster 与 27 秒试听音频合成的 960×540 H.264/AAC 视频。 | 人工编写（原型任务）；ffmpeg 合成 material-brief 封面与试听音频 | — | — | MP4 | v0.1 | 411.1 KiB | 使用中 | 新版替代 | 原型被正式页面替代并归档时 | langlab | 不可重建 · 原型资产，随原型保留 | `9fd15ce319f6` | 27.0s，仅原型演示，未下载外部内容。 |
 | INT-006 | `langlab/docs/erd.dot` | 中间件 | Graphviz DOT 源：30 表 + 5 个规划表与关系边 | 由 scripts/build_erd.py 生成 | SCR-020 | FIN-007 | DOT | v0.1 | 36.3 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `6b717cf3f2d9` | 可单独用 dot -Tsvg 渲染。 |
 | SCR-013 | `langlab/scripts/build_ledger.py` | 脚本 | 从 MANIFEST.yaml 生成 MANIFEST.md 与自包含 file-ledger.html | 人工编写 | — | — | Python | v0.1 | 43.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/build_ledger.py | `3f28966dd19c` | 支持 project/platform/environment 三种 scope 与缺失记录；生成 MANIFEST.md 与自包含台账。 |
 | SCR-014 | `langlab/db/schema.sql` | 脚本 | PostgreSQL 30 张基线表 DDL：扩展、约束、索引、视图与触发器；认证表由迁移 0002 添加。 | 人工编写 | — | SCR-015, SCR-016, SCR-018, SCR-020, SCR-021, DOC-012, DOC-011, DOC-014, SCR-019 | SQL | v0.1 | 35.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · psql -d langlab -f db/schema.sql | `20f4f7ba8e0d` | 目标 PostgreSQL 16+，实测 14.24；含 pgvector HNSW 与点账本不可变触发器。 |

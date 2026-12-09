@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c10" />
+    <title>LangLab 镜头工作台 · 交互原型</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/proto/lens-workbench/workbench.css" />
+  </head>
+  <body data-lens="preview">
+    <div class="proto-strip" role="note">
+      <span class="proto-badge">交互原型</span>
+      <span class="proto-copy">镜头工作台 · ADR 0023–0026 · 不是正式前端</span>
+      <span class="proto-state" id="stateBadge">Selection / Playback / Zoom / Mask 保持</span>
+    </div>
+
+    <header class="wb-top">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="brand-copy">
+          <b>LangLab</b>
+          <span>Lens Workbench</span>
+        </div>
+      </div>
+      <div class="title-block">
+        <div class="eyebrow">镜头工作台 · 原型验证</div>
+        <h1 id="pageTitle">先看懂，再听懂：好销售的第一特质</h1>
+        <div class="meta-line" id="metaLine">HQTS Podcast · 00:27 样片段 · B2 · 2 位说话人</div>
+      </div>
+      <div class="top-badges">
+        <button class="cap-badge" id="capBadge" type="button">A 级 · 自有素材</button>
+        <span class="ver-badge" id="verBadge">已发布 v3</span>
+      </div>
+      <nav class="lens-switch" role="tablist" aria-label="镜头切换">
+        <button type="button" class="lens-btn active" data-lens="preview" role="tab" aria-selected="true">
+          <span>Preview</span><small>预览</small><kbd>1</kbd>
+        </button>
+        <button type="button" class="lens-btn" data-lens="learn" role="tab" aria-selected="false">
+          <span>Learn</span><small>学习</small><kbd>2</kbd>
+        </button>
+        <button type="button" class="lens-btn" data-lens="review" role="tab" aria-selected="false">
+          <span>Review</span><small>复习</small><kbd>3</kbd>
+        </button>
+        <button type="button" class="lens-btn" data-lens="recite" role="tab" aria-selected="false">
+          <span>Recite</span><small>复述</small><kbd>4</kbd>
+        </button>
+        <button type="button" class="lens-btn" data-lens="create" role="tab" aria-selected="false">
+          <span>Create</span><small>创作</small><kbd>5</kbd>
+        </button>
+      </nav>
+    </header>
+
+    <main class="wb-shell" id="wbShell">
+      <aside class="left-panel panel" aria-label="结构树与小地图">
+        <div class="panel-head">
+          <span>结构 / 小地图</span>
+          <span class="panel-count" id="sentenceCount">8 句</span>
+        </div>
+        <div class="minimap" aria-label="时间轴小地图">
+          <div class="minimap-track" id="minimapTrack"></div>
+          <div class="minimap-playhead" id="minimapPlayhead"></div>
+        </div>
+        <div class="tree" id="tree" role="tree"></div>
+        <div class="zoom-row">
+          <span>时间轴缩放</span>
+          <button type="button" id="zoomOut" aria-label="缩小时间轴">−</button>
+          <b id="zoomLabel">100%</b>
+          <button type="button" id="zoomIn" aria-label="放大时间轴">+</button>
+        </div>
+      </aside>
+
+      <section class="stage-column" aria-label="三轨舞台">
+        <div class="stage" id="stage">
+          <video id="media" playsinline preload="metadata" poster="/proto/lens-workbench/assets/poster.jpg">
+            <source src="/proto/lens-workbench/assets/sample.mp4" type="video/mp4" />
+          </video>
+          <div class="video-vignette" aria-hidden="true"></div>
+          <div class="stage-status">
+            <span class="live-dot"></span>
+            <span id="trackStatus">三轨同场 · 音频开 · 文字开 · 视频展开</span>
+          </div>
+          <button class="video-restore" id="videoRestore" type="button" hidden>展开视频</button>
+          <div class="recite-cover" id="reciteCover" hidden>
+            <div class="recite-kicker">RECITE · 先想、先说</div>
+            <div class="recite-prompt">用英文说出：好销售的两个特质是什么？</div>
+            <div class="recite-sub">文字轨已按 Recite 规则隐藏；音频与视频仍在场。</div>
+          </div>
+          <div class="subtitle-layer" id="subtitleLayer" aria-live="polite"></div>
+        </div>
+
+        <div class="lens-dock" id="lensDock" aria-live="polite"></div>
+        <div class="sentence-strip" id="sentenceStrip" aria-label="句子列表"></div>
+      </section>
+
+      <aside class="right-panel panel" id="inspector" aria-label="上下文检查器"></aside>
+    </main>
+
+    <footer class="transport" aria-label="传输条">
+      <div class="transport-main">
+        <button class="play-btn" id="playBtn" type="button" aria-label="播放">
+          <span class="play-icon" id="playIcon">▶</span>
+        </button>
+        <span class="time-label" id="timeLabel">00:00 / 00:27</span>
+        <input class="seek-bar" id="seekBar" type="range" min="0" max="27.07" step="0.01" value="0" aria-label="播放进度" />
+        <select class="speed-select" id="speedSel" aria-label="播放速度">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+        <button class="tool-btn" id="loopBtn" type="button" aria-pressed="false">循环</button>
+      </div>
+      <div class="transport-tools">
+        <button class="tool-btn" id="trackBtn" type="button" aria-expanded="false">轨道</button>
+        <button class="tool-btn" id="layerBtn" type="button" aria-expanded="false">图层</button>
+        <button class="tool-btn ai-btn" id="aiBtn" type="button">问 AI</button>
+        <span class="state-pill" id="statePill">状态保持中</span>
+      </div>
+
+      <div class="popover track-pop" id="trackPop" hidden>
+        <div class="pop-head">轨道显隐 / 遮罩</div>
+        <label class="switch-row"><span>文字 / 字幕轨</span><input type="checkbox" id="trackText" checked /></label>
+        <label class="switch-row"><span>音频轨（静音）</span><input type="checkbox" id="trackAudio" checked /></label>
+        <label class="switch-row"><span>视频轨（小窗折叠）</span><input type="checkbox" id="trackVideo" checked /></label>
+        <button class="mini-action" id="resetTracks" type="button">全部恢复</button>
+      </div>
+
+      <div class="popover layer-pop" id="layerPop" hidden>
+        <div class="pop-head">图层</div>
+        <label class="switch-row"><span>结构树</span><input type="checkbox" id="layerTree" checked /></label>
+        <label class="switch-row"><span>字幕</span><input type="checkbox" id="layerSubtitle" checked /></label>
+        <label class="switch-row"><span>检查器</span><input type="checkbox" id="layerInspector" checked /></label>
+        <label class="switch-row"><span>翻译</span><input type="checkbox" id="layerTranslation" checked /></label>
+        <label class="switch-row"><span>掌握度热力</span><input type="checkbox" id="layerHeat" /></label>
+      </div>
+    </footer>
+
+    <nav class="mobile-tabs" aria-label="移动端镜头切换">
+      <button type="button" data-lens="preview" class="active">Preview<small>1</small></button>
+      <button type="button" data-lens="learn">Learn<small>2</small></button>
+      <button type="button" data-lens="review">Review<small>3</small></button>
+      <button type="button" data-lens="recite">Recite<small>4</small></button>
+      <button type="button" data-lens="create">Create<small>5</small></button>
+    </nav>
+
+    <aside class="ai-drawer" id="aiDrawer" aria-hidden="true" aria-label="问 AI">
+      <div class="ai-head">
+        <div>
+          <b>问 AI</b>
+          <small>伴侣 AI · 带引用 · 草稿</small>
+        </div>
+        <button type="button" id="aiClose" aria-label="关闭">×</button>
+      </div>
+      <div class="ai-thread" id="aiThread">
+        <div class="ai-msg user">为什么 commitment 比 courage 更重要？</div>
+        <div class="ai-msg bot">
+          Nick 把 <b>commitment</b> 放在第一位：先愿意投入，才谈得上试新策略。他把 <b>courage</b> 放在第二位，并说缺少承诺的人进入销售也会失败。
+          <button class="citation" type="button" data-cite="s2">引用 00:02–00:07</button>
+          <button class="citation" type="button" data-cite="s5">引用 00:15–00:16</button>
+          <span class="ai-note">AI 草稿 · 内容来自本片段 · 可核对原文</span>
+        </div>
+      </div>
+      <form class="ai-form" id="aiForm">
+        <input id="aiInput" type="text" placeholder="就这段材料提问…" autocomplete="off" />
+        <button type="submit">发送</button>
+      </form>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/proto/lens-workbench/data.js"></script>
+    <script src="/proto/lens-workbench/app.js"></script>
+  </body>
+</html>
