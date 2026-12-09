@@ -413,3 +413,153 @@ def test_events_dual_write(client, material):
     assert row[3] is not None
     assert row[4] == "preview"
     assert row[5] == {"source": "pytest"}
+
+
+def test_lazy_tree_depth_and_on_demand_endpoints(client, material):
+    viewer = str(uuid4())
+    base = f"/api/workbench/materials/{material['id']}"
+    response = client.get(f"{base}/tree?depth=4&viewerId={viewer}")
+    assert response.status_code == 200, response.text
+    tree = response.json()
+    levels = {node["level"] for node in tree["nodes"]}
+    assert tree["depth"] == 4
+    assert tree["loadedCount"] == len(tree["nodes"])
+    assert tree["loadedCount"] < tree["totalCount"]
+    assert levels <= {"material", "summary", "chapter", "paragraph", "sentence", "chunk"}
+    assert "word" not in levels and "letter_cluster" not in levels
+    assert tree["levelCounts"]["word"] > 0
+    assert all(node["childCount"] >= 0 for node in tree["nodes"])
+
+    sentence = next(node for node in tree["nodes"] if node["level"] == "sentence")
+    children = client.get(
+        f"{base}/children?parentUid={sentence['uid']}&viewerId={viewer}"
+    )
+    assert children.status_code == 200, children.text
+    chunk_nodes = children.json()["nodes"]
+    assert chunk_nodes and all(node["level"] == "chunk" for node in chunk_nodes)
+    assert all(node["parentUid"] == sentence["uid"] for node in chunk_nodes)
+    assert all(node["childCount"] > 0 and node["hasChildren"] for node in chunk_nodes)
+
+    words = client.get(f"{base}/nodes?level=word&parentUid={sentence['uid']}&viewerId={viewer}")
+    assert words.status_code == 200, words.text
+    word_nodes = words.json()["nodes"]
+    assert word_nodes and all(node["level"] == "word" for node in word_nodes)
+    assert client.get(f"{base}/nodes?level=nope&viewerId={viewer}").status_code == 400
+
+    word = word_nodes[0]
+    node = client.get(f"{base}/node?uid={word['uid']}&viewerId={viewer}")
+    assert node.status_code == 200, node.text
+    payload = node.json()
+    assert payload["node"]["uid"] == word["uid"]
+    assert [item["level"] for item in payload["path"]] == [
+        "material",
+        "chapter",
+        "paragraph",
+        "sentence",
+        "chunk",
+    ]
+    assert client.get(f"{base}/node?uid={uuid4()}&viewerId={viewer}").status_code == 404
+
+
+def test_transcript_tokens_cover_words_with_sentence_anchor(client, material):
+    viewer = str(uuid4())
+    response = client.get(
+        f"/api/workbench/materials/{material['id']}/transcript?viewerId={viewer}"
+    )
+    assert response.status_code == 200, response.text
+    tokens = response.json()["tokens"]
+    assert tokens
+    assert all(
+        token["uid"] and token["sentenceUid"] and token["text"] and token["startMs"] <= token["endMs"]
+        for token in tokens
+    )
+    assert len({token["uid"] for token in tokens}) == len(tokens)
+    assert all(token["charStart"] <= token["charEnd"] for token in tokens)
+
+
+def test_learn_state_roundtrip_and_limits(client, material):
+    viewer = str(uuid4())
+    tree = _tree(client, material, viewer)
+    sentence = next(node for node in tree["nodes"] if node["level"] == "sentence")
+    word = next(node for node in tree["nodes"] if node["level"] == "word")
+    body = {
+        "materialId": material["id"],
+        "viewerId": viewer,
+        "activeLens": "learn",
+        "viewportByLens": {"learn": {"x": 10, "y": 20, "zoom": 1.2}},
+        "selection": {"uid": sentence["uid"], "level": "sentence"},
+        "playheadMs": sentence["startMs"],
+        "tracks": {"video": False, "audio": True, "text": True},
+        "collapsedUids": [],
+        "startIntent": {
+            "uid": sentence["uid"],
+            "level": "sentence",
+            "startMs": sentence["startMs"],
+            "label": sentence["text"],
+        },
+        "learningState": {
+            "goal": {"listenTarget": 3, "markTarget": 5},
+            "listen": 2,
+            "markedWordUids": [word["uid"]],
+            "completed": False,
+        },
+        "rate": 0.75,
+    }
+    assert client.put("/api/workbench/state", json=body).status_code == 200
+    state = client.get(
+        f"/api/workbench/state?materialId={material['id']}&viewerId={viewer}"
+    ).json()
+    assert state["activeLens"] == "learn"
+    assert state["startIntent"]["uid"] == sentence["uid"]
+    assert state["learningState"]["listen"] == 2
+    assert state["learningState"]["markedWordUids"] == [word["uid"]]
+    assert state["rate"] == pytest.approx(0.75)
+
+    too_fast = {**body, "rate": 2.5}
+    assert client.put("/api/workbench/state", json=too_fast).status_code == 422
+
+
+def test_learn_events_are_accepted_and_audited(client, material):
+    viewer = str(uuid4())
+    for event_type, payload in (
+        ("start_intent_set", {"uid": material["id"], "startMs": 1200}),
+        ("feedback_light", {"uid": material["id"], "value": "too_hard"}),
+        ("ai_question", {"uid": material["id"], "charCount": 12}),
+        ("learning_goal_updated", {"listenTarget": 3, "markTarget": 5}),
+        ("learning_progress", {"listen": 1, "marked": 1}),
+        ("learning_completed", {"listen": 3, "marked": 5}),
+    ):
+        client_event_id = f"test-{event_type}-{uuid4().hex[:10]}"
+        response = client.post(
+            "/api/workbench/events",
+            json={
+                "materialId": material["id"],
+                "viewerId": viewer,
+                "versionId": material["versionId"],
+                "lens": "learn",
+                "eventType": event_type,
+                "payload": payload,
+                "clientEventId": client_event_id,
+            },
+        )
+        assert response.status_code == 202, response.text
+        with psycopg.connect(PLAIN_URL) as conn:
+            row = conn.execute(
+                "SELECT lens, payload FROM core.activity_events WHERE client_event_id = %s",
+                (client_event_id,),
+            ).fetchone()
+        assert row is not None and row[0] == "learn"
+        stored = json.loads(row[1]) if isinstance(row[1], str) else row[1]
+        assert stored == payload
+
+    invalid = client.post(
+        "/api/workbench/events",
+        json={
+            "materialId": material["id"],
+            "viewerId": viewer,
+            "lens": "learn",
+            "eventType": "made_up_event",
+            "payload": {},
+        },
+    )
+    assert invalid.status_code == 400

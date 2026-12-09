@@ -97,6 +97,7 @@ export interface LayoutNode {
   hasChildren: boolean;
   childCount: number;
   collapsed: boolean;
+  lazy: boolean;
 }
 
 export interface Layout {
@@ -205,8 +206,12 @@ export function buildLayout(
     const ownBranch = chapterIndex.get(node.uid) ?? branch;
     const rank = LEVEL_RANK[node.level];
     const childList = (children.get(node.uid) ?? []).filter((child) => visible.has(child.uid));
-    const totalChildren = (children.get(node.uid) ?? []).length;
-    const isCollapsed = collapsedVisible.has(node.uid);
+    const loadedChildren = (children.get(node.uid) ?? []).length;
+    const totalChildren = Math.max(loadedChildren, node.childCount ?? 0);
+    const isCollapsed =
+      (collapsedVisible.has(node.uid) && childList.length > 0) ||
+      (childList.length === 0 && totalChildren > 0);
+    const isLazy = childList.length === 0 && totalChildren > 0;
     let y: number;
     if (childList.length === 0 || isCollapsed) {
       y = cursor + HEIGHT[node.level] / 2;
@@ -227,9 +232,10 @@ export function buildLayout(
       rank,
       branch: ownBranch,
       preview: previewOf(node),
-      hasChildren: childList.length > 0,
+      hasChildren: totalChildren > 0,
       childCount: totalChildren,
       collapsed: isCollapsed,
+      lazy: isLazy,
     };
     layouts.set(node.uid, layout);
     order.push(layout);

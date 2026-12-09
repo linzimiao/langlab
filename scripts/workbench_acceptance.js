@@ -143,7 +143,7 @@ async function clickVisibleLevel(page, level, predicate = () => true) {
 async function clickTextRow(page, uid) {
   const row = page.locator(`[data-testid="wb-text-row"][data-uid="${uid}"]`);
   await row.waitFor({ state: "attached", timeout: 10000 });
-  await row.click();
+  await row.locator(".wb-text-time").click();
   await page.waitForTimeout(200);
 }
 

@@ -40,6 +40,25 @@ EVENT_TYPES = {
     "personal_overlay_exported",
     "personal_overlay_deleted",
     "playback_seek",
+    "start_intent_set",
+    "start_intent_cleared",
+    "feedback_light",
+    "ai_question",
+    "learning_goal_updated",
+    "learning_progress",
+    "learning_completed",
+}
+
+LEVEL_DEPTH = {
+    "material": 0,
+    "summary": 1,
+    "chapter": 1,
+    "paragraph": 2,
+    "sentence": 3,
+    "chunk": 4,
+    "word": 5,
+    "morpheme": 6,
+    "letter_cluster": 6,
 }
 
 
@@ -344,6 +363,9 @@ class StateIn(BaseModel):
     playheadMs: int = Field(default=0, ge=0, le=86_400_000)
     tracks: dict[str, bool] = Field(default_factory=lambda: {"video": True, "audio": True, "text": True})
     collapsedUids: list[str] = Field(default_factory=list)
+    startIntent: dict[str, Any] | None = None
+    learningState: dict[str, Any] = Field(default_factory=dict)
+    rate: float = Field(default=1.0, ge=0.5, le=2.0)
 
 
 class TargetIn(BaseModel):
@@ -432,18 +454,27 @@ def list_materials(conn: Connection = Depends(get_conn)) -> list[dict]:
     return result
 
 
-@router.get("/materials/{material_id}/tree")
-def get_tree(
-    material_id: UUID,
-    request: Request,
-    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
-    version_id: UUID | None = Query(default=None, alias="versionId"),
-    conn: Connection = Depends(get_conn),
-) -> dict:
-    viewer = _viewer(request, viewer_id)
-    material = _material(conn, material_id)
-    version = _version(conn, material_id, version_id)
-    current = _current_version(conn, material_id)
+def _decorate_counts(nodes: list[dict], annotations: list[dict]) -> None:
+    annotation_counts: dict[str, dict[str, int]] = defaultdict(lambda: {"note": 0, "mask": 0})
+    for annotation in annotations:
+        for target in annotation["targets"]:
+            if annotation["kind"] in {"note", "mask"}:
+                annotation_counts[target["segmentUid"]][annotation["kind"]] += 1
+    child_counts: dict[str, int] = defaultdict(int)
+    for node in nodes:
+        if node.get("parentUid"):
+            child_counts[node["parentUid"]] += 1
+    for node in nodes:
+        counts = annotation_counts.get(node["uid"], {"note": 0, "mask": 0})
+        node["noteCount"] = counts["note"]
+        node["masked"] = counts["mask"] > 0
+        node["childCount"] = child_counts.get(node["uid"], 0)
+        node["hasChildren"] = node["childCount"] > 0
+
+
+def _load_nodes(
+    conn: Connection, material_id: UUID, version: dict, viewer: str
+) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     rows = _rows(
         conn,
         """
@@ -460,17 +491,92 @@ def get_tree(
     overlays = _overlays(conn, material_id, viewer, version["id"])
     nodes, applied = _apply_structure_edits(nodes, overlays)
     annotations = _annotations(conn, material_id, viewer, version["id"])
-    annotation_counts: dict[str, dict[str, int]] = defaultdict(lambda: {"note": 0, "mask": 0})
-    for annotation in annotations:
-        for target in annotation["targets"]:
-            if annotation["kind"] in {"note", "mask"}:
-                annotation_counts[target["segmentUid"]][annotation["kind"]] += 1
-    for node in nodes:
-        counts = annotation_counts.get(node["uid"], {"note": 0, "mask": 0})
-        node["noteCount"] = counts["note"]
-        node["masked"] = counts["mask"] > 0
+    _decorate_counts(nodes, annotations)
+    return nodes, overlays, annotations, applied
 
+
+def _transcript(conn: Connection, version_id: UUID) -> list[dict]:
+    rows = _rows(
+        conn,
+        """
+        WITH RECURSIVE chain AS (
+            SELECT w.segment_uid AS word_uid, w.parent_uid AS ancestor_uid
+            FROM core.structure_segments w
+            WHERE w.content_version_id = :vid AND w.level = 'word'
+            UNION ALL
+            SELECT c.word_uid, cur.parent_uid
+            FROM chain c
+            JOIN core.structure_segments cur
+              ON cur.content_version_id = :vid
+             AND cur.segment_uid = c.ancestor_uid
+             AND cur.level <> 'sentence'
+        )
+        SELECT w.segment_uid, w.text_surface, w.start_ms, w.end_ms, w.char_start,
+               w.char_end, w.ordinal, w.parent_uid, s.segment_uid AS sentence_uid
+        FROM core.structure_segments w
+        JOIN chain ON chain.word_uid = w.segment_uid
+        JOIN core.structure_segments s
+          ON s.content_version_id = :vid
+         AND s.segment_uid = chain.ancestor_uid
+         AND s.level = 'sentence'
+        WHERE w.content_version_id = :vid AND w.level = 'word'
+        ORDER BY s.path, w.ordinal
+        """,
+        {"vid": version_id},
+    )
+    return [
+        {
+            "uid": str(row["segment_uid"]),
+            "sentenceUid": str(row["sentence_uid"]),
+            "text": row["text_surface"],
+            "startMs": row["start_ms"],
+            "endMs": row["end_ms"],
+            "charStart": row["char_start"],
+            "charEnd": row["char_end"],
+        }
+        for row in rows
+    ]
+
+
+@router.get("/materials/{material_id}/transcript")
+def get_transcript(
+    material_id: UUID,
+    request: Request,
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    version = _version(conn, material_id, version_id)
     return {
+        "versionId": str(version["id"]),
+        "tokens": _transcript(conn, version["id"]),
+    }
+
+
+@router.get("/materials/{material_id}/tree")
+def get_tree(
+    material_id: UUID,
+    request: Request,
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    depth: int | None = Query(default=None, ge=0, le=6),
+    include_transcript: bool = Query(default=False, alias="includeTranscript"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    viewer = _viewer(request, viewer_id)
+    material = _material(conn, material_id)
+    version = _version(conn, material_id, version_id)
+    current = _current_version(conn, material_id)
+    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    total_count = len(nodes)
+    visible = nodes
+    if depth is not None:
+        visible = [node for node in nodes if LEVEL_DEPTH.get(node["level"], 9) <= depth]
+    level_counts: dict[str, int] = defaultdict(int)
+    for node in nodes:
+        level_counts[node["level"]] += 1
+
+    payload = {
         "material": {
             "id": str(material["id"]),
             "segmentId": str(material["segment_id"]),
@@ -494,7 +600,119 @@ def get_tree(
         "currentVersionId": str(current["id"]),
         "currentVersionNo": current["version_no"],
         "isHistorical": version["id"] != current["id"],
-        "nodes": nodes,
+        "nodes": visible,
+        "annotations": annotations,
+        "overlays": overlays,
+        "appliedEdits": applied,
+        "totalCount": total_count,
+        "loadedCount": len(visible),
+        "levelCounts": dict(level_counts),
+        "depth": depth,
+    }
+    if include_transcript:
+        payload["transcript"] = _transcript(conn, version["id"])
+    return payload
+
+
+@router.get("/materials/{material_id}/children")
+def get_children(
+    material_id: UUID,
+    request: Request,
+    parent_uid: str = Query(alias="parentUid"),
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    viewer = _viewer(request, viewer_id)
+    _material(conn, material_id)
+    version = _version(conn, material_id, version_id)
+    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    if not any(node["uid"] == parent_uid for node in nodes):
+        raise HTTPException(status_code=404, detail="parent object not found in version")
+    children = sorted(
+        (node for node in nodes if node.get("parentUid") == parent_uid),
+        key=lambda node: node["ordinal"],
+    )
+    return {
+        "parentUid": parent_uid,
+        "nodes": children,
+        "annotations": annotations,
+        "overlays": overlays,
+        "appliedEdits": applied,
+    }
+
+
+@router.get("/materials/{material_id}/nodes")
+def get_nodes_by_level(
+    material_id: UUID,
+    request: Request,
+    level: str = Query(),
+    parent_uid: str | None = Query(default=None, alias="parentUid"),
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    if level not in LEVELS:
+        raise HTTPException(status_code=400, detail="unknown level")
+    viewer = _viewer(request, viewer_id)
+    _material(conn, material_id)
+    version = _version(conn, material_id, version_id)
+    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    by_uid = {node["uid"]: node for node in nodes}
+
+    def under_parent(node: dict) -> bool:
+        cursor = node
+        seen = 0
+        while cursor.get("parentUid") and seen < 16:
+            if cursor["parentUid"] == parent_uid:
+                return True
+            cursor = by_uid.get(cursor["parentUid"], {})
+            seen += 1
+        return False
+
+    selected = [
+        node
+        for node in nodes
+        if node["level"] == level and (parent_uid is None or under_parent(node))
+    ]
+    return {
+        "level": level,
+        "parentUid": parent_uid,
+        "nodes": selected,
+        "annotations": annotations,
+        "overlays": overlays,
+        "appliedEdits": applied,
+    }
+
+
+@router.get("/materials/{material_id}/node")
+def get_node(
+    material_id: UUID,
+    request: Request,
+    uid: str = Query(),
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    viewer = _viewer(request, viewer_id)
+    _material(conn, material_id)
+    version = _version(conn, material_id, version_id)
+    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    by_uid = {node["uid"]: node for node in nodes}
+    node = by_uid.get(uid)
+    if node is None:
+        raise HTTPException(status_code=404, detail="object not found in version")
+    path: list[dict] = []
+    cursor = node
+    seen = 0
+    while cursor is not None and seen < 16:
+        if cursor["uid"] != uid:
+            path.append(cursor)
+        cursor = by_uid.get(cursor.get("parentUid") or "")
+        seen += 1
+    return {
+        "node": node,
+        "path": list(reversed(path)),
         "annotations": annotations,
         "overlays": overlays,
         "appliedEdits": applied,
@@ -510,7 +728,8 @@ def get_state(
     row = _one(
         conn,
         """
-        SELECT active_lens, viewport_by_lens, selection, playhead_ms, tracks, collapsed_uids, updated_at
+        SELECT active_lens, viewport_by_lens, selection, playhead_ms, tracks, collapsed_uids,
+               start_intent, learning_state, rate, updated_at
         FROM core.viewer_states
         WHERE owner_key = :owner AND material_content_item_uuid = :mid
         """,
@@ -524,6 +743,9 @@ def get_state(
             "playheadMs": 0,
             "tracks": {"video": True, "audio": True, "text": True},
             "collapsedUids": [],
+            "startIntent": None,
+            "learningState": {},
+            "rate": 1.0,
             "saved": False,
         }
     return {
@@ -533,6 +755,9 @@ def get_state(
         "playheadMs": row["playhead_ms"],
         "tracks": row["tracks"] or {"video": True, "audio": True, "text": True},
         "collapsedUids": row["collapsed_uids"] or [],
+        "startIntent": row["start_intent"],
+        "learningState": row["learning_state"] or {},
+        "rate": row["rate"],
         "saved": True,
         "updatedAt": row["updated_at"].isoformat(),
     }
@@ -547,9 +772,11 @@ def put_state(payload: StateIn, conn: Connection = Depends(get_conn)) -> dict:
             """
             INSERT INTO core.viewer_states
                 (owner_key, material_content_item_uuid, active_lens, viewport_by_lens,
-                 selection, playhead_ms, tracks, collapsed_uids, updated_at)
+                 selection, playhead_ms, tracks, collapsed_uids, start_intent,
+                 learning_state, rate, updated_at)
             VALUES (:owner, :mid, :lens, CAST(:viewports AS jsonb), CAST(:selection AS jsonb),
-                    :playhead, CAST(:tracks AS jsonb), CAST(:collapsed AS jsonb), now())
+                    :playhead, CAST(:tracks AS jsonb), CAST(:collapsed AS jsonb),
+                    CAST(:start_intent AS jsonb), CAST(:learning_state AS jsonb), :rate, now())
             ON CONFLICT (owner_key, material_content_item_uuid) DO UPDATE SET
                 active_lens = EXCLUDED.active_lens,
                 viewport_by_lens = EXCLUDED.viewport_by_lens,
@@ -557,6 +784,9 @@ def put_state(payload: StateIn, conn: Connection = Depends(get_conn)) -> dict:
                 playhead_ms = EXCLUDED.playhead_ms,
                 tracks = EXCLUDED.tracks,
                 collapsed_uids = EXCLUDED.collapsed_uids,
+                start_intent = EXCLUDED.start_intent,
+                learning_state = EXCLUDED.learning_state,
+                rate = EXCLUDED.rate,
                 updated_at = now()
             """
         ),
@@ -569,6 +799,9 @@ def put_state(payload: StateIn, conn: Connection = Depends(get_conn)) -> dict:
             "playhead": payload.playheadMs,
             "tracks": json.dumps(payload.tracks),
             "collapsed": json.dumps(payload.collapsedUids),
+            "start_intent": json.dumps(payload.startIntent) if payload.startIntent is not None else None,
+            "learning_state": json.dumps(payload.learningState),
+            "rate": payload.rate,
         },
     )
     conn.commit()

@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 794
-  total_bytes: 4957772055
+  total_files: 799
+  total_bytes: 4957821225
   missing_entries: 1
-  platform_files: 547
-  platform_bytes: 37331565
+  platform_files: 552
+  platform_bytes: 37370735
 counts:
   by_category:
     source: 2
@@ -5995,8 +5995,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 666743
-  checksum: md5:0e640db1052eb1eaec76690e286ceb0e
+  size_bytes: 682085
+  checksum: md5:df5b46c04b4d3242d2e9a9aa5cbf67de
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6391,8 +6391,8 @@ files:
   id: DOC-023
   derived_from: []
   used_by: []
-  size_bytes: 34233
-  checksum: md5:e5f2e9eff53781e13de0bed8376242ce
+  size_bytes: 35772
+  checksum: md5:478126af93460b0ffd8822b9904511bf
 - path: /data/shared/langlab/CONTRIBUTING.md
   category: doc
   purpose: 贡献入口：环境准备、分支/提交规范、验证命令与评审要求。
@@ -7692,7 +7692,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8508
-  checksum: md5:218c6188ff7439846fe96ce5e1448c95
+  checksum: md5:9e0ad4e445e07d180bf4b12547a0f749
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -8010,7 +8010,7 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4406
-  checksum: md5:a1da11a7ac770db1e95a31020153a7cf
+  checksum: md5:934c189158d407593f1d5e3455735dfe
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
   purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
@@ -16497,8 +16497,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 38754
-  checksum: md5:3f3a6c14a2a413ba053335d2aad987c8
+  size_bytes: 47032
+  checksum: md5:6c01ffb315a742ab20526b89963f2ba5
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16586,8 +16586,8 @@ files:
   - DOC-132
   - DOC-134
   used_by: []
-  size_bytes: 32639
-  checksum: md5:43e06caf2cad3f8ea4ceba8d571ba53c
+  size_bytes: 32664
+  checksum: md5:cc7340ea5adb6ad119653aef569f8ca1
 - path: /data/shared/langlab/tests/test_workbench_api.py
   category: script
   purpose: 工作台 API pytest：树规模与锚点、viewer state 往返、任意层级笔记/掩码、切分合并导出删除、simulate v2 stale 与事件双写。
@@ -16609,8 +16609,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 16455
-  checksum: md5:ed1f5f6a6375eec49fd44f5b937f2c4d
+  size_bytes: 22627
+  checksum: md5:67c76795df732e1d65b4218016b36a69
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16632,8 +16632,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 3505
-  checksum: md5:59fab4ef44579690f376bf7521573f81
+  size_bytes: 4485
+  checksum: md5:d2e7292ba4930282e262219e6e31a5a6
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16654,8 +16654,8 @@ files:
   - DOC-130
   used_by:
   - SRC-175
-  size_bytes: 10753
-  checksum: md5:c87ea753ad52018afef2575b82e9ec2b
+  size_bytes: 11013
+  checksum: md5:d0803a08a426b96a46da5cafa5e157bb
 - path: /data/shared/langlab/web/src/features/workbench/workbench.css
   category: source
   purpose: 工作台样式：深色画布、舞台停靠、检查器、状态栏与 980/640px 响应式。
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 30333
-  checksum: md5:c54de57c0da2f9df943ea73c1b741639
+  size_bytes: 38209
+  checksum: md5:a00fdc06c7a4fa424e016d845d39dd17
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：结构画布、三轨舞台、检查器、选择总线、viewer state 自动保存、个人切分/合并/导出/删除与版本历史。
@@ -16690,7 +16690,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: npm run build；vite dev 端口 5173
-  notes: 路由 /workbench；Preview/Learn 镜头；P-01–P-08 通过。
+  notes: 路由 /workbench；Preview/Learn 镜头；P-01–P-08 与 L-01–L-08 通过。
   future_path: web/src/features/workbench/WorkbenchPage.tsx
   scope: platform
   id: SRC-175
@@ -16700,9 +16700,116 @@ files:
   - SRC-172
   - SRC-173
   - SRC-174
+  - SRC-177
   used_by: []
-  size_bytes: 79693
-  checksum: md5:997eb68d2df8e09e1013809dea2c2c26
+  size_bytes: 122443
+  checksum: md5:72cf3620706dbe20f5262360ba598073
+- path: /data/shared/langlab/web/src/features/workbench/timing.ts
+  category: source
+  purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npm run build
+  notes: 已有锚点保持不变；仅补齐缺失时间，无句范围时回退 0。
+  future_path: web/src/features/workbench/timing.ts
+  scope: platform
+  id: SRC-177
+  derived_from:
+  - DOC-135
+  used_by:
+  - SRC-175
+  size_bytes: 1982
+  checksum: md5:91c8f96ccb6e0c1b39333c76b0aa2b0e
+- path: /data/shared/langlab/docs/product/workbench/LEARN_SLICE.md
+  category: doc
+  purpose: Learn 垂直切片实现规格：Preview 打磨八项、三轨精听、目标闭环、L-01–L-08 验收与完成定义。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的切片规格
+  notes: 实现分支 design/material-brief-v1；Learn 切片与 Preview 打磨已实现，L-01–L-08 全部通过。
+  future_path: docs/product/workbench/LEARN_SLICE.md
+  scope: platform
+  id: DOC-135
+  derived_from:
+  - DOC-134
+  used_by: []
+  size_bytes: 7294
+  checksum: md5:4ef4dfa53fb25af42d3a21a2675abd30
+- path: /data/shared/langlab/migrations/versions/0018_learn_slice.py
+  category: source
+  purpose: 迁移 0018：additive 为 viewer_states 增加 start_intent/learning_state/rate，并扩展 activity_events 事件类型。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；迁移前全量备份 .backups/langlab-learn-20261209T214724Z.dump
+  notes: 仅 additive；CHECK 约束重建包含既有事件与 7 个 Learn 事件。
+  future_path: migrations/versions/0018_learn_slice.py
+  scope: platform
+  id: SRC-176
+  derived_from:
+  - DOC-135
+  used_by: []
+  size_bytes: 3248
+  checksum: md5:cef2493358d58cc0c4b828cf21827df1
+- path: /data/shared/langlab/scripts/learn_acceptance.js
+  category: script
+  purpose: Playwright L-01–L-08 验收脚本：跨镜头状态、词级高亮、循环/倍速/轨道、目标闭环、起点、AI 未接入与移动端。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: node scripts/learn_acceptance.js（需 5173/8000 开发栈）
+  notes: 结果写 artifacts/learn-slice/learn-acceptance-results.json；L-01–L-08 通过，零 console/page error。
+  future_path: scripts/learn_acceptance.js
+  scope: platform
+  id: SCR-127
+  derived_from:
+  - DOC-135
+  used_by: []
+  size_bytes: 35498
+  checksum: md5:b5506ff097c540295fc3c39dd2c27165
+- path: /data/shared/langlab/web/src/features/workbench/timing.test.ts
+  category: script
+  purpose: timing.ts 单元测试：既有锚点保留、句内字符比例插值、无句时间时回退并排序。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/timing.test.ts
+  notes: 3 项通过；web 全量 19 文件 / 110 测试。
+  future_path: web/src/features/workbench/timing.test.ts
+  scope: platform
+  id: SCR-128
+  derived_from:
+  - SRC-177
+  used_by: []
+  size_bytes: 2336
+  checksum: md5:da0926652bec173080227e41ea90341d
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

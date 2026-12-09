@@ -1730,3 +1730,437 @@
     margin-left: 0;
   }
 }
+
+/* ------------------------------------------------- Learn slice & polish */
+
+.wb-loading-note {
+  margin: 8px 0 0;
+  color: var(--text-faint);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.wb-loading-card button {
+  margin-top: 8px;
+}
+
+.wb-offline {
+  position: relative;
+  z-index: 19;
+  padding: 5px 16px;
+  border-bottom: 1px solid rgba(226, 177, 94, 0.35);
+  background: rgba(226, 177, 94, 0.12);
+  color: var(--accent);
+  font-size: 10px;
+  text-align: center;
+}
+
+.wb-mobile-tabs {
+  display: none;
+}
+
+.wb-rate-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.wb-track-toggles {
+  display: flex;
+  gap: 4px;
+}
+
+.wb-track-toggles button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.wb-track-toggles button.on {
+  border-color: rgba(127, 201, 183, 0.45);
+  background: rgba(127, 201, 183, 0.12);
+  color: var(--teal);
+}
+
+.wb-track-toggles button.off {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.wb-learn {
+  margin-top: 7px;
+  padding: 7px 8px;
+  border: 1px solid rgba(127, 201, 183, 0.22);
+  border-radius: 8px;
+  background: rgba(127, 201, 183, 0.04);
+}
+
+.wb-learn-goal {
+  display: grid;
+  gap: 4px;
+}
+
+.wb-learn-goal-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-faint);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.wb-learn-goal-head .done {
+  color: var(--teal);
+}
+
+.wb-goal-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 34px;
+  gap: 6px;
+  align-items: center;
+  font-size: 9px;
+  color: var(--ink-dim);
+}
+
+.wb-goal-row b {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-align: right;
+}
+
+.wb-goal-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.wb-goal-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
+  transition: width 0.2s ease;
+}
+
+.wb-learn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.wb-learn-controls button {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 9px;
+}
+
+.wb-learn-controls button:hover:not(:disabled) {
+  background: var(--panel-raised);
+  color: var(--ink);
+}
+
+.wb-learn-controls button.active {
+  border-color: rgba(226, 177, 94, 0.5);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.wb-loop-readout {
+  margin-top: 4px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.wb-loop-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--teal);
+  border-right: 1px solid var(--teal);
+  background: rgba(127, 201, 183, 0.14);
+  pointer-events: none;
+}
+
+.wb-token {
+  padding: 0 1px;
+  border-radius: 3px;
+  transition: background 0.08s linear;
+}
+
+.wb-token.interpolated {
+  border-bottom: 1px dotted rgba(226, 177, 94, 0.65);
+}
+
+.wb-token.current {
+  background: rgba(226, 177, 94, 0.28);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(226, 177, 94, 0.35);
+}
+
+.wb-token.selected {
+  background: rgba(127, 201, 183, 0.2);
+}
+
+.wb-text-rows {
+  scroll-behavior: smooth;
+}
+
+.wb-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin: 8px 0;
+  color: var(--text-faint);
+  font-size: 9px;
+}
+
+.wb-feedback button {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 9px;
+}
+
+.wb-feedback button.active {
+  border-color: rgba(226, 177, 94, 0.5);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.wb-ai {
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid rgba(226, 177, 94, 0.3);
+  border-radius: 7px;
+  background: rgba(226, 177, 94, 0.045);
+}
+
+.wb-ai-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+}
+
+.wb-ai-head span {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.wb-ai-context {
+  margin: 4px 0;
+  color: var(--text-faint);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.wb-ai-off {
+  margin: 4px 0;
+  color: var(--danger);
+  font-size: 9px;
+}
+
+.wb-ai textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgba(8, 10, 14, 0.55);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  resize: vertical;
+}
+
+.wb-ai > button {
+  margin-top: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(226, 177, 94, 0.4);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 9px;
+}
+
+.wb-ai-result {
+  margin: 6px 0 0;
+  color: var(--ink-dim);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.wb-start-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(226, 177, 94, 0.45);
+  border-radius: 5px;
+  background: rgba(226, 177, 94, 0.1);
+  white-space: nowrap;
+}
+
+.wb-start-chip button {
+  padding: 1px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.wb-collapse.lazy circle {
+  stroke-dasharray: 3 2;
+  stroke: rgba(226, 177, 94, 0.75);
+}
+
+@media (max-width: 767px) {
+  .wb-root {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    overflow-x: hidden;
+  }
+
+  .wb-topbar {
+    position: static;
+    flex: 0 0 auto;
+  }
+
+  .wb-mobile-tabs {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 12, 16, 0.96);
+  }
+
+  .wb-mobile-tabs button {
+    flex: 1 1 0;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-dim);
+    font-size: 11px;
+  }
+
+  .wb-mobile-tabs button.active {
+    border-color: rgba(226, 177, 94, 0.55);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .wb-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .wb-canvas-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding: 6px;
+  }
+
+  .wb-dock {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    border-left: 0;
+  }
+
+  .wb-main[data-mobile-pane="canvas"] .wb-dock,
+  .wb-main[data-mobile-pane="stage"] .wb-canvas-panel,
+  .wb-main[data-mobile-pane="inspector"] .wb-canvas-panel,
+  .wb-main[data-mobile-pane="stage"] .wb-inspector,
+  .wb-main[data-mobile-pane="inspector"] .wb-stage {
+    display: none;
+  }
+
+  .wb-main[data-mobile-pane="canvas"] .wb-canvas-panel,
+  .wb-main[data-mobile-pane="stage"] .wb-stage,
+  .wb-main[data-mobile-pane="inspector"] .wb-inspector {
+    display: block;
+  }
+
+  .wb-stage {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .wb-inspector {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    padding-bottom: 40px;
+  }
+
+  .wb-text-track {
+    max-height: 220px;
+  }
+
+  .wb-transport button,
+  .wb-track-toggles button,
+  .wb-learn-controls button,
+  .wb-object-actions button,
+  .wb-feedback button,
+  .wb-ai > button,
+  .wb-ai textarea {
+    min-height: 44px;
+  }
+
+  .wb-track-toggles button {
+    width: 44px;
+  }
+
+  .wb-text-row {
+    min-height: 44px;
+    padding: 8px 7px;
+  }
+
+  .wb-object-actions button,
+  .wb-learn-controls button,
+  .wb-feedback button {
+    padding: 8px 10px;
+  }
+
+  .wb-status {
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+  }
+
+  .wb-toast {
+    right: 8px;
+    left: 8px;
+    bottom: 44px;
+  }
+}

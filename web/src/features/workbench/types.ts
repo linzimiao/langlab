@@ -40,6 +40,8 @@ export interface TreeNode {
   overlayId: string | null;
   noteCount: number;
   masked: boolean;
+  childCount?: number;
+  hasChildren?: boolean;
 }
 
 export interface MediaInfo {
@@ -136,6 +138,48 @@ export interface TreeResponse {
   annotations: Annotation[];
   overlays: Overlay[];
   appliedEdits: AppliedEdit[];
+  totalCount?: number;
+  loadedCount?: number;
+  levelCounts?: Record<string, number>;
+  depth?: number | null;
+  transcript?: TranscriptToken[];
+}
+
+export interface TranscriptToken {
+  uid: string;
+  sentenceUid: string;
+  text: string;
+  startMs: number | null;
+  endMs: number | null;
+  charStart: number | null;
+  charEnd: number | null;
+}
+
+export interface TimedToken extends TranscriptToken {
+  fromMs: number;
+  toMs: number;
+  interpolated: boolean;
+}
+
+export interface StartIntent {
+  uid: string;
+  level: Level;
+  startMs: number;
+  endMs?: number | null;
+  text?: string | null;
+  label?: string | null;
+  setAt?: string;
+}
+
+export interface LearningGoal {
+  listenTarget: number;
+  markTarget: number;
+}
+
+export interface LearningState {
+  goal: LearningGoal;
+  listen: number;
+  completedAt?: string | null;
 }
 
 export interface Viewport {
@@ -162,6 +206,9 @@ export interface ViewerState {
   playheadMs: number;
   tracks: Tracks;
   collapsedUids: string[];
+  startIntent?: StartIntent | null;
+  learningState?: LearningState | Record<string, never>;
+  rate?: number;
   saved?: boolean;
   updatedAt?: string;
 }

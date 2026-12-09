@@ -1,20 +1,20 @@
 {
   "schema": "langlab-mutation/v1",
-  "generated_at": "2026-12-09T14:50:31Z",
+  "generated_at": "2026-12-09T22:14:49Z",
   "threshold": 60.0,
   "target": 75.0,
   "inputs": {
     "api/security.py": "41b23e6a016b0f004c5d1a546c7e7bf8d04ee5fe1d64025bfdccd85765a3df04",
     "db/seed_core.py": "667f37b43f7939f21b4cc467c96f5344e33f1b9a306c58e28ab21b021fc7dbc4",
-    "tests/test_api.py": "c4220517cd97e5745246fca7d682ab4606b7fa63142ba5712662d37a2b7b8f0b",
+    "tests/test_api.py": "9bda3ad55db7a51eb61a7641c99dc90fd0a6f9f2701f7492f50c9c8c4ddb3eac",
     "tests/test_fault_injection.py": "1cc42b2e74378aba5ca727c9aca4a941b726670f68beb2cd7dae8b77bdf6e0ae",
     "tests/test_seed_core.py": "b44d62e990864363b4ecb8d93f6c42b9702cc08e3394558829aeb8c6c694721a",
     "pyproject.toml": "db1ff98536e00024e9e327be11532df95daacf43565fc72074730213e037bc55"
   },
   "command": "python -m mutmut run && python -m mutmut export-cicd-stats",
   "stats": {
-    "killed": 295,
-    "survived": 139,
+    "killed": 293,
+    "survived": 141,
     "total": 436,
     "no_tests": 0,
     "skipped": 0,
@@ -23,9 +23,9 @@
     "check_was_interrupted_by_user": 0,
     "segfault": 0
   },
-  "score": 68.0,
-  "killed": 295,
-  "survived": 139,
+  "score": 67.5,
+  "killed": 293,
+  "survived": 141,
   "timeout": 2,
   "survivors_sample": [
     "api.security.x_get_request_id__mutmut_3",
@@ -44,23 +44,23 @@
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_29",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_32",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_33",
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_34",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_35",
     "api.security.xǁSecurityMiddlewareǁ__call____mutmut_36",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37",
-    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_38"
+    "api.security.xǁSecurityMiddlewareǁ__call____mutmut_37"
   ],
   "status": "pass",
   "run_exit_code": 0,
   "export_exit_code": 0,
   "run_output_tail": [
-    "⠹ 426/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 135  🔇 0  🧙 0",
-    "⠸ 427/436  🎉 290 🫥 0  ⏰ 2  🤔 0  🙁 135  🔇 0  🧙 0",
-    "⠼ 428/436  🎉 290 🫥 0  ⏰ 2  🤔 0  🙁 136  🔇 0  🧙 0",
-    "⠴ 429/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 136  🔇 0  🧙 0",
-    "⠦ 430/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
-    "⠧ 431/436  🎉 291 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
-    "⠇ 436/436  🎉 295 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
-    "1.04 mutations/second"
+    "⠏ 426/436  🎉 287 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
+    "⠋ 427/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 137  🔇 0  🧙 0",
+    "⠙ 428/436  🎉 288 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
+    "⠹ 429/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 138  🔇 0  🧙 0",
+    "⠸ 430/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 139  🔇 0  🧙 0",
+    "⠼ 431/436  🎉 289 🫥 0  ⏰ 2  🤔 0  🙁 140  🔇 0  🧙 0",
+    "⠴ 436/436  🎉 293 🫥 0  ⏰ 2  🤔 0  🙁 141  🔇 0  🧙 0",
+    "1.06 mutations/second"
   ],
-  "duration_seconds": 384.4
+  "duration_seconds": 373.1
 }
