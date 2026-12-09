@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 758
-  total_bytes: 4956559218
+  total_files: 771
+  total_bytes: 4956755600
   missing_entries: 1
-  platform_files: 511
-  platform_bytes: 36118728
+  platform_files: 524
+  platform_bytes: 36315110
 counts:
   by_category:
     source: 2
@@ -46,7 +46,7 @@ counts:
     intermediate: 1
     final: 13
     evidence: 111
-    doc: 111
+    doc: 124
     script: 110
     temp: 0
     environment: 0
@@ -55,17 +55,17 @@ counts:
     intermediate: 6
     final: 18
     evidence: 245
-    doc: 113
+    doc: 126
     script: 122
     temp: 49
     environment: 38
   by_status_platform:
-    active: 508
+    active: 521
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 557
+    active: 570
     temp: 53
     archived: 144
     deprecated: 1
@@ -15745,64 +15745,64 @@ files:
 
 - path: /data/shared/langlab/docs/adr/0021-material-brief-page.md
   category: doc
-  purpose: ADR 0021：素材导览页（Material Brief）为何从听力页内嵌预看拆为独立页，及其职责、信息架构、桌面/移动布局、首访/已看状态与训练页边界。
+  purpose: ADR 0021：素材导览（Material Brief）修订为 Lens 工作台的 Preview 镜头；职责、信息架构、桌面/移动布局、首访/已看状态、三轨轻播放与训练边界。
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.1
+  version: v0.2
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的 ADR 文档
-  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。
+  notes: 2026-12-09 修订：独立页改为 Preview 镜头；三轨同场；版本语义指向 ADR 0024。设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。
   future_path: docs/adr/0021-material-brief-page.md
   scope: platform
   id: DOC-112
   derived_from: []
   used_by: []
-  size_bytes: 12696
-  checksum: md5:2429a556186c4ea52e0e792ce547d429
+  size_bytes: 16370
+  checksum: md5:e09b714ed5ae08ebfbcc56f9a5520e4e
 - path: /data/shared/langlab/docs/adr/0022-material-brief-data-events.md
   category: doc
-  purpose: ADR 0022：素材导览的数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。
+  purpose: ADR 0022：Preview 镜头的素材导览数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.1
+  version: v0.2
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的 ADR 文档
-  notes: 设计分支 design/material-brief-v1；仅设计，不改数据库。
+  notes: 2026-12-09 修订：增加 content_version_id/transcript_version_id 与 brief_events.lens；发布指针以 ADR 0024 为准。设计分支 design/material-brief-v1；仅设计，不改数据库。
   future_path: docs/adr/0022-material-brief-data-events.md
   scope: platform
   id: DOC-113
   derived_from: []
   used_by: []
-  size_bytes: 33981
-  checksum: md5:6d3e8acf02617d219092e66fa6041f74
+  size_bytes: 39379
+  checksum: md5:672f1bb9862b06e15bae7974b2c133bc
 - path: /data/shared/langlab/docs/product/material-brief-spec.md
   category: doc
-  purpose: 产品规格：素材导览页区域、状态矩阵、交互与文案、移动端首屏与 23 条验收标准。
+  purpose: 产品规格：Preview 镜头的区域、状态矩阵、交互与文案、移动端首屏与验收标准；原型仅作视觉参考。
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.1
+  version: v1.1
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的产品规格
-  notes: 设计分支 design/material-brief-v1；配套 ADR 0021/0022 与静态原型。
+  notes: 2026-12-09 口径修订：独立导览页废止，改为工作台 Preview 镜头；入口与状态矩阵同步。
   future_path: docs/product/material-brief-spec.md
   scope: platform
   id: DOC-114
   derived_from: []
   used_by: []
-  size_bytes: 23176
-  checksum: md5:39fbbf9bf0be8a176f76aedccd30e4d3
+  size_bytes: 24294
+  checksum: md5:309ca81ca98c54105f5e45ab9ed52ec1
 - path: /data/shared/langlab/prototypes/material-brief/index.html
   category: final
   purpose: 素材导览可点击原型入口：状态切换、语言切换、真实 seg01 数据与 27 秒试听。
@@ -15923,6 +15923,279 @@ files:
   used_by: []
   size_bytes: 41722
   checksum: md5:e77e8124378bed179ae2adb183e22344
+
+- path: /data/shared/langlab/docs/product/frontend-interaction-spec-v0.1.md
+  category: doc
+  purpose: 前端交互需求规格 v0.1 rev.2：三轨同场、听力焦点、Lens 工作台、外部素材分级、忠实转写、回忆层、尝试与错误、AI 治理；明确废止听力模式隐藏视频等旧口径。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；前端规格文档。
+  future_path: docs/product/frontend-interaction-spec-v0.1.md
+  scope: platform
+  id: DOC-115
+  derived_from: []
+  used_by: []
+  size_bytes: 32962
+  checksum: md5:2c0dd3825e8a66526808448cbc8016a3
+
+- path: /data/shared/langlab/docs/adr/0023-three-track-lens-workbench.md
+  category: doc
+  purpose: ADR 0023：三轨同场、听力焦点替代听力模式、Lens 定义与工作台布局、状态保持、选择驱动 UI、学习前/后旅程。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0023。
+  future_path: docs/adr/0023-three-track-lens-workbench.md
+  scope: platform
+  id: DOC-116
+  derived_from: []
+  used_by: []
+  size_bytes: 9686
+  checksum: md5:40ff50ce8fba37a77b323eaa30b37854
+
+- path: /data/shared/langlab/docs/adr/0024-faithful-transcript-versioning.md
+  category: doc
+  purpose: ADR 0024：忠实转写三层、来源与审核发布流水线、三套版本机制、旧尝试版本绑定、AI 与来源。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0024。
+  future_path: docs/adr/0024-faithful-transcript-versioning.md
+  scope: platform
+  id: DOC-117
+  derived_from: []
+  used_by: []
+  size_bytes: 12076
+  checksum: md5:1f10fb4ef54e5d8744734e09d9c10976
+
+- path: /data/shared/langlab/docs/adr/0025-recall-attempt-error-fingerprint.md
+  category: doc
+  purpose: ADR 0025：回忆层与可视化层分离、先想先说再刮开、自适应与 Recite、尝试字段、错误分类与作废、错误指纹、掌握度概率。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0025。
+  future_path: docs/adr/0025-recall-attempt-error-fingerprint.md
+  scope: platform
+  id: DOC-118
+  derived_from: []
+  used_by: []
+  size_bytes: 9637
+  checksum: md5:8f711459ded5799e121e36cae3123f09
+
+- path: /data/shared/langlab/docs/adr/0026-external-material-tiers-ai-governance.md
+  category: doc
+  purpose: ADR 0026：播放与分析分开、外部素材 A/B/C 分级、能力徽章、AI 三角色、事件即标注、治理清单。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0026。
+  future_path: docs/adr/0026-external-material-tiers-ai-governance.md
+  scope: platform
+  id: DOC-119
+  derived_from: []
+  used_by: []
+  size_bytes: 9139
+  checksum: md5:8b8c2997f9956cf65959b367e3bcb3bf
+
+- path: /data/shared/langlab/docs/data/drafts/README.md
+  category: doc
+  purpose: Schema 草案索引：三份草案的依赖顺序、现有表复用/扩展/新增摘要与评审重点；明确 DRAFT ONLY。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；Schema 草案索引。
+  future_path: docs/data/drafts/README.md
+  scope: platform
+  id: DOC-120
+  derived_from: []
+  used_by: []
+  size_bytes: 3824
+  checksum: md5:1dbd84a110ea2933086df5678d5debd8
+
+- path: /data/shared/langlab/docs/data/drafts/2026-12-09-transcript-version-token.md
+  category: doc
+  purpose: Schema 草案 1：core.transcript_versions / transcript_tokens；surface 不可覆盖、flags、alternatives、confidence、来源与审核状态。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；转写与 token 草案文档。
+  future_path: docs/data/drafts/2026-12-09-transcript-version-token.md
+  scope: platform
+  id: DOC-121
+  derived_from: []
+  used_by: []
+  size_bytes: 15916
+  checksum: md5:3782c77eaa3e87f43aeb546ae62d6924
+
+- path: /data/shared/langlab/docs/data/drafts/2026-12-09-content-version-model.md
+  category: doc
+  purpose: Schema 草案 2：ChangeSet / ContentVersion / StatusEvent / PublishedPointer、个人覆盖层与快照、派生数据、内容 pin 与知识条目版本。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；内容版本模型草案文档。
+  future_path: docs/data/drafts/2026-12-09-content-version-model.md
+  scope: platform
+  id: DOC-122
+  derived_from: []
+  used_by: []
+  size_bytes: 21274
+  checksum: md5:460f6cbcdb5173c8cd7dde4d8285ebff
+
+- path: /data/shared/langlab/docs/data/drafts/2026-12-09-attempt-error-fingerprint.md
+  category: doc
+  purpose: Schema 草案 3：core.attempts、错误分类与作废、版本绑定、错误指纹聚合视图、掌握度扩展建议。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；尝试与错误草案文档。
+  future_path: docs/data/drafts/2026-12-09-attempt-error-fingerprint.md
+  scope: platform
+  id: DOC-123
+  derived_from: []
+  used_by: []
+  size_bytes: 16368
+  checksum: md5:2a2ff797517be57550729f7e0ec3ac6a
+
+- path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-transcript-version-token.draft.sql
+  category: doc
+  purpose: SQL 草案 1：transcript_versions / transcript_tokens 建表、守卫触发器与发布视图；DRAFT ONLY，未执行。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；SQL 草案 1。
+  future_path: docs/data/drafts/sql/2026-12-09-transcript-version-token.draft.sql
+  scope: platform
+  id: DOC-124
+  derived_from: []
+  used_by: []
+  size_bytes: 15193
+  checksum: md5:ae7b0a83e9467b9e9fc72afd0765ee41
+
+- path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-content-version-model.draft.sql
+  category: doc
+  purpose: SQL 草案 2：内容版本链、发布指针、个人覆盖层/快照、派生数据与内容 pin 建表；DRAFT ONLY，未执行。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；SQL 草案 2。
+  future_path: docs/data/drafts/sql/2026-12-09-content-version-model.draft.sql
+  scope: platform
+  id: DOC-125
+  derived_from: []
+  used_by: []
+  size_bytes: 19678
+  checksum: md5:66026b33b1877e4ab74fd5fc5f72bf16
+
+- path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-attempt-error-fingerprint.draft.sql
+  category: doc
+  purpose: SQL 草案 3：attempts/error_types/error_pairs/attempt_errors 建表、守卫触发器与指纹视图；DRAFT ONLY，未执行。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；SQL 草案 3。
+  future_path: docs/data/drafts/sql/2026-12-09-attempt-error-fingerprint.draft.sql
+  scope: platform
+  id: DOC-126
+  derived_from: []
+  used_by: []
+  size_bytes: 18407
+  checksum: md5:866c22486cd8a15ecce35084d16bfbed
+
+- path: /data/shared/langlab/docs/process/2026-12-09-lens-three-track-design-changelog.md
+  category: doc
+  purpose: 中文变更清单：文件变更、ADR 编号与路径、Schema 草案路径、八条决策映射、待实现事项与验证限制。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的设计文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；设计变更清单。
+  future_path: docs/process/2026-12-09-lens-three-track-design-changelog.md
+  scope: platform
+  id: DOC-127
+  derived_from: []
+  used_by: []
+  size_bytes: 12979
+  checksum: md5:c0be998373cc55c290c9f29c73a0a705
 
 missing:
 - id: MIS-001
@@ -16100,4 +16373,3 @@ missing:
   evidence: 2026-12-06 对 /data/shared 全量检查：该路径不存在；仅存 src/audio_raw.m4s 与 work/proto_media.mp4。
   impact: 90 张烧录字幕截图、关键帧与临时 MP4 无法再从本地原视频重建；proto_media.mp4 是唯一独立视频片段。
   future_path: data/seg01/source/video_raw.m4s
-

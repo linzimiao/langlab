@@ -1,9 +1,11 @@
-# 素材导览页（Material Brief）产品规格
+# 素材导览（Material Brief）产品规格（Preview 镜头）
 
-- 状态：设计评审稿 v1（未实现，先做可点击原型）
-- 日期：2026-12-08
-- 关联：ADR 0021（独立页面）、ADR 0022（数据与事件）、原型 `prototypes/material-brief/`
+- 状态：设计评审稿 v1.1（未实现；2026-12-09 修订落点）
+- 日期：2026-12-08（2026-12-09 修订）
+- 关联：ADR 0021（Preview 镜头）、ADR 0022（数据与事件）、ADR 0023（Lens 工作台）、ADR 0024（版本）、原型 `prototypes/material-brief/`
 - 目标读者：产品、设计、前端、后端、研究
+
+> **2026-12-09 口径修订**：本规格原为独立“素材导览页”。用户本轮确认改为 Lens 工作台的 **Preview 镜头**（ADR 0021/0023），不再新增独立页面或独立路由。文中“独立页面 / 首次进入听力落在导览页 / 不做完整音频播放与逐句循环”等表述废止；页面结构、内容与交互细节继续作为 Preview 镜头的视觉与内容参考，外层“顶栏 + 左结构树 + 中舞台 + 右检查器 + 底部传输条”以 ADR 0023 为准。原型保留为静态视觉参考，不代表最终信息架构。
 
 ## 1. 目标与非目标
 
@@ -17,14 +19,14 @@
 
 ### 非目标
 
-- 不在导览页做完整音频播放、逐句循环、跟读、评分、字幕模式、播放速度。
+- 不在 Preview 镜头做正式评分、跟读评分或 Recite 复述评分；三轨轻播放与逐句循环保留（2026-12-09 修订）。
 - 不在本阶段实现生成后台、审核后台、权限、配额、TTS、翻译编辑。
 - 不修改现有听力页、Embedded Preview、数据库或运行服务。
-- 不把小测/思维导图作为首版必需项；现有 quiz/mind_map 数据保留但不进入新页首版。
+- 不把小测/思维导图作为首版必需项；现有 quiz/mind_map 数据保留但不进入 Preview 首版。
 
 ## 2. 用户与场景
 
-| 场景 | 用户目标 | 页面要做什么 |
+| 场景 | 用户目标 | Preview 要做什么 |
 | --- | --- | --- |
 | 第一次遇到 3–5 分钟访谈 | 不知道难不难、值不值得听 | 用摘要、难度、语速、口音、建议路径快速判断 |
 | 听了一半没抓住结构 | 想先看论证链 | 用章节树和时间轴建立地图 |
@@ -37,28 +39,28 @@
 
 ### 入口
 
-1. 听力素材卡/列表：主按钮“开始听力”，次按钮“先看导览”。
-2. 听力页内旧预看卡：保留“打开完整导览”链接（feature flag 开启时）。
-3. 深链：`#/listening/brief/{segment_id}`（最终路由以实现为准）。
-4. 训练页“回看导览”：带 `brief_session_id` 返回，恢复选择与进度。
+1. 素材卡/列表：主按钮“开始学习”，次按钮“先看导览”。
+2. 工作台内旧预看卡：保留“打开 Preview”入口（feature flag 开启时）。
+3. 深链：`#/workbench/{content_item_uuid}?lens=preview`；旧 `#/listening/brief/{segment_id}` 可重定向。
+4. Learn 镜头“回看导览”：带 `brief_session_id` 与 `content_version_id` 返回，恢复选择与进度。
 5. 原型：静态页直接打开，顶部“演示状态”切换。
 
 ### 出现 / 隐藏
 
-- 有已发布导览且用户未选“不再提示”：首次进入听力默认落在导览页；用户可“跳过导览，直接训练”。
-- 已看过：不自动弹完整页；听力页顶部显示窄继续条。
-- 无导览：听力照常；导览入口显示“暂无导览”，不阻塞。
-- 生成中/失败：入口显示状态，不阻塞听力；导览页有对应状态。
+- 有已发布导览且用户未选“不再提示”：首次进入工作台默认 `lens=preview`；用户可“跳过导览，直接进入 Learn”。
+- 已看过：不自动弹完整 Preview；工作台顶部显示窄继续条。
+- 无导览：工作台照常进入；Preview 入口显示“暂无导览”，不阻塞。
+- 生成中/失败：入口显示状态，不阻塞三轨播放；Preview 镜头有对应状态。
 - 用户选择“跳过”后：本素材 7 天内不再自动弹出；入口保留。
 - 无权限/素材不存在：404/无权限，不显示空壳。
 
-## 4. 页面结构
+## 4. Preview 结构
 
 ### 4.1 顶栏
 
-- 左：LangLab 标识；面包屑“听力 / 素材导览”。
-- 右：L1 切换（中文 / EN）、“返回听力”。
-- 移动端隐藏面包屑与“返回听力”文字，仅保留品牌与 L1。
+- 左：LangLab 标识；面包屑“工作台 / Preview”。
+- 右：L1 切换（中文 / EN）、镜头切换（切到 Learn）。
+- 移动端隐藏面包屑与镜头切换文字，仅保留品牌与 L1。
 
 ### 4.2 Hero
 
@@ -66,7 +68,7 @@
 
 | 字段 | 示例 | 说明 |
 | --- | --- | --- |
-| 导览标题 | 先看懂，再听懂：销售教练谈「好销售的特质」 | 页面 H1 |
+| 导览标题 | 先看懂，再听懂：销售教练谈「好销售的特质」 | Preview H1 |
 | 素材标题 | 开场与“好销售员”的特质 | 眉题/来源行 |
 | 来源 | HQTS播客空间·第四期（上）｜嘉宾 Nick White | 真实来源 |
 | 时长 | 3:45 | 与音频一致 |
@@ -102,12 +104,12 @@
 
 - 默认只展开第 1 章；筛选激活时自动展开有匹配的章节/段落。
 - 筛选是“缩小可见句子”，不改变已有选择；清空筛选恢复原来的展开状态（实现可保留自动展开，需在验收中确认）。
-- 树最大高度 650px（桌面）/48vh（移动），内部滚动；页面滚动不被锁住。
+- 树最大高度 650px（桌面）/48vh（移动），内部滚动；内容区滚动不被锁住。
 - 已选句子高亮左侧 2px 金色边；tri-state 复选必须正确显示“全选/部分/未选”。
 
-### 4.4 句子面板
+### 4.4 句子详情（右侧检查器）
 
-桌面右侧 430px 抽屉，移动端底部 sheet（最大 86vh）。
+由工作台右侧检查器承载：桌面选中句子时显示该句详情；移动端使用检查器底部抽屉（最大 86vh），不另开独立面板。
 
 内容顺序：
 
@@ -167,13 +169,13 @@
 - 句数。
 - 学习意图（未选显示“未选择”）。
 - 备注数。
-- 进入后：听力训练 · 原句精听（模拟/正式）。
-- JSON 参数（可复制）：`segment_id/mode/range/sentence_ids/sentence_count/intents/note_count/brief_session_id/source`。
+- 进入后：Learn 镜头 · 原句精听（模拟/正式）。
+- JSON 参数（可复制）：`content_item_uuid/content_version_id/brief_session_id/brief_version/lens/segment_id/mode/range/sentence_ids/sentence_count/intents/note_count/source`。
 
-操作：取消、复制参数、进入听力（模拟）。
+操作：取消、复制参数、进入 Learn（模拟）。
 
 - 选中句子不连续时，交接单必须说明训练范围与未选句处理方式，不允许静默省略。
-- 进入训练后，导览页标记 `seen_at`/`handoff_count`；训练页可回看导览。
+- 进入 Learn 后，Preview 进度（`brief_progress`）标记 `seen_at`/`handoff_count`；Learn 镜头可回看 Preview。
 
 ### 4.9 已看过态
 
@@ -182,19 +184,19 @@
   - 进度条（示例 34%，已看 22/66 句）。
   - “继续导览”（回到上次章节）、“重看完整导览”（回第 1 章）。
 - 三张 mini 卡：上次停留、已选片段、备注/问题 + AI 回复数。
-- 说明文字：“已看过导览后，页面收窄为一条继续条；完整结构、筛选与多选仍在继续/重看中。”
+- 说明文字：“已看过导览后，Preview 收窄为一条继续条；完整结构、筛选与多选仍在继续/重看中。”
 - 移动端 continue bar 换行：标题/时间 → 两个按钮 → 进度；三张 mini 卡单列。
 - 已看过不自动展开完整树；用户主动继续。
 
 ## 5. 状态矩阵
 
-| 状态 | 触发 | 页面 | 主操作 |
+| 状态 | 触发 | Preview | 主操作 |
 | --- | --- | --- | --- |
-| 首次进入 | 无 progress/seen | 完整页，第 1 章展开，CTA 高亮 | 开始学习 |
+| 首次进入 | 无 progress/seen | 完整 Preview，第 1 章展开，CTA 高亮 | 开始学习 |
 | 已看过 | seen_at 非空 | 收窄继续条 + 三 mini 卡 | 继续导览 / 重看 |
-| 无导览 | 该素材无 brief | 空态：说明 + “生成导览（模拟）” + “直接进入听力” | 生成 / 跳过 |
-| 生成中 | 生成任务进行 | 骨架屏 + spinner + “约 20–40 秒” + 不阻塞听力 | 等待 / 直接进入听力 |
-| 失败 | 请求/生成失败 | 错误态：原因 + 重试 + 直接进入听力；音频不受影响 | 重试 / 跳过 |
+| 无导览 | 该素材无 brief | 空态：说明 + “生成导览（模拟）” + “直接进入 Learn” | 生成 / 跳过 |
+| 生成中 | 生成任务进行 | 骨架屏 + spinner + “约 20–40 秒” + 不阻塞三轨播放 | 等待 / 直接进入 Learn |
+| 失败 | 请求/生成失败 | 错误态：原因 + 重试 + 直接进入 Learn；音频不受影响 | 重试 / 跳过 |
 | 过期 | alignment/content 变化 | 顶部“导览待更新”提示；可读旧版 7 天，之后回退 | 继续 / 重新生成（有权限） |
 | 翻译缺失 | zh brief 未审核 | 结构可用，中文释义位置显示“暂无中文辅助”；L1 切换置灰 | 用英文继续 |
 | 空选择 | 未勾选 | 摘要显示完整素材；选中按钮禁用 | 从头开始 |
@@ -202,7 +204,7 @@
 | 音频被阻止 | 自动播放失败 | 播放按钮高亮 + 文案“点击播放试听” | 点击播放 |
 | 长文本 | 标题/摘要/备注过长 | 标题 2 行截断；摘要移动端 3 行；备注列表滚动 | 展开/滚动 |
 
-加载/错误/空态不能出现“页面已坏”的空白；音频与字幕入口始终可用（若素材本身可访问）。
+加载/错误/空态不能出现“Preview 已坏”的空白；音频与字幕入口始终可用（若素材本身可访问）。
 
 ## 6. 交互细则
 
@@ -258,7 +260,7 @@
 
 | 位置 | 中文 | English |
 | --- | --- | --- |
-| 页面眉题 | MATERIAL BRIEF · 素材标题 | MATERIAL BRIEF · title |
+| Preview 眉题 | MATERIAL BRIEF · 素材标题 | MATERIAL BRIEF · title |
 | 首屏提示 | 先看结构，再选范围；勾选句子可只学这一段。 | See the structure, then choose a range. Tick sentences to study just that part. |
 | 未选择摘要 | 未选择片段 · 默认学习完整素材 | No segment selected · full audio by default |
 | 已选择摘要 | N 句 · mm:ss–mm:ss | N sentences · mm:ss–mm:ss |
@@ -296,8 +298,8 @@
 验收：
 
 - 390×844 首屏内必须看到标题、摘要、至少 3 个元信息、试听入口、结构区标题与 CTA；不要求看到具体句子。
-- 页面无横向滚动；按钮文字不换行/不截断；44px 触控。
-- 结构树 48vh 内部滚动；滚动页面时底部条不遮挡最后内容（body 预留 padding）。
+- Preview 内容区无横向滚动；按钮文字不换行/不截断；44px 触控。
+- 结构树 48vh 内部滚动；滚动内容区时底部条不遮挡最后内容（预留 padding）。
 - 句子面板/交接单从底部弹出，带圆角与 safe-area；背景滚动锁定。
 - 旋转/窄屏 360px 时三按钮仍可用；必要时摘要缩短而不是隐藏 CTA。
 
@@ -305,7 +307,7 @@
 
 按 ADR 0022：
 
-- 页面：`brief_open`、`brief_section`、`brief_structure_expand`、`brief_sentence_view`、`brief_filter`、`brief_audio_preview`。
+- Preview：`brief_open`、`brief_section`、`brief_structure_expand`、`brief_sentence_view`、`brief_filter`、`brief_audio_preview`。
 - 选择：`brief_select`、`brief_deselect`。
 - 意图/备注/问题：`brief_intent_select`、`brief_note_save`、`brief_question_ask`。
 - 交接：`brief_handoff_open`、`brief_handoff_start`、`brief_skip`、`brief_resume`、`brief_replay`、`brief_fallback`。
@@ -317,11 +319,11 @@ brief_open
   → 查看 ≥1 句 (brief_sentence_view)
   → 选择 ≥1 句 (brief_select)
   → 打开交接 (brief_handoff_open)
-  → 进入听力 (brief_handoff_start)
-  → listening.session_start / first listening event
+  → 进入 Learn (brief_handoff_start)
+  → learn.session_start / first Learn event
 ```
 
-分维度：entry_source、support_lang、mode、selected_count、chapter、filter、device。导览事件不写入 listening 漏斗；跨表面报表带 `surface`。
+分维度：entry_source、support_lang、mode、selected_count、chapter、filter、device、lens。brief 事件不写入 listening 漏斗；跨表面报表带 `surface` 与 `lens`。
 
 ## 10. 验收标准
 
@@ -361,7 +363,7 @@ brief_open
 
 | 文件 | 说明 |
 | --- | --- |
-| `prototypes/material-brief/index.html` | 独立页面、原型条、状态切换、音频元素 |
+| `prototypes/material-brief/index.html` | 静态原型页面（视觉参考，非最终 IA）、原型条、状态切换、音频元素 |
 | `prototypes/material-brief/brief.css` | LangLab 深色设计 token、桌面/移动布局、面板/模态/状态 |
 | `prototypes/material-brief/brief.js` | 渲染、选择/筛选/音频/L1/备注/交接/已看过 |
 | `prototypes/material-brief/data.js` | seg01 真实 player 快照整理：6 章/16 段/66 句/中文释义/标签 |
@@ -373,13 +375,13 @@ brief_open
 - 不调用后端；笔记/问题/选择只在内存；刷新丢失。
 - 难度/语速/口音为原型标注，不是正式判定。
 - AI 回复为本地规则模拟，不是真实模型；引用为文案示例。
-- 交接后的听力页为覆盖层模拟，不创建真实 session。
+- 交接后的 Learn 镜头为覆盖层模拟，不创建真实 session。
 - 音频只覆盖 27 秒；句子面板对范围外句子不 seek。
 - 演示状态通过顶部下拉切换；“模拟下次进入”会预置 8 句示例选择（若当前无选择）。
 
 ## 12. 开放问题
 
-1. 路由最终形态：`#/listening/brief/{segment_id}` 还是 `#/brief/{segment_id}`；是否需要保留查询参数入口。
+1. 路由最终形态：`#/workbench/{content_item_uuid}?lens=preview`；旧 `#/listening/brief/{segment_id}` 的重定向与查询参数兼容。
 2. “已看过”阈值：完成交接即算，还是停留 60 秒 + 查看 5 句；是否需要按设备区分。
 3. 不连续选择：训练页是否支持按 `selected_node_ids` 跳过；若只支持连续区间，交接单如何提示与确认。
 4. 难度/语速/口音的数据来源：人工标注、模型估算还是素材元数据；是否向学习者显示“估算”。
@@ -388,4 +390,4 @@ brief_open
 7. 旧预看与新导览并存期：入口优先级、旧事件与新事件的报表切换点。
 8. 生成成本与配额：按素材/语言/版本缓存，是否需要人工触发与审核 SLA。
 9. 移动端首屏是否进一步压缩试听卡，把第 1 章标题也放入首屏（当前允许结构树在下一屏）。
-10. 是否在首版保留 quiz/mind_map；若保留，放在导览页还是训练后。
+10. 是否在首版保留 quiz/mind_map；若保留，放在 Preview 还是 Learn 后。

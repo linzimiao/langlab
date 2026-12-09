@@ -1,9 +1,9 @@
 # ADR 0022 · 素材导览数据与事件模型
 
-- 状态：proposed（设计评审稿，未建表、未改 API）
-- 日期：2026-12-08
-- 决策者角色：产品与工程联合设计评审（用户已确认先出 ADR + 原型）
-- 关联：ADR 0017、ADR 0018、ADR 0019、ADR 0021、`docs/product/material-brief-spec.md`、现有 `listening.previews` / `listening.preview_views` / `listening.events`、原型 `prototypes/material-brief/`
+- 状态：proposed（设计评审稿，未建表、未改 API；2026-12-09 扩展为 Preview 镜头数据模型）
+- 日期：2026-12-08（2026-12-09 修订）
+- 决策者角色：产品与工程联合设计评审（用户已确认先出 ADR + 原型；2026-12-09 确认 Preview 镜头与通用版本模型）
+- 关联：ADR 0017、ADR 0018、ADR 0019、ADR 0021、ADR 0023、ADR 0024、ADR 0025、`docs/product/material-brief-spec.md`、`docs/product/frontend-interaction-spec-v0.1.md`、现有 `listening.previews` / `listening.preview_views` / `listening.events`、原型 `prototypes/material-brief/`
 
 ## 背景
 
@@ -14,9 +14,20 @@
 - `listening.preview_views` 只有打开/关闭、dwell、sections、quiz、helpful；前端与后端的 quiz 字段键不一致，`quiz_answers` 实际为空，`helpful` 始终为 NULL。
 - 预看事件只有 `preview_open / preview_section / preview_quiz_answer / preview_skip / preview_complete`；预看 session 只在“开始/跳过/跳转”时创建，首屏 `preview_open` 可能先于 session 丢失。2B 后只有 2 条预看事件进入 `core.activity_events`，历史 238 条未镜像。
 - 没有章节/段落/句子的规范化实体，无法做句子级多选、筛选、备注、问题引用、逐节点事件，也无法把导览选择稳定交给听力训练。
-- 导览页需要在没有听力 session 的情况下记录“看懂/选范围”的行为；复用 `listening.sessions` 会把导览探索混入听力正确率与时长。
+- Preview 镜头需要在没有听力 session 的情况下记录“看懂/选范围”的行为（原文为“导览页”）；复用 `listening.sessions` 会把导览探索混入听力正确率与时长。
 
-本 ADR 只定义数据、事件、版本、生成/缓存/回退与旧数据迁移；页面职责与布局见 ADR 0021。
+本 ADR 只定义数据、事件、版本、生成/缓存/回退与旧数据迁移；Preview 职责与布局见 ADR 0021。
+
+## 修订说明（2026-12-09）
+
+用户本轮最终确认后，本 ADR 的数据与事件主体保留，边界与版本语义调整如下：
+
+1. **落点变化**：素材导览不再是独立页面，而是 Lens 工作台的 **Preview 镜头**（ADR 0021/0023）。`brief_sessions` / `brief_events` / `brief_notes` / `brief_progress` 继续承担 Preview 的会话、事件、笔记与进度。
+2. **版本语义升级**：`material_briefs` 的目标角色是 ADR 0024 通用版本链中 `kind='brief'` 的**类型详情表**；`version/is_current/review_status` 保留一个兼容周期，迁移时新增可空 `content_version_id` 指向 `core.content_versions`；发布指针以 `core.published_pointers` 为准。迁移前，`version/is_current` 仍是唯一实现。
+3. **事件增加镜头维度**：`brief_events` 与 `core.activity_events` 镜像都带 `lens`（brief 事件固定 `preview`；工作台通用事件可为 `learn/review/recite/create`）；跨镜头漏斗不得混算。
+4. **文本与锚点**：`brief_node_texts` 只存导览展示文案与引用，不作为字幕权威；句子文本以 ADR 0024 的 surface/normalized 层与 `subtitle_versions` 为准。`material_briefs` 增加可空 `transcript_version_id`，与 `alignment_version_id` 一起锁定生成时的文本/锚点版本。
+5. **旧记录绑定**：旧 brief、旧 session、旧尝试必须保留其 `content_version_id` / `alignment_version_id` / `transcript_version_id`；版本变化只令 brief `stale`，不得静默重解释旧记录。
+6. 表名与 schema 暂不变（仍为 `listening.*`）；通用版本表落地后再评估是否迁到 `core`，本期不迁移。
 
 ## 选项
 
@@ -66,11 +77,11 @@
 
 | 表 | 作用 | 关键关系 |
 | --- | --- | --- |
-| `listening.material_briefs` | 一条版本化导览（按素材 + 支持语言 + 版本） | `content_item_uuid`、`alignment_version_id`、`version`、`content_hash`、`review_status` |
+| `listening.material_briefs` | 一条版本化导览（Preview 的 brief 版本详情） | `content_item_uuid`、`alignment_version_id`、`transcript_version_id`、`content_version_id`、`version`、`content_hash`、`review_status` |
 | `listening.brief_nodes` | 章节/段落/句子树与时间锚点 | `brief_id`、`parent_id`、`alignment_unit_id` |
 | `listening.brief_node_texts` | 节点级原文/译文/标题/口语提示 | `node_id`、`lang`、`confidence` |
-| `listening.brief_sessions` | 一次导览访问/交接 | `brief_id`、用户/匿名、handoff 字段、`listening_session_id` |
-| `listening.brief_events` | 导览交互事件（模块权威） | `brief_session_id`、`client_event_id`、`envelope_version` |
+| `listening.brief_sessions` | 一次 Preview 访问/交接 | `brief_id`、用户/匿名、handoff 字段、`listening_session_id` |
+| `listening.brief_events` | Preview 交互事件（模块权威） | `brief_session_id`、`lens`、`client_event_id`、`envelope_version` |
 | `listening.brief_notes` | 备注、问题、AI 草稿回答 | `brief_session_id`、`node_id`、`guidance_message_id` |
 | `listening.brief_progress` | 已看过/上次位置/选择/意图 | 用户/匿名 + `content_item_uuid` 唯一 |
 
@@ -81,6 +92,8 @@
 | `id` | uuid PK | |
 | `content_item_uuid` | uuid NOT NULL REFERENCES `core.content_items(id)` | `(module='listening', kind='segment', source_id=segment_id)` 的注册行 |
 | `segment_id` | uuid NOT NULL | 逻辑冗余，便于现有听力接口过滤；不新增到遗留 `public.segments` 的外键 |
+| `content_version_id` | uuid，可空；目标 `REFERENCES core.content_versions(id) ON DELETE RESTRICT` | ADR 0024 通用版本节点；迁移前为空，回填后与 `version` 双写校验；brief 详情表与版本链的桥 |
+| `transcript_version_id` | uuid，可空；目标 `REFERENCES core.transcript_versions(id) ON DELETE RESTRICT` | 生成时锁定的忠实转写版本；无逐 token 数据时为空；与 `alignment_version_id` 一起固定文本/锚点 |
 | `alignment_version_id` | uuid NOT NULL REFERENCES `core.alignment_versions(id)` ON DELETE RESTRICT | 生成时锁定的对齐版本 |
 | `version` | integer NOT NULL CHECK (version > 0) | 同素材/语言内递增 |
 | `is_current` | boolean NOT NULL DEFAULT false | 每个 `(content_item_uuid, support_lang)` 仅一条 current |
@@ -112,6 +125,7 @@
 - `CHECK (status = 'generating' OR content_hash IS NOT NULL)`。
 - `CHECK (review_status <> 'approved' OR reviewed_by IS NOT NULL OR source = 'legacy')`：人工发布必须有审核人；legacy 例外。
 - 发布后结构/文本不可原地改：触发器或服务层禁止修改 `content_hash/version/alignment_version_id/overview/title` 以及子节点/文本；编辑生成新 `version` 并把 `is_current` 移过去。
+- 兼容期：`version/is_current` 与 `content_version_id` 并存；写入新版本时同一事务创建/关联 ContentVersion，并校验 `content_hash` 一致；读取优先 `core.published_pointers`，指针缺失才回退 `is_current`。回滚以旧版本为 base 新建版本并移动 pointer，不把 pointer 指回旧行、不删除历史。
 
 ### `brief_nodes`
 
@@ -160,7 +174,7 @@
 | `created_at / updated_at` | timestamptz | |
 
 - `UNIQUE (node_id, lang)`。
-- 句子英文 `body` 来自对齐单元的 `text`，`spoken_text` 来自 `spoken_text`；中文 `body` 为 L1 释义。
+- 句子英文 `body` 默认来自对齐单元的 `text`；若存在已发布 `transcript_version_id`，以 surface token 为准并保留 token 引用；`spoken_text` 来自对齐单元。`brief_node_texts` 只服务展示，不反向成为字幕权威。
 - 章节/段落的中英文 `title`、`summary` 各一行；root 节点的 `body` 可存摘要，`overview` 仍保留结构化列表。
 - 若翻译失败或未审核，仍保留英文节点；API 按 `support_lang` 回退到 `en` 并在 DTO 标 `translation_status='missing'`，不显示半截中文。
 
@@ -187,7 +201,7 @@
 - `CHECK (user_id IS NOT NULL OR anonymous_id IS NOT NULL)`。
 - 部分唯一索引：`(user_id, client_session_id) WHERE user_id IS NOT NULL`、`(anonymous_id, client_session_id) WHERE anonymous_id IS NOT NULL`。
 - 索引：`(brief_id, started_at DESC)`、`(user_id, started_at DESC)`、`(anonymous_id, started_at DESC)`。
-- 页面打开即创建 session；关闭/离开 30 分钟无事件标 `abandoned`；交接成功标 `handed_off`。
+- Preview 镜头打开即创建 session；关闭/离开 30 分钟无事件标 `abandoned`；交接成功标 `handed_off`。
 - `listening.sessions` 新增可空 `brief_session_id uuid`（逻辑关联，避免跨表循环外键）；`preview_mode` 仍保留，导览交接写 `full/partial`，跳过写 `skipped`。
 
 ### `brief_events`
@@ -199,6 +213,7 @@
 | `brief_session_id` | uuid NOT NULL REFERENCES `brief_sessions(id)` ON DELETE CASCADE | |
 | `client_event_id` | text NOT NULL CHECK (length BETWEEN 8 AND 80) | 去重 |
 | `event_type` | text NOT NULL，CHECK 枚举见下方事件字典（17 项） | |
+| `lens` | text NOT NULL DEFAULT `'preview'` CHECK (`lens IN ('preview','learn','review','recite','create')`) | 事件所属镜头；brief_events 首版固定 `preview`，为统一分析保留 |
 | `node_id` | uuid | 句子/章节节点；不设外键，保留历史 |
 | `chapter_node_id` | uuid | 便于漏斗按章聚合 |
 | `position_ms` | integer CHECK (>=0) | 试听/查看位置 |
@@ -209,14 +224,14 @@
 | `created_at` | timestamptz NOT NULL DEFAULT now() | |
 
 - `UNIQUE (brief_session_id, client_event_id)`。
-- 索引：`(brief_session_id, created_at)`、`(event_type, created_at)`、`(chapter_node_id)`、`(envelope_version) WHERE envelope_version = 1`。
+- 索引：`(brief_session_id, created_at)`、`(event_type, created_at)`、`(lens, event_type, created_at)`、`(chapter_node_id)`、`(envelope_version) WHERE envelope_version = 1`。
 - 批量上报上限 100 条/请求；同事务写模块表后逐条 SAVEPOINT 写 `core.activity_events`；失败只回滚该 SAVEPOINT，模块事件保留并记日志/返回 `mirrored:false`。
 
 ### 事件字典
 
 | `event_type` | 触发 | 必填 payload |
 | --- | --- | --- |
-| `brief_open` | 页面首次可见 | `entry_source`、`brief_version`、`support_lang`、`viewport` |
+| `brief_open` | Preview 镜头首次可见 | `entry_source`、`brief_version`、`support_lang`、`viewport` |
 | `brief_section` | 区域曝光/停留 ≥1s | `section`（hero/structure/rail/compose/handoff）、`dwell_ms` |
 | `brief_structure_expand` | 展开/收起章节或段落 | `node_id`、`node_kind`、`action=expand/collapse` |
 | `brief_sentence_view` | 句子详情打开或句子在视口停留 ≥1.5s | `node_id`、`chapter_node_id`、`source=panel/inline` |
@@ -232,9 +247,11 @@
 | `brief_resume` | 已看过态点继续导览 | `last_node_id`、`seen_at` |
 | `brief_replay` | 重看完整导览 | `brief_version` |
 | `brief_skip` | 跳过导览/直接训练 | `reason_code`、`source` |
-| `brief_fallback` | 新页回退旧预看 | `reason`（flag/404/parse/timeout） |
+| `brief_fallback` | Preview 回退旧预看 | `reason`（flag/404/parse/timeout） |
 
-事件属性通用字段：`brief_id`、`brief_version`、`support_lang`、`surface='brief'`、`client_ts`。句子级事件必须带 `chapter_node_id` 与 `node_id`；选择/交接事件带 `selected_node_ids` 或范围。
+事件属性通用字段：`brief_id`、`brief_version`、`support_lang`、`surface='brief'`、`lens='preview'`、`client_ts`。句子级事件必须带 `chapter_node_id` 与 `node_id`；选择/交接事件带 `selected_node_ids` 或范围。
+
+`lens_switch` 属于工作台层事件，由前端直接写 `core.activity_events`（`module_id='workbench'`），不写入 `brief_events`；brief 事件只描述 Preview 镜头内部行为。
 
 ### 与 `core.activity_events` 的镜像
 
@@ -244,6 +261,7 @@
 | — | `module_id='brief'`（独立表面，不与 listening 漏斗混算） |
 | `client_event_id` | `client_event_id` |
 | `event_type` | `event_type`（迁移扩展白名单） |
+| `lens` | `payload.lens`（brief 固定 `preview`；`core.activity_events` 暂不加列） |
 | `segment_id::text`（来自 brief） | `content_item_id` |
 | `material_briefs.content_item_uuid` | `content_item_uuid`（0015 已加列） |
 | `node_id` / `alignment_unit_id` | `annotation_id`（优先 node_id；payload 内保留 alignment_unit_id） |
@@ -279,7 +297,7 @@
 | `created_at / updated_at` | timestamptz | |
 
 - 索引：`(brief_session_id, created_at)`、`(node_id)`。
-- 私人备注只写 `brief_notes`；问题与 AI 回答同时写 `guidance.sessions/messages`，`brief_notes` 保存展示副本与 citations，避免导览页依赖 guidance 的上下文结构。
+- 私人备注只写 `brief_notes`；问题与 AI 回答同时写 `guidance.sessions/messages`，`brief_notes` 保存展示副本与 citations，避免 Preview 依赖 guidance 的上下文结构。
 - 词汇释义不复制到 notes；`overview.glossary_refs` 指向 `guidance.knowledge_entries.id` 或 `term_key`，复用现有知识条目。
 - AI 回答必须带 `ai_generated=true` 与 `review_status='ai_draft'`；前端显示“AI 草稿”，不得伪装人工。低置信度/无引用回答标记 `needs_review`，不进入长期记忆。
 
@@ -316,6 +334,8 @@
 - `is_current` 每个 `(content_item_uuid, support_lang)` 仅一条；发布新版本时用事务把旧行置 false、新行置 true。
 - 已 `published` 的 brief 行及其节点/文本不可原地修改；编辑必须复制新版本（与 ADR 0017 的整轨快照思路一致）。
 - `alignment_version_id` 变化视为内容变化：即使文本未变，也要新版本，因为锚点可能变；旧版本可回看。
+- 与通用版本链的映射：`material_briefs` 对应 `core.content_versions(kind='brief', content_item_uuid, language=support_lang)`；brief 的 `content_hash` 必须等于 ContentVersion 的 `content_hash`；`is_current` 只在兼容期使用，新读取路径按 PublishedPointer 取当前版本。
+- 本节只描述 brief 局部投影；canonical 的 ChangeSet / 审核 / 发布 / 回滚语义以 ADR 0024 为准。回滚 = 新建 brief 版本与 ContentVersion，再移动发布指针；不得改写旧行或删除旧版本。
 
 ### `content_hash`
 
@@ -424,7 +444,7 @@
 | 方法/路径 | 作用 |
 | --- | --- |
 | `GET /api/v1/listening/briefs/by-segment/{segment_id}?lang=zh` | 当前已发布导览 DTO；带 `source=legacy` 回退、`stale`、`review_status` |
-| `POST /api/v1/listening/briefs/{brief_id}/sessions` | 页面打开创建 `brief_session`，返回 session id + 当前进度 |
+| `POST /api/v1/listening/briefs/{brief_id}/sessions` | Preview 打开创建 `brief_session`，返回 session id + 当前进度 |
 | `POST /api/v1/listening/brief-sessions/{id}/events` | 批量事件（≤100），同事务镜像 core |
 | `PATCH /api/v1/listening/brief-sessions/{id}/progress` | 更新 last_node/selection/intent/seen（也可由事件派生） |
 | `POST /api/v1/listening/brief-sessions/{id}/notes` | 保存私人备注 |
@@ -447,6 +467,12 @@ DTO 顶层包含：`brief_id/version/content_hash/source/review_status/stale/ali
 - `brief_notes` 的 AI 回答 `ai_generated=true` 且 citations 可解析到当前/历史节点。
 - 旧 preview 存在时新表为空也能回退；回填 dry-run 计数与 apply 后计数一致。
 
+## 与 ADR 0023 / 0024 的关系
+
+- **ADR 0023（Lens 工作台）**：`brief_sessions` / `brief_events` / `brief_notes` / `brief_progress` 是 Preview 镜头的存储；镜头切换保持 Selection / Playback / MaskState / Notes，不重建 brief 会话。`brief_events.lens` 固定 `preview`，工作台 `lens_switch` 另写 `core.activity_events`。
+- **ADR 0024（忠实转写与版本）**：`material_briefs.content_version_id` 指向通用版本；`transcript_version_id` 固定生成时的文本层；`brief_node_texts` 的句子文本引用 surface，不覆盖。发布指针、回滚、个人覆盖层、派生数据重算以 ADR 0024 为准。
+- **ADR 0025（尝试与错误）**：Preview 产生的正式尝试（如自测）写 `core.attempts` 并绑定 `content_version_id` / `alignment_version_id` / `transcript_version_id`；`brief_events` 只记录交互，不冒充尝试。
+
 ## 后果与限制
 
 - 7 张表 + 事件镜像增加写入与维护成本；首版 66 句/素材规模很小，存储不是瓶颈，审核人力才是。
@@ -458,4 +484,7 @@ DTO 顶层包含：`brief_id/version/content_hash/source/review_status/stale/ali
 - `content_hash` 的规范化实现必须跨语言一致（键排序、空值、数字格式）；否则缓存会失效或误命中。
 - 独立 `brief` 事件不进入听力漏斗；跨表面分析必须显式合并 `surface`，不能把 `brief_handoff_start` 当作听力开始。
 - 旧 `preview_views` 的 quiz/helpful 缺陷不修复；历史数据只能作为低可信参考。
+- `content_version_id` / `transcript_version_id` 在迁移前为空；双写期必须校验 brief `content_hash` 与 ContentVersion 一致，否则会出现“brief 已换版、发布指针未动”的静默漂移。
+- `lens` 首版只落在 `brief_events` 与 core `payload`；跨镜头报表需要统一事件视图，不能只查 `brief_events`。
+- 通用版本表尚未创建；本 ADR 的 `version/is_current` 仍是当前实现，草案与迁移不得被理解为已上线。
 - 本 ADR 未实现后台审核 UI、生成任务队列、配额与成本控制；这些在实现阶段另立任务。
