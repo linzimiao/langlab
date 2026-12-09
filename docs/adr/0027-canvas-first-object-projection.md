@@ -1,6 +1,6 @@
 # ADR 0027 · 画布优先与对象投影：镜头工作台布局
 
-- 状态：proposed（设计评审稿；未实现、未建表、未迁移）
+- 状态：accepted（2026-12-09 用户确认 B/A/A；Preview 垂直切片已实现并通过 P-01–P-08）
 - 日期：2026-12-09
 - 决策者角色：产品与工程联合设计评审（用户确认外部评审结论：“描述单位错了”；先规格、后实现）
 - 关联：ADR 0021、ADR 0022、ADR 0023、ADR 0024、ADR 0025、ADR 0026、`docs/product/workbench/` 五份规格、`prototypes/lens-workbench/`（交互清单参考，布局废止）
@@ -49,8 +49,8 @@
 > **世界坐标 + 视口 + 对象图 + 语义缩放 + 命中测试 + 选择总线 + 持久化**
 
 - 世界坐标稳定：缩放、选择、播放、镜头切换不重排；折叠只隐藏子树，不压缩兄弟坐标。
-- 视口 `{x,y,zoom,focusUid}` 持久化；镜头切换不重置。
-- 语义缩放五档 LOD（概览/结构/精读/词汇/Token），改变表示粒度而非字号；选中对象在任何 LOD 都可读。
+- 视口 `{cx,cy,zoom}` 按 `(viewer, material, lens)` 持久化到 `core.viewer_states.viewport_by_lens[lens]`；切回镜头恢复其原视口，不继承其他镜头。
+- 语义缩放五档 LOD（L0 素材/摘要/章/段、L1 句、L2 语块、L3 词、L4 morpheme/letter_cluster），改变表示粒度而非字号；选中对象在任何 LOD 都可读。
 - 命中测试取当前 LOD 最深对象；支持父级选择、框选、键盘遍历。
 - 选择总线是唯一选择真相；画布、舞台字幕、检查器、小地图、概览条共同订阅；选择是 ObjectRef，不是字符串。
 - 每个对象动作从对象上下文发出，不要求先进入详情页/编辑页。
@@ -61,15 +61,15 @@
 
 - 对象树：`material / chapter / paragraph / sentence / chunk / word / morpheme / letter_cluster / summary`。
 - 结构对象实体为 `core.structure_segments`（新增）：稳定 `segment_uid`、版本绑定 `content_version_id`、父子关系、时间/字符范围、层级、来源与审核状态；**不复用遗留 `public.segments`**。
-- 笔记、掩码、提问、切分/合并共用 `core.annotations` + `core.annotation_targets`，锚定对象 + 版本 + 范围快照；解析 `exact/moved/missing`。
-- 个人切分/合并只进入个人覆盖层与 annotations，不改 canonical；canonical 变更走 ChangeSet → ContentVersion → 审核 → PublishedPointer。
-- 完整字段、107 张现有表映射与迁移顺序见 `docs/product/workbench/DOMAIN.md`。
+- 笔记、掩码、提问共用 `core.annotations` + `core.annotation_targets`，锚定对象 + 版本 + 范围快照；切分/合并写 `core.personal_overlays`（四字段：base_version_id/origin/status/proposed_change），只引用 canonical、不复制文本；两类引用统一解析 `exact/moved/missing`。
+- 个人切分/合并只进入个人覆盖层，不改 canonical；canonical 变更走 ChangeSet → ContentVersion → 审核 → PublishedPointer。虚拟拆分段/合并段在读取时生成（`virtual:{overlayId}:a|b|merged`），不落库。
+- 完整字段、现有表逐表映射（0016 基线 107 张；0017 后 113 张）与迁移顺序见 `docs/product/workbench/DOMAIN.md`。
 
 ### 4. 镜头：图层与规则，不是页面
 
 - 五镜头：Preview / Learn / Review / Recite / Create（ADR 0023 §3 定义保留）。
 - 镜头 = 图层可见性 + 交互规则 + 布局权重；**不是路由、不是 Tab 页面、不重新加载、不重新请求素材**。
-- 切换保持：selection、playhead、zoom/pan、LOD、mask、notes、loop、rate、折叠集合、舞台/检查器宽度；只改图层与规则（ADR 0023 §5 的扩展）。
+- 切换保持：selection、playhead、mask、notes、loop、rate、折叠集合、舞台/检查器宽度与各镜头视口（viewport_by_lens）；只改图层与规则（ADR 0023 §5 的扩展）。
 - 切换写 `lens_switch {from,to,stateDigest}`，不写正确率。
 - 每个镜头默认 LOD 见 `INTERACTION.md` §2.2，图层组合见 `SCREENS.md` §1.4；用户可保存个人镜头预设（个人层，不发布）。
 
@@ -79,7 +79,7 @@
 - 起点是个人 `startIntent`（对象 + 版本 + 时间），不是 `plan_items`；Preview 写 0 条 plan/plan_item。
 - 首访是 Discovery 的 `cold_start → provisional → calibrated` 状态，不是一次性漏斗；测评只在有素材样本/字幕时做内容锚定校准，没有就跳过并记录原因。
 - 计划后置，由画像、尝试、复习任务与可用时间动态生成（ADR 0023 §7 的 Plan 表面）。
-- 首轮实现只做 Preview，包含画布、舞台、检查器、选择总线、状态保持、笔记/掩码/提问、起点与轻反馈；Learn/Review/Recite/Create 仅保留契约。
+- 首轮实现只做 Preview，包含画布、舞台、检查器、选择总线、状态保持、笔记/掩码、个人切分/合并；起点 startIntent、问 AI、轻反馈、进入 Learn 计划流不在 P-01–P-08 切片内，Learn/Review/Recite/Create 仅保留契约（切片实现记录见 `PREVIEW_SLICE.md`）。
 
 ### 6. 可追溯
 
@@ -115,25 +115,25 @@
 ## 兼容与回滚
 
 - 前端仍可用 feature flag `lens_workbench_v1` 控制新工作台；旧听力页保留回退。
-- 本 ADR 只改文档，不建表、不迁移、不改 API；`core.structure_segments` 等 23 张新表仅为设计，落地需单独迁移任务。
-- 若 Preview 垂直切片验证失败，回滚方式为关闭 flag 回到旧页；不删除个人层设计、不执行迁移。
+- Preview 切片已落 additive 迁移 0017（6 张新表：content_versions/structure_segments/annotations/annotation_targets/personal_overlays/viewer_states），迁移前全量备份；未改既有表语义、未破坏既有页面/接口。
+- 若 Preview 垂直切片验证失败，回滚方式为关闭 flag 回到旧页；迁移为 additive，可保留空表不删数据。
 - 旧文档/旧实现中的布局口径（左树/中舞台/右检查器/底传输条、视频中心、句子列表主视觉）全部废止；后续评审以本 ADR 与 `docs/product/workbench/` 为准。
 
 ## 后果与限制
 
 - 前端需要新的画布引擎（布局、视口、LOD、命中测试、虚拟化）、选择总线、图层协议与状态容器；不能在旧三栏页面上继续打补丁。
-- 数据层需要 23 张新表与 11 张扩展表；本轮只设计，不迁移。迁移顺序与旧数据回填见 `DOMAIN.md` §11。
+- 全量目标数据层为 23 张新表与 11 张扩展表；切片先落 6 张新表与 `activity_events` 少量扩展列（迁移 0017）。其余迁移顺序与旧数据回填见 `DOMAIN.md` §11。
 - 语义缩放与多层级对象增加交互复杂度；以 Preview 单镜头、自动布局、个人切分首版控制范围（PRODUCT Q1–Q3 推荐项）。
 - 1k 节点性能、移动端画布与无障碍是主要风险；验收门槛见 `ACCEPTANCE.md` G6/G7。
 - 个人层与 canonical 分离增加读模型复杂度；换来旧尝试/笔记不被静默重解释与多人隔离。
 
-## 待用户拍板
+## 用户确认（2026-12-09）
 
-PRODUCT.md §8 的三项取舍（字母组合/etc. 一等对象程度、画布是否可拖拽、个人切分是否可提交审核）影响实现范围与数据成本；本 ADR 采用推荐值（B/A/A）作为设计基线，最终以用户确认为准。
+PRODUCT.md §8 三项取舍已由用户拍板，均按推荐值执行：字母组合 occurrence 一等对象（带自身 ID/时间锚点，definition_ref 钉住知识版本）；画布自动布局、不做自由拖拽；个人切分只在个人层、不提交审核。本轮据此直接实现 Preview 垂直切片。
 
 ## 非目标
 
 - 不做五个 URL 页面、标签页工作台、视频中心学习页、字幕列表页。
 - 不做无对象语义的自由白板。
 - 不做营销首访、强制注册、一次性测评、固定计划。
-- 本轮不写实现代码、不建表、不迁移、不重启服务、不合并 master。
+- 切片不合并 master、不推送远端；不重启无关服务；不做 Learn/Review/Recite/Create 的实质功能。

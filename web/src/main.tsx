@@ -10,6 +10,7 @@ import { researchModule } from "./modules/research";
 import { speakingModule } from "./modules/speaking";
 import { subtitlesModule } from "./modules/subtitles";
 import { writingModule } from "./modules/writing";
+import { WorkbenchPage } from "./features/workbench/WorkbenchPage";
 import "./core/styles.css";
 import "./core/v03.css";
 import "./features/guidance/guidance.css";
@@ -29,8 +30,13 @@ registerModules([
 
 const root = document.getElementById("root");
 if (!root) throw new Error("root element missing");
+const isWorkbench = window.location.pathname.replace(/\/+$/, "").endsWith("/workbench");
 createRoot(root).render(
-  <LanguageProvider>
-    <AppShell />
-  </LanguageProvider>,
+  isWorkbench ? (
+    <WorkbenchPage />
+  ) : (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
+  ),
 );

@@ -44,12 +44,15 @@
 ### P1 结构优先（Canvas-first）
 
 - 打开素材的第一眼是结构画布，不是视频、不是字幕列表、不是营销页。
+- 画布是**树/思维导图**：有分支、有层级、可折叠，**不是缩进列表**；布局自动计算，节点位置不靠手工排。
 - 画布占据主区域（桌面 ≥60% 宽度，目标 65–72%）；舞台停靠在侧，不占中心。
 - “主视觉”不等于“全屏画布”：画布必须有明确的焦点、层级与可读性，不做无意义的空白网格。
 
 ### P2 对象优先（Object-first）
 
 - 任何可见的语言单位都是对象：字母组合、词、词根词缀、语块、句、段、摘要、结构节点。
+- **occurrence 一等**：字母组合/词根词缀在素材中的每次出现都是独立对象，有自己的 `segment_uid` 与文本/时间锚点；可选中、可笔记、可掩码、可提问、可个人切分/合并。
+- 定义不是 occurrence 的属性副本：occurrence 用 `definition_ref` 指向 `KnowledgeEntryVersion`；素材发布钉住当时的定义版本，升级是显式动作。
 - 每个对象有稳定 ID、层级、父/子关系、时间/文本范围、版本绑定、来源与置信度。
 - 对象先于视图存在：删掉某个镜头，对象仍然在；换一个镜头，只是换投影方式。
 
@@ -57,6 +60,7 @@
 
 - 镜头不是路由、不是 Tab 页面、不是重新加载。
 - 镜头 = 图层可见性 + 交互规则 + 布局预设；切换只改变投影，不改变素材、对象、选择与播放状态。
+- 视口按 `(user, material, lens)` 记忆：切到目标镜头时恢复该镜头上次的视口；目标镜头没有记录时继承当前视口。
 - 允许高级用户保存个人镜头预设；个人预设进个人覆盖层，不发布。
 
 ### P4 一次选择，多处投影（Selection Bus）
@@ -68,6 +72,7 @@
 ### P5 语义缩放（Semantic Zoom）
 
 - 缩放改变“表示粒度”（LOD），不是简单放大字体。
+- 缩放链连续：**摘要 → 章 → 段 → 句 → 语块 → 词 → 字母组合**，在同一画布内完成，不换页、不跳路由。
 - 宏观（素材/章/摘要）与微观（词/词根/字母组合）在同一世界坐标中共存；通过焦点+上下文、面包屑、小地图保持方向感。
 - LOD 切换不重排世界坐标，不丢失选择；选中的对象在任何缩放级别都有可读的检查器。
 
@@ -87,9 +92,11 @@
 ### P8 个人层与 canonical 分离（Personal vs Canonical）
 
 - 笔记、掩码、提问、个人切分/合并、视口、镜头偏好默认进 PersonalOverlay。
+- 个人覆盖层四个生命周期字段：`base_version_id`、`origin(personal|suggested|published)`、`status(draft|submitted|accepted|rejected)`、`proposed_change(diff)`。
+- 个人切分/合并只引用 canonical 片段（segment_uid/范围），不复制正文；canonical 更新后，基于旧版本的覆盖层标记“**基于旧版本**”，不静默合并。
 - 个人层不进入 PublishedPointer，不共享，不污染 canonical。
 - 建议修改走 ChangeSet；AI 只能提议，不能直接改源数据；所有 AI 产出带 provenance/confidence/review_status。
-- 个人层可导出、可删除、可撤销；撤销用补偿事件，不物理删除历史。
+- 个人层可导出、可删除、可撤销；撤销用补偿事件，不物理删除历史。公开提交不在 Preview 切片内。
 
 ### P9 冷启动与渐进画像（Discovery, not Funnel）
 
@@ -128,7 +135,7 @@
 | S1 | 首屏画布优先：画布 ≥60% 宽度，视频只在 dock，中心无视频/字幕列表/营销卡 | A-01、视觉走查 |
 | S2 | 从素材摘要到字母组合 ≤3 次操作（缩放/双击/点击） | A-02 |
 | S3 | 8 类对象 × 8 类动作矩阵全部可用；不可用必须解释原因 | A-03、对象动作表 |
-| S4 | 镜头切换 0 状态丢失（selection/playhead/zoom/mask/notes digest 相同） | A-05 |
+| S4 | 镜头切换 0 状态丢失：selection/playhead/mask/notes 保持；视口按目标镜头记忆恢复，返回原镜头还原原视口 | A-05、P-05 |
 | S5 | 个人动作 0 次写 canonical；另一用户看到原结构 | A-07 |
 | S6 | 版本回滚后旧尝试 0 次被重新判分 | A-08 |
 | S7 | Preview 生成 0 条 plan/plan_item | A-09 |
@@ -147,6 +154,8 @@
 | 世界坐标 World Space | 对象图布局后的坐标系统；与屏幕像素、滚动位置无关 |
 | 视口 Viewport | `{x, y, zoom, focus}`；决定世界坐标到屏幕的变换 |
 | 对象 Object / Segment | 结构画布中的任一节点；实体名 Segment，物理表 `core.structure_segments`（避免与遗留 `public.segments` 混淆） |
+| Occurrence | 字母组合/词根词缀在具体素材中的一次出现；一等对象（`level=morpheme/letter_cluster`），有独立 `segment_uid` 与文本/时间锚点 |
+| 定义引用 DefinitionRef | occurrence 指向 `KnowledgeEntryVersion` 的 `definition_ref`；素材发布时钉住，升级显式 |
 | 对象引用 ObjectRef | `{materialId, segmentUid, contentVersionId, level, range}` |
 | 镜头 Lens | 图层组合 + 交互规则 + 布局预设；不是页面/路由 |
 | 图层 Layer | 画布、舞台三轨、检查器、笔记、掩码、热力、片单等可显隐层 |
@@ -155,47 +164,46 @@
 | 语义缩放 Semantic Zoom | 按 zoom 改变表示粒度（LOD），保持对象身份与世界坐标 |
 | LOD | Level of Detail；概览/结构/精读/词汇/Token 五档 |
 | 锚点 Anchor | 对象 + 版本 + 时间/文本范围的不可变快照；笔记/掩码/提问/切分共用 |
-| 个人覆盖层 PersonalOverlay | 用户私有的视口、镜头、掩码、切分、笔记引用等；不发布 |
+| 个人覆盖层 PersonalOverlay | 用户私有的视口（按素材+镜头）、镜头、掩码、笔记引用、个人切分/合并等；带 `base_version_id/origin/status/proposed_change` 四字段；不发布 |
 | Canonical | 经审核/发布指针可见的内容版本；学习者只读 |
 | Discovery | 学习前的持续发现状态；不是一次性漏斗 |
 | 校准 Calibration | 有素材锚点时的小样本内容校准；无锚点则跳过 |
 | ChangeSet | 一次可评审的变更提议；批准后产生 ContentVersion |
 | PublishedPointer | 每个 `(content_item, kind, language)` 的当前发布版本指针 |
 
-## 8. 待用户拍板的产品取舍
+## 8. 已确认的产品取舍（2026-12-09）
 
-以下三项影响实现范围与数据成本，需要用户确认；其余技术细节由设计与工程决定，不上抛。
+用户已确认以下三条按推荐执行。**取舍不是规格**：具体可运行契约、数据字段与验收见 `PREVIEW_SLICE.md`；更完整的长程规格见其余文档。
 
-### Q1 字母组合/词根词缀的“一等对象”程度
+### Q1 字母组合/词根词缀：occurrence 一等对象，定义引用版本
 
-- **A. 完全一等对象**：独立 ID、独立版本、独立发布、可单独切分/合并。成本最高，需要知识库 + occurrence 校准 + 审核。
-- **B. 知识条目派生的一等视图（推荐）**：有独立 ObjectRef、可定位/播放/笔记/掩码/提问；定义与版本随 `KnowledgeEntry`，不单独发布；切分/合并进个人层。满足契约，成本可控。
-- **C. 只读高亮**：不作为对象，不可笔记/掩码/切分。不满足契约。
+- **occurrence 是一等对象**：morpheme/letter_cluster 在素材中的每次出现都有独立 `segment_uid`、独立文本/时间锚点，可选中、可笔记、可掩码、可提问、可个人切分/合并。
+- **定义不复制、不跟随**：occurrence 通过 `definition_ref` 指向 `KnowledgeEntryVersion`（`core.content_versions(kind='knowledge_entry')`）。
+- **发布钉住**：素材发布默认钉住发布当时的知识库版本。
+- **升级显式**：换用新定义必须走 ChangeSet → 新结构版本 + changelog 事件；不静默改写已发布素材、旧笔记、旧尝试的引用。
+- occurrence 本身不单独发布定义版本链；知识条目 occurrence 的独立发布留到后续。
 
-推荐 B；若选 A，需要把知识条目的 occurrence 提升为独立版本链，首版范围显著扩大。
+### Q2 画布：树/思维导图 + 语义缩放 + 视口记忆
 
-### Q2 画布布局：自动布局 vs 可拖拽
+- 首版画布是**树/思维导图**：有分支、层级、可折叠，**明确不是缩进列表**。
+- 布局自动计算；语义缩放链 **摘要 → 章 → 段 → 句 → 语块 → 词 → 字母组合** 连续，不换页。
+- 视口按 `(user, material, lens)` 记忆；配小地图与焦点+上下文。
+- **自由拖拽是后续的“布局模式”**，不进入 Preview 切片；数据模型预留可选节点位置字段（`node_positions`），首版不写。
 
-- **A. 自动树/思维导图 + 视口持久化（推荐首版）**：世界坐标由布局算法确定；用户可平移/缩放/聚焦，但不能拖节点改结构；个人切分通过对象操作完成。
-- **B. 自动布局 + 个人可拖拽节点**：版式进 PersonalOverlay；需要冲突处理、重置、跨设备同步。适合 Preview 验证后再说。
-- **C. 完全自由画布**：不推荐；会退化为无对象语义的白板。
+### Q3 个人切分/合并：四字段个人覆盖层，最小路径先跑通
 
-推荐 A；B 作为后续增强，不进入 Preview 垂直切片。
-
-### Q3 个人切分/合并的发布路径
-
-- **A. 仅个人层（推荐首版）**：个人切分/合并只改自己的读模型；不改 canonical；可导出/删除。
-- **B. 个人层 + 可提交 ChangeSet 审核**：增加“提交建议”入口与审核影响分析；需要审核 UI/权限。
-- **C. 直接改 canonical**：禁止；违反版本与审核契约。
-
-推荐 A；B 在 Preview 验证后作为创作者协作能力。
+- PersonalOverlay 四字段：`base_version_id`、`origin(personal|suggested|published)`、`status(draft|submitted|accepted|rejected)`、`proposed_change(diff)`。
+- 个人切分/合并只引用 canonical 片段，不复制正文；canonical 更新后标记“基于旧版本”，不静默合并。
+- Preview 切片实现最小个人层路径：个人切分/合并、导出、删除、旧版本标记（演示脚本与验收均覆盖）。
+- **公开提交不做**；`origin=suggested/published` 与 `status=submitted+` 只保留字段与状态机，不实现提交 UI/审核流。
 
 ## 9. 文档地图与边界
 
 | 文档 | 回答的问题 |
 | --- | --- |
-| `PRODUCT.md`（本文） | 为什么做、原则、非目标、成功标准、待拍板 |
-| `DOMAIN.md` | 对象/ID/版本/状态/事件/ERD；最小表集；与现有 107 张表的逐表映射 |
+| `PRODUCT.md`（本文） | 为什么做、原则、非目标、成功标准、已确认取舍 |
+| `PREVIEW_SLICE.md` | Preview 垂直切片的一页规格：范围、数据、7 步演示脚本、P-01–P-08 验收、实施顺序 |
+| `DOMAIN.md` | 对象/ID/版本/状态/事件/ERD；最小表集；与现有表的逐表映射（0016 基线 107 张；0017 后 113 张） |
 | `INTERACTION.md` | 画布语义、世界坐标、语义缩放、选择总线、直接操作、状态保持、镜头规则、快捷键 |
 | `SCREENS.md` | 五个镜头契约与 ASCII 线框；Preview 重点；空/加载/错误；元素追溯 |
 | `ACCEPTANCE.md` | Given/When/Then、8 条总验收、12 条契约追溯矩阵 |

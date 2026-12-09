@@ -6,7 +6,25 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- 暂无。
+- **Preview 垂直切片（镜头工作台）**：新增 `/workbench` 画布优先工作台，结构树/思维导图、L0–L4 语义缩放、视口记忆、缩略图、三轨舞台（视频/波形/文本）、选择总线三处同步、检查器任意对象笔记/掩码、底部状态栏与窄屏布局。
+- **工作台 API**：`GET /api/workbench/materials/{id}/structure`（树 + 转写 + token/occurrence 锚点 + 版本）、viewer state 读写、任意层级 annotations CRUD、个人切分/合并/导出/删除、`simulate-version` 与 `activity_events` 双写。
+- **个人覆盖层**：`core.personal_overlays` 四字段（base_version_id/origin/status/proposed_change）只引用 canonical；虚拟拆分段/合并段读取时生成不落库；canonical 升级后标“基于旧版本”。
+- **种子与验收**：Segment 01 生成 1,010 节点结构树（4 章/12 段/66 句/210 语块/701 词/15 字母组合）、5 条知识条目版本；`tests/test_workbench_api.py` 6 项、`scripts/workbench_acceptance.js` Playwright P-01–P-08 8 项全部通过、零 console/page error。
+
+### Changed
+
+- `/health`、`/api/v1/stats`、`verify.sql`、healthcheck 与备份校验统一为 9 schema、113 基表/12 视图与 Alembic head `0017_workbench_slice`；OpenAPI 119 paths。
+- 工作台文档 `SCREENS.md`、`ACCEPTANCE.md`、`PRODUCT.md`、`DOMAIN.md`、`INTERACTION.md` 与 ADR 0027 更新为 Preview 已实现口径；Preview/Learn 仅实现切片范围。
+
+### Data & migration
+
+- 新增 Alembic `0017_workbench_slice`：加法式新增 `core.content_versions`、`core.structure_segments`、`core.annotations`、`core.annotation_targets`、`core.personal_overlays`、`core.viewer_states`，并扩展 `core.activity_events` 的工作台事件列与索引；迁移前全量备份 `.backups/langlab-20261209T135150Z.dump`。
+- 回滚：`alembic downgrade 0016_envelope_lexicon` 仅删除 0017 新表/列；既有数据不受影响。
+
+### Verification
+
+- 全量 Health Gate 16/16：265 tests、coverage 86.0%、mutation 68.0%（295 killed / 139 survived）、备份恢复 113 表/12 视图/17348 行/RTO 1.99s、checker 7/7。
+- 工作台 API pytest 6/6；Playwright P-01–P-08 8/8；公开隧道 1440×900 与 390×844 截图零 console error。
 
 ## [0.11.0] - 2026-12-07
 

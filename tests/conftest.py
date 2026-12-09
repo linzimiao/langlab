@@ -138,6 +138,7 @@ def _prepare_database() -> None:
     _run_seed("scripts/seed_guidance.py")
     _run_seed("scripts/seed_writing.py")
     _run_seed("scripts/seed_language.py")
+    _run_seed("scripts/seed_workbench.py")
 
 
 @pytest.fixture(scope="session", autouse=True)

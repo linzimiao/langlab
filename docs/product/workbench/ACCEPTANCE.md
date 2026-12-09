@@ -1,13 +1,13 @@
 # 镜头工作台验收规格：场景、总检查与契约追溯
 
-- 状态：设计评审稿 v0.1（未实现；只文档，不改代码/数据库/服务）
+- 状态：v1.0（Preview 垂直切片已实现，P-01–P-08 全部通过；A/G 其余场景为后续切片验收基线）
 - 日期：2026-12-09
 - 依据：`PRODUCT.md` S1–S10；`INTERACTION.md` §8 不变量；`SCREENS.md` §7 元素追溯；ADR 0021–0027
 - 读者：测试、前端、后端、产品、研究
 
 ## 0. 验收口径
 
-本文把新契约变成可执行的 Given/When/Then 与检查表。当前阶段只验收**规格本身**（§6 D1–D6）；A-01–A-15 与 G1–G8 是后续实现与垂直切片的验收脚本，不是本轮代码交付。
+本文把新契约变成可执行的 Given/When/Then 与检查表。Preview 垂直切片已实现并通过 §6.1 的 P-01–P-08（API pytest + Playwright）；A-01–A-15 与 G1–G8 继续作为后续切片的全量验收基线，其中与 Preview 对应的子集见 P 表。
 
 约定：
 
@@ -15,7 +15,7 @@
 - 证据必须可核查：录屏/截图、DOM 快照、网络日志（请求列表与 URL）、事件日志、数据库只读查询结果、状态 digest。
 - 验收环境：本地/共享云电脑的开发构建；桌面 1440×900 与 1280×800，平板 1024×768，移动 390×844；网络正常与离线各一次。
 - 测试数据：已发布素材 1 个（含视频/音频/字幕/结构版本 v3），1k 节点压力素材 1 个，无发布版本素材 1 个，旧版本 v2 素材 1 个。
-- 角色：匿名学习者、登录学习者、编辑/研究者（L4 Token 权限）。
+- 角色：匿名学习者、登录学习者；L4 morpheme/letter_cluster 在切片中对全部学习者开放，不设编辑角色门槛。
 - 所有“≤/≥”数字均为阻断阈值，不是建议值。
 
 ---
@@ -25,7 +25,7 @@
 ### A-01 首屏画布优先
 
 **Given** 已发布素材（含结构 v3）与桌面视口 ≥1440px
-**When** 打开 `/workbench/{contentItemId}?lens=preview`
+**When** 打开 `/workbench?viewer={viewerId}&lens=preview`（切片默认加载唯一演示素材）
 **Then**
 
 - 画布占主区域宽度 ≥60%，且是首屏最大视觉区域。
@@ -37,7 +37,7 @@
 
 ### A-02 对象可达 ≤3 次操作
 
-**Given** Preview 默认 L1，素材摘要与目标词/字母组合均存在
+**Given** Preview 默认 L0，素材摘要与目标词/字母组合均存在
 **When** 用户从素材摘要定位到指定 `letter_cluster` 或 `morpheme`
 **Then**
 
@@ -58,7 +58,7 @@
 - 标 △ 的动作在满足条件时成功；不满足时禁用并显示具体原因。
 - 标 — 的动作不可用且不产生任何写入。
 - 每个成功动作写事件，携带 lens、ObjectRef、content_version_id；无静默失败。
-- 掩码对 summary 禁用；切分/合并仅 Learn/Create；Preview 不改变结构。
+- 掩码对 summary 可用（与其它层级一致）；切分/合并为个人层操作，Preview 与 Learn 均可执行，只写 personal_overlays，不改 canonical（P-07）。
 
 **证据**：动作矩阵执行表 + 事件日志 + annotations/personal_overlays 查询。
 
@@ -77,11 +77,11 @@
 
 ### A-05 镜头切换状态保持
 
-**Given** 已完成：选择句 12、播放到 33.2s、缩放 1.6、掩码 2 个、笔记过滤“当前对象”、循环开启、速率 1.25
-**When** 依次切换 Preview → Learn → Review → Recite → Create → Preview
+**Given** 已完成：选择句 12、播放到 33.2s、Preview 视口缩放 1.6、掩码 2 个、笔记过滤“当前对象”、循环开启、速率 1.25
+**When** 依次切换 Preview → Learn → Preview（切片范围；Review/Recite/Create 全链在后续切片验收）
 **Then**
 
-- 每次切换前后 `stateDigest`（selection/playhead/zoom/mask/notesDigest/loop/rate）一致。
+- 每次切换前后 `stateDigest`（selection/playhead/mask/notesDigest/loop/rate + viewportByLens）一致；各镜头视口按 `(viewer, material, lens)` 恢复，互不覆盖（INV-I3）。
 - URL path 不变（最多 `?lens=` 变化），无整页刷新、无内容接口请求、无对象图重建。
 - 过渡 ≤250ms；切换过程中选择/播放仍可用。
 - 每次切换写 `lens_switch {from,to,stateDigest}`；不写正确率。
@@ -104,12 +104,12 @@
 
 ### A-07 个人层与 canonical 隔离
 
-**Given** 用户 A 在 Learn 对句 12 切分、加 2 个掩码、写 1 条笔记
+**Given** 用户 A 在 Preview 或 Learn 对句 12 切分、加 2 个掩码、写 1 条笔记
 **When** 用户 B（另一账号/匿名）打开同一素材同一版本；随后检查数据库
 **Then**
 
 - B 看到 canonical 原结构（未切分），看不到 A 的笔记/掩码。
-- A 的切分/掩码/笔记只写 `personal_overlays` 与 `annotations`，canonical 结构表/发布指针无写入。
+- A 的切分/合并只写 `personal_overlays`（引用 canonical，不复制文本），掩码/笔记只写 `annotations + annotation_targets`；canonical 结构表/发布指针无写入。
 - 分享链接/导出不包含 A 的个人层数据与匿名 ID。
 - A 撤销切分后恢复原对象及锚点，不物理删除注释。
 
@@ -118,7 +118,7 @@
 ### A-08 版本变化、锚点与回滚
 
 **Given** 旧尝试与笔记绑定 v3；v3 中句 12 存在
-**When** 发布 v4（句 12 移动/删除各一例），随后回滚（新建 v5 并移动发布指针）
+**When** 发布 v4（句 12 移动/删除各一例；切片用 simulate-version 接口模拟），随后回滚（新建 v5 并移动发布指针）
 **Then**
 
 - v3 的尝试不被重新判分；旧笔记按 `exact/moved/missing` 解析并显示版本来源。
@@ -178,13 +178,13 @@
 - 多对象注释一行一个 target；锚点不可变；编辑正文不改锚点。
 - 切分/合并 payload 含 parent/children 或 memberUids，targets 覆盖相关对象。
 - 版本变化时四类注释使用同一 `exact/moved/missing` 解析规则。
-- summary 无掩码入口；掩码不写 canonical。
+- summary 有掩码入口，与其它层级一致；掩码不写 canonical。
 
 **证据**：表查询 + 每类对象 UI 截图 + 解析结果。
 
 ### A-13 三轨同场与视频不自动隐藏
 
-**Given** Preview/Learn/Review/Recite/Create 任一镜头，播放 30s
+**Given** Preview/Learn 镜头（切片范围；其余镜头后续覆盖），播放 30s
 **When** 切换镜头、进入/退出听力焦点、调整窗口到平板/移动尺寸
 **Then**
 
@@ -198,7 +198,7 @@
 ### A-14 恢复、深链与失效
 
 **Given** 上次会话：播放到 33.2s、选择句 12、缩放 1.6、镜头 Learn
-**When** 重新打开深链 `/workbench/{id}?lens=learn&v={v3}&seg={sentence12}&t=33200`
+**When** 重新打开深链 `/workbench?viewer={viewerId}&lens=learn`（`v/seg/t` 参数为后续切片；切片已验证选择/播放头/视口跨刷新恢复）
 **Then**
 
 - 视口、选择、播放头位置、镜头恢复；媒体保持暂停，不自动播放/循环。
@@ -219,7 +219,7 @@
 - 12 条契约在本文 §4 矩阵都有“组件/数据/状态/测试”四列。
 - 每个字段能落到 DOMAIN 表/JSON；每个动作能落到事件；每个测试引用原则。
 - ADR 0021–0026 与 0027 的一致性表存在；旧布局口径标注“被 0027 取代”。
-- MANIFEST 登记 6 份新文档并通过 healthcheck（D5）。
+- MANIFEST 登记 6 份新文档与切片实现文件并通过 `python3 scripts/healthcheck.py --only manifest`（D5）。
 
 **证据**：追溯矩阵 + 文档清单 + healthcheck 输出。
 
@@ -286,7 +286,7 @@
 - ADR 0027 存在并说明取代关系；ADR 0021–0026 有一致性核对。
 - 旧页面化规格（`frontend-interaction-spec-v0.1.md`、`material-brief-spec.md`）有“布局废止/以工作台规格为准”的顶部提示。
 - MANIFEST 登记全部新文档并通过 `python3 scripts/healthcheck.py --only manifest`。
-- 无实现代码、无迁移、无服务重启、无 master 合并；改动只在 `design/material-brief-v1`。
+- 实现阶段：迁移仅 additive（0017，迁移前全量备份）；未合并 master、未推送；本地开发栈按需重启，不影响无关服务；改动只在 `design/material-brief-v1`。
 
 ---
 
@@ -315,9 +315,9 @@
 | C1 | 主视觉是结构画布；舞台是浮层/停靠面板，视频不主导、不自动隐藏 | 画布、舞台、顶栏 | `structure_segments`、assets | `viewport`、`layerVisibility` | A-01、A-13、G1 |
 | C2 | 任意层级对象可定位/播放/循环/笔记/提问/掩码/切分合并 | 画布节点、检查器、对象菜单 | `structure_segments`、`annotations`、`personal_overlays` | `selection`、`playhead`、`loop` | A-02、A-03 |
 | C3 | 镜头只改图层可见性与交互规则，不是页面/路由；状态保持 | 镜头切换器、图层菜单 | lens 预设（个人层） | `lens`、`layers` + 全部会话状态 | A-05、G1 |
-| C4 | 笔记/掩码/提问/切分合并共用同一对象锚点 | 检查器、笔记/掩码面板、菜单 | `annotations` + `annotation_targets` | `mask`、`notesDigest` | A-12 |
+| C4 | 笔记/掩码/提问/切分合并共用同一对象锚点 | 检查器、笔记/掩码面板、菜单 | `annotations` + `annotation_targets`；切分/合并写 `personal_overlays`（引用不复制） | `mask`、`notesDigest` | A-12、P-07 |
 | C5 | 首访 Discovery 冷启动；画像持续更新；测评仅内容锚定校准 | Discovery 入口、轻反馈 | `profile_signals`、`user_profiles`、`learner_languages` | `cold_start/provisional/calibrated` | A-11 |
-| C6 | Preview 不设计划；只确认“内容是否想要/从哪开始” | Preview 检查器、起点栏 | `personal_overlays.startIntent`；`plans` 不写 | `startIntent` | A-09、A-10 |
+| C6 | Preview 不设计划；只确认“内容是否想要/从哪开始” | Preview 检查器、起点栏 | `personal_overlays.startIntent`；`plans` 不写（切片暂未实现 startIntent） | `startIntent` | A-09、A-10 |
 | C7 | 画布 = 世界坐标 + 视口 + 对象图 + 语义缩放 + 命中测试 + 选择总线 + 持久化 | 画布引擎、小地图、概览条 | `structure_segments`、layout | `viewport`、`selection`、`collapsedUids` | A-04、A-06、A-14 |
 | C8 | 每个 UI 元素可追溯到原则/对象/状态/验收；无追溯即删除 | 全部界面 | 文档追溯表 | — | A-15、G8 |
 | C9a | 三轨同场（视频/音频/文字）；视频不自动隐藏 | 舞台三轨、传输条 | assets、`transcript_versions` | `layerVisibility`、`playhead` | A-13、G1 |
@@ -341,7 +341,7 @@
 | --- | --- |
 | INV-I1 对象引用必带版本 | A-03、A-04 |
 | INV-I2 唯一选择 Store | A-04 |
-| INV-I3 镜头切换 digest 相同 | A-05 |
+| INV-I3 镜头切换摘要一致（视口按镜头持久化） | A-05、P-05 |
 | INV-I4 切镜头不请求内容/不改路由 | A-05、G5 |
 | INV-I5 缩放不重排/折叠不压缩 | A-06 |
 | INV-I6 选择解析三态、检查器不空白 | A-14 |
@@ -363,9 +363,24 @@
 | D3 | 12 条契约追溯矩阵完整（组件/数据/状态/测试） | 本文 §4 |
 | D4 | Preview 有 ASCII 线框 + 元素追溯表 + 状态保持/空态 | `SCREENS.md` §1–§2、§7–§9 |
 | D5 | MANIFEST 登记新文档并通过 healthcheck；ledger 可再生成 | `python3 scripts/healthcheck.py --only manifest`、`build_ledger.py` |
-| D6 | 只改文档：无业务代码、无迁移、无服务重启、无 master 合并；提交在 `design/material-brief-v1` 且不推送 | `git status`、`git diff --stat`、分支日志 |
+| D6 | 文档阶段只改文档；实现阶段仅切片文件 + additive 迁移 0017；无 master 合并、不推送 | `git status`、`git diff --stat`、分支日志 |
 
 D5 说明：6 份新文档指 `PRODUCT.md`、`DOMAIN.md`、`INTERACTION.md`、`SCREENS.md`、`ACCEPTANCE.md`、ADR 0027；修改的旧文档另计校验和更新。
+
+### 6.1 Preview 切片验收 P-01–P-08（2026-12-09 已执行）
+
+| ID | 对应 A | 验证点 | 结果 |
+| --- | --- | --- | --- |
+| P-01 | A-01、G1 | 画布 ≥60%、视频右停靠、分支树非缩进列表 | 通过 |
+| P-02 | A-02、A-06 | L0→L4 连续缩放、节点数递增、选择保持、无导航 | 通过 |
+| P-03 | A-04 | 画布/文字轨/检查器三处同步、seek 与跟随规则 | 通过 |
+| P-04 | A-12 | 任意层级笔记/掩码、角标 +1、锚点版本正确、刷新恢复 | 通过 |
+| P-05 | A-05 | Preview↔Learn 选择/播放头/笔记保持，各镜头视口恢复 | 通过 |
+| P-06 | A-13 | 三轨独立显隐、视频不自动隐藏、刷新保持 | 通过 |
+| P-07 | A-07 | 个人切分/合并/导出/删除，canonical 计数不变 | 通过 |
+| P-08 | A-08 | v2 stale 标记、旧引用仍读 v1、历史版本只读 | 通过 |
+
+证据：API pytest 6 项、Playwright 脚本 `scripts/workbench_acceptance.js` 8 项全过、零 console error；结果 `artifacts/preview-slice/acceptance-results.json`。
 
 ---
 

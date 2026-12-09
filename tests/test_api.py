@@ -17,7 +17,7 @@ def test_health(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["database"] == "langlab_test" or body["database"].startswith("langlab")
-    assert body["tables"] == 107
+    assert body["tables"] == 113
     assert body["views"] == 12
     assert body["schemas"] == 9
     assert body["schema_version"].startswith("001")
@@ -154,7 +154,7 @@ def test_stats(client):
     response = client.get("/api/v1/stats")
     assert response.status_code == 200
     body = response.json()
-    assert body["tables"] == 107
+    assert body["tables"] == 113
     assert body["views"] == 12
     assert body["schemas"] == 9
     assert body["schema_version"].startswith("001")
@@ -232,7 +232,7 @@ def test_openapi_contract(client):
     assert response.status_code == 200
     document = response.json()
     assert document["openapi"].startswith("3.1")
-    assert len(document["paths"]) == 106
+    assert len(document["paths"]) == 119
     assert "/api/v1/segments/{segment_id}/cues" in document["paths"]
     assert "/api/v1/listening/segments/{segment_id}/player" in document["paths"]
     assert "HealthOut" in document["components"]["schemas"]

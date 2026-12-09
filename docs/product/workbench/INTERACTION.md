@@ -23,7 +23,7 @@
 | 反模式 | 为什么失败 | 本规格的替代 |
 | --- | --- | --- |
 | 视频居中，画布是背景/侧栏 | 用户在看视频，不是在理解结构 | 画布占主区域，舞台停靠并跟随选择 |
-| 结构是垂直句子列表 | 只能线性读，看不到层级与宏观 | 树/思维导图布局 + 语义缩放 |
+| 结构是垂直句子列表/缩进大纲 | 只能线性读，看不到分支、层级与宏观 | **树/思维导图 + 分支 + 折叠 + 语义缩放**，明确不是缩进列表 |
 | 卡片堆叠的 dashboard | 元素之间没有空间关系 | 世界坐标 + 父子边 + 稳定布局 |
 | 点击句子才高亮 | 词/语块/段/摘要不是对象 | 所有层级共用命中测试与选择总线 |
 | 缩放只是改字号 | 宏观与细节不能同屏 | 按 zoom 切换 LOD，保持对象身份与坐标 |
@@ -53,11 +53,12 @@
 
 #### 1.3.2 布局
 
-- 首版采用**从左到右的层级树**（思维导图方向）：根在左，层级向右展开；兄弟按时间顺序自上而下。
+- 首版采用**树/思维导图**：根在左，层级向右展开成**分支**；兄弟按时间顺序自上而下；分支可折叠。**不是缩进列表/大纲**。
 - 父子边为实线；摘要节点挂在作用域节点右侧，用虚线连接，不参与时间轴顺序（DOMAIN §2.1）。
 - 节点宽度按层级固定区间（字号 × 文本长度自适应），高度由换行决定；同层节点左对齐到列，列间距固定。
-- 默认不提供自由拖拽节点（PRODUCT Q2 方案 A）。用户通过“聚焦/折叠/缩放”改变视野，通过对象操作改变内容；个人拖拽版式留待 Preview 验证后评估。
-- 布局计算在 Worker 中完成；失败时回退到按层级缩进的静态布局，并提示“布局降级”，不阻塞选择与播放。
+- 自动布局由内容版本决定；用户可平移/缩放/聚焦/折叠，但不能拖节点改结构。
+- **自由拖拽是后续的“布局模式”**，不进入 Preview 切片；数据模型预留可选 `node_positions`（DOMAIN §4.8），首版不写。
+- 布局计算在 Worker 中完成；失败时回退到按层级缩进的静态树，并提示“布局降级”，不阻塞选择与播放。
 
 #### 1.3.3 节点内容（布局层）
 
@@ -65,6 +66,7 @@
 - `chapter/paragraph` 显示标题或首句摘要 + 时间范围。
 - `sentence` 显示原文（按 LOD 截断）+ 时间。
 - `chunk` 显示短语文本与边界；`word` 显示 surface + lemma（LOD≥L3）。
+- `morpheme/letter_cluster` 显示 surface + 定义摘要；摘要来自该结构版本的 `definition_ref`，不读知识库“最新版”。
 - `summary` 显示摘要文本，带“派生”徽标；**MUST NOT** 伪造逐词时间。
 - 节点角标（不占布局）：笔记数、掩码状态、复习到期、锚点异常 `moved/missing`、个人切分标记。
 
@@ -78,20 +80,17 @@
 
 ```json
 {
-  "x": 0,
-  "y": 0,
-  "zoom": 1.2,
-  "focusUid": "segment-uid-or-null",
-  "layoutVersion": "hash",
-  "updatedAt": "2026-12-09T00:00:00Z"
+  "cx": 1240.5,
+  "cy": 520.25,
+  "zoom": 0.8
 }
 ```
 
-- `zoom` 范围 `0.2–8.0`；默认 `1.0` 表示句子正文约 16px 的阅读尺度。
+- 视口以画布中心的世界坐标 `(cx, cy)` + `zoom` 表示；`zoom` 范围 `0.2–8.0`，首次进入按素材 fit，无存档时约为 0.3–0.5。
 - 缩放以指针位置为锚点（滚轮/双指）；工具栏按钮以视口中心为锚点。
-- `fit(material)` 让根节点与一级子节点进入可视区；`focus(uid)` 把对象放到视口中心并落到其主 LOD（§2.2）。
+- `fit(material)` 让整棵树进入可视区；`focus(uid)` 把对象放到视口中心并落到其主 LOD（§2.2）；`0` 恢复 fit。
 - 平移/缩放有 80–120ms 惯性；`prefers-reduced-motion` 下取消惯性，直接到位。
-- 视口按 `(user, material)` 持久化；镜头切换**不重置**视口（A-05）。首次打开且无存档时使用当前镜头的默认 LOD（§2.4）。
+- 视口按 `(viewer, material, lens)` 持久化到 `core.viewer_states.viewport_by_lens`；切换镜头恢复目标镜头存档视口，无存档时继承当前视口并写入（A-05/P-05）。
 
 ### 1.5 焦点 + 上下文
 
@@ -141,27 +140,27 @@
 
 | LOD | zoom 区间 | 主层（可选中） | 次层（可见不可选或弱化） | 文本 | 默认动作 | 检查器 |
 | --- | --- | --- | --- | --- | --- | --- |
-| L0 概览 | 0.20–0.55 | material / chapter / summary | paragraph（骨架） | 标题、摘要、时长 | 聚焦、播放章范围、笔记到章/摘要 | 素材/章：结构、时长、统计、摘要 |
-| L1 结构 | 0.55–1.10 | chapter / paragraph / sentence | summary、chunk 边界线 | 句子截断（约 40 字符）、段首句 | 定位、播放、循环、笔记、掩码、提问 | 句/段：时间、文本、笔记、掩码、锚点状态 |
-| L2 精读 | 1.10–2.20 | sentence / chunk / word（chip） | morpheme、letter_cluster（标记） | 句全文 + 语块分隔 | 全部对象动作（切分/合并限句/语块/段） | 句/语块：译文/解释、结构、证据、版本 |
-| L3 词汇 | 2.20–4.40 | word / morpheme / letter_cluster | token、chunk 背景 | 词形、lemma、词性、CEFR、词根词缀拆分 | 词级全部动作；词根/字母组合按 Q1 方案 B | 词：释义、词族、出现位置、知识条目版本 |
-| L4 Token | 4.40–8.00 | word / token（只读） | 停顿、重叠、语气标记 | token 序列、时间码、surface/normalized 对照 | 诊断/编辑者：查看对齐与 token；学习者只读 | token：时间、转写层、对齐置信度 |
+| L0 概览 | 0.20–0.55 | material / summary / chapter / paragraph | sentence（折叠骨架） | 素材摘要、章/段标题、时间 | 聚焦、播放章范围、笔记/掩码到任意可见对象 | 素材/章/段：结构、时长、统计、摘要 |
+| L1 结构 | 0.55–1.10 | sentence | paragraph/chapter 祖先、chunk 边界 | 句截断（按节点宽度） | 定位、播放、循环、笔记、掩码 | 句：时间、文本、笔记、掩码、锚点状态 |
+| L2 精读 | 1.10–2.20 | chunk | sentence 祖先、word 预览 | 句上下文 + 语块文本 | 全部对象动作；个人切分/合并开放到段/句/语块 | 语块：时间、文本、结构、版本 |
+| L3 词汇 | 2.20–4.40 | word | chunk 背景、morpheme 标记 | 词形、lemma、词性、CEFR | 词级动作；词根/字母组合入口在下档 | 词：释义、词族、出现位置、定义版本 |
+| L4 细节 | 4.40–8.00 | morpheme / letter_cluster | word、sentence、chunk 背景 | 字母组合/词根词缀、`definition_ref` | occurrence 一等对象：选中、定位、笔记、掩码、提问 | occurrence：表面、时间、字符区间、钉住的知识条目版本 |
 
 - 表内“次层可见不可选”仍参与焦点上下文显示，但不进入选择总线；`Alt+点击` 可从主层下钻。
-- L4 的 token 选择仅对编辑/研究角色开放；学习者角色在 L4 仍选择 word，token 以标注显示。
-- 默认镜头 LOD（仅当无持久化视口时生效）：Preview = L1，Learn = L2，Review = L1，Recite = L0，Create = L1。
+- 切片中五档由 LOD 轨道与滚轮共同控制；字母组合 occurrence 与词一样可选中、记笔记、加掩码，不再要求编辑者角色。
+- 默认镜头 LOD（仅当无持久化视口时生效）：Preview = L0，Learn = L2；Review/Recite/Create 的默认值随各自切片落地。
 
 ### 2.3 缩放与选择
 
 - 选中对象后缩放：选择保持不变；若对象不在新 LOD 主层，显示其最近祖先路径 + 选中角标，检查器仍显示原对象。
-- 双击对象 = 选择 + `focus(uid)`，目标 zoom 取其主 LOD 区间中点（句 1.6、词 3.0、段 0.8、素材 0.4、token 6.0）。
+- 双击对象 = 选择 + 下钻到下一 LOD 并居中（段 0.8、句 1.6、语块 3.2、词/字母组合 6.0）；LOD 轨道直接跳到目标档。
 - `F` = 聚焦选中对象；`0` = fit 素材；`+/-` = 以视口中心缩放 1.25 倍。
 - 缩放过程中**不**改变播放头，不触发选择事件；缩放结束 200ms 后写一次 `viewport_change`（采样）。
 - 从 L0 到 L4 的任意跳转必须 ≤3 次操作（双击聚焦到主 LOD + 缩放/点击）；A-02 由此保证。
 
 ### 2.4 LOD 与镜头
 
-- 镜头切换**不重置** zoom；镜头默认 LOD 只在“无存档视口”或用户执行“重置视图”时应用。
+- 镜头切换**恢复目标镜头存档视口**；目标镜头无存档时继承当前视口，首次进入不跳变（P-05）。
 - 镜头可调整 LOD 的**默认动作集**（例如 Recite 在 L0 也可播放句范围），但不改变 LOD 定义。
 - “重置视图”恢复当前镜头的默认 LOD、默认图层与 fit 素材；该操作可撤销，需写 `viewport_change`。
 
@@ -331,11 +330,12 @@
 
 ### 4.7 切分与合并（个人层）
 
-- 切分：选择 paragraph/sentence/chunk，`S` 或菜单 → 在播放头/点击位置吸附到 token 边界 → 生成左段（保留原 `segment_uid`）与右段（新 uid，`derived_from_id=原 uid`）。个人读模型把原对象替换为两段；canonical 不动。
-- 合并：选择同父相邻的两个及以上同层对象 → 合并对象保留第一个成员 uid，其余成员隐藏；`payload.memberUids` 记录全部成员。
-- 切分/合并写入 `annotations(kind='split'|'merge')` + `personal_overlays`；节点显示“个人视图”徽标；另一用户看到 canonical 结构（A-07）。
-- 撤销：`Ctrl/Cmd+Z` 逆序恢复；删除个人切分即恢复原对象及其锚点；不物理删除任何注释。
-- 切分/合并后，旧笔记/掩码/尝试按时间重叠映射到新对象；无法映射的标 `moved`，绝不静默丢弃。
+- 切分：选择 paragraph/sentence/chunk，在直接 canonical 子对象边界处切分；个人读模型生成 `virtual:{overlayId}:a` 与 `:b` 两个虚拟节点，分别引用边界两侧的 canonical 子对象 UID。canonical 父对象、子对象与文本都不复制、不改写。
+- 合并：选择同父相邻的两个同层 canonical 对象 → 生成一个虚拟节点（label“个人合并”），`proposed_change.memberUids` 记录全部成员 UID；canonical 不变。
+- 切分/合并只写 `core.personal_overlays`，字段固定为 `base_version_id / origin(personal|suggested|published) / status(draft|submitted|accepted|rejected) / proposed_change(diff)`；diff 只含 UID、边界与 op，不含 `text_surface`。
+- 节点显示“个人”徽标；其他用户看到 canonical 结构（P-07）。导出 JSON 只含引用；删除 overlay 即恢复 canonical 读模型，不物理删除任何内容。
+- 虚拟节点可选中、查看引用来源，但不能加笔记/掩码；笔记应落在 canonical 对象上。
+- canonical 升版后，旧 overlay 不自动重挂；UI 标“基于旧版本”，切回 base 版本可见原个人读模型（P-08）。
 - “提交为 ChangeSet”不在首版 Preview 切片内（PRODUCT Q3 方案 A）；入口保留但禁用并说明。
 
 ### 4.8 发布与危险动作
@@ -370,13 +370,13 @@
 
 | 状态 | 键 | 存储 | 恢复规则 | 事件 |
 | --- | --- | --- | --- | --- |
-| 选择 | `selection` | Personal（按素材） | 解析 exact/moved/missing；missing 显示幽灵 | `selection_change` |
-| 播放头 | `playheadMs` | Personal（按素材，2s 防抖） | 恢复位置但**不自动播放** | `playback_seek`（采样） |
-| 视口 | `viewport` | Personal（按素材） | 校验 layoutVersion；focus 丢失则 fit | `viewport_change` |
-| 镜头 | `lens` | Personal（按用户） | 恢复上次镜头；无则 Preview | `lens_switch` |
-| 图层可见性 | `layers` | Personal（按镜头） | 恢复用户覆盖；可重置为镜头默认 | `layer_change` |
-| 折叠集合 | `collapsedUids` | Personal（按素材） | 仅隐藏子树，不压缩布局 | `viewport_change` |
-| 掩码 | annotations | 服务端 | 按版本解析 | `mask_toggle` |
+| 选择 | `selection {uid, level}` | `viewer_states`（按 viewer + material） | 解析 exact/moved/missing；missing 显示幽灵 | `selection_change` |
+| 播放头 | `playheadMs` | `viewer_states`（按 viewer + material） | 恢复位置但**不自动播放** | `playback_seek`（采样） |
+| 视口 | `viewportByLens[lens] = {cx, cy, zoom}` | `viewer_states`（按 viewer + material + lens） | 切镜头恢复目标视口；无存档继承当前 | `viewport_change` |
+| 镜头 | `activeLens` | `viewer_states`（按 viewer + material） | 恢复上次镜头；无则 Preview | `lens_switch` |
+| 三轨显隐 | `tracks {video,audio,text}` | `viewer_states`（按 viewer + material） | 恢复全部开关；视频不得自动隐藏 | `track_visibility_change` |
+| 折叠集合 | `collapsedUids` | `viewer_states`（按 viewer + material） | 仅隐藏子树，不压缩布局 | `viewport_change` |
+| 掩码 | annotations | 服务端（按 viewer） | 按版本解析 | `mask_applied` / `annotation_updated` |
 | 笔记面板过滤 | `noteFilter` | Session | 默认“当前对象” | — |
 | 循环 | `loop` | Session | 默认关；不跨会话 | `loop_change` |
 | 速率 | `rate` | Personal（按用户） | 0.5–2.0 | `rate_change` |
@@ -384,9 +384,9 @@
 | 检查器宽度 | `inspector` | Personal（按用户） | 280–360px | `layout_change` |
 | 未保存笔记草稿 | `draft` | localStorage（按对象） | 提示“恢复草稿” | — |
 
-- 写入防抖：视口 300ms、播放头 2s、折叠 300ms；页面隐藏/关闭时 flush。
-- 冲突：同一字段以 `updatedAt` 后写为准；不同字段互不覆盖。首版不做 CRDT。
-- 匿名用户用 `anonymous_id` 本地保存；登录后按素材合并，冲突按后写；合并过程写事件。
+- 切片实现：`viewer_states` 一行保存 `activeLens / viewportByLens / selection / playheadMs / tracks / collapsedUids`；改动后 2.4s 内整包 PUT，页面隐藏或播放暂停时 flush。
+- 冲突：同一字段以整包写入的最后一次为准；不同字段由同一写者合并，切片不做 CRDT。
+- 匿名用户用 `viewer` UUID（`?viewer=` 或 localStorage）标记；登录后按素材合并，冲突按后写；合并过程写事件。
 
 ### 5.3 镜头切换：只换投影，不换页面
 
@@ -394,7 +394,7 @@
 
 | 镜头 | 默认 LOD | 默认图层重点 | 交互规则变化 | 不改变 |
 | --- | --- | --- | --- | --- |
-| Preview | L1 | 摘要、结构、轻播放、选择栏 | 只确认内容/起点；不切分、不生成计划 | 选择/播放/视口/掩码/笔记 |
+| Preview | L0 | 摘要、结构、轻播放、选择栏 | 确认内容/起点；允许个人切分/合并，不改 canonical | 选择/播放/笔记/掩码 |
 | Learn | L2 | 三轨、语块、检查器、传输条 | 全对象动作；切分/合并开放 | 同上 |
 | Review | L1 | 到期标记、热力、队列、掩码 | 复习/重做/看错误；结构只读 | 同上 |
 | Recite | L0 | 范围、进度、录音、自评 | 先想/先说/再刮；文字默认隐藏（图层） | 同上 |
@@ -403,13 +403,13 @@
 镜头切换的硬规则：
 
 1. **MUST NOT** 改变 URL 路由、触发整页刷新、重新请求素材内容或重建对象图（A-05）。
-2. **MUST** 保持：selection、playhead、zoom/pan、LOD、mask、notes 面板过滤、loop、rate、折叠集合、舞台/检查器宽度。
-3. 只改变：图层可见性、交互规则、默认布局权重（如舞台宽度、检查器默认展开项）、动作可用性。
+2. **MUST** 保持：selection、playhead、mask、notes 面板过滤、loop、rate、折叠集合；每个镜头恢复自己的 `viewportByLens[lens]`，目标镜头无存档时继承当前视口。
+3. 只改变：目标视口、图层可见性、交互规则、默认布局权重（如舞台宽度、检查器默认展开项）、动作可用性。
 4. 过渡 150–250ms 交叉淡入；`prefers-reduced-motion` 下瞬时；过渡期间选择与播放仍可用。
 5. 切换中正在输入的笔记草稿不丢失；切换不关闭编辑器。
 6. 键盘 `1–5` 切镜头（焦点不在输入框时）；移动端底部分段控件；`?` 显示全部快捷键。
-7. 每次切换写 `lens_switch {from, to, stateDigest}`；`stateDigest` 至少覆盖 selection/playhead/viewport/mask/notesDigest，用于验收比对；镜头切换不计入正确率。
-8. 镜头切换不改变内容版本；若当前选择是个人虚拟对象，切到 Review/Recite 时仍可见（只读），不静默丢弃。
+7. 每次切换写 `lens_switch {from, to, stateDigest}`；`stateDigest` 至少覆盖 selection/playhead/viewportByLens/mask/notesDigest，用于验收比对；镜头切换不计入正确率。
+8. 镜头切换不改变内容版本；Preview 中创建的个人虚拟对象在切到尚未实现个人层的镜头时保留引用，不静默丢弃。
 
 ### 5.4 恢复流程（打开素材）
 
@@ -525,7 +525,7 @@
 | --- | --- | --- |
 | INV-I1 | 任何可选中的东西都是带 `contentVersionId` 的 ObjectRef；不存在字符串/DOM 选择 | A-03、A-04 |
 | INV-I2 | 所有视图读取同一选择 Store；无组件私存选择 | A-04 |
-| INV-I3 | 镜头切换前后，selection/playhead/viewport/mask/notesDigest 的 digest 相同 | A-05 |
+| INV-I3 | 镜头切换前后，selection/playhead/mask/notesDigest 相同；Preview 记录的 viewportByLens 原值恢复 | A-05、P-05 |
 | INV-I4 | 镜头切换不发起内容请求、不改变 URL 路由 | A-05 |
 | INV-I5 | 缩放不重排世界坐标；折叠只隐藏不压缩 | A-06 |
 | INV-I6 | 选择解析结果必为 exact/moved/missing 之一，检查器不空白 | A-14 |

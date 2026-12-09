@@ -9,12 +9,14 @@
 ## 1. 边界与口径
 
 1. 本文定义“工作台需要什么对象与状态”，不是可执行迁移；SQL/Alembic 另立任务。
-2. 现有数据库基线：v0.10.0 盘点 **103 张基表 + 12 个视图**；v0.11.0 新增 4 张基表（`core.alignment_versions`、`core.content_items`、`core.lemmas`、`core.word_forms`），当前实测 **107 张基表 + 12 个视图**（Alembic head `0016_envelope_lexicon`）。本文按 107 张逐表映射，并注明 103 口径的差额。
+2. 现有数据库基线：v0.10.0 盘点 **103 张基表 + 12 个视图**；v0.11.0 新增 4 张基表（`core.alignment_versions`、`core.content_items`、`core.lemmas`、`core.word_forms`），0016 实测 **107 张基表 + 12 个视图**（Alembic head `0016_envelope_lexicon`）。本文 §8 的逐表映射以 0016/107 为基线；0017 工作台切片（2026-12-09）再新增 6 张 core 表，当前 **113 张基表**（head `0017_workbench_slice`），新增表见 §8.5 与 ADR 0027。
 3. 复用优先：已有 `content_items`、`subtitle_versions`、`utterances`、`alignment_*`、`lemmas/word_forms`、`knowledge_entries`、`activity_events`、`mastery_states`、`speaking.attempts` 等不复制；新表只补“对象树、任意锚点、通用版本、个人层、复习/计划/片单”缺口。
 4. 命名消歧：
    - **Material（素材）**：一段可学习的素材（当前为 224.6s 的访谈片段），对应遗留 `public.segments` 行 + `core.content_items` 身份。
    - **Asset（资产）**：视频/音频/字幕/封面等媒体资产，对应 `video_sources` / `media_assets` / `subtitle_versions`。
    - **Segment（结构对象）**：画布中的任一节点；物理表 **`core.structure_segments`**，**不是** `public.segments`。遗留 `public.segments` 是 Material 的片段行，本文不改名、不删除。
+   - **Occurrence（出现）**：morpheme/letter_cluster 在具体素材中的一次出现；是一等 Segment（`level=morpheme/letter_cluster`），有独立 `segment_uid` 与字符/时间锚点。
+   - **DefinitionRef（定义引用）**：occurrence 的 `definition_ref` 指向一个 **KnowledgeEntryVersion**（`core.content_versions(kind='knowledge_entry')`）；发布时钉住，升级显式。
 5. 三类数据严格分开：
    - **Canonical**：经 ChangeSet/审核/PublishedPointer 发布的内容版本；学习者只读。
    - **Personal**：笔记、掩码、提问、个人切分/合并、视口、镜头偏好、片单；只属于本人。
@@ -41,7 +43,7 @@ Material（素材根）
 - `level` 枚举：`material / chapter / paragraph / sentence / chunk / word / morpheme / letter_cluster / summary`。
 - `chapter` / `paragraph` 是“结构节点”；`summary` 是“派生节点”，挂在其作用域下，不参与时间轴顺序。
 - `chunk` 可以嵌套（短语套短语），默认最多 2 层；`word` 的父节点可以是 `chunk` 或 `sentence`。
-- `morpheme` / `letter_cluster` 的父节点是 `word`；用字符区间定位，不单独占时间轴（时间继承 word）。
+- `morpheme` / `letter_cluster` 是 **occurrence 一等对象**：父节点是 `word`，用字符区间定位，不单独占时间轴（时间继承 word）；定义由 `definition_ref` 指向 `KnowledgeEntryVersion`，不在节点上复制释义。
 - 每个对象有**一个主父节点**；交叉关系（同义词、变体、知识条目）通过引用/证据表表达，不建第二棵树。
 
 ### 2.2 对象身份（ObjectRef）
@@ -78,7 +80,7 @@ Material（素材根）
 | sentence | 发布结构版本；优先 `alignment_units(level='sentence')` | `utterances`、`alignment_unit_id`、transcript token 范围 |
 | chunk | 发布结构版本；知识条目/短语/语法现象 | `alignment_units(level='chunk')`、`phrases/phrase_occurrences`、token 范围 |
 | word | 发布结构版本；`alignment_units(level='word')`、`transcript_tokens` | `word_occurrences`、`lemmas/word_forms`、token |
-| morpheme/letter_cluster | 知识条目 occurrence（词根/词缀/字母组合） | `knowledge_entry_id`、字符区间、word 时间 |
+| morpheme/letter_cluster | **occurrence 一等对象**：发布结构版本里的一次出现 | 独立 `segment_uid`、字符区间、继承 word 时间；`definition_ref` 指向 `KnowledgeEntryVersion` |
 | summary | 内容 AI/人工生成，挂在作用域下 | 作用域 `segment_uid` + 版本；不伪造逐词时间 |
 
 ## 3. 实体总表（概念 → 物理表）
@@ -91,12 +93,12 @@ Material（素材根）
 | TranscriptVersion | **`core.transcript_versions`（新增）** | `id` | `content_version_id` | surface/normalized/interpretation 三层 |
 | Token | **`core.transcript_tokens`（新增）** | `id` | `transcript_version_id` | 词/语气/停顿/重叠等逐 token |
 | Annotation | **`core.annotations` + `core.annotation_targets`（新增）** | `id` | target 的 `content_version_id` | 笔记/提问/掩码/切分合并共用锚点 |
-| KnowledgeEntry | `guidance.knowledge_entries`（扩展）+ `guidance.evidence_links`（扩展） | `content_item_uuid` | `content_version_id` | 词根/词缀/字母组合/语块/句型 |
+| KnowledgeEntry / KnowledgeEntryVersion | `guidance.knowledge_entries`（扩展）+ `guidance.evidence_links`（扩展） | `content_item_uuid` | `content_version_id` = **KnowledgeEntryVersion**（`kind='knowledge_entry'`） | 词根/词缀/字母组合/语块/句型的定义；occurrence 通过 `definition_ref` 钉住版 |
 | ChangeSet | **`core.change_sets`（新增）** | `id` | `base_content_version_id` | 可评审变更批次 |
 | ContentVersion | **`core.content_versions`（新增）** | `id` | `parent_version_id` / `version_no` | 通用不可变版本 |
 | PublishedPointer | **`core.published_pointers`（新增）** | `id` | `content_version_id` | 每个 key 唯一发布指针 |
 | ReviewTask | **`core.review_tasks`（新增）** | `id` | `target_content_version_id` | 复习队列任务 |
-| PersonalOverlay | **`core.personal_overlays`（新增）** + `core.personal_snapshots` | `id` | `base_content_version_id` | 视口/镜头/掩码/个人切分等 |
+| PersonalOverlay | **`core.personal_overlays`（新增）** + `core.personal_snapshots` | `id` | `base_version_id` | 视口/镜头/掩码/个人切分等；四字段 `base_version_id/origin/status/proposed_change` |
 | Attempt | **`core.attempts`（新增）** | `id` | content/alignment/transcript 版本 | 跨模态尝试 |
 | ErrorType | **`core.error_types` + `core.error_pairs`（新增）** | `code` / `pair_key` | 由尝试引用 | 错误分类字典 |
 | EventLog | `core.activity_events`（扩展）+ 模块事件表 | `id` | `content_version_id` | 统一事件信封；模块明细 |
@@ -151,7 +153,8 @@ Material（素材根）
 | `anchor_status` | text NOT NULL CHECK (`aligned/timed/derived/fallback`) | 对齐/时间/派生/回退 |
 | `alignment_unit_id` | uuid REFERENCES `core.alignment_units(id)` ON DELETE SET NULL | 证据锚点；可空 |
 | `primary_token_id` | uuid REFERENCES `core.transcript_tokens(id)` ON DELETE SET NULL | word 的主 token |
-| `knowledge_entry_id` | uuid REFERENCES `guidance.knowledge_entries(id)` ON DELETE SET NULL | morpheme/letter_cluster/chunk 的定义 |
+| `knowledge_entry_id` | uuid REFERENCES `guidance.knowledge_entries(id)` ON DELETE SET NULL | 定义所属知识条目身份（反查用）；可空 |
+| `definition_ref` | uuid REFERENCES `core.content_versions(id)` ON DELETE RESTRICT | **定义版本指针**：必须指向 `kind='knowledge_entry'` 的 ContentVersion（即 KnowledgeEntryVersion）；morpheme/letter_cluster/chunk 发布时应非空 |
 | `source` | text NOT NULL CHECK (`human/ai/llm/asr/platform/import/hybrid`) | 来源 |
 | `model_version` / `prompt_version` | text | AI 生成时记录 |
 | `confidence` | numeric(4,3) CHECK (0–1) | 结构/锚点置信度 |
@@ -167,8 +170,9 @@ Material（素材根）
 - 部分唯一索引：`(content_version_id) WHERE level='material'`（每个结构版本一个根）。
 - `CHECK (parent_id IS NULL OR parent_id <> id)`；`CHECK (level='material' OR parent_id IS NOT NULL)`。
 - `CHECK (start_ms IS NULL OR end_ms IS NULL OR end_ms > start_ms)`；summary 必须有作用域范围。
-- 索引：`(material_content_item_uuid, segment_uid)`、`(content_version_id, parent_id, ordinal)`、`(content_version_id, level, start_ms)`、`(parent_uid)`、`(alignment_unit_id)`、`(knowledge_entry_id)`。
-- 发布后不可原地改；编辑/拆分/合并产生新 `content_version` 与新节点行；旧行保留。
+- `definition_ref` 目标必须是同 Material 的 `kind='knowledge_entry'` 版本；发布版本内禁止指向 draft/rejected 定义。
+- 索引：`(material_content_item_uuid, segment_uid)`、`(content_version_id, parent_id, ordinal)`、`(content_version_id, level, start_ms)`、`(parent_uid)`、`(alignment_unit_id)`、`(knowledge_entry_id)`、`(definition_ref)`。
+- 发布后不可原地改；编辑/拆分/合并产生新 `content_version` 与新节点行；旧行保留。升级 `definition_ref` 也是显式变更：新结构版本 + changelog 事件，不原地 UPDATE 已发布行。
 - `segment_uid` 在同一素材内稳定复用；新版本对账按 `(level, parent_uid, start_ms, text_surface/lemma)` 匹配；无法匹配的旧 uid 标 `retired`（通过 metadata），不静默复用给别的对象。
 
 ### 4.3 TranscriptVersion / Token
@@ -236,18 +240,23 @@ Material（素材根）
 
 - `kind='split'`：payload `{parentUid, childUids[], boundary:{tokenOrdinal|ms}}`；targets 包含 parent 与 children。
 - `kind='merge'`：payload `{memberUids[], mergedUid, range}`；targets 包含所有成员。
-- 个人切分/合并先写 `personal_overlays`（读模型）与 annotation；不改 canonical。
-- “提交建议”创建 `change_sets(kind='structure')`，diff 引用 annotation；批准后生成新 structure version。
+- **只引用、不复制**：payload 只存 canonical 的 `segment_uid` / 范围 / 边界，不复制 `text_surface`；正文始终从 canonical 版本读。
+- 个人切分/合并写 `personal_overlays`（`kind='structure_edit'`，`proposed_change` 存上述 diff）与 annotation；不改 canonical。
+- canonical 更新后，`base_version_id` 过期的个人切分/合并标“基于旧版本”，不自动重算、不静默合并。
+- “提交建议”创建 `change_sets(kind='structure')`，diff 引用 annotation；批准后生成新 structure version。**Preview 切片不实现公开提交**。
 
-### 4.5 KnowledgeEntry
+### 4.5 KnowledgeEntry / KnowledgeEntryVersion / DefinitionRef
 
-复用 `guidance.knowledge_entries`，扩展：
+复用 `guidance.knowledge_entries`，但把“身份”和“定义版本”拆开：
 
-- 新增 `content_item_uuid`（全局身份）、`content_version_id`（当前定义版本，指向 `content_versions(kind='knowledge_entry')`）。
+- **KnowledgeEntry（身份）**：`guidance.knowledge_entries` 保存词条身份与类型，不持有唯一可变正文；新增 `content_item_uuid`（全局身份）。
+- **KnowledgeEntryVersion（定义版本）**：`core.content_versions(kind='knowledge_entry')` 的不可变节点；payload 存释义、形态、词族、例句、来源、置信度。`guidance.knowledge_entries.content_version_id` 只表示“当前建议版本”，**不代表已发布素材跟随**。
+- **Occurrence（出现）**：`core.structure_segments` 中 `level=morpheme/letter_cluster` 的行，独立 `segment_uid` + 字符/时间锚点；`definition_ref` 指向某个 KnowledgeEntryVersion。occurrence 不复制释义，也不因知识库出新版而自动改 ref。
+- **发布钉住**：结构版本发布时，`definition_ref` 默认填发布当时知识库的 published 指针（同 `kind='knowledge_entry'` + language）；发布后不可原地改。
+- **升级显式**：换用新定义必须走 ChangeSet → 新结构版本，更新 `definition_ref`，并写 `definition_ref_upgraded` changelog 事件（逐 occurrence 记录 old_ref → new_ref）；旧笔记/旧尝试仍读旧结构版本的旧 ref。
+- **content_pins**：素材/片单可 pin 知识库版本作为读取提示；它不替代每个 occurrence 的 `definition_ref`，也不自动改写已发布结构。
 - `type` 扩展：`word / root / affix / letter_cluster / chunk / pattern / sentence_pattern`；现有词条类型保留。
-- 定义（释义、形态、词族、例句、来源、置信度）存在 `content_versions.payload`；当前行是投影。
-- `guidance.evidence_links` 扩展：`material_content_item_uuid`、`segment_uid`、`content_version_id`、`char_start/char_end`、`start_ms/end_ms`、`relation`（occurrence/definition/source）。
-- `core.content_pins` 允许素材 pin 旧词条定义，避免新定义静默改变旧素材。
+- `guidance.evidence_links` 扩展：`material_content_item_uuid`、`segment_uid`、`content_version_id`、`char_start/char_end`、`start_ms/end_ms`、`relation`（occurrence/definition/source）；用于证据反查，不承担版本指针。
 
 ### 4.6 ChangeSet / ContentVersion / PublishedPointer
 
@@ -286,10 +295,22 @@ Material（素材根）
 
 ### 4.8 PersonalOverlay / Snapshot
 
-采用 `docs/data/drafts/2026-12-09-content-version-model.md` 的 `personal_overlays` / `personal_snapshots`，扩展：
+采用 `docs/data/drafts/2026-12-09-content-version-model.md` 的 `personal_overlays` / `personal_snapshots`，扩展四字段与最小个人层路径。
 
-- `personal_overlays.kind`：`viewport / lens_preset / track_preference / mask_layer / structure_edit / note_layer`。
-- `overlay` 示例：
+**四字段（每条 overlay 必填/有默认）**
+
+| 字段 | 类型/约束 | 说明 |
+| --- | --- | --- |
+| `base_version_id` | uuid NOT NULL REFERENCES `core.content_versions(id)` ON DELETE RESTRICT | 写入时所基于的 canonical 版本；canonical 更新后不自动改 |
+| `origin` | text NOT NULL DEFAULT `'personal'` CHECK (`personal/suggested/published`) | 来源；Preview 只产生 personal |
+| `status` | text NOT NULL DEFAULT `'draft'` CHECK (`draft/submitted/accepted/rejected`) | `submitted+` 为公开提交预留；Preview 不实现 |
+| `proposed_change` | jsonb NOT NULL DEFAULT `'{}'` | diff；split/merge 只存 uid/范围/边界，不复制正文 |
+
+**kind 与 payload**
+
+- `personal_overlays.kind`：`viewport / lens_preset / track_preference / mask_layer / structure_edit / note_layer`；`layout_mode` 预留给后续自由拖拽。
+- `lens` 列（新增，可空）：viewport 行以 `(owner, material_content_item_uuid, lens)` 唯一；切换镜头读目标镜头视口，没有记录时继承当前视口再另存。
+- `overlay` 示例（viewport 行）：
   ```json
   {
     "viewport": {"x": 120, "y": -40, "zoom": 1.25, "focusUid": "..."},
@@ -300,13 +321,17 @@ Material（素材根）
     "startIntent": {"segmentUid": "...", "contentVersionId": "...", "startMs": 32000, "label": "句 12"},
     "playheadMs": 32100,
     "collapsedUids": ["..."],
-    "rate": 1.0
+    "rate": 1.0,
+    "nodePositions": {}
   }
   ```
+- `structure_edit` 的 `proposed_change`：`{ops:[{op:'split', parentUid, childUids, boundary}, {op:'merge', memberUids, mergedUid, range}]}`；只引用 canonical，不存 `text_surface`。
+- `nodePositions`：可选节点位置（`segment_uid → {x,y}`），为后续“布局模式”预留；Preview 不写。
 - `startIntent`：每个素材最多一个当前值；覆盖写新值并保留事件；只用于 Preview/Learn 的起点定位，不是 `plan_items`（C6/A-10）。
 - `personal_snapshots.state`：`{selection, playhead, viewport, lens, tracks, masks, openNotes, stateDigest}`；用于恢复/对比/撤销。
+- **旧版本标记**：`base_version_id` 不等于当前 published 指针时，读取标 `stale=true`，UI 显示“基于旧版本（vN）”；不自动合并、不重算个人切分。
 - 约束：只有本人可读写；匿名本地 + 登录合并；不进入 PublishedPointer；不共享（片单共享另表）。
-- 保留期/导出/删除按 ADR 0026；用户删除 CASCADE。
+- **导出/删除（Preview 最小路径）**：单素材个人层可导出 JSON（含四字段与锚点引用）；删除按 ADR 0026 与用户 CASCADE，写事件，不物理删审计副本。
 
 ### 4.9 Attempt / ErrorType
 
@@ -452,6 +477,7 @@ recorded ──► scored ──► (valid)
 - `content_items 1 ── n published_pointers`：每个 `(kind,language)` 一个当前指针。
 - `change_sets 1 ── n content_versions`：一次变更产生一个/多个版本。
 - `annotations n ── n structure_segments`（通过 `annotation_targets`）：任意对象锚点。
+- `structure_segments.definition_ref → content_versions(kind='knowledge_entry')`：occurrence 钉住定义版本；`knowledge_entry_id` 仅反查身份。
 - `attempts n ── 1 content_versions`；`attempts n ── 1 transcript_versions / alignment_versions`（按目标）。
 - `review_tasks` 引用 material/segment/content_version；`plan_items` 引用 review_task/material/segment。
 - `playlist_items` 引用 material/segment/annotation；共享时固定版本。
@@ -463,6 +489,7 @@ recorded ──► scored ──► (valid)
 erDiagram
   CONTENT_ITEMS ||--o{ CONTENT_VERSIONS : "identity to versions"
   CONTENT_VERSIONS ||--o{ STRUCTURE_SEGMENTS : "structure payload"
+  CONTENT_VERSIONS ||--o{ STRUCTURE_SEGMENTS : "definition pin"
   CONTENT_VERSIONS ||--o{ TRANSCRIPT_VERSIONS : "transcript payload"
   TRANSCRIPT_VERSIONS ||--o{ TRANSCRIPT_TOKENS : "contains"
   CHANGE_SETS ||--o{ CONTENT_VERSIONS : "produces"
@@ -516,25 +543,27 @@ erDiagram
 | `annotation_created` | 笔记/提问/掩码/切分 | `annotation_id`、`kind`、`targets[]` |
 | `annotation_updated` | 编辑/解决/归档 | `annotation_id`、`field` |
 | `mask_applied` | 掩码应用/清除 | `mode`、`targets[]`、`scope` |
-| `split_proposed` / `merge_proposed` | 个人切分/合并 | `parent_uid`、`children[]`、`boundary` |
+| `split_proposed` / `merge_proposed` | 个人切分/合并 | `parent_uid`、`children[]`、`boundary`、`base_version_id` |
+| `personal_overlay_exported` / `personal_overlay_deleted` | 个人层导出/删除 | `kind`、`material_id`、`overlay_ids[]` |
 | `discovery_answer` | Discovery chips/跳过 | `question_key`、`value`、`skipped` |
 | `profile_signal` | 画像信号写入 | `signal_type`、`signal_key`、`confidence`、`source` |
 | `calibration_started` / `calibration_completed` / `calibration_skipped` | 内容锚定校准 | `material_id`、`reason`（skipped）、`attempt_ids` |
 | `plan_generated` / `plan_item_completed` | 计划后置 | `plan_id`、`inputs`、`item_id` |
 | `playlist_created` / `playlist_item_added` | 片单 | `playlist_id`、`target`、`ordinal` |
 | `content_version_published` / `content_version_rolled_back` | 版本发布/回滚 | `content_version_id`、`previous_pointer` |
+| `definition_ref_upgraded` | 显式升级 occurrence 定义 | `from_ref`、`to_ref`、`segment_uids[]`、`change_set_id` |
 | `attempt_recorded` / `attempt_scored` / `attempt_invalidated` | 尝试 | 见 ADR 0025 |
 | `review_task_scheduled` / `review_task_completed` | 复习 | `task_id`、`due_at`、`target` |
 
 不写入事件的内容：密码/token、完整 PII、未脱敏音频、用户自由文本原文（仅存长度/语言/引用 id；正文在 annotations，受同意与保留期约束）。
 
-## 8. 与现有表的逐表映射（107 张基表）
+## 8. 与现有表的逐表映射（0016 基线 107 张基表）
 
 ### 8.1 口径说明
 
-- v0.10.0 基线 103 张；v0.11.0 新增 4 张（下表标 `*`）。当前共 107 张。
+- v0.10.0 基线 103 张；v0.11.0 新增 4 张（下表标 `*`）。0016 共 107 张；0017 再新增 6 张（§8.5 落地子集），当前 113 张。
 - 处置：**复用**（不改结构/语义）、**扩展**（加列/加索引/加枚举值）、**保留**（legacy/只读/不新写）、**不接入**（非目标，不删）。
-- 视图不计入 107；单独列在 §8.3。
+- 视图不计入基表数（0016 基线 107，0017 后 113）；单独列在 §8.3。
 
 ### 8.2 基表
 
@@ -561,7 +590,7 @@ erDiagram
 | 12 | `guidance.evidence_links` | 知识条目证据 | 扩展 | 增加 material/segment/content_version/char/time；作为 occurrence 锚点 |
 | 13 | `guidance.feedback` | 反馈 | 复用 | AI/人工反馈 |
 | 14 | `guidance.hints` | 提示内容 | 复用 | 提示卡片 |
-| 15 | `guidance.knowledge_entries` | 知识条目 | 扩展 | 增加 `content_item_uuid/content_version_id`；类型扩展 root/affix/letter_cluster/chunk/pattern |
+| 15 | `guidance.knowledge_entries` | 知识条目 | 扩展 | 增加 `content_item_uuid`；`content_version_id` 指向当前建议 KnowledgeEntryVersion；类型扩展 root/affix/letter_cluster/chunk/pattern |
 | 16 | `guidance.messages` | AI 消息 | 复用 | Ask AI 引用与回答 |
 | 17 | `guidance.sessions` | 引导会话 | 复用 | Ask AI 会话 |
 
@@ -717,9 +746,11 @@ erDiagram
 | 扩展 | 11 | `activity_events`、`alignment_versions`、`evidence_links`、`knowledge_entries`、`listening.events`、`listening.sessions`、`discovery_queries`、`discovery_results`、`mastery_states`、`user_profiles`、`speaking.attempts` |
 | 保留 | 7 | `alembic_version`、`listening.preview_views`、`listening.previews`、`content_selections`、`language_notes`、`practice_events`、`practice_sessions` |
 | 不接入 | 1 | `point_ledger`（非目标） |
-| **合计** | **107** | 与当前基表数一致 |
+| **合计** | **107** | 与 0016 基线一致（0017 后 113） |
 
 ### 8.5 新增表（23）
+
+> 0017 工作台切片（2026-12-09）已落地其中 6 张：`core.content_versions`、`core.structure_segments`、`core.annotations`、`core.annotation_targets`、`core.personal_overlays`、`core.viewer_states`（`viewer_states` 为 Preview 视口记忆新增，不在 23 张内）；其余 17 张仍为契约稿。详见 ADR 0027 实现注记与 `PREVIEW_SLICE.md` §12。
 
 | 组 | 表 | 对应实体 |
 | --- | --- | --- |
@@ -735,9 +766,10 @@ erDiagram
 ### 9.1 版本绑定
 
 - 所有 canonical 对象/结构/转写/知识条目都必须有 `content_version_id`；发布可见性只认 `published_pointers`。
+- occurrence 的 `definition_ref` 必须指向已发布的 KnowledgeEntryVersion；结构版本发布时钉住，之后只能通过新结构版本 + `definition_ref_upgraded` 事件升级。
 - 新尝试必须绑定 `content_version_id`；文本目标带 `transcript_version_id`；听辨/对齐目标带 `alignment_version_id`。
 - 新笔记/掩码/提问/切分必须绑定目标对象的 `content_version_id`；不绑定版本的笔记不允许写入。
-- 个人层/快照记录 `base_content_version_id`；个人修改不改变 canonical。
+- 个人层/快照记录 `base_version_id`；个人修改不改变 canonical；`base_version_id` 过期即标“基于旧版本”。
 
 ### 9.2 版本变化后的锚点解析
 
@@ -771,6 +803,9 @@ erDiagram
 10. `review_tasks`/`plan_items`/`playlist_items` 的目标版本存在；共享片单固定 `content_version_id`。
 11. `core.activity_events` 的 `target_segment_uid`/`content_version_id` 若存在必须能解析；事件不含 PII/凭据。
 12. 所有 UI 元素有追溯行；没有追溯行的元素不得进入实现。
+13. 已发布结构版本的 `definition_ref` 不被知识库新版本静默改写；升级只能生成新结构版本并写 `definition_ref_upgraded`。
+14. PersonalOverlay 每条记录带 `base_version_id/origin/status/proposed_change`；`proposed_change` 只引用 canonical uid/范围，不复制正文；`base_version_id` 过期标“基于旧版本”。
+15. 视口记忆按 `(owner, material, lens)` 唯一；镜头切换不丢 selection/playhead/mask/notes，返回原镜头恢复原视口。
 
 ## 11. 迁移、兼容与回滚（文档级）
 
@@ -778,7 +813,7 @@ erDiagram
 - 迁移顺序：
   1. `core.content_versions` 系列（change_sets/status_events/published_pointers/content_pins/derived_artifacts/personal_overlays/personal_snapshots）。
   2. `core.transcript_versions` / `transcript_tokens`；回填旧 cleaned 字幕为 normalized baseline。
-  3. `core.structure_segments`；从现有 `alignment_units` + `utterances` + `public.segments` 生成 baseline（`source='import'`, `review_status='reviewed'`），dry-run 后 apply。
+  3. `core.structure_segments`；从现有 `alignment_units` + `utterances` + `public.segments` 生成 baseline（`source='import'`, `review_status='reviewed'`），dry-run 后 apply。occurrence 的 `definition_ref` 回填现有 `knowledge_entries` 当时的 published 版本；无法确定的标 `definition_ref=null` 并进入审核，不猜定义。knowledge_entries 先生成首版 `content_versions(kind='knowledge_entry')`。
   4. `core.annotations` / `annotation_targets`；旧 `language_notes`/`brief_notes`（若已建）迁移为 legacy annotation，保留原 id 映射。
   5. `core.attempts` 系列；旧 `practice_events`/`speaking.attempts` 能绑定版本的回填，不能绑定的保留 `legacy_unversioned`。
   6. `core.review_tasks` / `profile_signals` / `plans` / `plan_items` / `playlists` / `playlist_items`。
@@ -792,8 +827,9 @@ erDiagram
 1. `segment_uid` 跨版本对账算法：按 `(level, parent_uid, start_ms, surface)` 匹配的歧义处理；是否需要人工 merge 工具。
 2. `summary` 是否允许作为独立发布对象（有自己的版本链），还是始终随 scope 版本；当前按随 scope。
 3. `chunk` 嵌套层数与跨句语块：跨句语块挂哪个父节点；当前允许挂到句或段，需规则。
-4. 子词对象（morpheme/letter_cluster）的时间继承：是 word 的完整时间，还是按字符比例近似；后者不能伪装精确。
+4. 子词对象（morpheme/letter_cluster）的时间继承：是 word 的完整时间，还是按字符比例近似；后者不能伪装精确。occurrence 的检查器展示按 `definition_ref` 还是按词条“当前建议版本”，需在产品层固定为前者。
 5. `annotation_targets` 的复合外键在目标对象被新版删除时的迁移策略（RESTRICT vs 快照）。
 6. `profile_signals` 的隐私边界：哪些行为信号可用于画像、哪些只能研究脱敏。
 7. `plan` 的输入快照粒度与重算：画像/掌握度变化后，旧计划是否自动重排。
 8. 共享片单的发布模型：是否作为 `kind='playlist'` 的 ContentVersion 进入发布链。
+9. `definition_ref` 升级粒度：一次 ChangeSet 批量升级同素材全部 occurrence，还是逐 occurrence 升级；批量时 changelog 需汇总但仍保留逐 uid 的 old/new ref。
