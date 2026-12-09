@@ -1,9 +1,9 @@
 # ADR 0023 · 三轨道同场与 Lens 工作台
 
-- 状态：proposed（设计方向已确认，实现未开始）
+- 状态：proposed（设计方向已确认，实现未开始；2026-12-09 §4 布局被 ADR 0027 取代）
 - 日期：2026-12-09
-- 决策者角色：产品与工程联合设计评审（用户本轮最终确认）
-- 关联：ADR 0021、ADR 0022、ADR 0024、ADR 0025、ADR 0026、`docs/product/frontend-interaction-spec-v0.1.md`、`docs/product/material-brief-spec.md`、`web/src/modules/listening/MediaStage.tsx`、`web/src/modules/listening/ListeningPage.tsx`
+- 决策者角色：产品与工程联合设计评审（用户已确认三轨同场与五镜头方向；外部评审后确认画布优先）
+- 关联：ADR 0021、ADR 0022、ADR 0024、ADR 0025、ADR 0026、ADR 0027、`docs/product/frontend-interaction-spec-v0.1.md`、`docs/product/material-brief-spec.md`、`web/src/modules/listening/MediaStage.tsx`、`web/src/modules/listening/ListeningPage.tsx`
 
 ## 背景
 
@@ -54,18 +54,21 @@
 
 ### 3. Lens 定义
 
-| Lens | 目的 | 默认图层/布局 | 主要交互 |
+| Lens | 目的 | 默认图层/布局（ADR 0027） | 主要交互 |
 | --- | --- | --- | --- |
-| Preview | 先看懂、选范围、轻预览 | 结构树 + 摘要 + 三轨轻播放 + 选择栏 | 展开/筛选/多选/试听/交接 |
-| Learn | 精听、理解、拆分合并 | 三轨舞台 + 检查器 + 传输条 | 播放/循环/选段/拆分合并/提问 |
-| Review | 复习到期内容、错误指纹 | 队列 + 热力图 + 摘要卡 + 三轨按需 | 复习、重做、看错误、调度 |
-| Recite | 回忆/复述/自评 | 隐藏大部分文字 + 音视频 + 录音 + 覆盖点评分 | 先想/先说/再刮、录音、评分、自评 |
-| Create | 创作/拼装/分享 | 播放列表 + 笔记 + 复述拼装 + 导出 | 拖拽排序、命名、导出、分享 |
+| Preview | 先看懂、选范围、轻预览 | 画布 L1 + 摘要 + 舞台轻播 + 起点栏 | 展开/缩放/多选/试听/起点/交接 |
+| Learn | 精听、理解、拆分合并 | 画布 L2 + 三轨舞台 + 检查器 | 播放/循环/选段/拆分合并/提问 |
+| Review | 复习到期内容、错误指纹 | 画布 L1 + 队列/热力图层 + 舞台按需 | 复习、重做、看错误、调度 |
+| Recite | 回忆/复述/自评 | 画布 L0 + 舞台权重上升 + 录音/自评 | 先想/先说/再刮、录音、评分、自评 |
+| Create | 创作/拼装/分享 | 画布 L1 + 片单图层 + 舞台 | 拖拽排序、命名、导出、分享 |
 
 - Lens = 图层组合 + 交互规则 + 布局预设，不是页面，不换内容。
 - 镜头是新手预设；图层是底层能力。高级用户可自定义图层组合并保存为个人镜头预设（进个人覆盖层，不发布）。
+- 默认布局以 ADR 0027 为准；默认 LOD 与线框见 `docs/product/workbench/SCREENS.md`。
 
 ### 4. 工作台布局
+
+> **2026-12-09 二次修订：本节整体被 ADR 0027 取代。** 新布局 = 结构画布主区域 + 舞台停靠（右侧/底部/悬浮）+ 舞台与检查器同栏；不再是“左结构树 / 中舞台 / 右检查器 / 底传输条”。以下文字仅保留历史记录，不得作为实现基线；最新布局见 `docs/product/workbench/SCREENS.md` §1。
 
 - 顶部：标题 + 能力徽章 + 镜头切换。
 - 左侧：结构树 / 小地图。
@@ -80,14 +83,14 @@
 - 切换镜头时保持：**Selection、Playback、Zoom/Pan、MaskState、Notes**。
 - 只有 **Lens** 与 **LayerVisibility** 变；不重建内容、不重新请求素材。
 - 过渡 150–250ms；不做整页刷新/白屏。
-- 键盘 1–4 切换镜头（第 5 个 Create 可用 5 或菜单）；移动端底部 tab。
+- 键盘 1–5 切换镜头（焦点不在输入框时）；移动端分段控件；快捷键全表见 `INTERACTION.md` §6.1。
 - 镜头切换事件写入 `core.activity_events`（`lens_switch`），携带 `from_lens/to_lens/state_digest`；不把镜头切换算作学习正确率。
 
 ### 6. 选择驱动 UI
 
 - 一个选择三处高亮：结构树、舞台字幕、检查器订阅同一 selection。
 - 一处播放三处跟随：播放头、字幕、列表/结构树同步。
-- Selection 至少包含：`kind`、`id`、`timeRange`、`loop`、`source`。
+- Selection 是 ObjectRef（`materialId` / `segmentUid` / `contentVersionId` / `level` / `range`）；`loop`、`source` 为会话字段（ADR 0027）。
 - 播放头独立于 selection；手动接管时暂停自动跟随，不打架。
 - 右侧检查器选中什么显示什么；不选中时极简；渐进披露，不一次铺开全部字段。
 
@@ -102,7 +105,7 @@ Discover（对话 + 卡片）
   → Create / Share（播放列表、笔记、复述拼装、导出分享）
 ```
 
-- Discover 不以画布为主体；画布/结构树服务于 Preview 镜头。
+- Discover 是工作台之前的对话/卡片，不在五镜头内；Preview 以结构画布为主视觉（ADR 0027）。
 - Review 用同一工作台 Review 镜头 + 全局复习队列（跨素材、到期调度、热力图、每日目标）。
 - Plan 用仪表盘/日历；Create 用创作板。
 - 五个表面共享 Material / Segment / Token / Pattern / LearnerModel / EventLog 一个底座。
@@ -115,7 +118,7 @@ Discover（对话 + 卡片）
   - Discover 以对话 + 卡片为主，结构画布不是首屏主体。
   - 原 ADR 0021 的职责分离（先看懂/选范围/再训练）保留，但落点从“独立页 + 交接单”改为“同一工作台 + 镜头切换 + 交接参数”。
 - **ADR 0022 被扩展**：
-  - `material_briefs` / `brief_nodes` / `brief_sessions` / `brief_events` / `brief_notes` / `brief_progress` 继续作为 Preview 镜头的版本化投影与会话/事件存储。
+  - `material_briefs` / `brief_nodes` / `brief_sessions` / `brief_events` / `brief_notes` / `brief_progress` 继续作为 Preview 镜头的版本化投影与会话/事件存储；但 `brief_nodes` 不再承载唯一结构真相，canonical 结构以 `core.structure_segments` 为准（ADR 0027）。
   - 事件增加 `lens` 维度（`preview/learn/review/recite/create`），避免跨镜头漏斗混算。
   - 通用版本链与发布指针改由 ADR 0024 承载；`material_briefs` 的 `version/is_current` 保留一个兼容周期，并新增 `content_version_id` 指向通用版本。
 - **ADR 0024 扩展**：Preview/Learn/Review/Recite/Create 的图层与布局预设属于“个人覆盖层”；建议修改走审核，不直接改 canonical。

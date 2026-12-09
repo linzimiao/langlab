@@ -1,6 +1,6 @@
 # langlab 文件台账
 
-> 生成时间：2026-12-08 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
+> 生成时间：2026-12-09 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
 
 本文件是 `MANIFEST.yaml` 的可读镜像；逐文件明细以 YAML 与交互式 [file-ledger.html](file-ledger.html) 为准。
 
@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 530 | 35.2 MiB |
+| 平台文件（`/data/shared/langlab`） | 536 | 35.4 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 777 | 4.62 GiB |
+| 合计 | 783 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -37,12 +37,12 @@
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 19 | 2.5 MiB | 对外交付物 |
 | 证据（evidence） | 113 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 125 | 1.1 MiB | 质检与校对文档 |
+| 文档（doc） | 131 | 1.3 MiB | 质检与校对文档 |
 | 脚本（script） | 110 | 1.2 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 530
+状态分布（平台文件）：使用中 536
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，530 项，完整字段）
+## 6. 平台文件（langlab，536 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -428,11 +428,11 @@
 | DOC-109 | `langlab/docs/adr/0019-research-event-envelope.md` | 文档 | ADR：listening 新事件同事务双写统一研究信封、SAVEPOINT 失败隔离、历史不回填与对账。 | 人工编写 | — | — | Markdown | v0.1 | 4.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `e3036ede8898` | 2B 研究信封；listening 事件统一研究信封决策。 |
 | DOC-110 | `langlab/docs/adr/0020-lexical-lemma-form-layer.md` | 文档 | ADR：保留 words 兼容，新增全局词元/词形层、稳定 UUID、跨素材复用与规则版本预留。 | 人工编写 | — | — | Markdown | v0.1 | 4.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `e78a42ff1033` | 2B 词元/词形；最小语言闭环决策。 |
 | DOC-111 | `langlab/docs/releases/v0.11.0.md` | 文档 | v0.11.0 发布说明：P0 加固、2A 内容身份、2B 研究信封与词元层、迁移与回滚。 | 本项目编写（后端数据身份三批） | — | — | Markdown | v1 | 5.6 KiB | 使用中 | 证据归档 | 项目归档且发布记录不再需要时 | langlab | 不可重建 · 发布时点记录，不重建；修订需新版本说明 | `f2ccff92bef1` | 配套 annotated tag v0.11.0 与 CHANGELOG。 |
-| DOC-112 | `langlab/docs/adr/0021-material-brief-page.md` | 文档 | ADR 0021：素材导览（Material Brief）修订为 Lens 工作台的 Preview 镜头；职责、信息架构、桌面/移动布局、首访/已看状态、三轨轻播放与训练边界。 | 人工编写（设计任务） | — | — | Markdown | v0.2 | 16.0 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `e09b714ed5ae` | 2026-12-09 修订：独立页改为 Preview 镜头；三轨同场；版本语义指向 ADR 0024。设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。 |
-| DOC-113 | `langlab/docs/adr/0022-material-brief-data-events.md` | 文档 | ADR 0022：Preview 镜头的素材导览数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。 | 人工编写（设计任务） | — | — | Markdown | v0.2 | 38.5 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `672f1bb9862b` | 2026-12-09 修订：增加 content_version_id/transcript_version_id 与 brief_events.lens；发布指针以 ADR 0024 为准。设计分支 design/material-brief-v1；仅设计，不改数据库。 |
-| DOC-114 | `langlab/docs/product/material-brief-spec.md` | 文档 | 产品规格：Preview 镜头的区域、状态矩阵、交互与文案、移动端首屏与验收标准；原型仅作视觉参考。 | 人工编写（设计任务） | — | — | Markdown | v1.1 | 23.7 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的产品规格 | `309ca81ca98c` | 2026-12-09 口径修订：独立导览页废止，改为工作台 Preview 镜头；入口与状态矩阵同步。 |
-| DOC-115 | `langlab/docs/product/frontend-interaction-spec-v0.1.md` | 文档 | 前端交互需求规格 v0.1 rev.2：三轨同场、听力焦点、Lens 工作台、外部素材分级、忠实转写、回忆层、尝试与错误、AI 治理；明确废止听力模式隐藏视频等旧口径。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 32.2 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `2c0dd3825e8a` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；前端规格文档。 |
-| DOC-116 | `langlab/docs/adr/0023-three-track-lens-workbench.md` | 文档 | ADR 0023：三轨同场、听力焦点替代听力模式、Lens 定义与工作台布局、状态保持、选择驱动 UI、学习前/后旅程。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 9.5 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `40ff50ce8fba` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0023。 |
+| DOC-112 | `langlab/docs/adr/0021-material-brief-page.md` | 文档 | ADR 0021：素材导览（Material Brief）修订为 Lens 工作台的 Preview 镜头；职责、信息架构、桌面/移动布局、首访/已看状态、三轨轻播放与训练边界。 | 人工编写（设计任务） | — | — | Markdown | v0.3 | 16.5 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `b3faa926f271` | 2026-12-09 修订：独立页改为 Preview 镜头；三轨同场；版本语义指向 ADR 0024；布局与信息架构被 ADR 0027 取代。设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。 |
+| DOC-113 | `langlab/docs/adr/0022-material-brief-data-events.md` | 文档 | ADR 0022：Preview 镜头的素材导览数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。 | 人工编写（设计任务） | — | — | Markdown | v0.3 | 39.1 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `2b45f7d783e1` | 2026-12-09 修订：增加 content_version_id/transcript_version_id 与 brief_events.lens；发布指针以 ADR 0024 为准；句子中心节点模型被 ADR 0027 修订。设计分支 design/material-brief-v1；仅设计，不改数据库。 |
+| DOC-114 | `langlab/docs/product/material-brief-spec.md` | 文档 | 产品规格：Preview 镜头的区域、状态矩阵、交互与文案、移动端首屏与验收标准；原型仅作视觉参考。 | 人工编写（设计任务） | — | — | Markdown | v1.2 | 24.2 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的产品规格 | `3464c9d618c4` | 2026-12-09 口径修订：独立导览页废止，改为工作台 Preview 镜头；布局与对象模型进一步以 ADR 0027 与工作台规格为准。 |
+| DOC-115 | `langlab/docs/product/frontend-interaction-spec-v0.1.md` | 文档 | 前端交互需求规格 v0.1 rev.2：三轨同场、听力焦点、Lens 工作台、外部素材分级、忠实转写、回忆层、尝试与错误、AI 治理；明确废止听力模式隐藏视频等旧口径。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 32.6 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `cbe849a1e3ee` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；前端规格文档；rev.3 顶部标注布局废止，以工作台规格与 ADR 0027 为准。 |
+| DOC-116 | `langlab/docs/adr/0023-three-track-lens-workbench.md` | 文档 | ADR 0023：三轨同场、听力焦点替代听力模式、Lens 定义与工作台布局、状态保持、选择驱动 UI、学习前/后旅程。 | 人工编写（设计任务） | — | — | Markdown | v0.2 | 10.3 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `729b512ba857` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0023；§4 布局被 ADR 0027 取代，其余镜头/状态保持继续有效。 |
 | DOC-117 | `langlab/docs/adr/0024-faithful-transcript-versioning.md` | 文档 | ADR 0024：忠实转写三层、来源与审核发布流水线、三套版本机制、旧尝试版本绑定、AI 与来源。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 11.8 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `1f10fb4ef54e` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0024。 |
 | DOC-118 | `langlab/docs/adr/0025-recall-attempt-error-fingerprint.md` | 文档 | ADR 0025：回忆层与可视化层分离、先想先说再刮开、自适应与 Recite、尝试字段、错误分类与作废、错误指纹、掌握度概率。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 9.4 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `8f711459ded5` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0025。 |
 | DOC-119 | `langlab/docs/adr/0026-external-material-tiers-ai-governance.md` | 文档 | ADR 0026：播放与分析分开、外部素材 A/B/C 分级、能力徽章、AI 三角色、事件即标注、治理清单。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 8.9 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `8b8c2997f995` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0026。 |
@@ -444,6 +444,12 @@
 | DOC-125 | `langlab/docs/data/drafts/sql/2026-12-09-content-version-model.draft.sql` | 文档 | SQL 草案 2：内容版本链、发布指针、个人覆盖层/快照、派生数据与内容 pin 建表；DRAFT ONLY，未执行。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 19.2 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `66026b33b187` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；SQL 草案 2。 |
 | DOC-126 | `langlab/docs/data/drafts/sql/2026-12-09-attempt-error-fingerprint.draft.sql` | 文档 | SQL 草案 3：attempts/error_types/error_pairs/attempt_errors 建表、守卫触发器与指纹视图；DRAFT ONLY，未执行。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 18.0 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `866c22486cd8` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；SQL 草案 3。 |
 | DOC-127 | `langlab/docs/process/2026-12-09-lens-three-track-design-changelog.md` | 文档 | 中文变更清单：文件变更、ADR 编号与路径、Schema 草案路径、八条决策映射、待实现事项与验证限制。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 12.7 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的设计文档 | `506e0918ae41` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；设计变更清单。 |
+| DOC-128 | `langlab/docs/product/workbench/PRODUCT.md` | 文档 | 镜头工作台产品规格：描述单位纠正、8 条诊断、P1–P11 原则、非目标、S1–S10 成功标准、术语与三项待拍板取舍。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 14.6 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的产品规格 | `a0e5a3932fbf` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 1/5。 |
+| DOC-129 | `langlab/docs/product/workbench/DOMAIN.md` | 文档 | 镜头工作台领域模型：对象层级与 ObjectRef、structure_segments/annotations 新表、版本/状态/事件、ERD、107 张现有表逐表映射与 23 张新增表。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 51.6 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的领域模型文档 | `4dc96ac96927` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 2/5；含 103+4=107 表口径。 |
+| DOC-130 | `langlab/docs/product/workbench/INTERACTION.md` | 文档 | 镜头工作台交互规格：世界坐标/视口、五档语义缩放、选择总线、对象动作与直接操作、状态持久化、镜头切换、快捷键与可访问性。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 36.6 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的交互规格 | `ee03e5aeb9ca` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 3/5。 |
+| DOC-131 | `langlab/docs/product/workbench/SCREENS.md` | 文档 | 镜头工作台界面规格：五镜头契约、画布优先骨架、Preview 桌面/移动 ASCII 线框、元素追溯表、空/加载/错误与状态保持矩阵。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 27.3 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的界面规格 | `249d3bd5a44c` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 4/5；Preview 首轮唯一实现。 |
+| DOC-132 | `langlab/docs/product/workbench/ACCEPTANCE.md` | 文档 | 镜头工作台验收规格：A-01–A-15 Given/When/Then、G1–G8 总检查、禁止项检查、12 条契约追溯矩阵与本轮文档验收 D1–D6。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 21.3 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的验收规格 | `8e418cee7a82` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 5/5。 |
+| DOC-133 | `langlab/docs/adr/0027-canvas-first-object-projection.md` | 文档 | ADR 0027：画布优先与对象投影；取代 ADR 0023 §4 布局，明确舞台停靠、镜头非页面、全层级对象模型与 ADR 0021–0026 一致性。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 11.5 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `0bbc0111db7a` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0027；取代 ADR 0023 §4。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
 | EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 51.8 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `98e5308f8f25` | 平台文件；2026-12-06 治理审查补齐时登记。 |

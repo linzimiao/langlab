@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-08'
+generated_at: '2026-12-09'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 777
-  total_bytes: 4957351355
+  total_files: 783
+  total_bytes: 4957518379
   missing_entries: 1
-  platform_files: 530
-  platform_bytes: 36910865
+  platform_files: 536
+  platform_bytes: 37077889
 counts:
   by_category:
     source: 2
@@ -46,7 +46,7 @@ counts:
     intermediate: 1
     final: 19
     evidence: 111
-    doc: 124
+    doc: 130
     script: 110
     temp: 0
     environment: 0
@@ -55,17 +55,17 @@ counts:
     intermediate: 6
     final: 24
     evidence: 245
-    doc: 126
+    doc: 132
     script: 122
     temp: 49
     environment: 38
   by_status_platform:
-    active: 527
+    active: 533
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 576
+    active: 582
     temp: 53
     archived: 144
     deprecated: 1
@@ -15749,60 +15749,60 @@ files:
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的 ADR 文档
-  notes: 2026-12-09 修订：独立页改为 Preview 镜头；三轨同场；版本语义指向 ADR 0024。设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。
+  notes: 2026-12-09 修订：独立页改为 Preview 镜头；三轨同场；版本语义指向 ADR 0024；布局与信息架构被 ADR 0027 取代。设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations。
   future_path: docs/adr/0021-material-brief-page.md
   scope: platform
   id: DOC-112
   derived_from: []
   used_by: []
-  size_bytes: 16370
-  checksum: md5:e09b714ed5ae08ebfbcc56f9a5520e4e
+  size_bytes: 16917
+  checksum: md5:b3faa926f271c21de29880b2922e4cfa
 - path: /data/shared/langlab/docs/adr/0022-material-brief-data-events.md
   category: doc
   purpose: ADR 0022：Preview 镜头的素材导览数据与事件模型、版本/内容哈希/置信度/人工复核、活动事件镜像、旧预看迁移与备选方案取舍。
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.2
+  version: v0.3
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的 ADR 文档
-  notes: 2026-12-09 修订：增加 content_version_id/transcript_version_id 与 brief_events.lens；发布指针以 ADR 0024 为准。设计分支 design/material-brief-v1；仅设计，不改数据库。
+  notes: 2026-12-09 修订：增加 content_version_id/transcript_version_id 与 brief_events.lens；发布指针以 ADR 0024 为准；句子中心节点模型被 ADR 0027 修订。设计分支 design/material-brief-v1；仅设计，不改数据库。
   future_path: docs/adr/0022-material-brief-data-events.md
   scope: platform
   id: DOC-113
   derived_from: []
   used_by: []
-  size_bytes: 39379
-  checksum: md5:672f1bb9862b06e15bae7974b2c133bc
+  size_bytes: 40020
+  checksum: md5:2b45f7d783e1a14d87b154628d9504b0
 - path: /data/shared/langlab/docs/product/material-brief-spec.md
   category: doc
   purpose: 产品规格：Preview 镜头的区域、状态矩阵、交互与文案、移动端首屏与验收标准；原型仅作视觉参考。
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v1.1
+  version: v1.2
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的产品规格
-  notes: 2026-12-09 口径修订：独立导览页废止，改为工作台 Preview 镜头；入口与状态矩阵同步。
+  notes: 2026-12-09 口径修订：独立导览页废止，改为工作台 Preview 镜头；布局与对象模型进一步以 ADR 0027 与工作台规格为准。
   future_path: docs/product/material-brief-spec.md
   scope: platform
   id: DOC-114
   derived_from: []
   used_by: []
-  size_bytes: 24294
-  checksum: md5:309ca81ca98c54105f5e45ab9ed52ec1
+  size_bytes: 24789
+  checksum: md5:3464c9d618c49ab8456e064c3d6dc60f
 - path: /data/shared/langlab/prototypes/material-brief/index.html
   category: final
   purpose: 素材导览可点击原型入口：状态切换、语言切换、真实 seg01 数据与 27 秒试听。
@@ -16062,14 +16062,14 @@ files:
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的设计文档
-  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；前端规格文档。
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；前端规格文档；rev.3 顶部标注布局废止，以工作台规格与 ADR 0027 为准。
   future_path: docs/product/frontend-interaction-spec-v0.1.md
   scope: platform
   id: DOC-115
   derived_from: []
   used_by: []
-  size_bytes: 32962
-  checksum: md5:2c0dd3825e8a66526808448cbc8016a3
+  size_bytes: 33417
+  checksum: md5:cbe849a1e3eeaa7541575a061ee4e71f
 
 - path: /data/shared/langlab/docs/adr/0023-three-track-lens-workbench.md
   category: doc
@@ -16077,20 +16077,20 @@ files:
   owner: langlab
   source: 人工编写（设计任务）
   format: Markdown
-  version: v0.1
+  version: v0.2
   status: active
   retention: project-lifetime
   delete_when: 项目归档且该设计被替代时
   rebuildable: 'no'
   rebuild_note: 人工维护的设计文档
-  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0023。
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0023；§4 布局被 ADR 0027 取代，其余镜头/状态保持继续有效。
   future_path: docs/adr/0023-three-track-lens-workbench.md
   scope: platform
   id: DOC-116
   derived_from: []
   used_by: []
-  size_bytes: 9686
-  checksum: md5:40ff50ce8fba37a77b323eaa30b37854
+  size_bytes: 10527
+  checksum: md5:729b512ba85748bdd6c2e7beed7ec711
 
 - path: /data/shared/langlab/docs/adr/0024-faithful-transcript-versioning.md
   category: doc
@@ -16322,6 +16322,132 @@ files:
   used_by: []
   size_bytes: 13017
   checksum: md5:506e0918ae41ca33fe58aee2d9b79633
+
+- path: /data/shared/langlab/docs/product/workbench/PRODUCT.md
+  category: doc
+  purpose: 镜头工作台产品规格：描述单位纠正、8 条诊断、P1–P11 原则、非目标、S1–S10 成功标准、术语与三项待拍板取舍。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的产品规格
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 1/5。
+  future_path: docs/product/workbench/PRODUCT.md
+  scope: platform
+  id: DOC-128
+  derived_from: []
+  used_by: []
+  size_bytes: 14996
+  checksum: md5:a0e5a3932fbfac535f8ce833da7dd41d
+
+- path: /data/shared/langlab/docs/product/workbench/DOMAIN.md
+  category: doc
+  purpose: 镜头工作台领域模型：对象层级与 ObjectRef、structure_segments/annotations 新表、版本/状态/事件、ERD、107 张现有表逐表映射与 23 张新增表。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的领域模型文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 2/5；含 103+4=107 表口径。
+  future_path: docs/product/workbench/DOMAIN.md
+  scope: platform
+  id: DOC-129
+  derived_from: []
+  used_by: []
+  size_bytes: 52871
+  checksum: md5:4dc96ac969270ed36548dae6f6705965
+
+- path: /data/shared/langlab/docs/product/workbench/INTERACTION.md
+  category: doc
+  purpose: 镜头工作台交互规格：世界坐标/视口、五档语义缩放、选择总线、对象动作与直接操作、状态持久化、镜头切换、快捷键与可访问性。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的交互规格
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 3/5。
+  future_path: docs/product/workbench/INTERACTION.md
+  scope: platform
+  id: DOC-130
+  derived_from: []
+  used_by: []
+  size_bytes: 37478
+  checksum: md5:ee03e5aeb9ca2a52b52e499c6df2fdf9
+
+- path: /data/shared/langlab/docs/product/workbench/SCREENS.md
+  category: doc
+  purpose: 镜头工作台界面规格：五镜头契约、画布优先骨架、Preview 桌面/移动 ASCII 线框、元素追溯表、空/加载/错误与状态保持矩阵。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的界面规格
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 4/5；Preview 首轮唯一实现。
+  future_path: docs/product/workbench/SCREENS.md
+  scope: platform
+  id: DOC-131
+  derived_from: []
+  used_by: []
+  size_bytes: 27939
+  checksum: md5:249d3bd5a44cd2d2210f556111f6a1c8
+
+- path: /data/shared/langlab/docs/product/workbench/ACCEPTANCE.md
+  category: doc
+  purpose: 镜头工作台验收规格：A-01–A-15 Given/When/Then、G1–G8 总检查、禁止项检查、12 条契约追溯矩阵与本轮文档验收 D1–D6。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的验收规格
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；画布优先规格 5/5。
+  future_path: docs/product/workbench/ACCEPTANCE.md
+  scope: platform
+  id: DOC-132
+  derived_from: []
+  used_by: []
+  size_bytes: 21811
+  checksum: md5:8e418cee7a8260e904df062d773cfec4
+
+- path: /data/shared/langlab/docs/adr/0027-canvas-first-object-projection.md
+  category: doc
+  purpose: ADR 0027：画布优先与对象投影；取代 ADR 0023 §4 布局，明确舞台停靠、镜头非页面、全层级对象模型与 ADR 0021–0026 一致性。
+  owner: langlab
+  source: 人工编写（设计任务）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档且该设计被替代时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的 ADR 文档
+  notes: 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0027；取代 ADR 0023 §4。
+  future_path: docs/adr/0027-canvas-first-object-projection.md
+  scope: platform
+  id: DOC-133
+  derived_from: []
+  used_by: []
+  size_bytes: 11809
+  checksum: md5:0bbc0111db7a96d756ede3175a3261a4
 
 missing:
 - id: MIS-001

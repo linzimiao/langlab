@@ -1,6 +1,6 @@
 # ADR 0022 · 素材导览数据与事件模型
 
-- 状态：proposed（设计评审稿，未建表、未改 API；2026-12-09 扩展为 Preview 镜头数据模型）
+- 状态：proposed（设计评审稿，未建表、未改 API；2026-12-09 扩展为 Preview 镜头数据模型，句子中心节点模型被 ADR 0027 修订）
 - 日期：2026-12-08（2026-12-09 修订）
 - 决策者角色：产品与工程联合设计评审（用户已确认先出 ADR + 原型；2026-12-09 确认 Preview 镜头与通用版本模型）
 - 关联：ADR 0017、ADR 0018、ADR 0019、ADR 0021、ADR 0023、ADR 0024、ADR 0025、`docs/product/material-brief-spec.md`、`docs/product/frontend-interaction-spec-v0.1.md`、现有 `listening.previews` / `listening.preview_views` / `listening.events`、原型 `prototypes/material-brief/`
@@ -28,6 +28,7 @@
 4. **文本与锚点**：`brief_node_texts` 只存导览展示文案与引用，不作为字幕权威；句子文本以 ADR 0024 的 surface/normalized 层与 `subtitle_versions` 为准。`material_briefs` 增加可空 `transcript_version_id`，与 `alignment_version_id` 一起锁定生成时的文本/锚点版本。
 5. **旧记录绑定**：旧 brief、旧 session、旧尝试必须保留其 `content_version_id` / `alignment_version_id` / `transcript_version_id`；版本变化只令 brief `stale`，不得静默重解释旧记录。
 6. 表名与 schema 暂不变（仍为 `listening.*`）；通用版本表落地后再评估是否迁到 `core`，本期不迁移。
+7. **对象模型升级（ADR 0027）**。外部评审确认“任何层级都是一等对象”后，本 ADR 的 `brief_nodes`（章节→段落→句子）与 `brief_notes` 不再作为通用结构/锚点模型；canonical 结构对象改为 `core.structure_segments`，笔记/掩码/提问/切分/合并统一到 `core.annotations` + `core.annotation_targets`。`material_briefs` 系列继续作为 Preview 镜头的投影、会话与事件存储；`brief_nodes` 只保留为兼容期展示快照，不再承载唯一结构真相。字段见 `docs/product/workbench/DOMAIN.md` §4.2/§4.4。
 
 ## 选项
 

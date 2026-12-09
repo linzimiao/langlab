@@ -1,8 +1,8 @@
 # ADR 0021 · 素材导览（Material Brief）与 Preview 镜头
 
-- 状态：proposed（设计方向已确认，实现未开始；2026-12-09 部分被 ADR 0023 修订）
+- 状态：proposed（设计方向已确认，实现未开始；2026-12-09 部分被 ADR 0023 修订，布局与信息架构进一步被 ADR 0027 取代）
 - 日期：2026-12-08（2026-12-09 修订）
-- 决策者角色：产品与工程联合设计评审（用户已确认“独立页面 + 可点击原型”方向；本轮改为 Preview 镜头）
+- 决策者角色：产品与工程联合设计评审（用户已确认“独立页面 + 可点击原型”方向；本轮改为 Preview 镜头；外部评审后确认画布优先）
 - 关联：ADR 0018、ADR 0019、ADR 0022、ADR 0023、ADR 0024、`docs/product/material-brief-spec.md`、`docs/product/frontend-interaction-spec-v0.1.md`、原型 `prototypes/material-brief/`、当前 `web/src/modules/listening/PreviewGate.tsx` 与 `ListeningPage.tsx`
 
 ## 修订说明（2026-12-09）
@@ -14,6 +14,7 @@
 3. **视频默认在场**。旧口径“视频辅助/跟随”废止；三轨同场，用户可显隐，系统记住偏好但不自动删。
 4. **版本模型升级**。本 ADR 的 per-table `version/is_current/review_status` 继续作为 Preview 投影的局部字段；通用 ChangeSet / ContentVersion / PublishedPointer 见 ADR 0024，`material_briefs` 增加 `content_version_id` 后作为 brief 类型详情表。
 5. **事件增加镜头维度**。`brief_events` 继续作为 Preview 镜头的权威事件；跨镜头分析必须带 `lens`，不得与 Learn/Review 漏斗混算。
+6. **布局与信息架构再次修订（ADR 0027）**。外部评审确认“描述单位错误”后，本 ADR 的“结构区卡片 + 句子面板 + 右栏 + 底部操作条”页面式信息架构不再作为实现基线；Preview 改为画布优先：结构画布为主视觉、舞台停靠、检查器上下分割。职责、三轨、交接参数与版本语义继续有效。最新布局与元素追溯以 `docs/product/workbench/SCREENS.md` 为准。
 
 ## 背景
 
