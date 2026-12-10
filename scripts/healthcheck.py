@@ -388,8 +388,8 @@ def check_database() -> tuple[str, str]:
         return result("fail", "MANIFEST.yaml missing")
     _run_verify_sql()
     tables, views, schemas = _schema_counts()
-    if (tables, views, schemas) != (113, 12, 9):
-        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (113, 12, 9)")
+    if (tables, views, schemas) != (114, 12, 9):
+        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (114, 12, 9)")
     current = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if current.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(current.stderr)}")
@@ -429,7 +429,7 @@ def check_api() -> tuple[str, str]:
         health_body = health.json() if health.status_code == 200 else {}
         if (
             health.status_code != 200
-            or health_body.get("tables") != 113
+            or health_body.get("tables") != 114
             or health_body.get("views") != 12
             or health_body.get("schemas") != 9
             or not re.fullmatch(r"\d{4}_[a-z0-9_]+", str(health_body.get("schema_version", "")))
@@ -772,7 +772,7 @@ def check_data() -> tuple[str, str]:
                                        'writing','guidance','language','research'))
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 113, 12, 9)
+        expected = (66, 701, 275, 2, 13, 8, 6, 3, 114, 12, 9)
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])
@@ -907,7 +907,7 @@ def check_backup() -> tuple[str, str]:
         and not data.get("missing_tables")
         and not data.get("missing_views")
         and not data.get("view_mismatches")
-        and data.get("tables") == 113
+        and data.get("tables") == 114
         and data.get("views") == 12
         and data.get("schemas") == 9
     )

@@ -1,4 +1,4 @@
--- LangLab data verification (9 schemas, 113 base tables, 12 views).
+-- LangLab data verification (9 schemas, 114 base tables, 12 views).
 -- Run after migrations + seeds:
 --   psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 -- Any failed assertion raises an exception and exits non-zero.
@@ -14,7 +14,7 @@ BEGIN
     WHERE table_schema IN ('public','core','listening','speaking','reading',
                            'writing','guidance','language','research')
       AND table_type = 'BASE TABLE';
-    IF n <> 113 THEN RAISE EXCEPTION 'expected 113 base tables, got %', n; END IF;
+    IF n <> 114 THEN RAISE EXCEPTION 'expected 114 base tables, got %', n; END IF;
 
     SELECT count(*) INTO n
     FROM information_schema.tables
@@ -31,7 +31,7 @@ BEGIN
 
     FOR expected IN
         SELECT * FROM (VALUES
-            ('public',36),('core',16),('listening',4),('speaking',6),('reading',12),
+            ('public',36),('core',17),('listening',4),('speaking',6),('reading',12),
             ('writing',9),('guidance',7),('language',7),('research',16)
         ) AS t(schema_name, table_count)
     LOOP

@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 800
-  total_bytes: 4957870054
+  total_files: 804
+  total_bytes: 4958140109
   missing_entries: 1
-  platform_files: 553
-  platform_bytes: 37419564
+  platform_files: 557
+  platform_bytes: 37699619
 counts:
   by_category:
     source: 2
@@ -42,30 +42,30 @@ counts:
     archived: 10
     deprecated: 0
   by_category_platform:
-    source: 167
+    source: 171
     intermediate: 1
     final: 19
-    evidence: 111
-    doc: 132
-    script: 115
+    evidence: 113
+    doc: 134
+    script: 119
     temp: 0
     environment: 0
   by_category_all:
-    source: 169
+    source: 173
     intermediate: 6
     final: 24
-    evidence: 245
-    doc: 134
-    script: 127
+    evidence: 247
+    doc: 136
+    script: 131
     temp: 49
     environment: 38
   by_status_platform:
-    active: 545
+    active: 557
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 594
+    active: 606
     temp: 53
     archived: 144
     deprecated: 1
@@ -5886,7 +5886,7 @@ files:
   checksum: md5:53ca85cb6ae29ddba16020cbd9b4d89c
 - path: /data/shared/langlab/db/verify.sql
   category: script
-  purpose: 数据库验收：35 表、计数/约束/FTS/触发器，以及认证表/索引/不可变审计断言。
+  purpose: 数据库验收：114 张基础表、计数/约束/FTS/触发器，以及认证表/索引/不可变审计断言。
   source: 人工编写
   owner: langlab
   format: SQL
@@ -5907,7 +5907,7 @@ files:
   - DOC-013
   - DOC-014
   size_bytes: 20603
-  checksum: md5:547881fd5873690f11a717f6a276bd26
+  checksum: md5:3cc5a5c05afafebee3192eb07e089243
 - path: /data/shared/langlab/api/__init__.py
   category: script
   purpose: FastAPI 包标记
@@ -5977,7 +5977,7 @@ files:
   checksum: md5:a4bc9535c3788cb83c55ffd5583a92fe
 - path: /data/shared/langlab/api/openapi.json
   category: final
-  purpose: 生成的 OpenAPI 3.1 契约（10 路径 / 28 schema）
+  purpose: 生成的 OpenAPI 3.1 契约（127 路径 / 215 schema）
   source: 从 FastAPI app.openapi() 导出
   owner: langlab
   format: JSON
@@ -5987,7 +5987,7 @@ files:
   delete_when: 被新版替代并记录后
   rebuildable: 'yes'
   rebuild_note: 从 api.main:app 重新导出
-  notes: 作为前后端契约与回归基线；10 路径 / 28 schema。
+  notes: 作为前后端契约与回归基线；127 路径 / 215 schema。
   future_path: api/openapi.json
   scope: platform
   id: FIN-006
@@ -5995,8 +5995,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 682085
-  checksum: md5:df5b46c04b4d3242d2e9a9aa5cbf67de
+  size_bytes: 712525
+  checksum: md5:940573eb72cbb698927ad48a994271d4
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -7595,7 +7595,7 @@ files:
   checksum: md5:48cfe1693f872a0f9291cb5f5e48d8d3
 - path: /data/shared/langlab/scripts/healthcheck.py
   category: script
-  purpose: 健康检查：16 项 Gate + 证据/置信度/盲区；期望 35 表、认证 401 冒烟。
+  purpose: 健康检查：16 项 Gate + 证据/置信度/盲区；期望 114 张基础表、认证 401 冒烟。
   source: 人工编写
   owner: langlab
   format: Python
@@ -7612,7 +7612,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 69102
-  checksum: md5:53969e6b46947d35ff22710239f32789
+  checksum: md5:ddac45eb62bc490741d9bf9721f065d1
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7692,7 +7692,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8508
-  checksum: md5:9e0ad4e445e07d180bf4b12547a0f749
+  checksum: md5:3a92351c3d2dd3960f510bb33d51cdaf
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -7992,7 +7992,7 @@ files:
   checksum: md5:e757d1c33253e243111cf43a67a1cb61
 - path: /data/shared/langlab/tests/test_contract.py
   category: script
-  purpose: OpenAPI 契约快照与关键响应结构测试（16 条路径含认证）。
+  purpose: OpenAPI 契约快照与关键响应结构测试（127 条路径含认证）。
   source: 2026-12-06 质量体系 v2 新增
   owner: langlab
   format: Python
@@ -8002,7 +8002,7 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: 4,405 B；md5 6270e95e01f4d2de9579b8b2fe9c3408
+  notes: 契约基线与 127 条路径断言。
   future_path: tests/test_contract.py
   scope: platform
   id: SCR-056
@@ -8010,7 +8010,7 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4406
-  checksum: md5:934c189158d407593f1d5e3455735dfe
+  checksum: md5:348d102eb08511f98c12cc9246f1b406
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
   purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
@@ -16477,7 +16477,7 @@ files:
   checksum: md5:f07d6d53544ab58b964ed5adf41b5e58
 - path: /data/shared/langlab/api/workbench.py
   category: script
-  purpose: 工作台切片 API：结构树、viewer state、任意层级 annotations、个人 overlays 切分/合并/导出/删除、simulate-version 与 activity_events 双写。
+  purpose: 工作台切片 API：结构树、viewer state、内容版本/发布指针、annotations、个人 overlays 切分/合并/导出/删除、simulate-version 与 activity_events 双写。
   owner: langlab
   source: 人工编写（实现任务）
   format: Python
@@ -16487,7 +16487,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: uvicorn api.main:app 挂载 /api/workbench
-  notes: 路由前缀 /api/workbench；canonical 结构只读；个人层引用不复制。
+  notes: 路由前缀 /api/workbench；canonical 结构只读；版本按 (material, lens) 发布指针解析，旧基版本返回 stale。
   future_path: api/workbench.py
   scope: platform
   id: SCR-122
@@ -16497,8 +16497,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 47032
-  checksum: md5:6c01ffb315a742ab20526b89963f2ba5
+  size_bytes: 70468
+  checksum: md5:df561a0ab510ddcba2f79664108d29a9
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16524,7 +16524,7 @@ files:
   checksum: md5:6c0b9e2580d7c00bb9c1e24b0e82e13f
 - path: /data/shared/langlab/scripts/seed_workbench.py
   category: script
-  purpose: 种子脚本：为 Segment 01 生成 1,010 节点结构树、词/字母组合 occurrence、知识条目版本与演示标注。
+  purpose: 种子脚本：为 Segment 01 生成 1,012 节点演示结构树、词/字母组合 occurrence、知识条目版本与演示标注。
   owner: langlab
   source: 人工编写（实现任务）
   format: Python
@@ -16534,7 +16534,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: python3 scripts/seed_workbench.py；按 structure v1 行数幂等跳过
-  notes: 4 章/12 段/66 句/210 语块/701 词/15 字母组合；演示素材明确标注。
+  notes: 2 章/4 段/66 句/210 语块/701 词/18 词素/10 字母组合；演示素材与演示结构明确标注。
   future_path: scripts/seed_workbench.py
   scope: platform
   id: SCR-123
@@ -16543,8 +16543,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 18696
-  checksum: md5:3453b2ae6693f6620edc5bd4cdf4534c
+  size_bytes: 36017
+  checksum: md5:d01f720ac8cc84f2e7a2ab88391415fc
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16600,7 +16600,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: pytest tests/test_workbench_api.py
-  notes: 依赖 seed_workbench.py；6 项全部通过。
+  notes: pytest tests/test_workbench_api.py 全部通过。
   future_path: tests/test_workbench_api.py
   scope: platform
   id: SCR-126
@@ -16609,8 +16609,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 22627
-  checksum: md5:67c76795df732e1d65b4218016b36a69
+  size_bytes: 21480
+  checksum: md5:661e440dfa8cf4b739ea6661dc9580a4
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16632,8 +16632,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 4485
-  checksum: md5:d2e7292ba4930282e262219e6e31a5a6
+  size_bytes: 7212
+  checksum: md5:c20cd70babefde2a973a3c118cc507b9
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16654,11 +16654,11 @@ files:
   - DOC-130
   used_by:
   - SRC-175
-  size_bytes: 11013
-  checksum: md5:d0803a08a426b96a46da5cafa5e157bb
+  size_bytes: 9572
+  checksum: md5:a0459c7e9fe2c6c37fcbf29e5862d8fa
 - path: /data/shared/langlab/web/src/features/workbench/workbench.css
   category: source
-  purpose: 工作台样式：深色画布、舞台停靠、检查器、状态栏与 980/640px 响应式。
+  purpose: 工作台样式：深色画布、双投影舞台、覆盖层、检查器、状态栏与 760px 移动响应式。
   owner: langlab
   source: 人工编写（实现任务）
   format: CSS
@@ -16668,7 +16668,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: npm run build
-  notes: 视频轨道不自动隐藏；窄屏舞台抽屉。
+  notes: 44px 移动触控目标；Pinned 抽屉 72dvh 保留舞台字幕。
   future_path: web/src/features/workbench/workbench.css
   scope: platform
   id: SRC-174
@@ -16676,11 +16676,11 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 38209
-  checksum: md5:a00fdc06c7a4fa424e016d845d39dd17
+  size_bytes: 38043
+  checksum: md5:215e52000f1f9e8c044fd37d49a1b938
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
-  purpose: 工作台页面：结构画布、三轨舞台、检查器、选择总线、viewer state 自动保存、个人切分/合并/导出/删除与版本历史。
+  purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
   owner: langlab
   source: 人工编写（实现任务）
   format: TypeScript
@@ -16690,7 +16690,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: npm run build；vite dev 端口 5173
-  notes: 路由 /workbench；Preview/Learn 镜头；P-01–P-08 与 L-01–L-08 通过。
+  notes: 路由 /workbench；CUT_0_1 C-01–C-08 桌面与移动验收通过。
   future_path: web/src/features/workbench/WorkbenchPage.tsx
   scope: platform
   id: SRC-175
@@ -16702,8 +16702,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 122443
-  checksum: md5:72cf3620706dbe20f5262360ba598073
+  size_bytes: 87927
+  checksum: md5:74994413a9ea1c98a4df4c9434653ef1
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -16838,6 +16838,97 @@ files:
   used_by: []
   size_bytes: 2336
   checksum: md5:da0926652bec173080227e41ea90341d
+- path: /data/shared/langlab/api/workbench_versions.py
+  category: script
+  purpose: 工作台内容版本解析：ChangeSet→ContentVersion→PublishedPointer 链、stale 判定与版本化读取。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: uvicorn api.main:app 挂载 /api/workbench
+  notes: 发布指针按 (material, lens) 唯一；旧 base version + 新 pointer 返回 stale，不自动重绑。
+  future_path: api/workbench_versions.py
+  scope: platform
+  id: SCR-129
+  derived_from:
+  - DOC-136
+  - SCR-122
+  used_by:
+  - SCR-122
+  size_bytes: 2123
+  checksum: md5:3aa99453952f7ad82ecaee27fb32c88c
+- path: /data/shared/langlab/migrations/versions/0019_workbench_cut_0_1.py
+  category: source
+  purpose: 迁移 0019：additive 新增 core.published_pointers（材料/镜头发布指针），支撑内容版本链解析。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head
+  notes: 仅 additive；不改既有表语义；与 content_versions 配合实现 D-04 stale。
+  future_path: migrations/versions/0019_workbench_cut_0_1.py
+  scope: platform
+  id: SRC-179
+  derived_from:
+  - DOC-136
+  - SCR-122
+  used_by:
+  - SCR-122
+  size_bytes: 8450
+  checksum: md5:f06092f7ddcd4c40bff6f4671dbfeee1
+- path: /data/shared/langlab/scripts/cut01_acceptance.js
+  category: script
+  purpose: CUT_0_1 验收：C-01–C-08 桌面 1280×800 与移动 390×844 双视口，覆盖双投影、覆盖层、选择循环、持久化、L4、种子内容与响应式。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: node scripts/cut01_acceptance.js（需 API、预览服务与 Chromium）
+  notes: 通过 Playwright Chromium 驱动；输出 artifacts/preview-slice/cut01-acceptance.json 与截图；16/16 通过。
+  future_path: scripts/cut01_acceptance.js
+  scope: platform
+  id: SCR-130
+  derived_from:
+  - DOC-132
+  - DOC-136
+  used_by:
+  size_bytes: 52663
+  checksum: md5:fd7779a312bfef8657254bc14c65ef6b
+- path: /data/shared/langlab/web/src/features/workbench/playback.ts
+  category: source
+  purpose: 播放控制器：playhead/playing/rate/loop/follow 状态、订阅与词级高亮映射。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npm run build
+  notes: 单一播放控制器；舞台、画布与检查器共同订阅；循环支持词/语块/句/段。
+  future_path: web/src/features/workbench/playback.ts
+  scope: platform
+  id: SRC-178
+  derived_from:
+  - DOC-130
+  - DOC-136
+  used_by:
+  - SRC-175
+  size_bytes: 5523
+  checksum: md5:3b7aa976a5be97f8af7be7d59c838de9
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

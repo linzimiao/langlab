@@ -1,13 +1,14 @@
-"""Preview workbench slice API tests (P-01–P-08 backend contracts)."""
+"""Workbench Cut 0+1 API tests (D-01–D-04 and API contract fields)."""
 
 from __future__ import annotations
 
 import json
+from collections import Counter, defaultdict
 from uuid import uuid4
 
 import psycopg
 import pytest
-from sqlalchemy import text
+from api.workbench_versions import resolve_version
 from tests.conftest import PLAIN_URL
 
 MATERIAL_QUERY = """
@@ -19,6 +20,14 @@ MATERIAL_QUERY = """
     LIMIT 1
 """
 
+SEED_VERSION_QUERY = """
+    SELECT id, version_no FROM core.content_versions
+    WHERE content_item_uuid = %s AND kind = 'structure'
+      AND payload->>'schema_version' = 'workbench-cut-0-1-v1'
+    ORDER BY version_no
+    LIMIT 1
+"""
+
 
 def _material_id() -> str:
     with psycopg.connect(PLAIN_URL) as conn:
@@ -27,35 +36,54 @@ def _material_id() -> str:
     return str(row[0])
 
 
+def _seed_version(material_id: str) -> tuple[str, int]:
+    with psycopg.connect(PLAIN_URL) as conn:
+        row = conn.execute(SEED_VERSION_QUERY, (material_id,)).fetchone()
+    assert row, "seed structure version missing"
+    return str(row[0]), int(row[1])
+
+
 @pytest.fixture(autouse=True)
 def clean_workbench() -> None:
     material_id = _material_id()
+    seed_id, seed_no = _seed_version(material_id)
     with psycopg.connect(PLAIN_URL) as conn:
         conn.execute("DELETE FROM core.annotations WHERE material_content_item_uuid = %s", (material_id,))
         conn.execute("DELETE FROM core.personal_overlays WHERE material_content_item_uuid = %s", (material_id,))
         conn.execute(
             """
+            INSERT INTO core.published_pointers
+                (content_item_uuid, kind, language, content_version_id, published_at)
+            VALUES (%s, 'structure', 'en', %s, now())
+            ON CONFLICT (content_item_uuid, kind, language) DO UPDATE SET
+                content_version_id = EXCLUDED.content_version_id,
+                published_at = EXCLUDED.published_at
+            """,
+            (material_id, seed_id),
+        )
+        conn.execute(
+            """
             DELETE FROM core.structure_segments
             WHERE content_version_id IN (
                 SELECT id FROM core.content_versions
-                WHERE content_item_uuid = %s AND kind = 'structure' AND version_no > 1
+                WHERE content_item_uuid = %s AND kind = 'structure' AND version_no > %s
             )
             """,
-            (material_id,),
+            (material_id, seed_no),
         )
         conn.execute(
             """
             DELETE FROM core.content_versions
-            WHERE content_item_uuid = %s AND kind = 'structure' AND version_no > 1
+            WHERE content_item_uuid = %s AND kind = 'structure' AND version_no > %s
             """,
-            (material_id,),
+            (material_id, seed_no),
         )
         conn.execute(
             """
             UPDATE core.content_versions SET status = 'published'
-            WHERE content_item_uuid = %s AND kind = 'structure' AND version_no = 1
+            WHERE id = %s
             """,
-            (material_id,),
+            (seed_id,),
         )
         conn.execute("DELETE FROM core.viewer_states WHERE material_content_item_uuid = %s", (material_id,))
         conn.commit()
@@ -71,11 +99,11 @@ def material(client) -> dict:
     return materials[0]
 
 
-def _tree(client, material: dict, viewer: str, version_id: str | None = None) -> dict:
-    query = f"?viewerId={viewer}"
+def _tree(client, material: dict, viewer: str, version_id: str | None = None, **extra) -> dict:
+    params = {"viewerId": viewer, **extra}
     if version_id:
-        query += f"&versionId={version_id}"
-    response = client.get(f"/api/workbench/materials/{material['id']}/tree{query}")
+        params["versionId"] = version_id
+    response = client.get(f"/api/workbench/materials/{material['id']}/tree", params=params)
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -86,480 +114,408 @@ def _node(nodes: list[dict], uid: str) -> dict:
     return match
 
 
-def test_p01_tree_is_branching_and_versioned(client, material):
+def test_d01_canonical_structure_invariants(client, material):
     viewer = str(uuid4())
     tree = _tree(client, material, viewer)
     nodes = tree["nodes"]
-    levels = {node["level"] for node in nodes}
+    counts = Counter(node["level"] for node in nodes)
 
-    assert tree["version"]["versionNo"] == 1
-    assert tree["isHistorical"] is False
+    assert tree["demo"] is True
     assert tree["version"]["demoStructure"] is True
-    assert len(nodes) >= 1000
-    assert {"material", "summary", "chapter", "paragraph", "sentence", "chunk", "word", "letter_cluster"} <= levels
-    assert sum(node["level"] == "chapter" for node in nodes) == 4
-    assert sum(node["level"] == "sentence" for node in nodes) == 66
-    assert all(node["startMs"] is not None and node["endMs"] is not None for node in nodes)
+    assert tree["stale"] is False
+    assert tree["isHistorical"] is False
+    assert counts["chapter"] == 2
+    assert counts["paragraph"] == 4
+    assert counts["sentence"] == 66
+    assert counts["chunk"] == 210
+    assert counts["word"] == 701
+    assert counts["morpheme"] == 18
+    assert counts["letter_cluster"] == 10
+    assert counts["material"] == 1
+    assert counts["summary"] == 0  # summary is version payload, derived read-only
 
     roots = [node for node in nodes if node["parentUid"] is None]
     assert len(roots) == 1 and roots[0]["level"] == "material"
-    uids = {node["uid"] for node in nodes}
-    assert all(node["parentUid"] in uids for node in nodes if node["parentUid"])
 
-    letters = [node for node in nodes if node["level"] == "letter_cluster"]
-    assert len(letters) == 15
-    assert all(node["definitionRef"] and node["definition"] for node in letters)
-    pin = letters[0]["definition"]
-    assert pin["versionId"] == letters[0]["definitionRef"]
-    assert pin["definition"]
+    allowed = {
+        "material": {"chapter"},
+        "chapter": {"paragraph"},
+        "paragraph": {"sentence"},
+        "sentence": {"chunk"},
+        "chunk": {"word"},
+        "word": {"morpheme", "letter_cluster"},
+    }
+    by_uid = {node["uid"]: node for node in nodes}
+    for node in nodes:
+        if node["parentUid"] is None:
+            continue
+        parent = by_uid[node["parentUid"]]
+        assert node["level"] in allowed[parent["level"]], (parent["level"], node["level"])
+        assert parent["startMs"] <= node["startMs"] <= node["endMs"] <= parent["endMs"]
+
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for node in nodes:
+        groups[(node["parentUid"] or "", node["level"])].append(node)
+    for (_, level), siblings in groups.items():
+        ordered = sorted(siblings, key=lambda item: item["ordinal"])
+        assert [item["ordinal"] for item in ordered] == list(range(ordered[0]["ordinal"], ordered[0]["ordinal"] + len(ordered)))
+        if level in {"morpheme", "letter_cluster"}:
+            continue
+        for left, right in zip(ordered, ordered[1:], strict=False):
+            assert left["endMs"] <= right["startMs"], (level, left["ordinal"], right["ordinal"])
+
+    l4 = [node for node in nodes if node["level"] in {"morpheme", "letter_cluster"}]
+    assert all(node["definitionRef"] and node["definition"] for node in l4)
+    assert all(node["definition"]["versionId"] == node["definitionRef"] for node in l4)
+    assert all(node["definition"]["published"] is True for node in l4)
+    axes = {node["metadata"].get("axis") for node in l4}
+    assert axes == {"morpheme", "letter_cluster"}
+    assert {node["level"] for node in l4 if node["metadata"].get("axis") == "morpheme"} == {"morpheme"}
+    assert {node["level"] for node in l4 if node["metadata"].get("axis") == "letter_cluster"} == {"letter_cluster"}
 
 
-def test_p03_p04_notes_and_masks_anchor_any_level(client, material):
+def test_l4_endpoint_returns_two_axes_without_word_list(client, material):
+    base = f"/api/workbench/materials/{material['id']}"
+    response = client.get(f"{base}/l4", params={"content_version": material["versionId"]})
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["content_version"] == material["versionId"]
+    assert payload["stale"] is False
+    assert len(payload["occurrences"]) == 28
+    assert {item["axis"] for item in payload["occurrences"]} == {"morpheme", "letter_cluster"}
+    assert all(item["definitionRef"] == item["knowledgeEntryVersionId"] for item in payload["occurrences"])
+    assert all(item["pinned"] is True and item["definition"] for item in payload["occurrences"])
+
+    morpheme_word = next(item["wordUid"] for item in payload["occurrences"] if item["axis"] == "morpheme")
+    filtered = client.get(f"{base}/l4", params={"word_uid": morpheme_word, "axis": "morpheme"}).json()
+    assert filtered["occurrences"]
+    assert all(item["wordUid"] == morpheme_word and item["axis"] == "morpheme" for item in filtered["occurrences"])
+    assert client.get(f"{base}/l4", params={"axis": "nope"}).status_code == 400
+
+
+def test_transcript_window_speakers_and_version_echo(client, material):
+    viewer = str(uuid4())
+    base = f"/api/workbench/materials/{material['id']}/transcript"
+    response = client.get(
+        base,
+        params={
+            "viewerId": viewer,
+            "content_version": material["versionId"],
+            "selection_token": 42,
+            "from_ms": 0,
+            "to_ms": 30000,
+        },
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["content_version"] == material["versionId"]
+    assert payload["selection_token"] == 42
+    assert payload["stale"] is False
+    assert payload["tokens"] and payload["sentences"]
+    assert all(token["startMs"] <= token["endMs"] for token in payload["tokens"])
+    assert all(payload["from_ms"] <= token["startMs"] <= payload["to_ms"] for token in payload["tokens"])
+    assert all(sentence["tokens"] for sentence in payload["sentences"])
+    assert {sentence["speaker_id"] for sentence in payload["sentences"]} <= {"ksenia", "nick"}
+    assert {speaker["id"] for speaker in payload["speakers"]} == {"ksenia", "nick"}
+    assert all(sentence["startMs"] <= sentence["endMs"] for sentence in payload["sentences"])
+
+    narrow = client.get(base, params={"from_ms": 30000, "to_ms": 31000}).json()
+    assert narrow["tokens"]
+    assert all(token["endMs"] >= 30000 and token["startMs"] <= 31000 for token in narrow["tokens"])
+
+
+def test_d02_d03_personal_split_merge_ranges_warnings_and_no_text_copy(client, material):
     viewer = str(uuid4())
     tree = _tree(client, material, viewer)
-    chunk = next(node for node in tree["nodes"] if node["level"] == "chunk")
-    letter = next(node for node in tree["nodes"] if node["level"] == "letter_cluster")
-
-    for node, body in ((chunk, "语块锚点"), (letter, "字母组合锚点")):
-        response = client.post(
-            "/api/workbench/annotations",
-            json={
-                "materialId": material["id"],
-                "viewerId": viewer,
-                "kind": "note",
-                "body": body,
-                "payload": {},
-                "target": {
-                    "segmentUid": node["uid"],
-                    "level": node["level"],
-                    "startMs": node["startMs"],
-                    "endMs": node["endMs"],
-                    "charStart": node["charStart"],
-                    "charEnd": node["charEnd"],
-                    "surface": node["text"],
-                },
-            },
-        )
-        assert response.status_code == 201, response.text
-        assert response.json()["contentVersionId"] == tree["version"]["id"]
-
-    assert client.post(
-        "/api/workbench/annotations",
-        json={
-            "materialId": material["id"],
-            "viewerId": viewer,
-            "kind": "mask",
-            "body": None,
-            "payload": {},
-            "target": {
-                "segmentUid": chunk["uid"],
-                "level": chunk["level"],
-                "startMs": chunk["startMs"],
-                "endMs": chunk["endMs"],
-                "charStart": chunk["charStart"],
-                "charEnd": chunk["charEnd"],
-                "surface": chunk["text"],
-            },
-        },
-    ).status_code == 201
-
-    refreshed = _tree(client, material, viewer)
-    assert _node(refreshed["nodes"], chunk["uid"])["noteCount"] == 1
-    assert _node(refreshed["nodes"], chunk["uid"])["masked"] is True
-    assert _node(refreshed["nodes"], letter["uid"])["noteCount"] == 1
-    kinds = {annotation["kind"] for annotation in refreshed["annotations"]}
-    assert {"note", "mask"} <= kinds
-    assert all(not annotation["basedOnOldVersion"] for annotation in refreshed["annotations"])
-    versions = {target["contentVersionId"] for annotation in refreshed["annotations"] for target in annotation["targets"]}
-    assert versions == {tree["version"]["id"]}
-
-    mask = next(annotation for annotation in refreshed["annotations"] if annotation["kind"] == "mask")
-    response = client.delete(f"/api/workbench/annotations/{mask['id']}?viewerId={viewer}")
-    assert response.status_code == 204
-    assert _node(_tree(client, material, viewer)["nodes"], chunk["uid"])["masked"] is False
-
-
-def test_p05_p06_viewer_state_roundtrip(client, material):
-    viewer = str(uuid4())
-    preview_viewport = {"cx": 1200.5, "cy": 800.25, "zoom": 1.6}
-    learn_viewport = {"cx": 300, "cy": 400, "zoom": 0.8}
-    payload = {
-        "materialId": material["id"],
-        "viewerId": viewer,
-        "activeLens": "preview",
-        "viewportByLens": {"preview": preview_viewport, "learn": learn_viewport},
-        "selection": {
-            "uid": _tree(client, material, viewer)["nodes"][1]["uid"],
-            "level": "summary",
-        },
-        "playheadMs": 12345,
-        "tracks": {"video": False, "audio": True, "text": True},
-        "collapsedUids": ["collapsed-demo"],
-    }
-    response = client.put("/api/workbench/state", json=payload)
-    assert response.status_code == 200 and response.json()["saved"] is True
-
-    state = client.get(f"/api/workbench/state?materialId={material['id']}&viewerId={viewer}").json()
-    assert state["saved"] is True
-    assert state["activeLens"] == "preview"
-    assert state["viewportByLens"] == payload["viewportByLens"]
-    assert state["selection"] == payload["selection"]
-    assert state["playheadMs"] == 12345
-    assert state["tracks"] == payload["tracks"]
-    assert state["collapsedUids"] == payload["collapsedUids"]
-
-    default = client.get(f"/api/workbench/state?materialId={material['id']}&viewerId={uuid4()}").json()
-    assert default["saved"] is False
-    assert default["activeLens"] == "preview"
-    assert default["tracks"] == {"video": True, "audio": True, "text": True}
-
-
-@pytest.fixture()
-def split_target(client, material):
-    tree = _tree(client, material, str(uuid4()))
-    sentence = next(node for node in tree["nodes"] if node["level"] == "sentence" and node["startMs"] > 60)
-    children = sorted(
-        (node for node in tree["nodes"] if node["parentUid"] == sentence["uid"] and node["level"] == "chunk"),
+    paragraph = next(node for node in tree["nodes"] if node["level"] == "paragraph")
+    sentences = sorted(
+        (node for node in tree["nodes"] if node["parentUid"] == paragraph["uid"]),
         key=lambda node: node["ordinal"],
     )
-    assert len(children) >= 2
-    return tree, sentence, children
+    assert len(sentences) >= 2
+    boundary = sentences[0]["endMs"]
 
-
-def test_p07_personal_split_merge_export_delete(client, material, split_target, conn):
-    tree, sentence, children = split_target
-    viewer = str(uuid4())
-    before = conn.execute(
-        text("SELECT count(*) FROM core.structure_segments WHERE content_version_id = :vid"),
-        {"vid": tree["version"]["id"]},
-    ).scalar_one()
-    canonical = conn.execute(
-        text(
-            "SELECT segment_uid, parent_uid, text_surface FROM core.structure_segments "
-            "WHERE content_version_id = :vid AND segment_uid = :uid"
-        ),
-        {"vid": tree["version"]["id"], "uid": sentence["uid"]},
-    ).fetchone()
-
-    response = client.post(
-        "/api/workbench/overlays/split",
-        json={
-            "materialId": material["id"],
-            "viewerId": viewer,
-            "parentUid": sentence["uid"],
-            "boundaryMs": children[0]["endMs"],
-        },
-    )
-    assert response.status_code == 201, response.text
-    overlay = response.json()
-    assert overlay["origin"] == "personal"
-    assert overlay["status"] == "draft"
-    assert overlay["baseVersionId"] == tree["version"]["id"]
-    assert "text" not in json.dumps(overlay["proposedChange"]).lower()
-
-    split_tree = _tree(client, material, viewer)
-    virtual = [node for node in split_tree["nodes"] if node["virtual"]]
-    assert len(virtual) == 2
-    assert all(node["overlayId"] == overlay["id"] for node in virtual)
-    assert len(split_tree["nodes"]) == before + 2
-    assert _node(split_tree["nodes"], sentence["uid"])["text"] == sentence["text"]
-
-    after = conn.execute(
-        text(
-            "SELECT segment_uid, parent_uid, text_surface FROM core.structure_segments "
-            "WHERE content_version_id = :vid AND segment_uid = :uid"
-        ),
-        {"vid": tree["version"]["id"], "uid": sentence["uid"]},
-    ).fetchone()
-    assert after == canonical
-    assert conn.execute(
-        text("SELECT count(*) FROM core.structure_segments WHERE content_version_id = :vid"),
-        {"vid": tree["version"]["id"]},
-    ).scalar_one() == before
-
-    exported = client.get(
-        f"/api/workbench/overlays/export?materialId={material['id']}&viewerId={viewer}"
-    ).json()
-    assert exported["schema"] == "langlab.workbench.personal-overlay.v1"
-    assert [item["id"] for item in exported["overlays"]] == [overlay["id"]]
-    assert "text_surface" not in json.dumps(exported).lower()
-
-    deleted = client.delete(f"/api/workbench/overlays/{overlay['id']}?viewerId={viewer}")
-    assert deleted.status_code == 204
-    restored = _tree(client, material, viewer)
-    assert not [node for node in restored["nodes"] if node["virtual"]]
-    assert len(restored["nodes"]) == before
-    assert not restored["overlays"]
-
-    siblings = sorted(
-        (node for node in restored["nodes"] if node["parentUid"] == sentence["uid"] and node["level"] == "chunk"),
-        key=lambda node: node["ordinal"],
-    )
-    merged = client.post(
-        "/api/workbench/overlays/merge",
-        json={
-            "materialId": material["id"],
-            "viewerId": viewer,
-            "memberUids": [siblings[0]["uid"], siblings[1]["uid"]],
-        },
-    )
-    assert merged.status_code == 201, merged.text
-    merge_tree = _tree(client, material, viewer)
-    merged_virtual = [node for node in merge_tree["nodes"] if node["virtual"]]
-    assert len(merged_virtual) == 1
-    assert merged_virtual[0]["label"] == "个人合并"
-    assert conn.execute(
-        text("SELECT count(*) FROM core.structure_segments WHERE content_version_id = :vid"),
-        {"vid": tree["version"]["id"]},
-    ).scalar_one() == before
-    assert client.delete(
-        f"/api/workbench/overlays/{merged.json()['id']}?viewerId={viewer}"
-    ).status_code == 204
-    assert not [node for node in _tree(client, material, viewer)["nodes"] if node["virtual"]]
-
-
-def test_p08_canonical_upgrade_keeps_old_references(client, material, split_target):
-    tree, sentence, children = split_target
-    viewer = str(uuid4())
-    chunk = children[0]
-    assert client.post(
-        "/api/workbench/annotations",
-        json={
-            "materialId": material["id"],
-            "viewerId": viewer,
-            "kind": "note",
-            "body": "v1 旧笔记",
-            "payload": {},
-            "target": {
-                "segmentUid": chunk["uid"],
-                "level": chunk["level"],
-                "startMs": chunk["startMs"],
-                "endMs": chunk["endMs"],
-                "charStart": chunk["charStart"],
-                "charEnd": chunk["charEnd"],
-                "surface": chunk["text"],
-            },
-        },
-    ).status_code == 201
     split = client.post(
         "/api/workbench/overlays/split",
         json={
             "materialId": material["id"],
             "viewerId": viewer,
-            "parentUid": sentence["uid"],
-            "boundaryMs": children[0]["endMs"],
+            "parentUid": paragraph["uid"],
+            "boundaryMs": boundary,
         },
     )
-    assert split.status_code == 201
-
-    upgraded = client.post(f"/api/workbench/materials/{material['id']}/simulate-version")
-    assert upgraded.status_code == 200
-    v2_id = upgraded.json()["versionId"]
-    assert upgraded.json()["versionNo"] == 2
-
-    v2 = _tree(client, material, viewer)
-    assert v2["version"]["id"] == v2_id
-    assert v2["currentVersionNo"] == 2 and v2["isHistorical"] is False
-    assert not [node for node in v2["nodes"] if node["virtual"]]
-    note = next(annotation for annotation in v2["annotations"] if annotation["kind"] == "note")
-    assert note["basedOnOldVersion"] is True
-    assert note["targets"][0]["contentVersionId"] == tree["version"]["id"]
-    overlay = next(item for item in v2["overlays"] if item["kind"] == "structure_edit")
-    assert overlay["basedOnOldVersion"] is True
-    assert overlay["active"] is False
-    assert overlay["baseVersionId"] == tree["version"]["id"]
+    assert split.status_code == 201, split.text
+    overlay = split.json()
     assert "text" not in json.dumps(overlay["proposedChange"]).lower()
 
-    v1 = _tree(client, material, viewer, tree["version"]["id"])
-    assert v1["isHistorical"] is True
-    assert len([node for node in v1["nodes"] if node["virtual"]]) == 2
-    v1_note = next(annotation for annotation in v1["annotations"] if annotation["kind"] == "note")
-    assert v1_note["basedOnOldVersion"] is False
-    v1_overlay = next(item for item in v1["overlays"] if item["kind"] == "structure_edit")
-    assert v1_overlay["active"] is True and v1_overlay["basedOnOldVersion"] is False
+    split_tree = _tree(client, material, viewer)
+    virtual = sorted(
+        (node for node in split_tree["nodes"] if node["virtual"] and node["level"] == "paragraph"),
+        key=lambda node: node["ordinal"],
+    )
+    assert len(virtual) == 2
+    assert virtual[0]["startMs"] == paragraph["startMs"] and virtual[0]["endMs"] == boundary
+    assert virtual[1]["startMs"] == boundary and virtual[1]["endMs"] == paragraph["endMs"]
+    assert all(node["text"] is None and node["memberUids"] for node in virtual)
+    assert all(node["overlayId"] == overlay["id"] for node in virtual)
+    assert split_tree["warnings"], "personal split should surface gap/overlap warnings"
+    warning = split_tree["warnings"][0]
+    assert warning["code"] in {"gap", "overlap"}
+    assert warning["overlayId"] == overlay["id"]
+    assert warning["fromMs"] < warning["toMs"]
 
-    assert client.delete(f"/api/workbench/overlays/{split.json()['id']}?viewerId={viewer}").status_code == 204
-    v2_after = _tree(client, material, viewer)
-    assert not v2_after["overlays"]
+    merge_targets = sorted(
+        (node for node in split_tree["nodes"] if node["parentUid"] == virtual[0]["uid"]),
+        key=lambda node: node["ordinal"],
+    )
+    if len(merge_targets) >= 2:
+        assert merge_targets[0]["ordinal"] + 1 == merge_targets[1]["ordinal"]
+        merged = client.post(
+            "/api/workbench/overlays/merge",
+            json={
+                "materialId": material["id"],
+                "viewerId": viewer,
+                "memberUids": [merge_targets[0]["uid"], merge_targets[1]["uid"]],
+            },
+        )
+        assert merged.status_code == 201, merged.text
+        merged_tree = _tree(client, material, viewer)
+        merged_virtual = next(
+            node
+            for node in merged_tree["nodes"]
+            if node["virtual"] and node["overlayId"] == merged.json()["id"]
+        )
+        assert merged_virtual["text"] is None
+        assert merged_virtual["startMs"] == min(item["startMs"] for item in merge_targets[:2])
+        assert merged_virtual["endMs"] == max(item["endMs"] for item in merge_targets[:2])
+        assert merged_virtual["memberUids"] == [item["uid"] for item in merge_targets[:2]]
+
+    exported = client.get(
+        f"/api/workbench/overlays/export?materialId={material['id']}&viewerId={viewer}"
+    ).json()
+    assert "text" not in json.dumps(exported).lower()
+    with psycopg.connect(PLAIN_URL) as conn:
+        count = conn.execute(
+            "SELECT count(*) FROM core.structure_segments WHERE content_version_id = %s",
+            (tree["version"]["id"],),
+        ).fetchone()[0]
+    assert count == 1012
 
 
-def test_events_dual_write(client, material):
+def test_d04_version_resolver_and_stale_reads(client, material):
+    current = resolve_version("v2", expected_version_id="v1", available_version_ids={"v1", "v2"})
+    assert current.content_version_id == "v1"
+    assert current.stale is True and current.missing is False
+    assert current.reason == "version_moved"
+
+    missing = resolve_version("v2", expected_version_id="v0", available_version_ids={"v1", "v2"})
+    assert missing.content_version_id == "v2"
+    assert missing.stale is True and missing.missing is True
+
+    requested_missing = resolve_version("v2", requested_version_id="v0")
+    assert requested_missing.content_version_id is None and requested_missing.missing is True
+    assert resolve_version("v2").stale is False
+
     viewer = str(uuid4())
-    client_event_id = f"test-{uuid4().hex}"
-    response = client.post(
-        "/api/workbench/events",
+    tree = _tree(client, material, viewer)
+    chunk = next(node for node in tree["nodes"] if node["level"] == "chunk")
+    annotation = client.post(
+        "/api/workbench/annotations",
         json={
             "materialId": material["id"],
             "viewerId": viewer,
-            "versionId": material["versionId"],
-            "lens": "preview",
-            "eventType": "workbench_open",
-            "payload": {"source": "pytest"},
-            "clientEventId": client_event_id,
+            "kind": "note",
+            "body": "v1 note",
+            "contentVersionId": tree["version"]["id"],
+            "target": {
+                "segmentUid": chunk["uid"],
+                "level": chunk["level"],
+                "startMs": chunk["startMs"],
+                "endMs": chunk["endMs"],
+                "charStart": chunk["charStart"],
+                "charEnd": chunk["charEnd"],
+                "surface": chunk["text"],
+            },
         },
     )
-    assert response.status_code == 202, response.text
-    with psycopg.connect(PLAIN_URL) as conn:
-        row = conn.execute(
-            """
-            SELECT module_id, content_item_id, content_item_uuid, content_version_id, lens, payload
-            FROM core.activity_events WHERE client_event_id = %s
-            """,
-            (client_event_id,),
-        ).fetchone()
-    assert row is not None
-    assert row[0] == "workbench"
-    assert str(row[2]) == material["id"]
-    assert row[3] is not None
-    assert row[4] == "preview"
-    assert row[5] == {"source": "pytest"}
+    assert annotation.status_code == 201, annotation.text
+
+    upgraded = client.post(f"/api/workbench/materials/{material['id']}/simulate-version")
+    assert upgraded.status_code == 200, upgraded.text
+    new_version_id = upgraded.json()["versionId"]
+    assert upgraded.json()["versionNo"] > tree["version"]["versionNo"]
+
+    current_tree = _tree(client, material, viewer)
+    assert current_tree["version"]["id"] == new_version_id
+    note = next(item for item in current_tree["annotations"] if item["kind"] == "note")
+    assert note["basedOnOldVersion"] is True
+    assert note["contentVersionId"] == tree["version"]["id"]
+
+    stale = _tree(client, material, viewer, **{"content_version": tree["version"]["id"]})
+    assert stale["version"]["id"] == tree["version"]["id"]
+    assert stale["stale"] is True
+    assert stale["isHistorical"] is True
+
+    unknown = _tree(client, material, viewer, **{"content_version": str(uuid4())})
+    assert unknown["stale"] is True
+    assert unknown["version"]["id"] == new_version_id
 
 
-def test_lazy_tree_depth_and_on_demand_endpoints(client, material):
-    viewer = str(uuid4())
-    base = f"/api/workbench/materials/{material['id']}"
-    response = client.get(f"{base}/tree?depth=4&viewerId={viewer}")
-    assert response.status_code == 200, response.text
-    tree = response.json()
-    levels = {node["level"] for node in tree["nodes"]}
-    assert tree["depth"] == 4
-    assert tree["loadedCount"] == len(tree["nodes"])
-    assert tree["loadedCount"] < tree["totalCount"]
-    assert levels <= {"material", "summary", "chapter", "paragraph", "sentence", "chunk"}
-    assert "word" not in levels and "letter_cluster" not in levels
-    assert tree["levelCounts"]["word"] > 0
-    assert all(node["childCount"] >= 0 for node in tree["nodes"])
-
-    sentence = next(node for node in tree["nodes"] if node["level"] == "sentence")
-    children = client.get(
-        f"{base}/children?parentUid={sentence['uid']}&viewerId={viewer}"
-    )
-    assert children.status_code == 200, children.text
-    chunk_nodes = children.json()["nodes"]
-    assert chunk_nodes and all(node["level"] == "chunk" for node in chunk_nodes)
-    assert all(node["parentUid"] == sentence["uid"] for node in chunk_nodes)
-    assert all(node["childCount"] > 0 and node["hasChildren"] for node in chunk_nodes)
-
-    words = client.get(f"{base}/nodes?level=word&parentUid={sentence['uid']}&viewerId={viewer}")
-    assert words.status_code == 200, words.text
-    word_nodes = words.json()["nodes"]
-    assert word_nodes and all(node["level"] == "word" for node in word_nodes)
-    assert client.get(f"{base}/nodes?level=nope&viewerId={viewer}").status_code == 400
-
-    word = word_nodes[0]
-    node = client.get(f"{base}/node?uid={word['uid']}&viewerId={viewer}")
-    assert node.status_code == 200, node.text
-    payload = node.json()
-    assert payload["node"]["uid"] == word["uid"]
-    assert [item["level"] for item in payload["path"]] == [
-        "material",
-        "chapter",
-        "paragraph",
-        "sentence",
-        "chunk",
-    ]
-    assert client.get(f"{base}/node?uid={uuid4()}&viewerId={viewer}").status_code == 404
-
-
-def test_transcript_tokens_cover_words_with_sentence_anchor(client, material):
-    viewer = str(uuid4())
-    response = client.get(
-        f"/api/workbench/materials/{material['id']}/transcript?viewerId={viewer}"
-    )
-    assert response.status_code == 200, response.text
-    tokens = response.json()["tokens"]
-    assert tokens
-    assert all(
-        token["uid"] and token["sentenceUid"] and token["text"] and token["startMs"] <= token["endMs"]
-        for token in tokens
-    )
-    assert len({token["uid"] for token in tokens}) == len(tokens)
-    assert all(token["charStart"] <= token["charEnd"] for token in tokens)
-
-
-def test_learn_state_roundtrip_and_limits(client, material):
+def test_annotations_require_content_version(client, material):
     viewer = str(uuid4())
     tree = _tree(client, material, viewer)
-    sentence = next(node for node in tree["nodes"] if node["level"] == "sentence")
-    word = next(node for node in tree["nodes"] if node["level"] == "word")
-    body = {
-        "materialId": material["id"],
-        "viewerId": viewer,
-        "activeLens": "learn",
-        "viewportByLens": {"learn": {"x": 10, "y": 20, "zoom": 1.2}},
-        "selection": {"uid": sentence["uid"], "level": "sentence"},
-        "playheadMs": sentence["startMs"],
-        "tracks": {"video": False, "audio": True, "text": True},
-        "collapsedUids": [],
-        "startIntent": {
-            "uid": sentence["uid"],
-            "level": "sentence",
-            "startMs": sentence["startMs"],
-            "label": sentence["text"],
-        },
-        "learningState": {
-            "goal": {"listenTarget": 3, "markTarget": 5},
-            "listen": 2,
-            "markedWordUids": [word["uid"]],
-            "completed": False,
-        },
-        "rate": 0.75,
+    chunk = next(node for node in tree["nodes"] if node["level"] == "chunk")
+    target = {
+        "segmentUid": chunk["uid"],
+        "level": chunk["level"],
+        "startMs": chunk["startMs"],
+        "endMs": chunk["endMs"],
+        "charStart": chunk["charStart"],
+        "charEnd": chunk["charEnd"],
+        "surface": chunk["text"],
     }
-    assert client.put("/api/workbench/state", json=body).status_code == 200
-    state = client.get(
-        f"/api/workbench/state?materialId={material['id']}&viewerId={viewer}"
+    base = {"materialId": material["id"], "viewerId": viewer, "kind": "note", "body": "x", "target": target}
+    missing = client.post("/api/workbench/annotations", json=base)
+    assert missing.status_code == 422
+    assert missing.json()["error"]["message"]["error"]["code"] == "missing_content_version"
+
+    conflict = client.post(
+        "/api/workbench/annotations",
+        json={**base, "contentVersionId": str(uuid4())},
+    )
+    assert conflict.status_code == 409
+    assert conflict.json()["error"]["message"]["error"]["code"] == "content_version_conflict"
+
+    gone = client.post(
+        "/api/workbench/annotations",
+        json={
+            **base,
+            "contentVersionId": tree["version"]["id"],
+            "target": {**target, "segmentUid": str(uuid4())},
+        },
+    )
+    assert gone.status_code == 410
+
+    ok = client.post(
+        "/api/workbench/annotations",
+        json={**base, "contentVersionId": tree["version"]["id"]},
+    )
+    assert ok.status_code == 201
+    assert ok.json()["content_version"] == tree["version"]["id"]
+    listed = client.get(
+        f"/api/workbench/materials/{material['id']}/annotations", params={"viewerId": viewer}
     ).json()
-    assert state["activeLens"] == "learn"
-    assert state["startIntent"]["uid"] == sentence["uid"]
-    assert state["learningState"]["listen"] == 2
-    assert state["learningState"]["markedWordUids"] == [word["uid"]]
-    assert state["rate"] == pytest.approx(0.75)
-
-    too_fast = {**body, "rate": 2.5}
-    assert client.put("/api/workbench/state", json=too_fast).status_code == 422
+    assert listed["content_version"] == tree["version"]["id"]
+    assert [item["kind"] for item in listed["annotations"]] == ["note"]
 
 
-def test_learn_events_are_accepted_and_audited(client, material):
+def test_viewer_state_separates_zoom_focus_and_viewport_by_lens(client, material):
     viewer = str(uuid4())
-    for event_type, payload in (
-        ("start_intent_set", {"uid": material["id"], "startMs": 1200}),
-        ("feedback_light", {"uid": material["id"], "value": "too_hard"}),
-        ("ai_question", {"uid": material["id"], "charCount": 12}),
-        ("learning_goal_updated", {"listenTarget": 3, "markTarget": 5}),
-        ("learning_progress", {"listen": 1, "marked": 1}),
-        ("learning_completed", {"listen": 3, "marked": 5}),
-    ):
-        client_event_id = f"test-{event_type}-{uuid4().hex[:10]}"
+    base = f"/api/workbench/materials/{material['id']}/viewer-state"
+    tree = _tree(client, material, viewer)
+    focus = next(node for node in tree["nodes"] if node["level"] == "sentence")
+
+    empty = client.get(base, params={"viewerId": viewer})
+    assert empty.status_code == 200
+    assert empty.json()["saved"] is False
+    assert empty.json()["state"]["overlayMode"] == "hidden"
+
+    preview_viewport = {"cx": 10, "cy": 20, "zoom": 1.5}
+    put = client.put(
+        base,
+        json={
+            "viewerId": viewer,
+            "lens": "preview",
+            "overlayMode": "pinned",
+            "zoomLevel": "L3",
+            "expandedNodeIds": [focus["uid"]],
+            "focusNodeId": focus["uid"],
+            "selection": {"targetIds": [focus["uid"]], "contentVersionId": tree["version"]["id"]},
+            "playheadMs": 4321,
+            "follow": False,
+            "panel": {"inspectorOpen": True, "activeTab": "l4"},
+            "viewport": preview_viewport,
+        },
+    )
+    assert put.status_code == 200, put.text
+
+    state = client.get(base, params={"viewerId": viewer}).json()
+    assert state["state"]["overlayMode"] == "pinned"
+    assert state["state"]["zoomLevel"] == "L3"
+    assert state["state"]["expandedNodeIds"] == [focus["uid"]]
+    assert state["state"]["focusNodeId"] == focus["uid"]
+    assert state["state"]["playheadMs"] == 4321
+    assert state["state"]["follow"] is False
+    assert state["state"]["panel"]["activeTab"] == "l4"
+    assert state["state"]["viewport"] == preview_viewport
+    assert state["content_version"] == tree["version"]["id"]
+
+    learn_viewport = {"cx": 500, "cy": 600, "zoom": 0.7}
+    assert client.put(
+        base,
+        json={
+            "viewerId": viewer,
+            "lens": "learn",
+            "overlayMode": "peek",
+            "zoomLevel": "L1",
+            "expandedNodeIds": [],
+            "focusNodeId": None,
+            "selection": None,
+            "playheadMs": 99,
+            "follow": True,
+            "panel": {"inspectorOpen": False, "activeTab": "object"},
+            "viewport": learn_viewport,
+        },
+    ).status_code == 200
+
+    preview = client.get(base, params={"viewerId": viewer, "lens": "preview"}).json()
+    learn = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()
+    assert preview["state"]["zoomLevel"] == "L3" and preview["state"]["viewport"] == preview_viewport
+    assert learn["state"]["zoomLevel"] == "L1" and learn["state"]["viewport"] == learn_viewport
+    assert preview["state"]["overlayMode"] == "pinned"
+    assert learn["state"]["overlayMode"] == "peek"
+
+
+def test_outline_children_and_stale_selection_token(client, material):
+    viewer = str(uuid4())
+    base = f"/api/workbench/materials/{material['id']}"
+    outline = client.get(
+        f"{base}/outline",
+        params={"viewerId": viewer, "depth": 2, "selection_token": 7},
+    )
+    assert outline.status_code == 200, outline.text
+    payload = outline.json()
+    assert payload["selection_token"] == 7
+    assert payload["stale"] is False
+    assert {node["level"] for node in payload["nodes"]} == {"material", "chapter", "paragraph"}
+
+    chapter = next(node for node in payload["nodes"] if node["level"] == "chapter")
+    children = client.get(
+        f"{base}/children",
+        params={"parentUid": chapter["uid"], "content_version": material["versionId"], "viewerId": viewer},
+    )
+    assert children.status_code == 200, children.text
+    assert children.json()["nodes"]
+    assert all(node["parentUid"] == chapter["uid"] for node in children.json()["nodes"])
+    assert children.json()["content_version"] == material["versionId"]
+
+    unknown = client.get(f"{base}/outline", params={"viewerId": viewer, "content_version": str(uuid4())})
+    assert unknown.status_code == 200
+    assert unknown.json()["stale"] is True
+
+
+def test_new_workbench_events_are_accepted(client, material):
+    viewer = str(uuid4())
+    for event_type in ("overlay_change", "panel_change", "follow_change", "stale_dropped", "loop_change", "rate_change"):
         response = client.post(
             "/api/workbench/events",
             json={
                 "materialId": material["id"],
                 "viewerId": viewer,
                 "versionId": material["versionId"],
-                "lens": "learn",
+                "lens": "preview",
                 "eventType": event_type,
-                "payload": payload,
-                "clientEventId": client_event_id,
+                "payload": {},
             },
         )
         assert response.status_code == 202, response.text
-        with psycopg.connect(PLAIN_URL) as conn:
-            row = conn.execute(
-                "SELECT lens, payload FROM core.activity_events WHERE client_event_id = %s",
-                (client_event_id,),
-            ).fetchone()
-        assert row is not None and row[0] == "learn"
-        stored = json.loads(row[1]) if isinstance(row[1], str) else row[1]
-        assert stored == payload
-
-    invalid = client.post(
-        "/api/workbench/events",
-        json={
-            "materialId": material["id"],
-            "viewerId": viewer,
-            "lens": "learn",
-            "eventType": "made_up_event",
-            "payload": {},
-        },
-    )
-    assert invalid.status_code == 400

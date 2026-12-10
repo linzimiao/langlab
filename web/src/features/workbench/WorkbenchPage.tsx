@@ -1,63 +1,71 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent, TouchEvent as ReactTouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type {
+  CSSProperties,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import {
-  BRANCH_COLORS,
   LOD_BANDS,
   LEVEL_LABEL,
   LEVEL_RANK,
-  MAX_ZOOM,
-  MIN_ZOOM,
-  ancestorsOf,
-  bandFromZoom,
-  buildLayout,
+  ZOOM_LEVELS,
+  buildWorld,
+  boundsOf,
   fitViewport,
   formatTime,
+  mainZoomForLevel,
   nodeTitle,
-  screenToWorld,
-  truncateByWidth,
-  wrapByWidth,
-  type Layout,
+  projectWorld,
   type LayoutNode,
 } from "./layout";
+import { PlaybackController, usePlayback } from "./playback";
+import { buildTimedTokens } from "./timing";
 import type {
   Annotation,
-  LearningState,
+  DemoQuestion,
+  DemoSummary,
   Lens,
+  LoopState,
   Material,
-  Selection,
-  StartIntent,
-  StructureVersion,
-  TimedToken,
-  Tracks,
+  OverlayMode,
+  PanelTab,
+  RangeSnapshot,
+  SelectionResolution,
+  SelectionSource,
+  SelectionState,
+  Speaker,
+  StructureWarning,
+  TranscriptPayload,
+  TranscriptSentence,
   TranscriptToken,
+  TimedToken,
   TreeResponse,
   TreeNode,
+  ViewerStateResponse,
   Viewport,
-  ViewerState,
-  Waveform,
+  ZoomLevel,
 } from "./types";
 import "./workbench.css";
-import { buildTimedTokens } from "./timing";
-
-interface LoopRange {
-  startMs: number;
-  endMs: number;
-  kind: "sentence" | "chunk" | "range";
-  label: string;
-  uid?: string;
-}
-
-const DEFAULT_GOAL = { listenTarget: 3, markTarget: 5 };
-const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 const VIEWER_KEY = "langlab.workbench.viewer";
-const LENS_LABEL: Record<Lens, string> = {
-  preview: "Preview",
-  learn: "Learn",
-  review: "Review",
-  recite: "Recite",
-  create: "Create",
+const SUBTITLE_SIZE_KEY = "langlab.workbench.subtitleSize";
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+const LENSES: Lens[] = ["preview", "learn", "review", "recite", "create"];
+
+type SubtitleSize = 0 | 1 | 2;
+type TranscriptResponse = TranscriptPayload & {
+  content_version: string;
+  contentVersion?: string;
+  stale: boolean;
 };
+
+interface RequestCounts {
+  materials: number;
+  viewerState: number;
+  tree: number;
+  transcript: number;
+  annotations: number;
+  events: number;
+}
 
 function randomUuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -69,9 +77,8 @@ function randomUuid(): string {
 }
 
 function ensureViewer(): string {
-  const fromQuery = new URLSearchParams(window.location.search).get("viewer");
-  const stored = window.localStorage.getItem(VIEWER_KEY);
-  const candidate = fromQuery || stored || "";
+  const query = new URLSearchParams(window.location.search);
+  const candidate = query.get("viewer") || window.localStorage.getItem(VIEWER_KEY) || "";
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate)) {
     window.localStorage.setItem(VIEWER_KEY, candidate);
     return candidate;
@@ -81,16 +88,37 @@ function ensureViewer(): string {
   return generated;
 }
 
+function readLens(): Lens {
+  const value = new URLSearchParams(window.location.search).get("lens") as Lens | null;
+  return value && LENSES.includes(value) ? value : "preview";
+}
+
+function readSubtitleSize(): SubtitleSize {
+  const raw = Number(window.localStorage.getItem(SUBTITLE_SIZE_KEY));
+  return raw === 1 || raw === 2 ? raw : 0;
+}
+
 async function request<T>(viewer: string, path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/workbench${path}`, {
     ...init,
-    headers: { "X-Viewer-Id": viewer, ...(init?.headers ?? {}) },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Viewer-Id": viewer,
+      ...(init?.headers ?? {}),
+    },
   });
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
-      const payload = (await response.json()) as { detail?: string };
-      if (payload.detail) detail = payload.detail;
+      const payload = (await response.json()) as {
+        detail?: unknown;
+        error?: { message?: string };
+      };
+      if (typeof payload.detail === "string") detail = payload.detail;
+      else if (payload.detail && typeof payload.detail === "object") {
+        const nested = payload.detail as { error?: { message?: string } };
+        detail = nested.error?.message || JSON.stringify(payload.detail);
+      } else if (payload.error?.message) detail = payload.error.message;
     } catch {
       // keep status text
     }
@@ -100,3052 +128,2285 @@ async function request<T>(viewer: string, path: string, init?: RequestInit): Pro
   return (await response.json()) as T;
 }
 
-function zoomForRank(rank: number): number {
-  if (rank <= 2) return 0.52;
-  if (rank === 3) return 0.8;
-  if (rank === 4) return 1.6;
-  if (rank === 5) return 3.2;
-  return 6;
+function sentenceStart(sentence: TranscriptSentence): number {
+  return sentence.startMs ?? sentence.start_ms ?? 0;
 }
 
-function byTreeOrder(a: TreeNode, b: TreeNode): number {
-  return a.ordinal - b.ordinal || (a.startMs ?? 0) - (b.startMs ?? 0);
+function sentenceEnd(sentence: TranscriptSentence): number {
+  return sentence.endMs ?? sentence.end_ms ?? sentenceStart(sentence);
+}
+
+function normalizeSelection(raw: unknown): SelectionState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Record<string, unknown>;
+  const ids = value.targetIds ?? value.target_ids;
+  if (!Array.isArray(ids) || ids.length === 0) return null;
+  const targetIds = ids.filter((id): id is string => typeof id === "string").slice(0, 1);
+  if (targetIds.length === 0) return null;
+  const rawRanges = (value.ranges ?? {}) as Record<string, unknown>;
+  const ranges: Record<string, RangeSnapshot> = {};
+  for (const id of targetIds) {
+    const range = rawRanges[id];
+    if (!range || typeof range !== "object") continue;
+    const item = range as Record<string, unknown>;
+    ranges[id] = {
+      startMs: Number(item.startMs ?? item.start_ms ?? 0),
+      endMs: Number(item.endMs ?? item.end_ms ?? 0),
+      startTokenOrdinal:
+        item.startTokenOrdinal !== undefined && item.startTokenOrdinal !== null
+          ? Number(item.startTokenOrdinal)
+          : item.start_token_ordinal !== undefined && item.start_token_ordinal !== null
+            ? Number(item.start_token_ordinal)
+            : undefined,
+      endTokenOrdinal:
+        item.endTokenOrdinal !== undefined && item.endTokenOrdinal !== null
+          ? Number(item.endTokenOrdinal)
+          : item.end_token_ordinal !== undefined && item.end_token_ordinal !== null
+            ? Number(item.end_token_ordinal)
+            : undefined,
+      charStart:
+        item.charStart !== undefined && item.charStart !== null
+          ? Number(item.charStart)
+          : item.char_start !== undefined && item.char_start !== null
+            ? Number(item.char_start)
+            : undefined,
+      charEnd:
+        item.charEnd !== undefined && item.charEnd !== null
+          ? Number(item.charEnd)
+          : item.char_end !== undefined && item.char_end !== null
+            ? Number(item.char_end)
+            : undefined,
+    };
+  }
+  const rawVersion = value.contentVersionId ?? value.content_version_id ?? "";
+  return {
+    targetIds,
+    ranges,
+    mode: "single",
+    contentVersionId: String(rawVersion),
+    source: "restore",
+  };
+}
+
+function definitionText(node: TreeNode): string {
+  const definition = node.definition;
+  if (!definition) return "（缺定义）";
+  const text = definition.gloss ?? definition.definition ?? definition.key;
+  return text ? String(text) : "（缺定义）";
+}
+
+function cleanWord(value: string | null | undefined): string {
+  return (value || "").toLowerCase().replace(/[^a-z]/g, "");
 }
 
 function shortId(value: string | null | undefined): string {
-  if (!value) return "–";
-  return value.length > 10 ? `${value.slice(0, 8)}…` : value;
+  if (!value) return "—";
+  return value.length > 12 ? `${value.slice(0, 8)}…` : value;
 }
 
-function opsSummary(overlay: TreeResponse["overlays"][number]): string {
-  const ops = overlay.proposedChange?.ops ?? [];
-  return ops
-    .map((op) => (op.op === "split" ? `切分 · 边界 ${formatTime(op.boundaryMs)}` : `合并 · ${(op.memberUids ?? []).length} 个对象`))
-    .join(" / ");
+function errorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT" ||
+    target.isContentEditable
+  );
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.max(minimum, Math.min(maximum, value));
+}
+
+interface SavedViewerState {
+  state: ViewerStateResponse["state"];
+  saved: boolean;
 }
 
 export function WorkbenchPage() {
-  const viewer = useMemo(ensureViewer, []);
-  const [, setMaterials] = useState<Material[]>([]);
-  const [material, setMaterial] = useState<Material | null>(null);
-  const [treeData, setTreeData] = useState<TreeResponse | null>(null);
-  const [versions, setVersions] = useState<StructureVersion[]>([]);
-  const [viewVersionId, setViewVersionId] = useState<string | null>(null);
-  const [activeLens, setActiveLens] = useState<Lens>("preview");
-  const [viewport, setViewport] = useState<Viewport>({ cx: 500, cy: 400, zoom: 0.52 });
-  const [viewports, setViewports] = useState<Record<string, Viewport>>({});
-  const [selection, setSelection] = useState<Selection | null>(null);
-  const [playhead, setPlayhead] = useState(0);
-  const [tracks, setTracks] = useState<Tracks>({ video: true, audio: true, text: true });
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [canvasSize, setCanvasSize] = useState({ w: 0, h: 0 });
-  const [hydrated, setHydrated] = useState(false);
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "dirty" | "error">("saved");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState("");
-  const [playing, setPlaying] = useState(false);
-  const [noteDraft, setNoteDraft] = useState("");
-  const [boundaryMs, setBoundaryMs] = useState<number | null>(null);
-  const [waveform, setWaveform] = useState<number[]>([]);
-  const [focusMode, setFocusMode] = useState(false);
-  const [followPlayhead, setFollowPlayhead] = useState(true);
-  const [lastExport, setLastExport] = useState<Record<string, unknown> | null>(null);
-  const [simulateArmed, setSimulateArmed] = useState(false);
-  const [extraNodes, setExtraNodes] = useState<Record<string, TreeNode>>({});
-  const [tokens, setTokens] = useState<TranscriptToken[]>([]);
-  const [transcriptState, setTranscriptState] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const [startIntent, setStartIntent] = useState<StartIntent | null>(null);
-  const [rate, setRate] = useState(1);
-  const [learning, setLearning] = useState<LearningState>({
-    goal: DEFAULT_GOAL,
-    listen: 0,
-    completedAt: null,
-  });
-  const [loop, setLoop] = useState<LoopRange | null>(null);
-  const [loopPointA, setLoopPointA] = useState<number | null>(null);
-  const [loopDraft, setLoopDraft] = useState<{ startMs: number; endMs: number } | null>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiDraft, setAiDraft] = useState("");
-  const [aiResult, setAiResult] = useState("");
-  const [feedbackChoice, setFeedbackChoice] = useState<string | null>(null);
-  const [mobilePane, setMobilePane] = useState<"canvas" | "stage" | "inspector">("canvas");
-  const [offline, setOffline] = useState(typeof navigator !== "undefined" && !navigator.onLine);
-  const [loadingLevels, setLoadingLevels] = useState<Set<string>>(new Set());
+  const viewer = useMemo(() => ensureViewer(), []);
+  const lens = useMemo<Lens>(() => readLens(), []);
+  const requestedMaterial = useMemo(
+    () => new URLSearchParams(window.location.search).get("material"),
+    [],
+  );
 
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const dragRef = useRef<{ x: number; y: number; cx: number; cy: number; zoom: number; moved: boolean; pointerId: number } | null>(null);
-  const pendingFitRef = useRef(true);
-  const pendingSeekRef = useRef<number | null>(null);
+  const controllerRef = useRef<PlaybackController | null>(null);
+  if (!controllerRef.current) controllerRef.current = new PlaybackController();
+  const controller = controllerRef.current;
+  const playback = usePlayback(controller);
+
+  const [tree, setTree] = useState<TreeResponse | null>(null);
+  const [transcript, setTranscript] = useState<TranscriptResponse | null>(null);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [staleContent, setStaleContent] = useState(false);
+
+  const [overlayMode, setOverlayMode] = useState<OverlayMode>("hidden");
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 760px)").matches);
+  const [panel, setPanel] = useState<{ inspectorOpen: boolean; activeTab: PanelTab }>({
+    inspectorOpen: true,
+    activeTab: "object",
+  });
+  const [viewport, setViewport] = useState<Viewport>({ cx: 0, cy: 0, zoom: 1 });
+  const [zoomLevel, setZoomLevel] = useState<ZoomLevel>("L0");
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>([]);
+  const [focusNodeId, setFocusNodeId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<SelectionState | null>(null);
+  const [selectionResolution, setSelectionResolution] = useState<SelectionResolution>({
+    status: "none",
+  });
+  const [restoreNotice, setRestoreNotice] = useState(false);
+  const [follow, setFollow] = useState(true);
+
+  const [notes, setNotes] = useState<Annotation[]>([]);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteBusy, setNoteBusy] = useState(false);
+  const [l4WordUid, setL4WordUid] = useState<string | null>(null);
+
+  const [subtitleOn, setSubtitleOn] = useState(true);
+  const [subtitleSize, setSubtitleSize] = useState<SubtitleSize>(() => readSubtitleSize());
+  const [videoVisible, setVideoVisible] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [splitPct, setSplitPct] = useState(45);
+  const [sheetPct, setSheetPct] = useState<number | null>(null);
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const playButtonRef = useRef<HTMLButtonElement | null>(null);
+  const canvasElRef = useRef<HTMLDivElement | null>(null);
+  const loopTimerRef = useRef<number | null>(null);
+  const loopBeforePointerRef = useRef<LoopState | null>(null);
   const hydratedRef = useRef(false);
   const dirtyRef = useRef(false);
-  const textRowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const tokenRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const textRowsRef = useRef<HTMLDivElement>(null);
-  const noteInputRef = useRef<HTMLTextAreaElement>(null);
-  const loopRef = useRef<LoopRange | null>(null);
-  const startIntentRef = useRef<StartIntent | null>(null);
-  const learningRef = useRef<LearningState>(learning);
-  const rateRef = useRef(1);
-  const nodeCacheRef = useRef<Record<string, TreeNode>>({});
-  const requestedLevelsRef = useRef<Set<string>>(new Set());
-  const requestedChildrenRef = useRef<Set<string>>(new Set());
-  const pendingNodeRef = useRef<Map<string, Promise<TreeNode | null>>>(new Map());
-  const waveDragRef = useRef<{ x: number; startMs: number; moved: boolean; pointerId: number } | null>(null);
-  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null);
-
-  const materialRef = useRef<Material | null>(null);
-  const treeRef = useRef<TreeResponse | null>(null);
-  const versionRef = useRef<StructureVersion | null>(null);
-  const lensRef = useRef<Lens>("preview");
-  const viewportRef = useRef<Viewport>(viewport);
-  const viewportsRef = useRef<Record<string, Viewport>>({});
-  const selectionRef = useRef<Selection | null>(null);
-  const playheadRef = useRef(0);
-  const tracksRef = useRef<Tracks>(tracks);
-  const collapsedRef = useRef<Set<string>>(new Set());
-  const canvasSizeRef = useRef(canvasSize);
-  const saveRef = useRef<() => void>(() => undefined);
-
-  materialRef.current = material;
-  treeRef.current = treeData;
-  versionRef.current = treeData?.version ?? null;
-  lensRef.current = activeLens;
-  viewportRef.current = viewport;
-  viewportsRef.current = viewports;
+  const restoredViewportRef = useRef(false);
+  const followRef = useRef(follow);
+  followRef.current = follow;
+  const selectionRef = useRef(selection);
   selectionRef.current = selection;
-  playheadRef.current = playhead;
-  tracksRef.current = tracks;
-  collapsedRef.current = collapsed;
+  const focusRef = useRef(focusNodeId);
+  focusRef.current = focusNodeId;
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
+  const canvasSizeRef = useRef(canvasSize);
   canvasSizeRef.current = canvasSize;
-  loopRef.current = loop;
-  startIntentRef.current = startIntent;
-  learningRef.current = learning;
-  rateRef.current = rate;
-  nodeCacheRef.current = extraNodes;
+  const treeRef = useRef(tree);
+  treeRef.current = tree;
+  const currentSentenceRef = useRef<string | null>(null);
+  const requestCounts = useRef<RequestCounts>({
+    materials: 0,
+    viewerState: 0,
+    tree: 0,
+    transcript: 0,
+    annotations: 0,
+    events: 0,
+  });
+  const eventsRef = useRef<Array<{ eventType: string; at: number; payload: Record<string, unknown> }>>(
+    [],
+  );
+  const dragRef = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(
+    null,
+  );
+  const suppressBlankClickRef = useRef(false);
+  const sheetDragRef = useRef<{ startY: number; startPct: number } | null>(null);
+  const splitDragRef = useRef(false);
+  const saveRef = useRef<() => void>(() => undefined);
+  const wheelHandlerRef = useRef<(event: WheelEvent) => void>(() => undefined);
+  const keyHandlerRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
 
-  const allNodes = useMemo(() => {
-    if (!treeData) return [];
-    const map = new Map<string, TreeNode>();
-    treeData.nodes.forEach((node) => map.set(node.uid, node));
-    Object.values(extraNodes).forEach((node) => {
-      if (!map.has(node.uid)) map.set(node.uid, node);
-    });
-    const counts = new Map<string, { note: number; mask: number }>();
-    treeData.annotations.forEach((annotation) => {
-      if (annotation.kind !== "note" && annotation.kind !== "mask") return;
-      annotation.targets.forEach((target) => {
-        const current = counts.get(target.segmentUid) ?? { note: 0, mask: 0 };
-        if (annotation.kind === "note") current.note += 1;
-        else current.mask += 1;
-        counts.set(target.segmentUid, current);
+  useEffect(() => {
+    const abort = new AbortController();
+    let cancelled = false;
+
+    const hydrate = (
+      saved: SavedViewerState,
+      loadedTree: TreeResponse,
+      loadedTranscript: TranscriptResponse,
+    ) => {
+      const previous = saved.state;
+      setOverlayMode(previous.overlayMode ?? "hidden");
+      setPanel({
+        inspectorOpen: saved.saved ? previous.panel?.inspectorOpen ?? false : false,
+        activeTab: (previous.panel?.activeTab as PanelTab) ?? "object",
       });
-    });
-    return Array.from(map.values()).map((node) => {
-      const entry = counts.get(node.uid);
-      return { ...node, noteCount: entry?.note ?? 0, masked: (entry?.mask ?? 0) > 0 };
-    });
-  }, [treeData, extraNodes]);
-
-  const nodesRef = useRef<TreeNode[]>([]);
-  nodesRef.current = allNodes;
-
-  const selectedNode = useMemo(
-    () => (selection ? allNodes.find((node) => node.uid === selection.uid) ?? null : null),
-    [allNodes, selection],
-  );
-
-  const sentenceNodes = useMemo(
-    () =>
-      allNodes
-        .filter((node) => node.level === "sentence" && !node.virtual && node.startMs !== null)
-        .sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0)),
-    [allNodes],
-  );
-
-  const currentSentenceUid = useMemo(() => {
-    const active = sentenceNodes.find((node) => {
-      const start = node.startMs ?? 0;
-      const end = node.endMs ?? Number.POSITIVE_INFINITY;
-      return playhead >= start && playhead < end;
-    });
-    return active?.uid ?? null;
-  }, [sentenceNodes, playhead]);
-
-  const selectionSentenceUid = useMemo(() => {
-    if (!selectedNode) return null;
-    if (selectedNode.level === "sentence") return selectedNode.uid;
-    const byUid = new Map(allNodes.map((node) => [node.uid, node]));
-    let current: TreeNode | undefined = selectedNode;
-    while (current?.parentUid) {
-      current = byUid.get(current.parentUid);
-      if (current?.level === "sentence") return current.uid;
-    }
-    return null;
-  }, [allNodes, selectedNode]);
-
-  const nodeAnnotations = useMemo(() => {
-    if (!treeData || !selection) return [];
-    return treeData.annotations.filter((annotation) =>
-      annotation.targets.some((target) => target.segmentUid === selection.uid),
-    );
-  }, [treeData, selection]);
-  const notes = nodeAnnotations.filter(
-    (annotation) => annotation.kind === "note" || annotation.kind === "question",
-  );
-  const maskAnnotation = nodeAnnotations.find((annotation) => annotation.kind === "mask");
-
-  const directChildren = useMemo(() => {
-    if (!selectedNode) return [];
-    return allNodes.filter((node) => node.parentUid === selectedNode.uid).sort(byTreeOrder);
-  }, [allNodes, selectedNode]);
-
-  const selectedChunk = useMemo(() => {
-    if (!selectedNode) return null;
-    if (selectedNode.level === "chunk") return selectedNode;
-    const byUid = new Map(allNodes.map((node) => [node.uid, node]));
-    let current: TreeNode | undefined = selectedNode;
-    while (current?.parentUid) {
-      current = byUid.get(current.parentUid);
-      if (current?.level === "chunk") return current;
-    }
-    return null;
-  }, [allNodes, selectedNode]);
-
-  const markedWords = useMemo(() => {
-    const marked = new Set<string>();
-    treeData?.annotations.forEach((annotation) => {
-      if (annotation.kind !== "note" && annotation.kind !== "mask") return;
-      annotation.targets.forEach((target) => {
-        if (target.level === "word") marked.add(target.segmentUid);
-      });
-    });
-    return marked;
-  }, [treeData]);
-
-  const timedTokens = useMemo(() => {
-    if (!tokens.length) return [] as TimedToken[];
-    const sentences = new Map(
-      allNodes.filter((node) => node.level === "sentence").map((node) => [node.uid, node]),
-    );
-    return buildTimedTokens(tokens, sentences);
-  }, [tokens, allNodes]);
-
-  const sentenceTokens = useMemo(() => {
-    const map = new Map<string, TimedToken[]>();
-    timedTokens.forEach((token) => {
-      const list = map.get(token.sentenceUid) ?? [];
-      list.push(token);
-      map.set(token.sentenceUid, list);
-    });
-    return map;
-  }, [timedTokens]);
-
-  const currentToken = useMemo(() => {
-    if (!timedTokens.length) return null;
-    const active = timedTokens.find(
-      (token) => playhead >= token.fromMs && playhead < token.toMs,
-    );
-    if (active) return active;
-    const sentenceId = sentenceNodes.find(
-      (node) => playhead >= (node.startMs ?? 0) && playhead < (node.endMs ?? Number.POSITIVE_INFINITY),
-    )?.uid;
-    if (!sentenceId) return null;
-    const list = sentenceTokens.get(sentenceId);
-    return list?.find((token) => token.fromMs <= playhead) ?? null;
-  }, [timedTokens, sentenceTokens, sentenceNodes, playhead]);
-
-  const notify = useCallback((message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast((current) => (current === message ? "" : current)), 2600);
-  }, []);
-
-  const logEvent = useCallback(
-    (eventType: string, payload: Record<string, unknown> = {}) => {
-      const currentMaterial = materialRef.current;
-      if (!currentMaterial) return;
-      void fetch("/api/workbench/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Viewer-Id": viewer },
-        body: JSON.stringify({
-          materialId: currentMaterial.id,
-          viewerId: viewer,
-          versionId: versionRef.current?.id ?? null,
-          lens: lensRef.current,
-          eventType,
-          payload,
-        }),
-      }).catch(() => undefined);
-    },
-    [viewer],
-  );
-
-  const refreshTree = useCallback(
-    async (versionId?: string | null): Promise<TreeResponse | null> => {
-      const mid = materialRef.current?.id;
-      if (!mid) return null;
-      const query = new URLSearchParams({ viewerId: viewer, depth: "4" });
-      if (versionId) query.set("versionId", versionId);
-      const data = await request<TreeResponse>(viewer, `/materials/${mid}/tree?${query.toString()}`);
-      const versionChanged = data.version.id !== treeRef.current?.version.id;
-      if (versionChanged) {
-        setExtraNodes({});
-        requestedLevelsRef.current = new Set();
-        requestedChildrenRef.current = new Set();
-        pendingNodeRef.current.clear();
-      }
-      setTreeData(data);
-      setMaterial(data.material);
-      setViewVersionId(data.isHistorical ? data.version.id : null);
-      return data;
-    },
-    [viewer],
-  );
-
-  const mergeNodeBatch = useCallback((nodes: TreeNode[], annotations?: Annotation[]) => {
-    setExtraNodes((current) => {
-      const next = { ...current };
-      nodes.forEach((node) => {
-        next[node.uid] = node;
-      });
-      return next;
-    });
-    if (annotations) {
-      setTreeData((current) => (current ? { ...current, annotations } : current));
-    }
-  }, []);
-
-  const ensureNode = useCallback(
-    async (uid: string): Promise<TreeNode | null> => {
-      const existing = nodesRef.current.find((node) => node.uid === uid);
-      if (existing) return existing;
-      const mid = materialRef.current?.id;
-      if (!mid) return null;
-      const pending = pendingNodeRef.current.get(uid);
-      if (pending) return pending;
-      const versionId = treeRef.current?.version.id;
-      const query = new URLSearchParams({ uid, viewerId: viewer });
-      if (versionId) query.set("versionId", versionId);
-      const promise = request<{ node: TreeNode; path: TreeNode[]; annotations: Annotation[] }>(
-        viewer,
-        `/materials/${mid}/node?${query.toString()}`,
-      )
-        .then((data) => {
-          mergeNodeBatch([...data.path, data.node], data.annotations);
-          return data.node;
-        })
-        .catch(() => null)
-        .finally(() => pendingNodeRef.current.delete(uid));
-      pendingNodeRef.current.set(uid, promise);
-      return promise;
-    },
-    [mergeNodeBatch, viewer],
-  );
-
-  const ensureLevel = useCallback(
-    async (level: string) => {
-      const mid = materialRef.current?.id;
-      if (!mid || requestedLevelsRef.current.has(level)) return;
-      requestedLevelsRef.current.add(level);
-      setLoadingLevels((current) => new Set(current).add(level));
-      const versionId = treeRef.current?.version.id;
-      const query = new URLSearchParams({ level, viewerId: viewer });
-      if (versionId) query.set("versionId", versionId);
-      try {
-        const data = await request<{ nodes: TreeNode[]; annotations: Annotation[] }>(
-          viewer,
-          `/materials/${mid}/nodes?${query.toString()}`,
-        );
-        mergeNodeBatch(data.nodes, data.annotations);
-      } catch {
-        requestedLevelsRef.current.delete(level);
-      } finally {
-        setLoadingLevels((current) => {
-          const next = new Set(current);
-          next.delete(level);
-          return next;
+      if (
+        saved.saved &&
+        previous.viewport &&
+        Number.isFinite(previous.viewport.zoom) &&
+        previous.viewport.zoom > 0
+      ) {
+        restoredViewportRef.current = true;
+        setViewport({
+          cx: Number(previous.viewport.cx) || 0,
+          cy: Number(previous.viewport.cy) || 0,
+          zoom: clamp(Number(previous.viewport.zoom), 0.18, 8),
         });
       }
-    },
-    [mergeNodeBatch, viewer],
-  );
+      setZoomLevel(previous.zoomLevel ?? "L0");
+      setExpandedNodeIds(previous.expandedNodeIds ?? []);
+      setFollow(previous.follow ?? true);
+      controller.setFollow(previous.follow ?? true);
+      controller.bindRemote(previous.playheadMs ?? 0, previous.follow ?? true, 1);
 
-  const ensureChildren = useCallback(
-    async (uid: string): Promise<TreeNode[]> => {
-      const mid = materialRef.current?.id;
-      if (!mid) return [];
-      const existing = nodesRef.current.filter((node) => node.parentUid === uid);
-      if (existing.length) return existing;
-      if (requestedChildrenRef.current.has(uid)) return [];
-      requestedChildrenRef.current.add(uid);
-      const versionId = treeRef.current?.version.id;
-      const query = new URLSearchParams({ parentUid: uid, viewerId: viewer });
-      if (versionId) query.set("versionId", versionId);
-      try {
-        const data = await request<{ nodes: TreeNode[]; annotations: Annotation[] }>(
-          viewer,
-          `/materials/${mid}/children?${query.toString()}`,
-        );
-        mergeNodeBatch(data.nodes, data.annotations);
-        return data.nodes;
-      } catch {
-        requestedChildrenRef.current.delete(uid);
-        return [];
+      const restoredSelection = normalizeSelection(previous.selection);
+      if (restoredSelection) {
+        setSelection(restoredSelection);
+        const targetUid = restoredSelection.targetIds[0];
+        const node = loadedTree.nodes.find((item) => item.uid === targetUid);
+        let status: SelectionResolution["status"] = "exact";
+        if (
+          restoredSelection.contentVersionId &&
+          restoredSelection.contentVersionId !== loadedTree.content_version
+        ) {
+          status = "stale";
+        } else if (!node) {
+          status = "missing";
+        } else {
+          const range = restoredSelection.ranges[targetUid];
+          if (
+            !range ||
+            Math.abs(range.startMs - (node.startMs ?? -1)) > 1 ||
+            Math.abs(range.endMs - (node.endMs ?? -1)) > 1
+          ) {
+            status = "moved";
+          }
+        }
+        setSelectionResolution({ status, uid: targetUid });
+        setRestoreNotice(true);
+      } else {
+        setSelectionResolution({ status: "none" });
+        setRestoreNotice(false);
       }
-    },
-    [mergeNodeBatch, viewer],
-  );
 
-  useEffect(() => {
-    if (!material || !treeData) return;
-    let cancelled = false;
-    setTranscriptState("loading");
-    const query = new URLSearchParams({ viewerId: viewer });
-    if (treeData.isHistorical) query.set("versionId", treeData.version.id);
-    request<{ tokens: TranscriptToken[] }>(
-      viewer,
-      `/materials/${material.id}/transcript?${query.toString()}`,
-    )
-      .then((data) => {
-        if (cancelled) return;
-        setTokens(data.tokens ?? []);
-        setTranscriptState("ready");
-      })
-      .catch(() => {
-        if (!cancelled) setTranscriptState("error");
-      });
-    return () => {
-      cancelled = true;
+      const preferredFocus =
+        previous.focusNodeId ??
+        restoredSelection?.targetIds[0] ??
+        loadedTranscript.sentences[0]?.uid ??
+        null;
+      setFocusNodeId(preferredFocus);
+      setNotes(loadedTree.annotations ?? []);
+      setStaleContent(Boolean(loadedTree.stale || loadedTranscript.stale));
+      hydratedRef.current = true;
     };
-  }, [material?.id, treeData?.version.id, treeData?.isHistorical, viewer]);
 
-  useEffect(() => {
-    const goOnline = () => {
-      setOffline(false);
-      if (dirtyRef.current) void saveRef.current();
-    };
-    const goOffline = () => setOffline(true);
-    window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
-    return () => {
-      window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    const target = startIntent?.uid ?? selection?.uid;
-    if (!target) return;
-    if (!nodesRef.current.some((node) => node.uid === target)) void ensureNode(target);
-  }, [hydrated, startIntent?.uid, selection?.uid, ensureNode]);
-
-  useEffect(() => {
-    if (!hydrated || !treeData) return;
-    const depth = bandFromZoom(viewport.zoom).depth;
-    if (depth >= 5) void ensureLevel("word");
-    if (depth >= 6) void ensureLevel("letter_cluster");
-  }, [hydrated, treeData, viewport.zoom, ensureLevel]);
-
-  const learnedComplete = learning.completedAt !== null;
-  useEffect(() => {
-    if (!hydrated || learnedComplete) return;
-    if (learning.listen < learning.goal.listenTarget) return;
-    if (markedWords.size < learning.goal.markTarget) return;
-    const completedAt = new Date().toISOString();
-    setLearning((current) => ({ ...current, completedAt }));
-    logEvent("learning_completed", {
-      listen: learning.listen,
-      marked: markedWords.size,
-      listenTarget: learning.goal.listenTarget,
-      markTarget: learning.goal.markTarget,
-    });
-    notify(
-      `学习目标完成：精听 ${learning.goal.listenTarget} 遍 · 标记 ${learning.goal.markTarget} 个词`,
-    );
-  }, [hydrated, learnedComplete, learning, markedWords.size, logEvent, notify]);
-
-  const wrapRef = useRef<(range: LoopRange) => void>(() => undefined);
-  const registerWrap = useCallback(
-    (range: LoopRange) => {
-      const listen = learningRef.current.listen + 1;
-      setLearning((current) => ({ ...current, listen: current.listen + 1 }));
-      logEvent("learning_progress", {
-        action: "loop_wrap",
-        kind: range.kind,
-        startMs: range.startMs,
-        endMs: range.endMs,
-        listen,
-      });
-    },
-    [logEvent],
-  );
-  wrapRef.current = registerWrap;
-
-  const setStartPoint = useCallback(() => {
-    const node = selectedNode;
-    if (!node || node.startMs === null) {
-      notify("先选一个带时间的对象");
-      return;
-    }
-    const intent: StartIntent = {
-      uid: node.uid,
-      level: node.level,
-      startMs: node.startMs,
-      endMs: node.endMs,
-      text: node.text,
-      label: nodeTitle(node),
-      setAt: new Date().toISOString(),
-    };
-    setStartIntent(intent);
-    logEvent("start_intent_set", {
-      uid: node.uid,
-      level: node.level,
-      startMs: node.startMs,
-      versionId: treeRef.current?.version.id,
-    });
-    notify(`已设起点：${formatTime(node.startMs)} · ${truncateByWidth(nodeTitle(node), 80, 10)}`);
-  }, [logEvent, notify, selectedNode]);
-
-  const clearStartPoint = useCallback(() => {
-    const uid = startIntent?.uid;
-    setStartIntent(null);
-    logEvent("start_intent_cleared", { uid, versionId: treeRef.current?.version.id });
-    notify("已清除个人起点");
-  }, [logEvent, notify, startIntent?.uid]);
-
-  const sendFeedback = useCallback(
-    (value: "too_hard" | "too_easy" | "not_interested") => {
-      const node = selectedNode ?? (sentenceNodes.find((item) => item.uid === currentSentenceUid) ?? null);
-      const label = value === "too_hard" ? "太难" : value === "too_easy" ? "太简单" : "不感兴趣";
-      setFeedbackChoice(value);
-      window.setTimeout(() => setFeedbackChoice((current) => (current === value ? null : current)), 2400);
-      logEvent("feedback_light", {
-        value,
-        uid: node?.uid ?? null,
-        level: node?.level ?? null,
-        versionId: treeRef.current?.version.id,
-        lens: lensRef.current,
-      });
-      notify(`已记录：${label}（本切片只记录，不做推荐）`);
-    },
-    [currentSentenceUid, logEvent, notify, selectedNode, sentenceNodes],
-  );
-
-  const submitQuestion = useCallback(async () => {
-    const node = selectedNode;
-    if (!node || !aiDraft.trim() || !material) return;
-    if (node.virtual || treeData?.isHistorical) {
-      notify("虚拟对象/历史版本不能提问");
-      return;
-    }
-    setBusy(true);
-    try {
-      const body = aiDraft.trim();
-      const response = await request<{ id: string }>(viewer, "/annotations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          materialId: material.id,
-          viewerId: viewer,
-          kind: "question",
-          body,
-          payload: {
-            aiConnected: false,
-            objectUid: node.uid,
-            level: node.level,
-            startMs: node.startMs,
-            endMs: node.endMs,
-            lens: lensRef.current,
-            history: notes.length,
-          },
-          target: {
-            segmentUid: node.uid,
-            level: node.level,
-            startMs: node.startMs,
-            endMs: node.endMs,
-            charStart: node.charStart,
-            charEnd: node.charEnd,
-            surface: node.text ?? node.label,
-          },
-        }),
-      });
-      logEvent("ai_question", {
-        uid: node.uid,
-        level: node.level,
-        startMs: node.startMs,
-        endMs: node.endMs,
-        annotationId: response.id,
-        bodyLength: body.length,
-        history: notes.length,
-      });
-      setAiDraft("");
-      setAiResult("AI 未接入：问题已记录，当前版本不会生成回答。");
-      await refreshTree(viewVersionId);
-      notify("问题已记录（AI 未接入）");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "提问失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [
-    aiDraft,
-    logEvent,
-    material,
-    notes.length,
-    notify,
-    refreshTree,
-    selectedNode,
-    treeData?.isHistorical,
-    viewer,
-    viewVersionId,
-  ]);
-
-  const loadVersions = useCallback(
-    async (materialId: string) => {
-      const data = await request<StructureVersion[]>(
-        viewer,
-        `/versions?materialId=${materialId}&viewerId=${viewer}`,
-      );
-      setVersions(data);
-    },
-    [viewer],
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    const load = async () => {
       try {
-        const list = await request<Material[]>(viewer, "/materials");
+        requestCounts.current.materials += 1;
+        const materials = await request<Material[]>(viewer, "/materials", {
+          signal: abort.signal,
+        });
         if (cancelled) return;
-        setMaterials(list);
-        if (!list.length) throw new Error("没有可用的演示素材");
-        const requested = new URLSearchParams(window.location.search).get("material");
-        const chosen = list.find((item) => item.id === requested) ?? list[0];
-        const [state, tree, versionList] = await Promise.all([
-          request<ViewerState>(viewer, `/state?materialId=${chosen.id}&viewerId=${viewer}`),
-          request<TreeResponse>(viewer, `/materials/${chosen.id}/tree?depth=4&viewerId=${viewer}`),
-          request<StructureVersion[]>(viewer, `/versions?materialId=${chosen.id}&viewerId=${viewer}`),
+        const material =
+          materials.find((item) => item.id === requestedMaterial) ?? materials[0] ?? null;
+        if (!material) {
+          setLoadError("没有可用的演示素材。");
+          return;
+        }
+
+        requestCounts.current.viewerState += 1;
+        const stateResponse = await request<ViewerStateResponse>(
+          viewer,
+          `/materials/${material.id}/viewer-state?viewerId=${viewer}&lens=${lens}`,
+          { signal: abort.signal },
+        );
+        if (cancelled) return;
+        const version = stateResponse.content_version || stateResponse.contentVersion || "";
+        const versionQuery = version ? `&content_version=${version}` : "";
+
+        requestCounts.current.tree += 1;
+        requestCounts.current.transcript += 1;
+        const [treeResponse, transcriptResponse] = await Promise.all([
+          request<TreeResponse>(
+            viewer,
+            `/materials/${material.id}/tree?viewerId=${viewer}&lens=${lens}&includeTranscript=false${versionQuery}&selection_token=1`,
+            { signal: abort.signal },
+          ),
+          request<TranscriptResponse>(
+            viewer,
+            `/materials/${material.id}/transcript?viewerId=${viewer}&lens=${lens}${versionQuery}&selection_token=1`,
+            { signal: abort.signal },
+          ),
         ]);
         if (cancelled) return;
-        setMaterial(tree.material);
-        setTreeData(tree);
-        setVersions(versionList);
-        setActiveLens(state.activeLens ?? "preview");
-        setViewports(state.viewportByLens ?? {});
-        setSelection(state.selection ?? null);
-        setPlayhead(state.playheadMs ?? 0);
-        pendingSeekRef.current = state.playheadMs ?? 0;
-        setTracks({
-          video: state.tracks?.video ?? true,
-          audio: state.tracks?.audio ?? true,
-          text: state.tracks?.text ?? true,
-        });
-        setCollapsed(new Set(state.collapsedUids ?? []));
-        setStartIntent(state.startIntent ?? null);
-        setRate(state.rate ?? 1);
-        const storedLearning = (state.learningState ?? {}) as Partial<LearningState>;
-        setLearning({
-          goal: {
-            listenTarget: storedLearning.goal?.listenTarget ?? DEFAULT_GOAL.listenTarget,
-            markTarget: storedLearning.goal?.markTarget ?? DEFAULT_GOAL.markTarget,
-          },
-          listen: storedLearning.listen ?? 0,
-          completedAt: storedLearning.completedAt ?? null,
-        });
-        const preferred = state.viewportByLens?.[state.activeLens ?? "preview"];
-        pendingFitRef.current = !preferred;
-        if (preferred) setViewport(preferred);
-        hydratedRef.current = true;
-        setHydrated(true);
-        logEvent("workbench_open", { versionId: tree.version.id });
-      } catch (cause) {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "工作台加载失败");
+        setTree(treeResponse);
+        setTranscript(transcriptResponse);
+        hydrate(
+          { state: stateResponse.state, saved: stateResponse.saved },
+          treeResponse,
+          transcriptResponse,
+        );
+      } catch (error) {
+        if (!cancelled && !(error instanceof DOMException && error.name === "AbortError")) {
+          setLoadError(errorMessage(error, "工作台加载失败"));
+        }
+      } finally {
+        if (!cancelled) setReady(true);
       }
-    })();
+    };
+
+    void load();
     return () => {
       cancelled = true;
+      abort.abort();
     };
-  }, [viewer, logEvent]);
+  }, [controller, lens, requestedMaterial, viewer]);
 
   useEffect(() => {
-    if (!treeData || !hydrated) return;
-    const element = canvasRef.current;
-    if (!element) return;
-    const resize = () => setCanvasSize({ w: element.clientWidth, h: element.clientHeight });
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [treeData, hydrated]);
+    controller.attach(videoRef.current);
+    return () => controller.detach();
+  }, [controller, tree?.material.media.video]);
 
   useEffect(() => {
-    if (!treeData || !hydrated || canvasSize.w < 80 || canvasSize.h < 80) return;
-    if (!pendingFitRef.current) return;
-    const initial = buildLayout(treeData.nodes, collapsedRef.current, 0.52);
-    const fitted = fitViewport(initial.bounds, canvasSize.w, canvasSize.h, 52, 0.52);
-    if (canvasSize.w < 700) {
-      const zoom = Math.max(fitted.zoom, 0.42);
-      setViewport({
-        zoom,
-        cx: initial.bounds.minX + (canvasSize.w / 2 - 22) / zoom,
-        cy: initial.bounds.minY + (canvasSize.h / 2 - 22) / zoom,
-      });
-    } else {
-      setViewport(fitted);
-    }
-    pendingFitRef.current = false;
-  }, [treeData, hydrated, canvasSize]);
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
-    if (!material) return;
-    const source = material.media.audio.replace(/[^/]+$/, "waveform.json");
-    let cancelled = false;
-    fetch(source)
-      .then((response) => (response.ok ? (response.json() as Promise<Waveform>) : null))
-      .then((data) => {
-        if (!cancelled && data?.peaks) setWaveform(data.peaks);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [material]);
-
-  const saveNow = useCallback(async () => {
-    const currentMaterial = materialRef.current;
-    if (!currentMaterial || !hydratedRef.current) return;
-    const lens = lensRef.current;
-    const snapshotViewports = { ...viewportsRef.current, [lens]: viewportRef.current };
-    dirtyRef.current = false;
-    setSaveState("saving");
-    try {
-      await request<{ saved: boolean }>(viewer, "/state", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          materialId: currentMaterial.id,
-          viewerId: viewer,
-          activeLens: lens,
-          viewportByLens: snapshotViewports,
-          selection: selectionRef.current,
-          playheadMs: Math.max(0, Math.round(playheadRef.current)),
-          tracks: tracksRef.current,
-          collapsedUids: Array.from(collapsedRef.current),
-          startIntent: startIntentRef.current,
-          learningState: learningRef.current,
-          rate: rateRef.current,
-        }),
-      });
-      setSaveState("saved");
-    } catch {
-      dirtyRef.current = true;
-      setSaveState("error");
-    }
-  }, [viewer]);
-  saveRef.current = saveNow;
+    window.localStorage.setItem(SUBTITLE_SIZE_KEY, String(subtitleSize));
+  }, [subtitleSize]);
 
   useEffect(() => {
-    if (!hydrated || !material) return;
-    dirtyRef.current = true;
-    setSaveState("dirty");
-  }, [viewport, selection, playhead, tracks, collapsed, activeLens, startIntent, learning, rate, hydrated, material]);
-
-  useEffect(() => {
-    if (!hydrated || !material) return;
-    const interval = window.setInterval(() => {
-      if (dirtyRef.current) void saveNow();
-    }, 2400);
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden" && dirtyRef.current) void saveNow();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [hydrated, material, saveNow]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const onTime = () => {
-      const currentMs = audio.currentTime * 1000;
-      const activeLoop = loopRef.current;
-      if (activeLoop && !audio.paused && currentMs >= activeLoop.endMs - 30) {
-        const startMs = Math.max(0, activeLoop.startMs);
-        try {
-          audio.currentTime = startMs / 1000;
-        } catch {
-          // metadata not ready
-        }
-        const video = videoRef.current;
-        if (video) {
-          try {
-            video.currentTime = startMs / 1000;
-          } catch {
-            // ignore
-          }
-        }
-        setPlayhead(startMs);
-        if (lensRef.current === "learn") wrapRef.current(activeLoop);
-        return;
-      }
-      setPlayhead(currentMs);
-    };
-    const onPlay = () => setPlaying(true);
-    const onPause = () => {
-      setPlaying(false);
-      if (dirtyRef.current) void saveRef.current();
-    };
-    const onEnded = () => {
-      setPlaying(false);
-      videoRef.current?.pause();
-    };
-    const onLoaded = () => {
-      if (pendingSeekRef.current !== null) {
-        audio.currentTime = Math.max(0, pendingSeekRef.current / 1000);
-        pendingSeekRef.current = null;
-      }
-    };
-    audio.addEventListener("timeupdate", onTime);
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("ended", onEnded);
-    audio.addEventListener("loadedmetadata", onLoaded);
-    return () => {
-      audio.removeEventListener("timeupdate", onTime);
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("ended", onEnded);
-      audio.removeEventListener("loadedmetadata", onLoaded);
-    };
-  }, [material]);
-
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = rate;
-    if (videoRef.current) videoRef.current.playbackRate = rate;
-  }, [rate, material]);
-
-  const applyViewport = useCallback((next: Viewport) => {
-    setViewport(next);
-    setViewports((current) => ({ ...current, [lensRef.current]: next }));
+    const query = window.matchMedia("(max-width: 760px)");
+    const update = () => setIsMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
 
-  const pausePlayback = useCallback(() => {
-    audioRef.current?.pause();
-    videoRef.current?.pause();
-    setPlaying(false);
-  }, []);
-
-  const seekTo = useCallback(
-    (ms: number, pause = true) => {
-      const audio = audioRef.current;
-      const durationMs = materialRef.current?.durationMs ?? ms;
-      const target = Math.min(Math.max(0, ms), durationMs);
-      if (audio) {
-        try {
-          audio.currentTime = target / 1000;
-        } catch {
-          // metadata not ready yet; the pending seek is applied on load
-        }
-      }
-      const video = videoRef.current;
-      if (video) {
-        try {
-          video.currentTime = target / 1000;
-        } catch {
-          // ignore
-        }
-      }
-      setPlayhead(target);
-      if (pause) pausePlayback();
-    },
-    [pausePlayback],
+  const nodes = tree?.nodes ?? [];
+  const nodeByUid = useMemo(() => new Map(nodes.map((node) => [node.uid, node])), [nodes]);
+  const tokens = transcript?.tokens ?? [];
+  const sentences = transcript?.sentences ?? [];
+  const speakers: Speaker[] = tree?.speakers ?? [];
+  const sentenceNodes = useMemo(
+    () => nodes.filter((node) => node.level === "sentence"),
+    [nodes],
   );
-
-  const applyLoop = useCallback(
-    (range: LoopRange | null) => {
-      setLoop(range);
-      if (range) {
-        seekTo(range.startMs, true);
-        logEvent("object_action", {
-          action: "loop_set",
-          kind: range.kind,
-          startMs: range.startMs,
-          endMs: range.endMs,
-        });
-        notify(`${range.label}：${formatTime(range.startMs)} – ${formatTime(range.endMs)}`);
-      } else {
-        logEvent("object_action", { action: "loop_clear" });
-        notify("已清除循环");
-      }
-    },
-    [logEvent, notify, seekTo],
+  const sentenceTiming = useMemo(
+    () =>
+      new Map(
+        sentenceNodes.map((node) => [
+          node.uid,
+          { startMs: node.startMs, endMs: node.endMs, text: node.text },
+        ]),
+      ),
+    [sentenceNodes],
   );
-
-  const toggleSentenceLoop = useCallback(() => {
-    const sentence =
-      selectedNode?.level === "sentence"
-        ? selectedNode
-        : sentenceNodes.find((node) => node.uid === selectionSentenceUid) ?? null;
-    if (!sentence || sentence.startMs === null || sentence.endMs === null) {
-      notify("先选一句，再开循环");
-      return;
+  const timedTokens = useMemo(
+    () => buildTimedTokens(tokens, sentenceTiming),
+    [tokens, sentenceTiming],
+  );
+  const tokensBySentence = useMemo(() => {
+    const map = new Map<string, typeof timedTokens>();
+    for (const token of timedTokens) {
+      const sentenceUid = token.sentenceUid || token.sentence_uid || "";
+      if (!sentenceUid) continue;
+      const list = map.get(sentenceUid) ?? [];
+      list.push(token);
+      map.set(sentenceUid, list);
     }
-    if (loop?.kind === "sentence" && loop.uid === sentence.uid) {
-      applyLoop(null);
-      return;
+    return map;
+  }, [timedTokens]);
+  const sentenceOrder = useMemo(
+    () =>
+      [...sentences].sort(
+        (a, b) => a.ordinal - b.ordinal || sentenceStart(a) - sentenceStart(b),
+      ),
+    [sentences],
+  );
+  const sentenceByUid = useMemo(
+    () => new Map(sentences.map((sentence) => [sentence.uid, sentence])),
+    [sentences],
+  );
+
+  const current = useMemo(() => {
+    if (sentenceOrder.length === 0) return { sentenceUid: null as string | null, tokenUid: null as string | null };
+    const playhead = playback.playheadMs;
+    let sentence = sentenceOrder[sentenceOrder.length - 1];
+    for (const candidate of sentenceOrder) {
+      if (sentenceStart(candidate) <= playhead) sentence = candidate;
+      else break;
     }
-    applyLoop({
-      startMs: sentence.startMs,
-      endMs: sentence.endMs,
-      kind: "sentence",
-      label: "句循环",
-      uid: sentence.uid,
-    });
-  }, [applyLoop, loop, notify, selectedNode, selectionSentenceUid, sentenceNodes]);
-
-  const playSelected = useCallback(
-    (options?: { seekOnly?: boolean }) => {
-      const node = selectedNode;
-      if (!node) return;
-      if (node.startMs === null) {
-        notify("该对象没有时间锚点");
-        return;
-      }
-      if (node.level === "chunk" && node.endMs !== null) {
-        applyLoop({
-          startMs: node.startMs,
-          endMs: node.endMs,
-          kind: "chunk",
-          label: "语块播放",
-          uid: node.uid,
-        });
-      } else {
-        seekTo(node.startMs, !options?.seekOnly);
-      }
-      if (!options?.seekOnly && node.level === "chunk") void togglePlayRef.current();
-    },
-    [applyLoop, notify, seekTo, selectedNode],
-  );
-
-  const playChunk = useCallback(() => {
-    if (!selectedChunk || selectedChunk.startMs === null || selectedChunk.endMs === null) {
-      notify("先选一个语块（或词/句）");
-      return;
+    if (playhead < sentenceStart(sentenceOrder[0])) sentence = sentenceOrder[0];
+    const list = tokensBySentence.get(sentence.uid) ?? [];
+    let token = list[0] ?? null;
+    for (const candidate of list) {
+      if (candidate.fromMs <= playhead) token = candidate;
+      else break;
     }
-    applyLoop({
-      startMs: selectedChunk.startMs,
-      endMs: selectedChunk.endMs,
-      kind: "chunk",
-      label: "语块播放",
-      uid: selectedChunk.uid,
-    });
-    void togglePlayRef.current();
-  }, [applyLoop, notify, selectedChunk]);
+    return { sentenceUid: sentence.uid, tokenUid: token?.uid ?? null };
+  }, [playback.playheadMs, sentenceOrder, tokensBySentence]);
+  const currentSentenceUid = current.sentenceUid;
+  const currentTokenUid = current.tokenUid;
+  currentSentenceRef.current = currentSentenceUid;
+  const currentSentence = currentSentenceUid ? sentenceByUid.get(currentSentenceUid) ?? null : null;
+  const currentSpeaker = currentSentence
+    ? speakers.find((speaker) => speaker.id === (currentSentence.speakerId ?? currentSentence.speaker_id)) ??
+      null
+    : null;
+  const stageTokens = currentSentenceUid ? tokensBySentence.get(currentSentenceUid) ?? [] : [];
+  const selectionTargetUid = selection?.targetIds[0] ?? null;
+  const selectedNode = selectionTargetUid ? nodeByUid.get(selectionTargetUid) ?? null : null;
+  const selectedRange = selectionTargetUid ? selection?.ranges[selectionTargetUid] : undefined;
+  const selectionMissing = Boolean(selection && !selectedNode);
 
-  const centerOnNode = useCallback(
-    (uid: string, options?: { zoom?: number; collapsed?: Set<string> }) => {
-      const nodes = nodesRef.current;
-      if (!nodes.length) return;
-      const node = nodes.find((item) => item.uid === uid);
-      if (!node) return;
-      const effective = new Set(options?.collapsed ?? collapsedRef.current);
-      let current: TreeNode | undefined = node;
-      while (current?.parentUid) {
-        effective.delete(current.parentUid);
-        current = nodes.find((item) => item.uid === current?.parentUid);
-      }
-      if (!options?.collapsed) setCollapsed(effective);
-      const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, options?.zoom ?? Math.max(viewportRef.current.zoom, zoomForRank(LEVEL_RANK[node.level]))));
-      const target = buildLayout(nodes, effective, zoom).byUid.get(uid);
-      if (!target) return;
-      applyViewport({ cx: target.x + target.w / 2, cy: target.y, zoom });
-    },
-    [applyViewport],
+  const world = useMemo(() => (tree ? buildWorld(tree.nodes) : null), [tree]);
+  const expandedSet = useMemo(() => new Set(expandedNodeIds), [expandedNodeIds]);
+  const visibleLayouts = useMemo(
+    () =>
+      world
+        ? projectWorld(world, {
+            zoomLevel,
+            focusUid: focusNodeId,
+            expanded: expandedSet,
+            currentUid: currentSentenceUid,
+          })
+        : [],
+    [world, zoomLevel, focusNodeId, expandedSet, currentSentenceUid],
   );
-
-  const selectNode = useCallback(
-    (uid: string, options?: { seek?: boolean; center?: boolean; from?: string }) => {
-      const node = nodesRef.current.find((item) => item.uid === uid);
-      if (!node) return;
-      setSelection({ uid, level: node.level });
-      if (options?.seek !== false && node.startMs !== null) seekTo(node.startMs, true);
-      if (options?.center) centerOnNode(uid);
-      logEvent("selection_change", { uid, level: node.level, from: options?.from ?? "canvas" });
-    },
-    [centerOnNode, logEvent, seekTo],
+  const visibleSet = useMemo(
+    () => new Set(visibleLayouts.map((layout) => layout.node.uid)),
+    [visibleLayouts],
   );
+  const focusPath = useMemo(() => {
+    if (!world || !focusNodeId) return [] as TreeNode[];
+    const path: TreeNode[] = [];
+    let cursor = world.byUid.get(focusNodeId);
+    while (cursor) {
+      path.unshift(cursor.node);
+      cursor = cursor.node.parentUid ? world.byUid.get(cursor.node.parentUid) : undefined;
+    }
+    return path;
+  }, [world, focusNodeId]);
 
-  const selectToken = useCallback(
-    async (uid: string) => {
-      let node = nodesRef.current.find((item) => item.uid === uid) ?? null;
-      if (!node) node = await ensureNode(uid);
-      if (!node) {
-        notify("词级对象加载失败，请重试");
-        return;
-      }
-      setSelection({ uid, level: node.level });
-      if (node.startMs !== null) seekTo(node.startMs, true);
-      logEvent("selection_change", { uid, level: node.level, from: "text-track-token" });
-    },
-    [ensureNode, logEvent, notify, seekTo],
+  const materialNode = useMemo(() => nodes.find((node) => node.level === "material") ?? null, [nodes]);
+  const summary: DemoSummary | null = tree?.summary ?? null;
+  const questions: DemoQuestion[] = tree?.questions ?? [];
+  const warnings: StructureWarning[] = tree?.warnings ?? [];
+  const l4ExampleWords = useMemo(() => {
+    const withAxes = (word: TreeNode) => {
+      const children = world?.children.get(word.uid) ?? [];
+      return {
+        morpheme: children.filter((child) => child.level === "morpheme").length,
+        letter: children.filter((child) => child.level === "letter_cluster").length,
+      };
+    };
+    const pick = (target: string) =>
+      nodes.find((node) => {
+        if (node.level !== "word" || cleanWord(node.text) !== target) return false;
+        const counts = withAxes(node);
+        return counts.morpheme > 0 && counts.letter > 0;
+      }) ?? null;
+    const question = pick("question");
+    const information = pick("information");
+    const fallback =
+      nodes.find((node) => {
+        if (node.level !== "word") return false;
+        const counts = withAxes(node);
+        return counts.morpheme > 0 || counts.letter > 0;
+      }) ?? null;
+    return { question: question ?? fallback, information: information ?? fallback };
+  }, [nodes, world]);
+  const selectedWord = selectedNode?.level === "word" ? selectedNode : null;
+  const selectedWordChildren = selectedWord && world ? world.children.get(selectedWord.uid) ?? [] : [];
+  const selectedWordMorphemes = selectedWordChildren.filter((node) => node.level === "morpheme");
+  const selectedWordClusters = selectedWordChildren.filter(
+    (node) => node.level === "letter_cluster",
   );
+  const l4Word =
+    (l4WordUid ? nodeByUid.get(l4WordUid) ?? null : null) ??
+    (selectedWord && selectedWordMorphemes.length > 0 && selectedWordClusters.length > 0
+      ? selectedWord
+      : null) ??
+    l4ExampleWords.question ??
+    selectedWord ??
+    null;
+  const l4Children = l4Word && world ? world.children.get(l4Word.uid) ?? [] : [];
+  const l4Morphemes = l4Children.filter((node) => node.level === "morpheme");
+  const l4Clusters = l4Children.filter((node) => node.level === "letter_cluster");
 
-  const handleNodeSelect = useCallback(
-    (uid: string, alt: boolean) => {
-      const node = nodesRef.current.find((item) => item.uid === uid);
-      if (alt && node?.parentUid) {
-        selectNode(node.parentUid, { seek: true, center: false, from: "canvas-parent" });
-      } else {
-        selectNode(uid, { seek: true, center: false, from: "canvas" });
-      }
-    },
-    [selectNode],
+  const durationMs = Math.max(
+    playback.durationMs,
+    tree?.material.durationMs ?? 0,
+    1,
   );
-
-  const toggleCollapse = useCallback(
-    (uid: string, nextCollapsed: boolean) => {
-      const nodes = nodesRef.current;
-      if (!nodes.length) return;
-      const node = nodes.find((item) => item.uid === uid);
-      const next = new Set(collapsedRef.current);
-      if (nextCollapsed) next.add(uid);
-      else next.delete(uid);
-      setCollapsed(next);
-      if (!nextCollapsed) {
-        const loadedChild = nodes.filter((item) => item.parentUid === uid).sort(byTreeOrder)[0];
-        if (!loadedChild && (node?.childCount ?? 0) > 0) {
-          void ensureChildren(uid).then((children) => {
-            if (!children.length) return;
-            const needed = zoomForRank(LEVEL_RANK[children[0].level]);
-            const target = buildLayout(nodesRef.current, next, Math.max(viewportRef.current.zoom, needed)).byUid.get(uid);
-            if (target) {
-              applyViewport({
-                cx: target.x + target.w / 2,
-                cy: target.y,
-                zoom: Math.max(viewportRef.current.zoom, needed),
-              });
-            }
-          });
-        } else if (loadedChild) {
-          const needed = zoomForRank(LEVEL_RANK[loadedChild.level]);
-          if (LEVEL_RANK[loadedChild.level] > buildLayout(nodes, next, viewportRef.current.zoom).depth) {
-            centerOnNode(uid, { collapsed: next, zoom: Math.max(viewportRef.current.zoom, needed) });
-          }
-        }
-      }
-      logEvent("object_action", { action: nextCollapsed ? "collapse" : "expand", uid });
-    },
-    [applyViewport, centerOnNode, ensureChildren, logEvent],
-  );
-
-  const zoomIntoNode = useCallback(
-    (uid: string) => {
-      const nodes = nodesRef.current;
-      const node = nodes.find((item) => item.uid === uid);
-      if (!node) return;
-      const rank = LEVEL_RANK[node.level];
-      const bands = LOD_BANDS.filter((band) => band.depth > rank);
-      const next = bands[0] ?? LOD_BANDS[LOD_BANDS.length - 1];
-      centerOnNode(uid, { zoom: next.zoom });
-    },
-    [centerOnNode],
-  );
-
-  const jumpToDefinition = useCallback(() => {
-    const node = nodesRef.current.find(
-      (item) => (item.level === "letter_cluster" || item.level === "morpheme") && item.definitionRef,
+  const speakerColor = (sentence: TranscriptSentence | null): string =>
+    sentence?.colorToken ?? sentence?.color_token ?? "neutral";
+  const isTokenCurrent = (token: TranscriptToken): boolean => token.uid === currentTokenUid;
+  const isTokenSelected = (token: TimedToken): boolean => {
+    if (!selectedRange) return false;
+    return (
+      token.uid === selectionTargetUid ||
+      (token.fromMs >= selectedRange.startMs - 1 && token.toMs <= selectedRange.endMs + 1)
     );
-    if (!node) return;
-    selectNode(node.uid, { seek: true, center: false, from: "definition-example" });
-    centerOnNode(node.uid, { zoom: 6 });
-  }, [centerOnNode, selectNode]);
-
-  const zoomBy = useCallback(
-    (factor: number, anchor?: { x: number; y: number }) => {
-      const current = viewportRef.current;
-      const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, current.zoom * factor));
-      if (Math.abs(zoom - current.zoom) < 0.0001) return;
-      const { w, h } = canvasSizeRef.current;
-      const x = anchor?.x ?? w / 2;
-      const y = anchor?.y ?? h / 2;
-      const world = screenToWorld(x, y, current, w, h);
-      applyViewport({ cx: world.x - (x - w / 2) / zoom, cy: world.y - (y - h / 2) / zoom, zoom });
-    },
-    [applyViewport],
-  );
-
-  const zoomToBand = useCallback(
-    (band: (typeof LOD_BANDS)[number]) => {
-      const nodes = nodesRef.current;
-      if (!nodes.length) return;
-      const effective = new Set(collapsedRef.current);
-      const selectedUid = selectionRef.current?.uid ?? null;
-      let focusUid = selectedUid;
-      if (selectedUid) {
-        let current = nodes.find((item) => item.uid === selectedUid);
-        while (current) {
-          const children = nodes
-            .filter((item) => item.parentUid === current?.uid && LEVEL_RANK[item.level] <= band.depth)
-            .sort(byTreeOrder);
-          const nextNode = children[0];
-          if (!nextNode) break;
-          current = nextNode;
-          if (LEVEL_RANK[current.level] === band.depth) break;
-        }
-        if (current) focusUid = current.uid;
-        let walker: TreeNode | undefined = current;
-        while (walker?.parentUid) {
-          effective.delete(walker.parentUid);
-          walker = nodes.find((item) => item.uid === walker?.parentUid);
-        }
-      }
-      setCollapsed(effective);
-      const layout = buildLayout(nodes, effective, band.zoom);
-      const focused = focusUid ? layout.byUid.get(focusUid) : null;
-      applyViewport({
-        cx: focused ? focused.x + focused.w / 2 : layout.bounds.minX + layout.bounds.width / 2,
-        cy: focused ? focused.y : layout.bounds.minY + layout.bounds.height / 2,
-        zoom: band.zoom,
-      });
-      logEvent("viewport_change", { lod: band.id, zoom: band.zoom });
-    },
-    [applyViewport, logEvent],
-  );
-
-  const fitCanvas = useCallback(() => {
-    const nodes = nodesRef.current;
-    if (!nodes.length || !canvasSizeRef.current.w) return;
-    const layout = buildLayout(nodes, collapsedRef.current, viewportRef.current.zoom);
-    applyViewport(fitViewport(layout.bounds, canvasSizeRef.current.w, canvasSizeRef.current.h, 48, 1.4));
-  }, [applyViewport]);
-
-  useEffect(() => {
-    const element = canvasRef.current;
-    if (!element) return;
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const rect = element.getBoundingClientRect();
-      zoomBy(Math.exp(-event.deltaY * 0.0014), { x: event.clientX - rect.left, y: event.clientY - rect.top });
-    };
-    element.addEventListener("wheel", onWheel, { passive: false });
-    return () => element.removeEventListener("wheel", onWheel);
-  }, [zoomBy, treeData]);
-
-  const commandRef = useRef<Record<string, (value?: number | boolean) => void>>({});
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
-      const command = commandRef.current;
-      const key = event.key;
-      if (key >= "1" && key <= "5") {
-        command.lens?.(Number(key) - 1);
-        return;
-      }
-      if (key === " ") {
-        if (target?.tagName === "BUTTON") return;
-        event.preventDefault();
-        command.play?.();
-        return;
-      }
-      if (key === "Enter") {
-        if (target?.tagName === "BUTTON") return;
-        event.preventDefault();
-        command.playSelected?.(event.shiftKey);
-        return;
-      }
-      if (key === "ArrowLeft" || key === "ArrowRight") {
-        event.preventDefault();
-        command.seek?.((key === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 1000 : 5000));
-        return;
-      }
-      if (key === "+" || key === "=") {
-        command.zoom?.(1.25);
-        return;
-      }
-      if (key === "-" || key === "_") {
-        command.zoom?.(0.8);
-        return;
-      }
-      switch (key.toLowerCase()) {
-        case "0":
-          command.fit?.();
-          break;
-        case "f":
-          command.focus?.();
-          break;
-        case "e":
-          command.expand?.();
-          break;
-        case "n":
-          command.note?.();
-          break;
-        case "a":
-          command.ai?.();
-          break;
-        case "m":
-          command.mask?.();
-          break;
-        case "r":
-          command.loop?.();
-          break;
-        case "v":
-          command.video?.();
-          break;
-        case "[":
-          command.rate?.(-1);
-          break;
-        case "]":
-          command.rate?.(1);
-          break;
-        case "?":
-          command.help?.();
-          break;
-        case "escape":
-          command.escape?.();
-          break;
-        default:
-          break;
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const togglePlay = useCallback(async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!audio.paused) {
-      pausePlayback();
-      return;
-    }
-    try {
-      await audio.play();
-      const video = videoRef.current;
-      if (video && tracksRef.current.video) {
-        video.currentTime = audio.currentTime;
-        await video.play().catch(() => undefined);
-      }
-      logEvent("object_action", { action: "play" });
-    } catch {
-      notify("浏览器阻止了播放，请再点一次");
-    }
-  }, [logEvent, notify, pausePlayback]);
-  const togglePlayRef = useRef(togglePlay);
-  togglePlayRef.current = togglePlay;
-
-  const toggleTrack = useCallback(
-    (key: keyof Tracks) => {
-      setTracks((current) => {
-        const next = { ...current, [key]: !current[key] };
-        const video = videoRef.current;
-        const audio = audioRef.current;
-        if (key === "video") {
-          if (!next.video) video?.pause();
-          else if (video && audio && !audio.paused) {
-            video.currentTime = audio.currentTime;
-            void video.play().catch(() => undefined);
-          }
-        }
-        return next;
-      });
-      logEvent("track_visibility_change", { track: key });
-    },
-    [logEvent],
-  );
-
-  const changeRate = useCallback(
-    (direction: number) => {
-      const index = RATES.indexOf(rateRef.current);
-      const nextIndex = Math.max(0, Math.min(RATES.length - 1, (index < 0 ? 2 : index) + direction));
-      const next = RATES[nextIndex];
-      setRate(next);
-      if (audioRef.current) audioRef.current.playbackRate = next;
-      if (videoRef.current) videoRef.current.playbackRate = next;
-      logEvent("object_action", { action: "rate_change", rate: next });
-      notify(`倍速 ${next.toFixed(2)}x`);
-    },
-    [logEvent, notify],
-  );
-
-  const switchLens = useCallback(
-    (lens: Lens) => {
-      if (lens === lensRef.current) return;
-      const currentViewport = viewportRef.current;
-      const currentLens = lensRef.current;
-      const nextViewports = { ...viewportsRef.current, [currentLens]: currentViewport };
-      setViewports(nextViewports);
-      const target = nextViewports[lens] ?? currentViewport;
-      setActiveLens(lens);
-      setViewport(target);
-      logEvent("lens_switch", { from: currentLens, to: lens });
-    },
-    [logEvent],
-  );
-
-  const openVersion = useCallback(
-    async (versionId: string | null) => {
-      setBusy(true);
-      try {
-        await refreshTree(versionId);
-        logEvent("object_action", { action: "view_version", versionId: versionId ?? "current" });
-        notify(versionId ? "正在查看历史版本（只读）" : "已回到当前版本");
-      } catch (cause) {
-        notify(cause instanceof Error ? cause.message : "版本切换失败");
-      } finally {
-        setBusy(false);
-      }
-    },
-    [logEvent, notify, refreshTree],
-  );
-
-  const addNote = useCallback(async () => {
-    const node = selectionRef.current ? nodesRef.current.find((item) => item.uid === selectionRef.current?.uid) : null;
-    if (!node || !noteDraft.trim() || !material) return;
-    if (node.virtual || treeRef.current?.isHistorical) return;
-    setBusy(true);
-    try {
-      await request(viewer, "/annotations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          materialId: material.id,
-          viewerId: viewer,
-          kind: "note",
-          body: noteDraft.trim(),
-          payload: {},
-          target: {
-            segmentUid: node.uid,
-            level: node.level,
-            startMs: node.startMs,
-            endMs: node.endMs,
-            charStart: node.charStart,
-            charEnd: node.charEnd,
-            surface: node.text ?? node.label,
-          },
-        }),
-      });
-      setNoteDraft("");
-      await refreshTree(viewVersionId);
-      logEvent("annotation_created", { kind: "note", uid: node.uid });
-      notify("笔记已保存，锚点绑定当前结构版本");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "保存笔记失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [logEvent, material, noteDraft, notify, refreshTree, viewer, viewVersionId]);
-
-  const deleteAnnotation = useCallback(
-    async (annotation: Annotation) => {
-      setBusy(true);
-      try {
-        await request(viewer, `/annotations/${annotation.id}?viewerId=${viewer}`, { method: "DELETE" });
-        await refreshTree(viewVersionId);
-        logEvent("annotation_updated", { action: "delete", annotationId: annotation.id });
-        notify(annotation.kind === "mask" ? "已取消掩码" : "笔记已删除");
-      } catch (cause) {
-        notify(cause instanceof Error ? cause.message : "删除失败");
-      } finally {
-        setBusy(false);
-      }
-    },
-    [logEvent, notify, refreshTree, viewer, viewVersionId],
-  );
-
-  const toggleMask = useCallback(async () => {
-    const node = selectionRef.current ? nodesRef.current.find((item) => item.uid === selectionRef.current?.uid) : null;
-    if (!node || !material || node.virtual || treeRef.current?.isHistorical) return;
-    const existing = treeRef.current?.annotations.find(
-      (annotation) => annotation.kind === "mask" && annotation.targets.some((target) => target.segmentUid === node.uid),
-    );
-    if (existing) {
-      await deleteAnnotation(existing);
-      return;
-    }
-    setBusy(true);
-    try {
-      await request(viewer, "/annotations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          materialId: material.id,
-          viewerId: viewer,
-          kind: "mask",
-          body: null,
-          payload: {},
-          target: {
-            segmentUid: node.uid,
-            level: node.level,
-            startMs: node.startMs,
-            endMs: node.endMs,
-            charStart: node.charStart,
-            charEnd: node.charEnd,
-            surface: node.text ?? node.label,
-          },
-        }),
-      });
-      await refreshTree(viewVersionId);
-      logEvent("mask_applied", { uid: node.uid, level: node.level });
-      notify("已对任意对象加掩码");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "掩码失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [deleteAnnotation, logEvent, material, notify, refreshTree, viewer, viewVersionId]);
-
-  const applySplit = useCallback(async () => {
-    const node = selectionRef.current ? nodesRef.current.find((item) => item.uid === selectionRef.current?.uid) : null;
-    if (!node || !material || boundaryMs === null) return;
-    setBusy(true);
-    try {
-      await request(viewer, "/overlays/split", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ materialId: material.id, viewerId: viewer, parentUid: node.uid, boundaryMs }),
-      });
-      await refreshTree(viewVersionId);
-      setBoundaryMs(null);
-      logEvent("split_created", { uid: node.uid, boundaryMs });
-      notify("个人切分已应用；canonical 结构未改变");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "切分失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [boundaryMs, logEvent, material, notify, refreshTree, viewer, viewVersionId]);
-
-  const applyMerge = useCallback(async () => {
-    const node = selectionRef.current ? nodesRef.current.find((item) => item.uid === selectionRef.current?.uid) : null;
-    if (!node || !material) return;
-    const siblings = nodesRef.current.filter((item) => item.parentUid === node.parentUid && item.level === node.level).sort(byTreeOrder);
-    const index = siblings.findIndex((item) => item.uid === node.uid);
-    const next = siblings[index + 1];
-    if (!next || next.ordinal - node.ordinal !== 1 || next.virtual) {
-      notify("没有可合并的相邻同类对象");
-      return;
-    }
-    setBusy(true);
-    try {
-      await request(viewer, "/overlays/merge", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ materialId: material.id, viewerId: viewer, memberUids: [node.uid, next.uid] }),
-      });
-      await refreshTree(viewVersionId);
-      logEvent("merge_created", { uids: [node.uid, next.uid] });
-      notify("个人合并已应用；canonical 结构未改变");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "合并失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [logEvent, material, notify, refreshTree, viewer, viewVersionId]);
-
-  const exportOverlays = useCallback(async () => {
-    if (!material) return;
-    setBusy(true);
-    try {
-      const data = await request<Record<string, unknown>>(
-        viewer,
-        `/overlays/export?materialId=${material.id}&viewerId=${viewer}`,
-      );
-      setLastExport(data);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `langlab-personal-overlay-${material.id.slice(0, 8)}.json`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      logEvent("personal_overlay_exported", { overlays: (data.overlays as unknown[] | undefined)?.length ?? 0 });
-      notify("已导出个人层 JSON（只含 canonical 引用）");
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "导出失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [logEvent, material, notify, viewer]);
-
-  const deleteOverlay = useCallback(
-    async (overlayId: string) => {
-      if (!material) return;
-      setBusy(true);
-      try {
-        await request(viewer, `/overlays/${overlayId}?viewerId=${viewer}`, { method: "DELETE" });
-        await refreshTree(viewVersionId);
-        logEvent("personal_overlay_deleted", { overlayId });
-        notify("个人调整已删除，结构恢复 canonical");
-      } catch (cause) {
-        notify(cause instanceof Error ? cause.message : "删除失败");
-      } finally {
-        setBusy(false);
-      }
-    },
-    [logEvent, material, notify, refreshTree, viewer, viewVersionId],
-  );
-
-  const simulateVersion = useCallback(async () => {
-    if (!material) return;
-    if (!simulateArmed) {
-      setSimulateArmed(true);
-      window.setTimeout(() => setSimulateArmed(false), 4000);
-      return;
-    }
-    setSimulateArmed(false);
-    setBusy(true);
-    try {
-      await request(viewer, `/materials/${material.id}/simulate-version`, { method: "POST" });
-      const data = await refreshTree(null);
-      await loadVersions(material.id);
-      if (data) notify(`已模拟发布结构 v${data.version.versionNo}；旧引用保留并标记`);
-      logEvent("object_action", { action: "simulate_version" });
-    } catch (cause) {
-      notify(cause instanceof Error ? cause.message : "模拟升版失败");
-    } finally {
-      setBusy(false);
-    }
-  }, [loadVersions, logEvent, material, notify, refreshTree, simulateArmed, viewer]);
-
-  commandRef.current = {
-    lens: (index) => {
-      const lenses: Lens[] = ["preview", "learn", "review", "recite", "create"];
-      const lens = lenses[Number(index)];
-      if (lens) switchLens(lens);
-    },
-    play: () => void togglePlayRef.current(),
-    playSelected: (shift) => playSelected({ seekOnly: Boolean(shift) }),
-    seek: (delta) => seekTo(playheadRef.current + Number(delta), false),
-    zoom: (factor) => zoomBy(Number(factor)),
-    fit: fitCanvas,
-    focus: () => {
-      if (selectionRef.current) setFocusMode((value) => !value);
-    },
-    expand: () => {
-      const uid = selectionRef.current?.uid;
-      if (!uid) return;
-      const node = nodesRef.current.find((item) => item.uid === uid);
-      const loaded = nodesRef.current.some((item) => item.parentUid === uid);
-      if (collapsedRef.current.has(uid)) toggleCollapse(uid, false);
-      else if (!loaded && (node?.childCount ?? 0) > 0) toggleCollapse(uid, false);
-      else toggleCollapse(uid, true);
-    },
-    note: () => noteInputRef.current?.focus(),
-    ai: () => {
-      if (selectionRef.current) setAiOpen(true);
-    },
-    mask: () => void toggleMask(),
-    loop: () => toggleSentenceLoop(),
-    video: () => toggleTrack("video"),
-    rate: (direction) => changeRate(Number(direction)),
-    help: () =>
-      notify("1–5 镜头 · Space 播放 · Enter 播放对象 · R 循环 · M 掩码 · N 笔记 · A 提问 · V 视频 · [ ] 倍速"),
-    escape: () => {
-      setAiOpen(false);
-      setSelection(null);
-      setFocusMode(false);
-    },
   };
 
-  const layout = useMemo(
-    () => (treeData ? buildLayout(allNodes, collapsed, viewport.zoom) : null),
-    [treeData, allNodes, collapsed, viewport.zoom],
-  );
+  const worldTransform = `translate(${canvasSize.width / 2 - viewport.cx * viewport.zoom}px, ${
+    canvasSize.height / 2 - viewport.cy * viewport.zoom
+  }px) scale(${viewport.zoom})`;
 
-  const totalObjectCount = treeData?.totalCount ?? allNodes.length;
-  const chapterCount = treeData?.levelCounts?.chapter ?? allNodes.filter((node) => node.level === "chapter").length;
-  const listenProgress = Math.min(1, learning.listen / Math.max(1, learning.goal.listenTarget));
-  const markProgress = Math.min(1, markedWords.size / Math.max(1, learning.goal.markTarget));
-  const goalDone = learning.completedAt !== null;
+  const emitEvent = (eventType: string, payload: Record<string, unknown>) => {
+    const loadedTree = treeRef.current;
+    if (!loadedTree) return;
+    const item = { eventType, at: Date.now(), payload };
+    eventsRef.current.push(item);
+    if (eventsRef.current.length > 240) eventsRef.current.shift();
+    (window as unknown as { __wbEvents?: unknown }).__wbEvents = eventsRef.current;
+    requestCounts.current.events += 1;
+    void fetch("/api/workbench/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Viewer-Id": viewer },
+      body: JSON.stringify({
+        materialId: loadedTree.material.id,
+        viewerId: viewer,
+        versionId: loadedTree.content_version,
+        lens,
+        eventType,
+        payload,
+        clientEventId: `${Date.now()}-${Math.round(Math.random() * 1e6)}`,
+      }),
+    }).catch(() => undefined);
+  };
 
-  const band = bandFromZoom(viewport.zoom);
-  const focusSet = useMemo(() => {
-    if (!focusMode || !selection || !layout) return null;
-    return ancestorsOf(selection.uid, layout.byUid);
-  }, [focusMode, selection, layout]);
-
-  const ancestors = useMemo(() => {
-    if (!selectedNode) return [];
-    const byUid = new Map(allNodes.map((node) => [node.uid, node]));
-    const chain: TreeNode[] = [];
-    let current: TreeNode | undefined = selectedNode;
-    while (current) {
-      chain.push(current);
-      current = current.parentUid ? byUid.get(current.parentUid) : undefined;
+  const setFollowMode = (next: boolean) => {
+    if (followRef.current === next) {
+      controller.setFollow(next);
+      return;
     }
-    return chain.reverse();
-  }, [allNodes, selectedNode]);
+    followRef.current = next;
+    setFollow(next);
+    controller.setFollow(next);
+    emitEvent("follow_change", { follow: next });
+    if (next) {
+      const layout = currentSentenceUid && world ? world.byUid.get(currentSentenceUid) : null;
+      if (layout && canvasSizeRef.current.width > 0) {
+        setViewport((value) => ({
+          ...value,
+          cx: layout.x + layout.w / 2,
+          cy: layout.y,
+        }));
+      }
+    }
+  };
 
-  const canSplit =
-    !!selectedNode &&
-    !!treeData &&
-    activeLens === "preview" &&
-    !treeData.isHistorical &&
-    !selectedNode.virtual &&
-    ["paragraph", "sentence", "chunk"].includes(selectedNode.level) &&
-    directChildren.length >= 2 &&
-    directChildren.every((child) => !child.virtual);
+  const markFollowOff = () => {
+    if (followRef.current) setFollowMode(false);
+  };
 
-  const mergeSibling = useMemo(() => {
-    if (!selectedNode || selectedNode.virtual) return null;
-    const siblings = allNodes
-      .filter((node) => node.parentUid === selectedNode.parentUid && node.level === selectedNode.level)
-      .sort(byTreeOrder);
-    const index = siblings.findIndex((node) => node.uid === selectedNode.uid);
-    const next = siblings[index + 1];
-    if (!next || next.virtual || next.ordinal - selectedNode.ordinal !== 1) return null;
-    return next;
-  }, [allNodes, selectedNode]);
+  const focusToNode = (uid: string, nextZoom?: ZoomLevel) => {
+    const layout = world?.byUid.get(uid);
+    if (!layout) return;
+    setFocusNodeId(uid);
+    setZoomLevel(nextZoom ?? mainZoomForLevel(layout.node.level));
+    if (canvasSizeRef.current.width > 0) {
+      const children = (world?.children.get(uid) ?? [])
+        .map((child) => world?.byUid.get(child.uid))
+        .filter((child): child is LayoutNode => Boolean(child));
+      const targets =
+        children.length > 0 && children.length <= 8 ? [layout, ...children] : [layout];
+      setViewport(
+        fitViewport(
+          boundsOf(targets),
+          canvasSizeRef.current.width,
+          canvasSizeRef.current.height,
+          36,
+          1.15,
+        ),
+      );
+    }
+  };
+
+  const selectNode = (node: TreeNode, source: SelectionSource, play: boolean) => {
+    if (!tree) return;
+    const startMs = node.startMs ?? 0;
+    const endMs = node.endMs ?? startMs;
+    const hasTime = node.startMs !== null && node.endMs !== null && endMs > startMs;
+    const range: RangeSnapshot = {
+      startMs,
+      endMs,
+      startTokenOrdinal: node.startTokenOrdinal ?? undefined,
+      endTokenOrdinal: node.endTokenOrdinal ?? undefined,
+      charStart: node.charStart ?? undefined,
+      charEnd: node.charEnd ?? undefined,
+    };
+    const nextSelection: SelectionState = {
+      targetIds: [node.uid],
+      ranges: { [node.uid]: range },
+      mode: "single",
+      contentVersionId: tree.content_version,
+      source,
+    };
+    setSelection(nextSelection);
+    setSelectionResolution({ status: "exact", uid: node.uid });
+    setRestoreNotice(false);
+    emitEvent("selection_change", {
+      targetUid: node.uid,
+      level: node.level,
+      startMs,
+      endMs,
+      source,
+      play,
+    });
+
+    if (!play) return;
+    if (!hasTime) {
+      setToast("派生节点无独立时间，无法循环。");
+      return;
+    }
+    controller.seek(startMs);
+    void controller.play();
+    if (loopTimerRef.current !== null) window.clearTimeout(loopTimerRef.current);
+    const nextLoop: LoopState = { startMs, endMs };
+    loopTimerRef.current = window.setTimeout(() => {
+      controller.setLoop(nextLoop);
+      emitEvent("loop_change", {
+        targetUid: node.uid,
+        level: node.level,
+        startMs,
+        endMs,
+      });
+    }, 200);
+  };
+
+  const clearSelection = () => {
+    if (!selectionRef.current) return;
+    setSelection(null);
+    setSelectionResolution({ status: "none" });
+    setRestoreNotice(false);
+    emitEvent("selection_change", { cleared: true });
+  };
+
+  const repeatSelection = () => {
+    const currentSelection = selectionRef.current;
+    if (!currentSelection) {
+      setToast("先选择一个句子、语块、词或段落。");
+      return;
+    }
+    const uid = currentSelection.targetIds[0];
+    const range = currentSelection.ranges[uid];
+    if (!range) return;
+    controller.setLoop({ startMs: range.startMs, endMs: range.endMs });
+    controller.seek(range.startMs);
+    void controller.play();
+    emitEvent("loop_change", {
+      targetUid: uid,
+      startMs: range.startMs,
+      endMs: range.endMs,
+      keyboard: true,
+    });
+  };
+
+  const changeOverlay = (next: OverlayMode) => {
+    if (next === overlayMode) return;
+    if (next !== "hidden") {
+      const anchor = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+      if (!focusRef.current && anchor) setFocusNodeId(anchor);
+      if (zoomLevel === "L0") setZoomLevel("L1");
+      window.requestAnimationFrame(() => canvasElRef.current?.focus());
+    } else {
+      window.requestAnimationFrame(() => playButtonRef.current?.focus());
+    }
+    setOverlayMode(next);
+    if (next !== "hidden" && isMobile) {
+      setPanel((value) => (value.inspectorOpen ? { ...value, inspectorOpen: false } : value));
+    }
+    emitEvent("overlay_change", { overlayMode: next });
+  };
+
+  const togglePin = () => {
+    if (overlayMode === "hidden") changeOverlay("peek");
+    else changeOverlay(overlayMode === "pinned" ? "peek" : "pinned");
+  };
+
+  const applyZoomLevel = (level: ZoomLevel) => {
+    setZoomLevel(level);
+    const anchor = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+    if (!anchor) return;
+    setFocusNodeId(anchor);
+    const layout = world?.byUid.get(anchor);
+    if (layout && canvasSizeRef.current.width > 0) {
+      setViewport((value) => ({
+        ...value,
+        cx: layout.x + layout.w / 2,
+        cy: layout.y,
+      }));
+    }
+  };
+
+  const zoomBy = (factor: number) => {
+    setViewport((value) => ({
+      ...value,
+      zoom: clamp(value.zoom * factor, 0.18, 8),
+    }));
+  };
+
+  const fitMaterial = () => {
+    if (!world || canvasSizeRef.current.width === 0) return;
+    const base = world.nodes.filter((layout) => layout.rank <= 2);
+    setViewport(
+      fitViewport(
+        boundsOf(base),
+        canvasSizeRef.current.width,
+        canvasSizeRef.current.height,
+        40,
+        0.9,
+      ),
+    );
+  };
+
+  const wheelHandler = (event: WheelEvent) => {
+    event.preventDefault();
+    markFollowOff();
+    const element = canvasElRef.current;
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+    const width = canvasSizeRef.current.width;
+    const height = canvasSizeRef.current.height;
+    const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+    setViewport((value) => {
+      const zoom = clamp(value.zoom * factor, 0.18, 8);
+      const worldX = value.cx + (mouseX - width / 2) / value.zoom;
+      const worldY = value.cy + (mouseY - height / 2) / value.zoom;
+      return {
+        zoom,
+        cx: worldX - (mouseX - width / 2) / zoom,
+        cy: worldY - (mouseY - height / 2) / zoom,
+      };
+    });
+  };
+  wheelHandlerRef.current = wheelHandler;
 
   useEffect(() => {
-    const container = textRowsRef.current;
-    if (!container) return;
-    let target: HTMLElement | null = null;
-    if (playing && followPlayhead && currentToken) {
-      target = tokenRefs.current.get(currentToken.uid) ?? null;
-    }
-    if (!target && !playing && selectionSentenceUid) {
-      target = textRowRefs.current.get(selectionSentenceUid) ?? null;
-    }
-    if (!target) return;
-    const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    if (targetRect.top < containerRect.top + 6) {
-      container.scrollTop -= containerRect.top + 6 - targetRect.top;
-    } else if (targetRect.bottom > containerRect.bottom - 6) {
-      container.scrollTop += targetRect.bottom - containerRect.bottom + 6;
-    }
-  }, [currentToken?.uid, playing, followPlayhead, selectionSentenceUid]);
+    if (overlayMode === "hidden") return;
+    const element = canvasElRef.current;
+    if (!element) return;
+    const listener = (event: WheelEvent) => wheelHandlerRef.current(event);
+    element.addEventListener("wheel", listener, { passive: false });
+    return () => element.removeEventListener("wheel", listener);
+  }, [overlayMode]);
 
-  const staleNotes = treeData?.annotations.filter(
-    (annotation) => annotation.basedOnOldVersion && (annotation.kind === "note" || annotation.kind === "question"),
-  ) ?? [];
-  const staleOverlays = treeData?.overlays.filter((overlay) => overlay.basedOnOldVersion) ?? [];
-  const staleCount = staleNotes.length + staleOverlays.length;
+  useEffect(() => {
+    if (overlayMode === "hidden") return;
+    const element = canvasElRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setCanvasSize({ width: rect.width, height: rect.height });
+    });
+    observer.observe(element);
+    const rect = element.getBoundingClientRect();
+    setCanvasSize({ width: rect.width, height: rect.height });
+    return () => observer.disconnect();
+  }, [overlayMode]);
 
-  const selectFirstStale = useCallback(() => {
-    const firstNote = staleNotes[0];
-    const uid = firstNote?.targets[0]?.segmentUid ?? (staleOverlays[0]?.proposedChange?.ops?.[0]?.parentUid ?? null);
-    if (uid) selectNode(uid, { seek: true, center: true, from: "stale-banner" });
-  }, [selectNode, staleNotes, staleOverlays]);
+  useEffect(() => {
+    if (!world || canvasSize.width === 0 || restoredViewportRef.current) return;
+    const layout =
+      (currentSentenceUid ? world.byUid.get(currentSentenceUid) : null) ??
+      world.nodes.find((item) => item.rank <= 2) ??
+      null;
+    const zoom = clamp(canvasSize.width / 700, 0.35, 1.1);
+    setViewport({
+      cx: layout ? layout.x + layout.w / 2 : 0,
+      cy: layout ? layout.y : 0,
+      zoom,
+    });
+    restoredViewportRef.current = true;
+  }, [world, canvasSize.width, canvasSize.height, currentSentenceUid]);
 
-  const onCanvasPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  useEffect(() => {
+    if (overlayMode === "hidden" || focusNodeId || !currentSentenceUid) return;
+    setFocusNodeId(currentSentenceUid);
+  }, [overlayMode, focusNodeId, currentSentenceUid]);
+
+  useEffect(() => {
+    if (!playback.follow || overlayMode === "hidden" || !currentSentenceUid || !world) return;
+    const layout = world.byUid.get(currentSentenceUid);
+    if (!layout) return;
+    if (canvasSize.width === 0) return;
+    setViewport((value) => {
+      const cx = layout.x + layout.w / 2;
+      const cy = layout.y;
+      if (Math.abs(value.cx - cx) < 2 && Math.abs(value.cy - cy) < 2) return value;
+      return { ...value, cx, cy };
+    });
+  }, [
+    playback.follow,
+    overlayMode,
+    currentSentenceUid,
+    world,
+    canvasSize.width,
+    canvasSize.height,
+  ]);
+
+  const saveViewerState = () => {
+    const loadedTree = treeRef.current;
+    if (!loadedTree || !hydratedRef.current) return;
+    const snapshot = controller.getSnapshot();
+    const payload = {
+      viewerId: viewer,
+      lens,
+      contentVersionId: loadedTree.content_version,
+      overlayMode,
+      panel,
+      viewport: {
+        cx: Number(viewport.cx.toFixed(3)),
+        cy: Number(viewport.cy.toFixed(3)),
+        zoom: Number(viewport.zoom.toFixed(4)),
+      },
+      zoomLevel,
+      expandedNodeIds,
+      focusNodeId,
+      selection,
+      playheadMs: Math.max(0, Math.round(snapshot.playheadMs)),
+      follow,
+    };
+    void fetch(`/api/workbench/materials/${loadedTree.material.id}/viewer-state`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Viewer-Id": viewer },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`viewer-state ${response.status}`);
+        dirtyRef.current = false;
+        emitEvent("viewer_state_saved", {
+          overlayMode,
+          zoomLevel,
+          selected: selection?.targetIds[0] ?? null,
+        });
+      })
+      .catch(() => undefined);
+  };
+  saveRef.current = saveViewerState;
+
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    dirtyRef.current = true;
+    const timer = window.setTimeout(() => saveRef.current(), 2400);
+    return () => window.clearTimeout(timer);
+  }, [overlayMode, panel, viewport, zoomLevel, expandedNodeIds, focusNodeId, selection, follow]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (hydratedRef.current && (dirtyRef.current || controller.getSnapshot().playing)) {
+        saveRef.current();
+      }
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, [controller]);
+
+  useEffect(() => {
+    const flush = () => saveRef.current();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  const saveNote = async () => {
+    const loadedTree = treeRef.current;
+    const target = selectedNode ?? materialNode;
+    const body = noteDraft.trim();
+    if (!loadedTree || !target || !body || noteBusy) return;
+    setNoteBusy(true);
+    requestCounts.current.annotations += 1;
+    try {
+      const response = await request<{ annotation: Partial<Annotation> }>(
+        viewer,
+        `/materials/${loadedTree.material.id}/annotations`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            materialId: loadedTree.material.id,
+            viewerId: viewer,
+            kind: "note",
+            body,
+            payload: {},
+            target: {
+              segmentUid: target.uid,
+              level: target.level,
+              startMs: target.startMs,
+              endMs: target.endMs,
+              charStart: target.charStart,
+              charEnd: target.charEnd,
+              surface: target.text,
+            },
+            contentVersionId: loadedTree.content_version,
+          }),
+        },
+      );
+      const saved = response.annotation;
+      const nextNote: Annotation = {
+        id: saved.id ?? randomUuid(),
+        kind: "note",
+        body,
+        payload: {},
+        status: "active",
+        createdAt: new Date().toISOString(),
+        contentVersionId: saved.contentVersionId ?? loadedTree.content_version,
+        basedOnOldVersion: false,
+        targets: [
+          {
+            segmentUid: target.uid,
+            contentVersionId: loadedTree.content_version,
+            level: target.level,
+            startMs: target.startMs,
+            endMs: target.endMs,
+            charStart: target.charStart,
+            charEnd: target.charEnd,
+            surface: target.text,
+          },
+        ],
+      };
+      setNotes((previous) => [nextNote, ...previous]);
+      setNoteDraft("");
+      setToast("笔记已保存，并绑定当前内容版本。");
+    } catch (error) {
+      setToast(errorMessage(error, "笔记保存失败"));
+    } finally {
+      setNoteBusy(false);
+    }
+  };
+
+  const keyboardHandler = (event: KeyboardEvent) => {
+    const key = event.key;
+    const target = event.target;
+    const editable = isEditableTarget(target);
+    if (editable) return;
+    const inButton = target instanceof HTMLElement && target.tagName === "BUTTON";
+    if (helpOpen) {
+      if (key === "Escape" || key === "?") {
+        event.preventDefault();
+        setHelpOpen(false);
+      }
+      return;
+    }
+    if (key === "Tab") {
+      if (overlayMode === "pinned") return;
+      event.preventDefault();
+      changeOverlay(overlayMode === "hidden" ? "peek" : "hidden");
+      return;
+    }
+    if (key === "Escape") {
+      event.preventDefault();
+      if (overlayMode !== "hidden") changeOverlay("hidden");
+      return;
+    }
+    if (key === "?" || (key === "/" && event.shiftKey)) {
+      event.preventDefault();
+      setHelpOpen(true);
+      return;
+    }
+    if (key === " " || key === "Spacebar") {
+      if (inButton) return;
+      event.preventDefault();
+      controller.toggle();
+      return;
+    }
+    if (key.toLowerCase() === "p") {
+      event.preventDefault();
+      togglePin();
+      return;
+    }
+    if (key.toLowerCase() === "v") {
+      event.preventDefault();
+      setVideoVisible((value) => !value);
+      return;
+    }
+    if (key.toLowerCase() === "r") {
+      event.preventDefault();
+      repeatSelection();
+      return;
+    }
+    if (key.toLowerCase() === "f") {
+      event.preventDefault();
+      const uid = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+      if (uid) focusToNode(uid, mainZoomForLevel(nodeByUid.get(uid)?.level ?? "sentence"));
+      return;
+    }
+    if (key === "0") {
+      event.preventDefault();
+      fitMaterial();
+      return;
+    }
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      event.preventDefault();
+      if (event.shiftKey) {
+        controller.seekBy(key === "ArrowLeft" ? -1000 : 1000);
+        return;
+      }
+      const canvasFocused = canvasElRef.current?.contains(target as Node | null) ?? false;
+      if (canvasFocused && !event.altKey && focusRef.current) {
+        const uid = focusRef.current;
+        const layout = world?.byUid.get(uid);
+        if (!layout) return;
+        if (key === "ArrowLeft" && layout.node.parentUid) {
+          focusToNode(layout.node.parentUid, zoomLevel);
+        } else if (key === "ArrowRight") {
+          const first = world?.children.get(uid)?.[0];
+          if (first) focusToNode(first.uid, zoomLevel);
+        }
+        return;
+      }
+      controller.seekBy(key === "ArrowLeft" ? -5000 : 5000);
+      return;
+    }
+    if (key === "ArrowUp" || key === "ArrowDown") {
+      const canvasFocused = canvasElRef.current?.contains(target as Node | null) ?? false;
+      if (!canvasFocused) return;
+      event.preventDefault();
+      const uid = focusRef.current;
+      const layout = uid && world ? world.byUid.get(uid) : null;
+      if (!layout) return;
+      const parentUid = layout.node.parentUid;
+      const siblings = parentUid
+        ? (world?.children.get(parentUid) ?? []).map((node) => world!.byUid.get(node.uid)).filter(Boolean)
+        : (world?.nodes ?? []).filter((item) => item.node.parentUid === null);
+      const index = siblings.findIndex((item) => item?.node.uid === uid);
+      const next = siblings[index + (key === "ArrowDown" ? 1 : -1)];
+      if (next) focusToNode(next.node.uid, zoomLevel);
+      return;
+    }
+    if (key.toLowerCase() === "e") {
+      const canvasFocused = canvasElRef.current?.contains(target as Node | null) ?? false;
+      if (!canvasFocused) return;
+      event.preventDefault();
+      const uid = focusRef.current;
+      if (!uid) return;
+      setExpandedNodeIds((previous) =>
+        previous.includes(uid) ? previous.filter((id) => id !== uid) : [...previous, uid],
+      );
+    }
+  };
+  keyHandlerRef.current = keyboardHandler;
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => keyHandlerRef.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const beginSplitDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    splitDragRef.current = true;
+    const onMove = (moveEvent: PointerEvent) => {
+      if (!splitDragRef.current) return;
+      const pct = (moveEvent.clientX / window.innerWidth) * 100;
+      const canvasPx = (window.innerWidth * pct) / 100;
+      const stagePx = window.innerWidth - canvasPx;
+      if (canvasPx < 320 || stagePx < 280) {
+        setOverlayMode("peek");
+        splitDragRef.current = false;
+        cleanup();
+        return;
+      }
+      setSplitPct(clamp(pct, 24, 66));
+    };
+    const cleanup = () => {
+      splitDragRef.current = false;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", cleanup);
+  };
+
+  const beginSheetDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const currentPct = sheetPct ?? (overlayMode === "pinned" ? 72 : 45);
+    sheetDragRef.current = { startY: event.clientY, startPct: currentPct };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveSheetDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = sheetDragRef.current;
+    if (!drag) return;
+    const delta = ((drag.startY - event.clientY) / window.innerHeight) * 100;
+    setSheetPct(clamp(drag.startPct + delta, 8, 92));
+  };
+
+  const endSheetDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = sheetDragRef.current;
+    if (!drag) return;
+    sheetDragRef.current = null;
+    const pct = sheetPct ?? drag.startPct;
+    setSheetPct(null);
+    if (pct < 25) changeOverlay("hidden");
+    else if (pct < 65) changeOverlay("peek");
+    else changeOverlay("pinned");
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
+  };
+
+  const handleCanvasPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
-    const target = event.target as Element;
-    if (target.closest('button, select, textarea, input, [data-testid="wb-node"], .wb-minimap')) return;
+    if ((event.target as Element).closest("[data-wb='node']")) return;
     dragRef.current = {
       x: event.clientX,
       y: event.clientY,
       cx: viewportRef.current.cx,
       cy: viewportRef.current.cy,
-      zoom: viewportRef.current.zoom,
       moved: false,
-      pointerId: event.pointerId,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const onCanvasPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const handleCanvasPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (Math.hypot(dx, dy) > 3) drag.moved = true;
-    applyViewport({ cx: drag.cx - dx / drag.zoom, cy: drag.cy - dy / drag.zoom, zoom: drag.zoom });
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+      drag.moved = true;
+      markFollowOff();
+    }
+    setViewport((value) => ({
+      ...value,
+      cx: drag.cx - dx / value.zoom,
+      cy: drag.cy - dy / value.zoom,
+    }));
   };
 
-  const onCanvasPointerUp = () => {
+  const handleCanvasPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     dragRef.current = null;
-    if (drag && !drag.moved) {
-      setSelection(null);
-      setFocusMode(false);
-    }
+    if (drag?.moved) suppressBlankClickRef.current = true;
+    event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
 
-  const touchDistance = (touches: ReactTouchEvent<HTMLDivElement>["touches"]) => {
-    const first = touches.item(0);
-    const second = touches.item(1);
-    if (!first || !second) return 0;
-    return Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY);
-  };
-
-  const onCanvasTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
-    if (event.touches.length !== 2) return;
-    pinchRef.current = { distance: touchDistance(event.touches), zoom: viewportRef.current.zoom };
-  };
-
-  const onCanvasTouchMove = (event: ReactTouchEvent<HTMLDivElement>) => {
-    const pinch = pinchRef.current;
-    if (!pinch || event.touches.length !== 2) return;
-    const distance = touchDistance(event.touches);
-    if (!distance) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const first = event.touches.item(0);
-    const second = event.touches.item(1);
-    if (!first || !second) return;
-    const anchor = {
-      x: (first.clientX + second.clientX) / 2 - rect.left,
-      y: (first.clientY + second.clientY) / 2 - rect.top,
-    };
-    const target = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinch.zoom * (distance / pinch.distance)));
-    const ratio = target / viewportRef.current.zoom;
-    if (Math.abs(ratio - 1) > 0.01) zoomBy(ratio, anchor);
-  };
-
-  const onCanvasTouchEnd = () => {
-    pinchRef.current = null;
-  };
-
-  const waveRatio = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width)));
-  };
-
-  const onWavePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !material) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    waveDragRef.current = {
-      x: event.clientX,
-      startMs: waveRatio(event) * material.durationMs,
-      moved: false,
-      pointerId: event.pointerId,
-    };
-    setLoopDraft(null);
-  };
-
-  const onWavePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = waveDragRef.current;
-    if (!drag) return;
-    const currentMs = waveRatio(event) * (material?.durationMs ?? 0);
-    if (Math.abs(event.clientX - drag.x) > 4) {
-      drag.moved = true;
-      setLoopDraft({
-        startMs: Math.min(drag.startMs, currentMs),
-        endMs: Math.max(drag.startMs, currentMs),
-      });
-    }
-  };
-
-  const onWavePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = waveDragRef.current;
-    if (!drag) return;
-    waveDragRef.current = null;
-    setLoopDraft(null);
-    const currentMs = waveRatio(event) * (material?.durationMs ?? 0);
-    if (drag.moved && Math.abs(currentMs - drag.startMs) > 300) {
-      applyLoop({
-        startMs: Math.min(drag.startMs, currentMs),
-        endMs: Math.max(drag.startMs, currentMs),
-        kind: "range",
-        label: "区间循环",
-      });
+  const handleCanvasClick = () => {
+    if (suppressBlankClickRef.current) {
+      suppressBlankClickRef.current = false;
       return;
     }
-    seekTo(currentMs, true);
-    logEvent("playback_seek", { source: "waveform" });
+    clearSelection();
   };
 
-  if (error) {
+  const relatedNotes = selectedNode
+    ? notes.filter((note) =>
+        (note.targets ?? []).some((target) => target.segmentUid === selectedNode.uid),
+      )
+    : notes;
+
+  const renderSpeakerBadge = (sentence: TranscriptSentence | null) => {
+    if (!sentence) return null;
+    const speaker = speakers.find(
+      (candidate) => candidate.id === (sentence.speakerId ?? sentence.speaker_id),
+    );
+    const color = speakerColor(sentence);
     return (
-      <div className="wb-loading" data-testid="wb-error">
-        <div className="wb-loading-card">
-          <h1>工作台加载失败</h1>
-          <p>{error}</p>
-          <button type="button" onClick={() => window.location.reload()}>
+      <span className={`wb-speaker-chip wb-speaker-${color}`} data-wb="speaker-label">
+        <span className="wb-speaker-dot" aria-hidden />
+        <span>{speaker?.name ?? sentence.speakerLabel ?? sentence.speaker_label ?? "说话人"}</span>
+        {(speaker?.role || sentence.speakerLabel || sentence.speaker_label) && (
+          <span className="wb-speaker-role">
+            {speaker?.role ?? sentence.speakerLabel ?? sentence.speaker_label}
+          </span>
+        )}
+        {sentence.overlap && <span className="wb-overlap-badge">重叠</span>}
+      </span>
+    );
+  };
+
+  const renderStageTokens = () => {
+    if (stageTokens.length === 0) {
+      return <span>{currentSentence?.text ?? ""}</span>;
+    }
+    return stageTokens.map((token, index) => (
+      <span
+        key={`${token.uid}-${index}`}
+        className={[
+          "wb-token",
+          isTokenCurrent(token) ? "is-current-token" : "",
+          isTokenSelected(token) ? "is-selected-token" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        data-wb="token"
+        data-token-uid={token.uid}
+        data-node-uid={token.uid}
+        data-current={isTokenCurrent(token) ? "true" : undefined}
+        onClick={(event) => {
+          event.stopPropagation();
+          const word = nodeByUid.get(token.uid);
+          if (word) selectNode(word, "stage", !event.shiftKey);
+        }}
+      >
+        {token.text}
+        {index < stageTokens.length - 1 ? " " : ""}
+      </span>
+    ));
+  };
+
+  const renderSentenceNode = (node: TreeNode) => {
+    const list = tokensBySentence.get(node.uid) ?? [];
+    if (list.length === 0) {
+      return <div className="wb-node-title wb-sentence-title">{node.text}</div>;
+    }
+    return (
+      <div
+        className="wb-sentence-tokens"
+        data-wb="canvas-sentence"
+        data-sentence-uid={node.uid}
+      >
+        {list.map((token, index) => (
+          <span
+            key={`${token.uid}-${index}`}
+            className={[
+              "wb-token",
+              isTokenCurrent(token) ? "is-current-token" : "",
+              isTokenSelected(token) ? "is-selected-token" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            data-wb="token"
+            data-token-uid={token.uid}
+            data-node-uid={token.uid}
+            data-current={isTokenCurrent(token) ? "true" : undefined}
+            onClick={(event) => {
+              event.stopPropagation();
+              const word = nodeByUid.get(token.uid);
+              if (word) selectNode(word, event.shiftKey ? "canvas" : "canvas", !event.shiftKey);
+            }}
+          >
+            {token.text}
+            {index < list.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </div>
+    );
+  };
+
+  const renderNode = (layout: LayoutNode) => {
+    const node = layout.node;
+    const isSelected = selectionTargetUid === node.uid;
+    const isCurrent = currentSentenceUid === node.uid;
+    const isFocus = focusNodeId === node.uid;
+    const hasChildren = (world?.children.get(node.uid)?.length ?? 0) > 0;
+    const isL4 = node.level === "morpheme" || node.level === "letter_cluster";
+    const axis = node.level === "morpheme" ? "morpheme" : node.level === "letter_cluster" ? "letter_cluster" : undefined;
+    const ghost =
+      isSelected &&
+      (selectionResolution.status === "missing" || selectionResolution.status === "stale");
+    return (
+      <div
+        key={node.uid}
+        className={[
+          "wb-node",
+          `wb-node-${node.level}`,
+          isSelected ? "is-selected" : "",
+          isCurrent ? "is-current" : "",
+          isFocus ? "is-focus" : "",
+          node.virtual ? "is-virtual" : "",
+          ghost ? "is-ghost" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        data-wb="node"
+        data-node-uid={node.uid}
+        data-level={node.level}
+        data-selected={isSelected ? "true" : undefined}
+        data-current={isCurrent ? "true" : undefined}
+        data-focus={isFocus ? "true" : undefined}
+        data-l4-axis={axis}
+        data-virtual={node.virtual ? "true" : undefined}
+        role="treeitem"
+        aria-level={LEVEL_RANK[node.level] + 1}
+        aria-selected={isSelected}
+        aria-expanded={hasChildren ? expandedSet.has(node.uid) : undefined}
+        tabIndex={-1}
+        style={{
+          left: layout.x,
+          top: layout.y - layout.h / 2,
+          width: layout.w,
+          height: layout.h,
+        }}
+        onPointerDown={() => {
+          loopBeforePointerRef.current = controller.getSnapshot().loop;
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          selectNode(node, "canvas", !event.shiftKey);
+        }}
+        onDoubleClick={(event) => {
+          event.stopPropagation();
+          const previousLoop = loopBeforePointerRef.current;
+          if (previousLoop !== controller.getSnapshot().loop) {
+            controller.setLoop(previousLoop);
+            emitEvent("loop_change", { restored: true, targetUid: node.uid });
+          }
+          focusToNode(node.uid);
+        }}
+      >
+        <div className="wb-node-head">
+          <span className="wb-node-level">{LEVEL_LABEL[node.level]}</span>
+          {node.virtual && <span className="wb-node-flag">个人</span>}
+          {node.overlap && <span className="wb-node-flag">重叠</span>}
+          {node.speakerColorToken && (
+            <span
+              className={`wb-speaker-dot wb-speaker-${node.speakerColorToken}`}
+              aria-hidden
+            />
+          )}
+          {node.speakerLabel && <span className="wb-node-speaker">{node.speakerLabel}</span>}
+          {hasChildren && (
+            <span className="wb-node-count" aria-hidden>
+              {world?.children.get(node.uid)?.length ?? node.childCount ?? 0}
+            </span>
+          )}
+        </div>
+        {node.level === "sentence" ? (
+          renderSentenceNode(node)
+        ) : (
+          <div className="wb-node-title">{nodeTitle(node)}</div>
+        )}
+        {isL4 && <div className="wb-node-gloss">{definitionText(node)}</div>}
+        <div className="wb-node-foot">
+          {node.level !== "material" && (
+            <span className="wb-time">{formatTime(node.startMs)}</span>
+          )}
+          {(node.noteCount ?? 0) > 0 && <span className="wb-node-note">笔记 {node.noteCount}</span>}
+          {isL4 && <span className="wb-l4-pin">钉版本</span>}
+        </div>
+      </div>
+    );
+  };
+
+  const renderSummary = () => (
+    <section className="wb-summary" data-wb="summary" aria-labelledby="wb-summary-title">
+      <header className="wb-section-head">
+        <h3 id="wb-summary-title">素材摘要</h3>
+        <span className="wb-badge">派生</span>
+        <span className="wb-time">
+          {formatTime(0)}–{formatTime(tree?.material.durationMs ?? null)}
+        </span>
+      </header>
+      {summary ? (
+        <dl className="wb-summary-list">
+          <div>
+            <dt>谁</dt>
+            <dd>{summary.who}</dd>
+          </div>
+          <div>
+            <dt>主题</dt>
+            <dd>{summary.topic}</dd>
+          </div>
+          <div>
+            <dt>关键点</dt>
+            <dd>
+              <ul>
+                {summary.key_points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          <div>
+            <dt>为什么值得学</dt>
+            <dd>{summary.why}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p className="wb-copy">{tree?.material.summary}</p>
+      )}
+      <p className="wb-derivation-note">派生节点无独立时间，不启用循环。</p>
+    </section>
+  );
+
+  const renderQuestions = () =>
+    questions.length > 0 && (
+      <section className="wb-questions" aria-labelledby="wb-questions-title">
+        <header className="wb-section-head">
+          <h3 id="wb-questions-title">问题树</h3>
+          <span className="wb-badge">有答案</span>
+        </header>
+        <div className="wb-question-list">
+          {questions.map((question) => {
+            const anchor = nodeByUid.get(question.anchor_uid) ?? null;
+            return (
+              <article
+                className="wb-question"
+                data-wb="question"
+                data-question-id={question.id}
+                key={question.id}
+              >
+                <div className="wb-question-head">
+                  <span className="wb-question-id">{question.id}</span>
+                  <p>{question.question}</p>
+                </div>
+                <p className="wb-answer">
+                  <span>答案</span>
+                  {question.answer}
+                </p>
+                <div className="wb-question-foot">
+                  <button
+                    type="button"
+                    className="wb-link-button"
+                    data-wb="question-anchor"
+                    onClick={() => {
+                      if (anchor) selectNode(anchor, "keyboard", true);
+                      else setToast("锚点对象不在当前内容版本中。");
+                    }}
+                  >
+                    锚点：{anchor ? nodeTitle(anchor) : shortId(question.answer_source_segment_uid)}
+                  </button>
+                  {typeof question.confidence === "number" && (
+                    <span className="wb-time">置信度 {question.confidence.toFixed(2)}</span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    );
+
+  const renderSpeakers = () =>
+    speakers.length > 0 && (
+      <section className="wb-speakers" aria-labelledby="wb-speakers-title">
+        <header className="wb-section-head">
+          <h3 id="wb-speakers-title">说话人</h3>
+          <span className="wb-badge">双通道标签</span>
+        </header>
+        <div className="wb-speaker-list">
+          {speakers.map((speaker) => (
+            <span
+              className={`wb-speaker-card wb-speaker-${speaker.color_token ?? speaker.colorToken ?? "neutral"}`}
+              data-wb="speaker"
+              data-speaker-id={speaker.id}
+              key={speaker.id}
+            >
+              <span className="wb-speaker-dot" aria-hidden />
+              <strong>{speaker.name}</strong>
+              <span className="wb-speaker-role">{speaker.role ?? speaker.label}</span>
+            </span>
+          ))}
+        </div>
+      </section>
+    );
+
+  const renderObjectTab = () => (
+    <div className="wb-inspector-scroll">
+      {selectedNode ? (
+        <section className="wb-object-card" data-wb="selection-detail">
+          <header className="wb-object-head">
+            <span className={`wb-level-tag wb-level-${selectedNode.level}`}>
+              {LEVEL_LABEL[selectedNode.level]}
+            </span>
+            <h2>{nodeTitle(selectedNode)}</h2>
+          </header>
+          <div className="wb-object-meta">
+            {selectedNode.speakerLabel && (
+              <span>
+                说话人 <strong>{selectedNode.speakerLabel}</strong>
+              </span>
+            )}
+            <span className="wb-time">
+              {formatTime(selectedNode.startMs)}–{formatTime(selectedNode.endMs)}
+            </span>
+            <span>范围 {(selectedNode.endMs ?? 0) - (selectedNode.startMs ?? 0)}ms</span>
+            <span>子对象 {world?.children.get(selectedNode.uid)?.length ?? 0}</span>
+          </div>
+          {selectedNode.virtual && (
+            <p className="wb-derivation-note">个人结构派生节点；不复制正文。</p>
+          )}
+          {selectedNode.level === "word" && (
+            <button
+              type="button"
+              className="wb-secondary-action"
+              data-wb="view-l4"
+              onClick={() => {
+                setL4WordUid(selectedNode.uid);
+                setPanel((value) => ({ ...value, activeTab: "l4" }));
+              }}
+            >
+              查看 L4 两轴 occurrence
+            </button>
+          )}
+        </section>
+      ) : (
+        <p className="wb-empty">
+          未选择对象。{selectionMissing ? "旧选择对象已不在当前版本中。" : "单击画布中的句子、语块、词或段落。"}
+        </p>
+      )}
+      {renderSummary()}
+      {renderQuestions()}
+      {renderSpeakers()}
+      {warnings.length > 0 && (
+        <section className="wb-warnings" data-wb="warnings">
+          <h3>个人结构提示</h3>
+          {warnings.map((warning, index) => (
+            <p key={`${warning.code}-${warning.parentUid}-${index}`}>
+              {warning.code === "gap" ? "空洞" : "重叠"}：{formatTime(warning.fromMs)}–
+              {formatTime(warning.toMs)}
+            </p>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+
+  const renderNotesTab = () => (
+    <div className="wb-inspector-scroll">
+      <section className="wb-note-section" aria-labelledby="wb-notes-title">
+        <header className="wb-section-head">
+          <h3 id="wb-notes-title">笔记</h3>
+          <span className="wb-badge">绑定版本</span>
+        </header>
+        <p className="wb-copy">
+          {selectedNode ? `对象：${nodeTitle(selectedNode)}` : "对象：素材"} · 当前内容版本 v
+          {tree?.currentVersionNo ?? tree?.version.versionNo}
+        </p>
+        <label className="wb-field">
+          <span>写一条笔记</span>
+          <textarea
+            data-wb="note-editor"
+            value={noteDraft}
+            maxLength={4000}
+            rows={4}
+            placeholder="记录观察、例句或问题…"
+            onChange={(event) => setNoteDraft(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className="wb-primary-action"
+          data-wb="note-save"
+          disabled={!noteDraft.trim() || noteBusy}
+          onClick={() => void saveNote()}
+        >
+          {noteBusy ? "保存中…" : "保存笔记"}
+        </button>
+        <div className="wb-note-list">
+          {relatedNotes.length === 0 ? (
+            <p className="wb-empty">尚无笔记。写入后 append，不重新请求转写。</p>
+          ) : (
+            relatedNotes.map((note) => (
+              <article className="wb-note" data-wb="note" key={note.id}>
+                <p>{note.body}</p>
+                <footer>
+                  <span className="wb-time">{new Date(note.createdAt).toLocaleTimeString()}</span>
+                  <span>v{tree?.currentVersionNo ?? tree?.version.versionNo}</span>
+                </footer>
+              </article>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+
+  const renderL4Group = (axis: "morpheme" | "letter_cluster", items: TreeNode[]) => (
+    <section className="wb-l4-group" data-wb="l4-group" data-axis={axis}>
+      <header className="wb-section-head">
+        <h3>{axis === "morpheme" ? "词素 occurrence" : "字母组合 occurrence"}</h3>
+        <span className="wb-badge">{items.length}</span>
+      </header>
+      {items.length === 0 ? (
+        <p className="wb-empty">该词没有{axis === "morpheme" ? "词素" : "字母组合"}切分。</p>
+      ) : (
+        <div className="wb-l4-list">
+          {items.map((node) => (
+            <article
+              className="wb-l4-occurrence"
+              data-wb="l4-occurrence"
+              data-axis={axis}
+              data-occurrence-uid={node.uid}
+              data-pinned={node.definition?.published ? "true" : "false"}
+              key={node.uid}
+            >
+              <div className="wb-l4-head">
+                <strong>{node.text}</strong>
+                <span className="wb-axis-tag">
+                  {axis === "morpheme" ? "词素" : "字母组合"}
+                </span>
+              </div>
+              <p>{definitionText(node)}</p>
+              <footer>
+                <span className="wb-time">definition_ref {shortId(node.definitionRef)}</span>
+                <span>
+                  {node.definition?.published ? "已发布 · 钉版本" : "未发布"}
+                  {node.definition?.versionNo ? ` v${node.definition.versionNo}` : ""}
+                </span>
+              </footer>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+
+  const renderL4Tab = () => (
+    <div className="wb-inspector-scroll">
+      <section className="wb-l4-section">
+        <header className="wb-section-head">
+          <h3>L4 · 两轴</h3>
+          <span className="wb-badge">occurrence</span>
+        </header>
+        <p className="wb-copy">
+          词素（词根/词缀）与字母组合是两套独立轴；这里只显示 occurrence 与定义，不生成单词列表。
+        </p>
+        <div className="wb-l4-picker" role="group" aria-label="L4 示例词">
+          {l4ExampleWords.question && (
+            <button
+              type="button"
+              className={l4Word?.uid === l4ExampleWords.question.uid ? "is-active" : ""}
+              data-wb="l4-pick"
+              onClick={() => {
+                setL4WordUid(l4ExampleWords.question!.uid);
+                focusToNode(l4ExampleWords.question!.uid, "L4");
+              }}
+            >
+              question
+            </button>
+          )}
+          {l4ExampleWords.information && (
+            <button
+              type="button"
+              className={l4Word?.uid === l4ExampleWords.information.uid ? "is-active" : ""}
+              data-wb="l4-pick"
+              onClick={() => {
+                setL4WordUid(l4ExampleWords.information!.uid);
+                focusToNode(l4ExampleWords.information!.uid, "L4");
+              }}
+            >
+              information
+            </button>
+          )}
+          {selectedWord && (
+            <button
+              type="button"
+              className={l4Word?.uid === selectedWord.uid ? "is-active" : ""}
+              data-wb="l4-pick"
+              onClick={() => setL4WordUid(selectedWord.uid)}
+            >
+              当前选词 {selectedWord.text}
+            </button>
+          )}
+        </div>
+        {l4Word ? (
+          <>
+            <div className="wb-l4-word-head">
+              <span>当前词</span>
+              <strong>{l4Word.text}</strong>
+              <span className="wb-time">
+                {formatTime(l4Word.startMs)}–{formatTime(l4Word.endMs)}
+              </span>
+            </div>
+            {renderL4Group("morpheme", l4Morphemes)}
+            {renderL4Group("letter_cluster", l4Clusters)}
+            <button
+              type="button"
+              className="wb-secondary-action"
+              data-wb="l4-canvas"
+              onClick={() => {
+                changeOverlay(overlayMode === "hidden" ? "peek" : overlayMode);
+                focusToNode(l4Word.uid, "L4");
+              }}
+            >
+              在画布查看两轴
+            </button>
+          </>
+        ) : (
+          <p className="wb-empty">选择含 L4 的单词后显示两轴 occurrence。</p>
+        )}
+      </section>
+    </div>
+  );
+
+  const renderInspector = () => (
+    <aside className="wb-inspector" data-wb="inspector" aria-label="检查器">
+      <header className="wb-inspector-head">
+        <div className="wb-tabs" role="tablist" aria-label="检查器视图">
+          {(["object", "notes", "l4"] as PanelTab[]).map((tab) => (
+            <button
+              type="button"
+              key={tab}
+              role="tab"
+              aria-selected={panel.activeTab === tab}
+              data-wb="inspector-tab"
+              data-tab={tab}
+              className={panel.activeTab === tab ? "is-active" : ""}
+              onClick={() => setPanel((value) => ({ ...value, activeTab: tab }))}
+            >
+              {tab === "object" ? "对象" : tab === "notes" ? "笔记" : "L4"}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="wb-icon-button"
+          aria-label="关闭检查器"
+          data-wb="inspector-close"
+          onClick={() => setPanel((value) => ({ ...value, inspectorOpen: false }))}
+        >
+          ×
+        </button>
+      </header>
+      {panel.activeTab === "object" && renderObjectTab()}
+      {panel.activeTab === "notes" && renderNotesTab()}
+      {panel.activeTab === "l4" && renderL4Tab()}
+    </aside>
+  );
+
+  const debugPayload = {
+    overlayMode,
+    zoomLevel,
+    focusNodeId,
+    selection,
+    selectionResolution,
+    visibleUids: visibleLayouts.map((layout) => layout.node.uid),
+    currentSentenceUid,
+    currentTokenUid,
+    loop: controller.getSnapshot().loop,
+    follow,
+    playing: controller.getSnapshot().playing,
+    playheadMs: controller.getSnapshot().playheadMs,
+    panel,
+    viewport,
+    warnings,
+    l4: { morpheme: l4Morphemes.length, letterCluster: l4Clusters.length },
+    counts: requestCounts.current,
+    events: eventsRef.current,
+    ready,
+    contentVersion: tree?.content_version ?? null,
+    staleContent,
+    stats: {
+      nodes: nodes.length,
+      sentences: sentences.length,
+      tokens: tokens.length,
+    },
+  };
+
+  useEffect(() => {
+    (window as unknown as { __wbDebug?: unknown }).__wbDebug = {
+      ...debugPayload,
+      select: (uid: string) => {
+        const node = nodeByUid.get(uid);
+        if (node) selectNode(node, "keyboard", true);
+      },
+      selectOnly: (uid: string) => {
+        const node = nodeByUid.get(uid);
+        if (node) selectNode(node, "keyboard", false);
+      },
+      focus: (uid: string) => focusToNode(uid),
+      setOverlay: (mode: OverlayMode) => changeOverlay(mode),
+      setZoomLevel: (level: ZoomLevel) => applyZoomLevel(level),
+      setViewport: (value: Viewport) => setViewport(value),
+      seek: (ms: number) => controller.seek(ms),
+      clearSelection,
+    };
+    (window as unknown as { __wbEvents?: unknown }).__wbEvents = eventsRef.current;
+  });
+
+  const inspectorVisible = panel.inspectorOpen;
+
+  return (
+    <div
+      className="wb-root"
+      data-wb="root"
+      data-overlay={overlayMode}
+      data-ready={ready ? "true" : "false"}
+      data-size={subtitleSize}
+      style={
+        {
+          "--split": `${splitPct}%`,
+          ...(sheetPct !== null ? { "--sheet-h": `${sheetPct}dvh` } : {}),
+        } as CSSProperties
+      }
+    >
+      {!ready && (
+        <div className="wb-loading" data-wb="loading" role="status">
+          载入演示素材与结构…
+        </div>
+      )}
+      {ready && loadError && (
+        <div className="wb-fatal" data-wb="error" role="alert">
+          <h1>内容未就绪</h1>
+          <p>{loadError}</p>
+          <button type="button" className="wb-primary-action" onClick={() => window.location.reload()}>
             重试
           </button>
         </div>
-      </div>
-    );
-  }
+      )}
 
-  if (!treeData || !material || !layout) {
-    return (
-      <div className="wb-loading" data-testid="wb-loading">
-        <div className="wb-loading-card">
-          <h1>LangLab Workbench</h1>
-          <p>正在装载结构画布、舞台与查看状态…</p>
-          <div className="wb-loading-bar" />
-          <p className="wb-loading-note">首屏只加载摘要/章/段/句/语块；词与字母组合按需载入。</p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="wb-root">
-      <header className="wb-topbar">
-        <a className="wb-brand" href="/" title="返回 LangLab">
-          <span className="wb-brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-          <span>
-            <b>LangLab</b>
-            <small>Workbench</small>
-          </span>
-        </a>
-        <div className="wb-title-block">
-          <strong>{material.title}</strong>
-          <span className="wb-title-meta">
-            {formatTime(material.durationMs)} · {chapterCount} 章 · {totalObjectCount} 个对象
-          </span>
-        </div>
-        <div className="wb-demo-badges">
-          <span className="wb-badge demo">演示素材</span>
-          {treeData.version.demoStructure ? <span className="wb-badge demo">演示结构</span> : null}
-        </div>
-        <div className="wb-lens-switch" role="group" aria-label="镜头">
-          {(["preview", "learn"] as Lens[]).map((lens) => (
-            <button
-              key={lens}
-              type="button"
-              data-testid={`wb-lens-${lens}`}
-              className={activeLens === lens ? "active" : ""}
-              onClick={() => switchLens(lens)}
-            >
-              {LENS_LABEL[lens]}
-            </button>
-          ))}
-        </div>
-        <div className="wb-version-control">
-          <label>
-            <span>结构</span>
-            <select
-              data-testid="wb-version-select"
-              value={viewVersionId ?? "current"}
-              onChange={(event) => void openVersion(event.target.value === "current" ? null : event.target.value)}
-            >
-              <option value="current">当前 v{treeData.currentVersionNo}</option>
-              {versions
-                .filter((version) => version.id !== treeData.currentVersionId)
-                .map((version) => (
-                  <option key={version.id} value={version.id}>
-                    v{version.versionNo} · {version.status === "superseded" ? "已取代" : version.status}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className={simulateArmed ? "wb-simulate armed" : "wb-simulate"}
-            data-testid="wb-simulate-version"
-            disabled={busy || treeData.isHistorical}
-            onClick={() => void simulateVersion()}
-            title="演示用：复制当前结构并发版，验证旧引用标记"
-          >
-            {simulateArmed ? "确认升版" : "模拟升版"}
-          </button>
-        </div>
-      </header>
-
-      {offline ? (
-        <div className="wb-offline" data-testid="wb-offline">
-          离线：播放与已有内容可用；修改会在联网后重试保存。
-        </div>
-      ) : null}
-
-      <nav className="wb-mobile-tabs" data-testid="wb-mobile-tabs" aria-label="移动端面板">
-        {(
-          [
-            ["canvas", "画布"],
-            ["stage", "舞台"],
-            ["inspector", "检查器"],
-          ] as const
-        ).map(([pane, label]) => (
-          <button
-            key={pane}
-            type="button"
-            data-testid={`wb-mobile-tab-${pane}`}
-            className={mobilePane === pane ? "active" : ""}
-            aria-pressed={mobilePane === pane}
-            onClick={() => setMobilePane(pane)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      <div className="wb-main" data-mobile-pane={mobilePane}>
-        <section className="wb-canvas-panel" aria-label="结构画布">
-          <div
-            className="wb-canvas"
-            data-testid="wb-canvas"
-            ref={canvasRef}
-            onPointerDown={onCanvasPointerDown}
-            onPointerMove={onCanvasPointerMove}
-            onPointerUp={onCanvasPointerUp}
-            onPointerCancel={onCanvasPointerUp}
-            onTouchStart={onCanvasTouchStart}
-            onTouchMove={onCanvasTouchMove}
-            onTouchEnd={onCanvasTouchEnd}
-          >
-            <CanvasLayer
-              layout={layout}
-              viewport={viewport}
-              width={canvasSize.w}
-              height={canvasSize.h}
-              selectionUid={selection?.uid ?? null}
-              startUid={startIntent?.uid ?? null}
-              focusSet={focusSet}
-              onSelect={handleNodeSelect}
-              onToggle={toggleCollapse}
-              onDouble={zoomIntoNode}
+      {tree && (
+        <>
+          <section className="wb-stage" data-wb="stage" aria-label="舞台">
+            <video
+              ref={videoRef}
+              className="wb-video"
+              data-wb="media"
+              data-visible={videoVisible ? "true" : "false"}
+              src={tree.material.media.video}
+              poster={tree.material.media.poster || undefined}
+              playsInline
+              preload="metadata"
+              onClick={() => controller.toggle()}
             />
 
-            <div className="wb-canvas-top">
-              <div className="wb-breadcrumb" data-testid="wb-breadcrumb">
-                {ancestors.length ? (
-                  ancestors.map((node, index) => (
-                    <button
-                      key={node.uid}
-                      type="button"
-                      onClick={() => selectNode(node.uid, { seek: true, center: true, from: "breadcrumb" })}
-                      className={index === ancestors.length - 1 ? "current" : ""}
-                    >
-                      {node.level === "material" ? "素材" : nodeTitle(node)}
-                    </button>
-                  ))
-                ) : (
-                  <span className="wb-empty-path">素材 / 结构画布</span>
-                )}
-              </div>
-              <div className="wb-canvas-actions">
-                <button type="button" data-testid="wb-zoom-out" onClick={() => zoomBy(0.78)} title="缩小">
-                  −
-                </button>
-                <span className="wb-zoom-readout">{Math.round(viewport.zoom * 100)}%</span>
-                <button type="button" data-testid="wb-zoom-in" onClick={() => zoomBy(1.28)} title="放大">
-                  +
-                </button>
-                <button type="button" onClick={fitCanvas} title="适应画布">
-                  适应
-                </button>
-                <button
-                  type="button"
-                  data-testid="wb-focus"
-                  className={focusMode ? "active" : ""}
-                  onClick={() => setFocusMode((value) => !value)}
-                  title="聚焦选中路径，其余节点降透明度"
-                >
-                  聚焦
-                </button>
-                <button type="button" data-testid="wb-jump-definition" onClick={jumpToDefinition} title="跳到 definition_ref 钉住的字母组合示例">
-                  字母簇
-                </button>
-              </div>
-            </div>
-
-            <div className="wb-lod-rail" data-testid="wb-lod-rail">
-              {LOD_BANDS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-testid={`wb-lod-${item.id}`}
-                  className={band.id === item.id ? "active" : ""}
-                  onClick={() => zoomToBand(item)}
-                >
-                  <b>{item.id}</b>
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-
-            <Minimap
-              layout={layout}
-              viewport={viewport}
-              width={canvasSize.w}
-              height={canvasSize.h}
-              selectedUid={selection?.uid ?? null}
-              onJump={(cx, cy) => applyViewport({ ...viewportRef.current, cx, cy })}
-            />
-
-            <div className="wb-canvas-hint">
-              <span>滚轮缩放</span>
-              <span>拖拽平移</span>
-              <span>Alt + 点击上级</span>
-              <span>双击下钻</span>
-            </div>
-
-            {treeData.isHistorical ? (
-              <div className="wb-history-flag" data-testid="wb-history-flag">
-                正在查看历史结构 v{treeData.version.versionNo} · 只读
-                <button type="button" onClick={() => void openVersion(null)}>
-                  回到当前 v{treeData.currentVersionNo}
-                </button>
-              </div>
-            ) : null}
-          </div>
-        </section>
-
-        <aside className="wb-dock">
-          {treeData.isHistorical || staleCount > 0 ? (
-            <div className="wb-version-banner" data-testid="wb-stale-banner">
-              {treeData.isHistorical ? (
-                <>
-                  <strong>历史版本 v{treeData.version.versionNo}</strong>
-                  <span>当前已发布 v{treeData.currentVersionNo}，此视图只读。</span>
-                </>
-              ) : (
-                <>
-                  <strong>旧引用未自动重挂</strong>
-                  <span>
-                    {staleNotes.length} 条笔记 / {staleOverlays.length} 项个人调整基于 v{treeData.currentVersionNo - 1}；
-                    v{treeData.currentVersionNo} 保持 canonical。
+            <header className="wb-topbar">
+              <div className="wb-title-block">
+                <div className="wb-demo-row">
+                  <span className="wb-demo-badge" data-wb="demo-badge">
+                    演示素材
                   </span>
-                  <button type="button" data-testid="wb-stale-select" onClick={selectFirstStale}>
-                    查看旧对象
-                  </button>
-                </>
-              )}
-            </div>
-          ) : null}
-
-          <section className="wb-stage" data-testid="wb-stage">
-            <div className="wb-stage-head">
-              <div>
-                <strong>舞台</strong>
-                <small>视频 + 音频波形 + 文字轨</small>
-              </div>
-              <div className="wb-track-toggles" role="group" aria-label="轨道显隐">
-                <button
-                  type="button"
-                  data-testid="wb-track-video"
-                  className={tracks.video ? "on" : "off"}
-                  onClick={() => toggleTrack("video")}
-                  title="视频轨"
-                >
-                  V
-                </button>
-                <button
-                  type="button"
-                  data-testid="wb-track-audio"
-                  className={tracks.audio ? "on" : "off"}
-                  onClick={() => toggleTrack("audio")}
-                  title="音频轨"
-                >
-                  A
-                </button>
-                <button
-                  type="button"
-                  data-testid="wb-track-text"
-                  className={tracks.text ? "on" : "off"}
-                  onClick={() => toggleTrack("text")}
-                  title="文字轨"
-                >
-                  T
-                </button>
-              </div>
-            </div>
-
-            <div className={tracks.video ? "wb-video-wrap" : "wb-video-wrap off"}>
-              <video
-                ref={videoRef}
-                data-testid="wb-video"
-                src={material.media.video}
-                poster={material.media.poster}
-                muted
-                playsInline
-                preload="metadata"
-                onClick={() => void togglePlay()}
-              />
-              <div className="wb-video-tag">
-                <span>{tracks.video ? "视频轨 · 手动开关" : "视频轨已手动关闭"}</span>
-                <span>{formatTime(playhead)} / {formatTime(material.durationMs)}</span>
-              </div>
-              {!tracks.video ? (
-                <button type="button" className="wb-video-restore" onClick={() => toggleTrack("video")}>
-                  显示视频（不会自动隐藏）
-                </button>
-              ) : null}
-            </div>
-
-            <div className="wb-transport">
-              <button type="button" data-testid="wb-play" className="wb-play" onClick={() => void togglePlay()}>
-                {playing ? "暂停" : "播放"}
-              </button>
-              <div className="wb-scrub" aria-hidden="true">
-                <span style={{ width: `${Math.min(100, (playhead / material.durationMs) * 100)}%` }} />
-              </div>
-              <span className="wb-clock">
-                {formatTime(playhead)} / {formatTime(material.durationMs)}
-              </span>
-              <span className="wb-rate-tag" data-testid="wb-rate-readout">
-                {rate.toFixed(2)}x
-              </span>
-            </div>
-
-            {activeLens === "learn" ? (
-              <div className="wb-learn" data-testid="wb-learn">
-                <div className="wb-learn-goal" data-testid="wb-learn-goal">
-                  <div className="wb-learn-goal-head">
-                    <span>精听目标</span>
-                    <span className={goalDone ? "done" : ""}>
-                      {goalDone ? "已完成" : `${Math.round(((listenProgress + markProgress) / 2) * 100)}%`}
+                  {(tree.version?.demoStructure ?? tree.material.demoStructure) && (
+                    <span className="wb-demo-badge is-structure" data-wb="demo-badge">
+                      演示结构
                     </span>
-                  </div>
-                  <div className="wb-goal-row">
-                    <span>循环</span>
-                    <div className="wb-goal-bar">
-                      <i style={{ width: `${listenProgress * 100}%` }} />
-                    </div>
-                    <b data-testid="wb-listen-progress">
-                      {learning.listen}/{learning.goal.listenTarget}
-                    </b>
-                  </div>
-                  <div className="wb-goal-row">
-                    <span>标记词</span>
-                    <div className="wb-goal-bar">
-                      <i style={{ width: `${markProgress * 100}%` }} />
-                    </div>
-                    <b data-testid="wb-mark-progress">
-                      {markedWords.size}/{learning.goal.markTarget}
-                    </b>
-                  </div>
+                  )}
                 </div>
-                <div className="wb-learn-controls">
-                  <button
-                    type="button"
-                    data-testid="wb-loop-sentence"
-                    className={loop?.kind === "sentence" ? "active" : ""}
-                    onClick={toggleSentenceLoop}
-                    title="R：循环选中句"
-                  >
-                    {loop?.kind === "sentence" ? "停止句循环" : "循环本句"}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-play-chunk"
-                    disabled={!selectedChunk}
-                    onClick={playChunk}
-                    title="Enter：整块播放选中语块"
-                  >
-                    整块播放
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-set-a"
-                    onClick={() => {
-                      setLoopPointA(playheadRef.current);
-                      notify(`A = ${formatTime(playheadRef.current)}`);
-                    }}
-                  >
-                    设 A
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-set-b"
-                    onClick={() => {
-                      if (loopPointA === null || playheadRef.current - loopPointA < 300) {
-                        notify("先设 A，且 B 至少在 A 之后 0.3s");
-                        return;
-                      }
-                      applyLoop({
-                        startMs: loopPointA,
-                        endMs: playheadRef.current,
-                        kind: "range",
-                        label: "A–B 循环",
-                      });
-                    }}
-                  >
-                    设 B
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-loop-clear"
-                    disabled={!loop}
-                    onClick={() => {
-                      applyLoop(null);
-                      setLoopPointA(null);
-                    }}
-                  >
-                    清除循环
-                  </button>
-                  <select
-                    data-testid="wb-rate-select"
-                    value={rate}
-                    aria-label="播放倍速"
-                    onChange={(event) => {
-                      const next = Number(event.target.value);
-                      setRate(next);
-                      if (audioRef.current) audioRef.current.playbackRate = next;
-                      if (videoRef.current) videoRef.current.playbackRate = next;
-                      logEvent("object_action", { action: "rate_change", rate: next });
-                    }}
-                  >
-                    {RATES.map((option) => (
-                      <option key={option} value={option}>
-                        {option.toFixed(2)}x
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    data-testid="wb-goal-reset"
-                    onClick={() => {
-                      setLearning((current) => ({ ...current, listen: 0, completedAt: null }));
-                      notify("进度已重置：保留已标记的词，重新计循环");
-                    }}
-                  >
-                    重新开始
-                  </button>
-                </div>
-                <div className="wb-loop-readout" data-testid="wb-loop-readout">
-                  {loop
-                    ? `${loop.label} · ${formatTime(loop.startMs)} – ${formatTime(loop.endMs)}`
-                    : loopPointA !== null
-                      ? `A = ${formatTime(loopPointA)} · 再设 B`
-                      : "未设循环 · 可拖选波形或设 A/B"}
-                </div>
+                <h1>{tree.material.title}</h1>
+                <p className="wb-subtitle-line">
+                  Segment 01 · {tree.material.videoTitle ?? "访谈片段"} ·{" "}
+                  <span className="wb-time">{formatTime(tree.material.durationMs)}</span>
+                </p>
               </div>
-            ) : null}
-
-            <div
-              className={tracks.audio ? "wb-wave" : "wb-wave off"}
-              data-testid="wb-waveform"
-              onPointerDown={onWavePointerDown}
-              onPointerMove={onWavePointerMove}
-              onPointerUp={onWavePointerUp}
-              onPointerCancel={onWavePointerUp}
-            >
-              {tracks.audio ? (
-                <>
-                  <canvas ref={(element) => drawWaveform(element, waveform)} aria-label="音频波形" />
-                  {(loopDraft ?? (loop ? { startMs: loop.startMs, endMs: loop.endMs } : null)) ? (
-                    <div
-                      className="wb-loop-range"
-                      data-testid="wb-loop-range"
-                      style={{
-                        left: `${Math.min(100, ((loopDraft ?? loop)!.startMs / material.durationMs) * 100)}%`,
-                        width: `${Math.max(
-                          0.4,
-                          Math.min(100, (((loopDraft ?? loop)!.endMs - (loopDraft ?? loop)!.startMs) / material.durationMs) * 100),
-                        )}%`,
-                      }}
-                    />
-                  ) : null}
-                  <div className="wb-wave-playhead" style={{ left: `${Math.min(100, (playhead / material.durationMs) * 100)}%` }} />
-                </>
-              ) : (
-                <div className="wb-track-placeholder">音频轨已关闭 · 波形暂不显示</div>
-              )}
-            </div>
-
-            <div className={tracks.text ? "wb-text-track" : "wb-text-track off"} data-testid="wb-text-track">
-              <div className="wb-text-head">
-                <span>
-                  文字轨 · {sentenceNodes.length} 句
-                  {transcriptState === "loading"
-                    ? " · 词级时间加载中"
-                    : transcriptState === "error"
-                      ? " · 词级时间不可用（按句）"
-                      : timedTokens.some((token) => token.interpolated)
-                        ? " · 含插值时间"
-                        : ""}
+              <div className="wb-top-actions">
+                <span className={`wb-follow-pill ${follow ? "is-on" : "is-off"}`} aria-live="polite">
+                  {follow ? "跟随中" : "跟随关闭"}
                 </span>
                 <button
                   type="button"
-                  className={followPlayhead ? "active" : ""}
-                  onClick={() => setFollowPlayhead((value) => !value)}
+                  className="wb-icon-button"
+                  data-wb="help"
+                  aria-label="快捷键帮助"
+                  onClick={() => setHelpOpen(true)}
                 >
-                  跟随播放
+                  ?
+                </button>
+                <button
+                  type="button"
+                  className="wb-ghost-button"
+                  data-wb="overlay-open"
+                  aria-expanded={overlayMode !== "hidden"}
+                  onClick={() =>
+                    changeOverlay(overlayMode === "hidden" ? "peek" : "hidden")
+                  }
+                >
+                  {overlayMode === "hidden" ? "结构 · Tab" : "收起 · Esc"}
                 </button>
               </div>
-              {selectedNode ? (
-                <div className="wb-text-selection" data-testid="wb-text-selection">
-                  <span>{LEVEL_LABEL[selectedNode.level]}选中</span>
-                  <b>{truncateByWidth(nodeTitle(selectedNode), 260, 9)}</b>
-                </div>
-              ) : null}
-              {tracks.text ? (
-                <div className="wb-text-rows" ref={textRowsRef}>
-                  {sentenceNodes.map((node, index) => {
-                    const selected = selection?.uid === node.uid || selectionSentenceUid === node.uid;
-                    const current = currentSentenceUid === node.uid;
-                    const rowTokens = sentenceTokens.get(node.uid);
-                    return (
-                      <button
-                        key={node.uid}
-                        type="button"
-                        ref={(element) => {
-                          if (element) textRowRefs.current.set(node.uid, element);
-                          else textRowRefs.current.delete(node.uid);
-                        }}
-                        data-testid="wb-text-row"
-                        data-uid={node.uid}
-                        className={`wb-text-row${selected ? " selected" : ""}${current ? " current" : ""}`}
-                        onClick={() => selectNode(node.uid, { seek: true, center: true, from: "text-track" })}
-                      >
-                        <span className="wb-text-time">{formatTime(node.startMs)}</span>
-                        <span className="wb-text-copy">
-                          {rowTokens?.length
-                            ? rowTokens.map((token) => (
-                                <span
-                                  key={token.uid}
-                                  ref={(element) => {
-                                    if (element) tokenRefs.current.set(token.uid, element);
-                                    else tokenRefs.current.delete(token.uid);
-                                  }}
-                                  data-testid="wb-token"
-                                  data-uid={token.uid}
-                                  data-interpolated={token.interpolated ? "true" : "false"}
-                                  className={`wb-token${currentToken?.uid === token.uid ? " current" : ""}${
-                                    selection?.uid === token.uid ? " selected" : ""
-                                  }${token.interpolated ? " interpolated" : ""}`}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    void selectToken(token.uid);
-                                  }}
-                                >
-                                  {token.text}{" "}
-                                </span>
-                              ))
-                            : node.text}
-                        </span>
-                        <span className="wb-text-index">{String(index + 1).padStart(2, "0")}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="wb-track-placeholder">文字轨已关闭</div>
-              )}
-            </div>
-          </section>
+            </header>
 
-          <section className="wb-inspector" data-testid="wb-inspector">
-            <div className="wb-inspector-head">
-              <strong>检查器</strong>
-              <span>
-                {activeLens === "preview"
-                  ? "确认内容与起点"
-                  : activeLens === "learn"
-                    ? "精听目标 · 笔记 · 提问"
-                    : `${LENS_LABEL[activeLens]} 镜头（切片未开放）`}
-              </span>
-            </div>
-
-            {!selectedNode ? (
-              <div className="wb-empty-inspector">
-                <p>点在画布任一对象上开始。</p>
-                <p className="dim">
-                  摘要、章、段、句、语块、词、字母组合都可选中、定位、记笔记、加掩码。无选择时不显示卡片墙。
-                </p>
-                <div className="wb-stat-row">
-                  <span>{totalObjectCount} 个对象</span>
-                  <span>{layout.visibleCount} 个当前可见</span>
-                  <span>L{band.id.slice(1)} · {band.label}</span>
-                </div>
-              </div>
-            ) : (
-              <div className="wb-object">
-                <div className="wb-object-head">
-                  <span className={`wb-level-chip level-${selectedNode.level}`}>{LEVEL_LABEL[selectedNode.level]}</span>
-                  <div>
-                    <strong>{nodeTitle(selectedNode)}</strong>
-                    <small>
-                      {formatTime(selectedNode.startMs)} – {formatTime(selectedNode.endMs)} · {shortId(selectedNode.uid)}
-                      {selectedNode.virtual ? " · 个人虚拟节点" : ""}
-                    </small>
+            {subtitleOn && (
+              <div
+                className="wb-caption-wrap"
+                data-wb="stage-captions"
+                data-sentence-uid={currentSentenceUid ?? undefined}
+              >
+                <div className="wb-caption" data-wb="caption-sentence">
+                  <div className="wb-caption-meta">
+                    {renderSpeakerBadge(currentSentence)}
+                    <span className="wb-time wb-caption-time">
+                      {formatTime(currentSentence ? sentenceStart(currentSentence) : null)}–
+                      {formatTime(currentSentence ? sentenceEnd(currentSentence) : null)}
+                    </span>
                   </div>
-                </div>
-
-                {selectedNode.virtual ? (
-                  <p className="wb-note-hint">
-                    这是个人切分/合并产生的虚拟节点，只引用 canonical 子对象，不复制文本；不能加笔记，删除个人调整后即消失。
+                  <p className="wb-caption-text" aria-live="polite">
+                    {renderStageTokens()}
                   </p>
-                ) : null}
-
-                <div className="wb-object-actions">
-                  <button type="button" onClick={() => seekTo(selectedNode.startMs ?? 0, true)}>
-                    定位
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      seekTo(selectedNode.startMs ?? 0, false);
-                      void togglePlay();
-                    }}
-                  >
-                    从此播放
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-mask-toggle"
-                    className={maskAnnotation ? "active" : ""}
-                    disabled={busy || treeData.isHistorical || selectedNode.virtual}
-                    onClick={() => void toggleMask()}
-                  >
-                    {maskAnnotation ? "取消掩码" : "加掩码"}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-ai-toggle"
-                    className={aiOpen ? "active" : ""}
-                    disabled={treeData.isHistorical || selectedNode.virtual}
-                    onClick={() => setAiOpen((value) => !value)}
-                  >
-                    问 AI
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wb-start-intent"
-                    className={startIntent?.uid === selectedNode.uid ? "active" : ""}
-                    disabled={selectedNode.startMs === null || selectedNode.virtual}
-                    onClick={() => {
-                      if (startIntent?.uid === selectedNode.uid) clearStartPoint();
-                      else setStartPoint();
-                    }}
-                  >
-                    {startIntent?.uid === selectedNode.uid ? "清除起点" : "从这句开始"}
-                  </button>
                 </div>
-
-                {selectedNode.level === "word" &&
-                timedTokens.find((token) => token.uid === selectedNode.uid)?.interpolated ? (
-                  <p className="wb-note-hint" data-testid="wb-interpolated-note">
-                    该词无原始时间锚点；文字轨按句内字符位置插值，仅用于高亮，不写回结构。
-                  </p>
-                ) : null}
-
-                <div className="wb-feedback" data-testid="wb-feedback">
-                  <span>轻反馈</span>
-                  {(
-                    [
-                      ["too_hard", "太难"],
-                      ["too_easy", "太简单"],
-                      ["not_interested", "不感兴趣"],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      data-testid={`wb-feedback-${value}`}
-                      className={feedbackChoice === value ? "active" : ""}
-                      onClick={() => sendFeedback(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                {aiOpen ? (
-                  <div className="wb-ai" data-testid="wb-ai-panel">
-                    <div className="wb-ai-head">
-                      <strong>问 AI</strong>
-                      <span>{LEVEL_LABEL[selectedNode.level]} · {formatTime(selectedNode.startMs)}</span>
-                    </div>
-                    <p className="wb-ai-context">
-                      上下文：{truncateByWidth(nodeTitle(selectedNode), 180, 10)} · v
-                      {treeData.version.versionNo} · {LENS_LABEL[activeLens]} · 历史 {notes.length} 条
-                    </p>
-                    <p className="wb-ai-off" data-testid="wb-ai-offline">
-                      AI 未接入：当前版本只记录问题，不会生成回答，也不会伪造引用。
-                    </p>
-                    <textarea
-                      data-testid="wb-ai-input"
-                      value={aiDraft}
-                      maxLength={4000}
-                      placeholder="就这个对象提问，问题会存为该对象的 question 标注…"
-                      onChange={(event) => setAiDraft(event.target.value)}
-                    />
-                    <button
-                      type="button"
-                      data-testid="wb-ai-submit"
-                      disabled={busy || !aiDraft.trim()}
-                      onClick={() => void submitQuestion()}
-                    >
-                      提交问题
-                    </button>
-                    {aiResult ? (
-                      <p className="wb-ai-result" data-testid="wb-ai-result">
-                        {aiResult}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {selectedNode.definition ? (
-                  <div className="wb-definition" data-testid="wb-definition">
-                    <div className="wb-definition-head">
-                      <strong>{selectedNode.definition.key}</strong>
-                      <span>
-                        钉住 KnowledgeEntryVersion v{selectedNode.definition.versionNo}
-                      </span>
-                    </div>
-                    <p>{selectedNode.definition.definition}</p>
-                    <small>
-                      {selectedNode.definition.gloss ? `${selectedNode.definition.gloss} · ` : ""}
-                      {selectedNode.definition.type ?? "entry"} · {shortId(selectedNode.definition.versionId)} ·
-                      知识库升级不静默改变本定义
-                    </small>
-                  </div>
-                ) : null}
-
-                <div className="wb-section">
-                  <div className="wb-section-title">
-                    <span>笔记</span>
-                    <span className="wb-count">{notes.length}</span>
-                  </div>
-                  {treeData.isHistorical ? (
-                    <p className="wb-note-hint">历史版本只读；切回当前版本后可继续记笔记。</p>
-                  ) : selectedNode.virtual ? (
-                    <p className="wb-note-hint">虚拟节点不可加笔记。</p>
-                  ) : (
-                    <div className="wb-note-compose">
-                      <textarea
-                        ref={noteInputRef}
-                        data-testid="wb-note-input"
-                        value={noteDraft}
-                        maxLength={4000}
-                        placeholder={`给${LEVEL_LABEL[selectedNode.level]}写笔记…`}
-                        onChange={(event) => setNoteDraft(event.target.value)}
-                      />
-                      <button
-                        type="button"
-                        data-testid="wb-note-save"
-                        disabled={busy || !noteDraft.trim()}
-                        onClick={() => void addNote()}
-                      >
-                        保存笔记
-                      </button>
-                    </div>
-                  )}
-                  <div className="wb-notes">
-                    {notes.map((annotation) => (
-                      <article key={annotation.id} className="wb-note" data-testid="wb-note">
-                        <div className="wb-note-meta">
-                          <span>{annotation.kind === "question" ? "问题" : "笔记"}</span>
-                          <span>{new Date(annotation.createdAt).toLocaleString()}</span>
-                          {annotation.basedOnOldVersion ? (
-                            <span className="wb-stale-badge" data-testid="wb-note-stale">
-                              基于旧版本
-                            </span>
-                          ) : null}
-                        </div>
-                        <p>{annotation.body}</p>
-                        <div className="wb-note-foot">
-                          <span>
-                            锚点 v
-                            {versions.find((version) => version.id === annotation.targets[0]?.contentVersionId)?.versionNo ??
-                              shortId(annotation.targets[0]?.contentVersionId)}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void deleteAnnotation(annotation)}
-                          >
-                            删除
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                    {!notes.length ? <p className="wb-muted">本对象还没有笔记。</p> : null}
-                  </div>
-                </div>
-
-                {activeLens === "preview" && !treeData.isHistorical && !selectedNode.virtual ? (
-                  <div className="wb-section">
-                    <div className="wb-section-title">
-                      <span>个人结构</span>
-                      <span className="wb-count">{treeData.appliedEdits.filter((edit) => edit.parentUid === selectedNode.uid).length}</span>
-                    </div>
-                    {canSplit ? (
-                      <div className="wb-split">
-                        <label>
-                          <span>切分边界</span>
-                          <select
-                            data-testid="wb-split-boundary"
-                            value={boundaryMs ?? ""}
-                            onChange={(event) => setBoundaryMs(event.target.value ? Number(event.target.value) : null)}
-                          >
-                            <option value="">选择边界…</option>
-                            {directChildren.slice(0, -1).map((child, index) => (
-                              <option key={child.uid} value={child.endMs ?? 0}>
-                                {index + 1}/{directChildren.length} 后 · {formatTime(child.endMs)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button
-                          type="button"
-                          data-testid="wb-split-apply"
-                          disabled={busy || boundaryMs === null}
-                          onClick={() => void applySplit()}
-                        >
-                          应用个人切分
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="wb-muted">
-                        {["paragraph", "sentence", "chunk"].includes(selectedNode.level)
-                          ? "该对象当前没有可切分的两个 canonical 子对象。"
-                          : "切分仅开放给段/句/语块。"}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      className="wb-merge"
-                      data-testid="wb-merge-apply"
-                      disabled={busy || !mergeSibling}
-                      onClick={() => void applyMerge()}
-                    >
-                      {mergeSibling ? `与下一同类合并（${truncateByWidth(nodeTitle(mergeSibling), 90, 12)}）` : "无可合并的相邻同类"}
-                    </button>
-                  </div>
-                ) : null}
-
-                <p className="wb-anchor-meta">
-                  锚点：{selectedNode.stableKey} · {selectedNode.level} · v{treeData.version.versionNo}
-                  {selectedNode.masked ? " · 已掩码" : ""}
-                </p>
               </div>
             )}
 
-            <div className="wb-section wb-overlays" data-testid="wb-overlays">
-              <div className="wb-section-title">
-                <span>个人层</span>
-                <span className="wb-count">{treeData.overlays.length}</span>
-                <button type="button" data-testid="wb-overlay-export" disabled={busy} onClick={() => void exportOverlays()}>
-                  导出 JSON
+            <div className="wb-transport" data-wb="transport" aria-label="播放控制">
+              <button
+                ref={playButtonRef}
+                type="button"
+                className="wb-play-button"
+                data-wb="play"
+                aria-label={playback.playing ? "暂停" : "播放"}
+                onClick={() => controller.toggle()}
+              >
+                {playback.playing ? "❚❚" : "▶"}
+              </button>
+              <input
+                className="wb-seek"
+                data-wb="seek"
+                type="range"
+                min={0}
+                max={durationMs}
+                step={10}
+                value={clamp(playback.playheadMs, 0, durationMs)}
+                aria-label="播放进度"
+                onChange={(event) => {
+                  controller.seek(Number(event.target.value));
+                  markFollowOff();
+                }}
+              />
+              <span className="wb-time wb-time-current">
+                {formatTime(playback.playheadMs)} / {formatTime(durationMs)}
+              </span>
+              <select
+                className="wb-rate"
+                data-wb="rate"
+                aria-label="播放速度"
+                value={playback.rate}
+                onChange={(event) => {
+                  const rate = Number(event.target.value);
+                  controller.setRate(rate);
+                  emitEvent("rate_change", { rate });
+                }}
+              >
+                {RATES.map((rate) => (
+                  <option value={rate} key={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className={`wb-control-button ${subtitleOn ? "is-active" : ""}`}
+                data-wb="subtitles"
+                aria-pressed={subtitleOn}
+                aria-label="字幕开关"
+                onClick={() => setSubtitleOn((value) => !value)}
+              >
+                字幕
+              </button>
+              <div className="wb-size-group" role="group" aria-label="字幕字号">
+                {([0, 1, 2] as SubtitleSize[]).map((size) => (
+                  <button
+                    type="button"
+                    key={size}
+                    className={`wb-size-button ${subtitleSize === size ? "is-active" : ""}`}
+                    data-wb="subtitle-size"
+                    data-size={size}
+                    aria-pressed={subtitleSize === size}
+                    aria-label={`字幕字号 ${size + 1}`}
+                    onClick={() => setSubtitleSize(size)}
+                  >
+                    A{size === 0 ? "" : size === 1 ? "+" : "++"}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`wb-control-button ${videoVisible ? "is-active" : ""}`}
+                data-wb="video-toggle"
+                aria-pressed={videoVisible}
+                aria-label="视频轨开关"
+                onClick={() => setVideoVisible((value) => !value)}
+              >
+                视频
+              </button>
+              {playback.loop && (
+                <div className="wb-loop-chip" data-wb="loop" data-loop-start={playback.loop.startMs} data-loop-end={playback.loop.endMs}>
+                  <span>
+                    循环 {formatTime(playback.loop.startMs)}–{formatTime(playback.loop.endMs)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="关闭循环"
+                    data-wb="loop-clear"
+                    onClick={() => {
+                      controller.setLoop(null);
+                      emitEvent("loop_change", { cleared: true });
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+              {!follow && !isMobile && (
+                <button
+                  type="button"
+                  className="wb-follow-restore"
+                  data-wb="follow-restore"
+                  onClick={() => setFollowMode(true)}
+                >
+                  跟随关闭 · 恢复
+                </button>
+              )}
+            </div>
+
+            {!follow && isMobile && (
+              <button
+                type="button"
+                className="wb-follow-restore is-floating"
+                data-wb="follow-restore"
+                onClick={() => setFollowMode(true)}
+              >
+                跟随关闭 · 恢复
+              </button>
+            )}
+
+            {selection && restoreNotice && selectionResolution.status !== "none" && (
+              <div
+                className="wb-restore-banner"
+                data-wb="restore-status"
+                data-status={selectionResolution.status}
+                role="status"
+              >
+                <span>
+                  {selectionResolution.status === "exact" && "选择已精确恢复"}
+                  {selectionResolution.status === "moved" && "选择已恢复，范围随内容更新"}
+                  {selectionResolution.status === "missing" && "旧选择对象不在当前版本（ghost），未自动重绑"}
+                  {selectionResolution.status === "stale" && "选择来自旧内容版本，未自动重绑"}
+                </span>
+                <button
+                  type="button"
+                  aria-label="关闭恢复提示"
+                  onClick={() => setRestoreNotice(false)}
+                >
+                  ×
                 </button>
               </div>
-              <p className="wb-muted">
-                四字段：base_version_id / origin / status / proposed_change（仅引用 canonical UID）。
-              </p>
-              {treeData.overlays.map((overlay) => (
-                <article key={overlay.id} className="wb-overlay" data-testid="wb-overlay">
-                  <div className="wb-overlay-top">
-                    <b>{overlay.proposedChange?.ops?.[0]?.op === "merge" ? "合并" : "切分"}</b>
-                    <span>{overlay.origin}</span>
-                    <span>{overlay.status}</span>
-                    {overlay.basedOnOldVersion ? (
-                      <span className="wb-stale-badge" data-testid="wb-overlay-stale">
-                        基于旧版本
-                      </span>
-                    ) : (
-                      <span className="wb-active-badge">已应用</span>
-                    )}
+            )}
+            {staleContent && (
+              <div className="wb-stale-banner" data-wb="stale-content" role="status">
+                内容指针已变化；本页保留请求时的版本，未静默重绑。
+              </div>
+            )}
+            {toast && (
+              <div className="wb-toast" data-wb="toast" role="status">
+                {toast}
+              </div>
+            )}
+          </section>
+
+          {overlayMode !== "hidden" && (
+            <div className="wb-overlay-shell" data-wb="overlay" data-mode={overlayMode}>
+              {overlayMode === "pinned" && (
+                <div
+                  className="wb-divider"
+                  data-wb="divider"
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label="拖拽调整画布与舞台宽度"
+                  onPointerDown={beginSplitDrag}
+                />
+              )}
+              <section className="wb-canvas-panel" data-wb="canvas-panel" aria-label="结构画布">
+                <div
+                  className="wb-sheet-handle"
+                  data-wb="sheet-handle"
+                  role="slider"
+                  aria-label="拖拽调整画布高度"
+                  aria-valuemin={0}
+                  aria-valuemax={92}
+                  aria-valuenow={overlayMode === "pinned" ? 72 : 45}
+                  onPointerDown={beginSheetDrag}
+                  onPointerMove={moveSheetDrag}
+                  onPointerUp={endSheetDrag}
+                >
+                  <span />
+                </div>
+                <header className="wb-canvas-head">
+                  <div className="wb-canvas-title">
+                    <span className="wb-canvas-kicker">结构画布</span>
+                    <h2>{focusPath.length ? focusPath[focusPath.length - 1].label || focusPath[focusPath.length - 1].text || "素材" : "素材"}</h2>
+                    <p className="wb-breadcrumb">
+                      {focusPath.length
+                        ? focusPath.map((node) => LEVEL_LABEL[node.level]).join(" / ")
+                        : "素材 / 段 / 句"}
+                    </p>
                   </div>
-                  <div className="wb-overlay-ops">{opsSummary(overlay)}</div>
-                  <div className="wb-overlay-meta">
-                    base {shortId(overlay.baseVersionId)} · {new Date(overlay.createdAt).toLocaleString()}
-                  </div>
-                  <div className="wb-overlay-actions">
+                  <div className="wb-canvas-actions">
                     <button
                       type="button"
-                      data-testid="wb-overlay-delete"
-                      disabled={busy}
-                      onClick={() => void deleteOverlay(overlay.id)}
+                      className="wb-control-button"
+                      data-wb="pin"
+                      aria-pressed={overlayMode === "pinned"}
+                      onClick={togglePin}
                     >
-                      删除
+                      {overlayMode === "pinned" ? "已固定 · P" : "固定 · P"}
+                    </button>
+                    <button
+                      type="button"
+                      className="wb-icon-button"
+                      data-wb="overlay-close"
+                      aria-label="收起画布"
+                      onClick={() => changeOverlay("hidden")}
+                    >
+                      ×
                     </button>
                   </div>
-                </article>
-              ))}
-              {!treeData.overlays.length ? <p className="wb-muted">暂无个人调整。</p> : null}
-              {lastExport ? (
-                <pre className="wb-export-json" data-testid="wb-export-json">
-                  {JSON.stringify(lastExport, null, 2)}
-                </pre>
-              ) : null}
+                </header>
+                <div className="wb-canvas-toolbar" role="toolbar" aria-label="画布缩放与检查器">
+                  <div className="wb-lod-group" role="group" aria-label="语义缩放">
+                    {ZOOM_LEVELS.map((level) => (
+                      <button
+                        type="button"
+                        key={level}
+                        data-wb="lod"
+                        data-level={level}
+                        className={zoomLevel === level ? "is-active" : ""}
+                        aria-pressed={zoomLevel === level}
+                        title={LOD_BANDS.find((band) => band.id === level)?.label}
+                        onClick={() => applyZoomLevel(level)}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="wb-zoom-readout">{Math.round(viewport.zoom * 100)}%</span>
+                  <button
+                    type="button"
+                    className="wb-round-small"
+                    data-wb="zoom-out"
+                    aria-label="缩小画布"
+                    onClick={() => zoomBy(1 / 1.2)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className="wb-round-small"
+                    data-wb="zoom-in"
+                    aria-label="放大画布"
+                    onClick={() => zoomBy(1.2)}
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    className="wb-control-button"
+                    data-wb="fit"
+                    onClick={fitMaterial}
+                  >
+                    适配 0
+                  </button>
+                  <button
+                    type="button"
+                    className={`wb-control-button ${inspectorVisible ? "is-active" : ""}`}
+                    data-wb="inspector-toggle"
+                    aria-pressed={inspectorVisible}
+                    onClick={() =>
+                      setPanel((value) => ({ ...value, inspectorOpen: !value.inspectorOpen }))
+                    }
+                  >
+                    检查器
+                  </button>
+                </div>
+                <div className="wb-path-rail" data-wb="path-rail" aria-label="对象路径">
+                  {focusPath.map((node) => (
+                    <button
+                      type="button"
+                      key={node.uid}
+                      data-wb="path-node"
+                      data-node-uid={node.uid}
+                      data-level={node.level}
+                      title={nodeTitle(node)}
+                      onClick={() => selectNode(node, "canvas", true)}
+                    >
+                      <span>{LEVEL_LABEL[node.level]}</span>
+                      <strong>{nodeTitle(node)}</strong>
+                    </button>
+                  ))}
+                </div>
+                <div className="wb-canvas-body">
+                  <div
+                    ref={canvasElRef}
+                    className="wb-canvas-viewport"
+                    data-wb="canvas"
+                    role="tree"
+                    aria-label="结构画布树"
+                    tabIndex={0}
+                    onPointerDown={handleCanvasPointerDown}
+                    onPointerMove={handleCanvasPointerMove}
+                    onPointerUp={handleCanvasPointerUp}
+                    onClick={handleCanvasClick}
+                  >
+                    <div
+                      className="wb-world"
+                      style={{
+                        width: (world?.bounds.maxX ?? 1000) + 120,
+                        height: (world?.bounds.maxY ?? 800) + 120,
+                        transform: worldTransform,
+                      }}
+                    >
+                      <svg className="wb-edges" aria-hidden="true">
+                        {visibleLayouts.map((layout) => {
+                          const parentUid = layout.node.parentUid;
+                          const parent = parentUid ? world?.byUid.get(parentUid) : null;
+                          if (!parent || !visibleSet.has(parent.node.uid)) return null;
+                          const x1 = parent.x + parent.w;
+                          const y1 = parent.y;
+                          const x2 = layout.x;
+                          const y2 = layout.y;
+                          const mid = (x1 + x2) / 2;
+                          return (
+                            <path
+                              key={`edge-${layout.node.uid}`}
+                              d={`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`}
+                              className={`wb-edge wb-edge-${layout.node.level}`}
+                            />
+                          );
+                        })}
+                      </svg>
+                      {visibleLayouts.map(renderNode)}
+                    </div>
+                  </div>
+                  {inspectorVisible && renderInspector()}
+                </div>
+              </section>
             </div>
-          </section>
-        </aside>
-      </div>
+          )}
+        </>
+      )}
 
-      <footer className="wb-status" data-testid="wb-status">
-        <span className="wb-status-brand">LangLab Workbench</span>
-        <span>镜头 {LENS_LABEL[activeLens]}</span>
-        <span>
-          {band.id} · {band.label}
-        </span>
-        <span>
-          可见 {layout.visibleCount}/{totalObjectCount}
-          {transcriptState === "ready" && tokens.length ? ` · ${tokens.length} 词锚点` : ""}
-          {loadingLevels.size ? ` · 正在加载 ${Array.from(loadingLevels).join("/")}` : ""}
-        </span>
-        <span data-testid="wb-selection-status">
-          选择 {selectedNode ? `${LEVEL_LABEL[selectedNode.level]} · ${truncateByWidth(nodeTitle(selectedNode), 140, 11)}` : "无"}
-        </span>
-        {startIntent ? (
-          <span className="wb-start-chip" data-testid="wb-start-status">
-            <button type="button" onClick={() => seekTo(startIntent.startMs, true)}>
-              起点 {formatTime(startIntent.startMs)}
-            </button>
-            <button type="button" aria-label="清除起点" onClick={clearStartPoint}>
-              ×
-            </button>
-          </span>
-        ) : null}
-        <span>
-          结构 v{treeData.version.versionNo}
-          {treeData.isHistorical ? `（历史，当前 v${treeData.currentVersionNo}）` : ""}
-        </span>
-        {staleCount > 0 ? <span className="wb-status-stale">旧版标记 {staleCount}</span> : null}
-        <span className={`wb-save ${saveState}`} data-testid="wb-save-status">
-          {saveState === "saved" ? "已保存" : saveState === "saving" ? "保存中…" : saveState === "dirty" ? "未保存" : "保存失败"}
-        </span>
-      </footer>
+      <p className="wb-live-region" aria-live="polite">
+        {currentSentence ? `${currentSpeaker?.name ?? currentSentence.speakerLabel ?? ""}：${currentSentence.text}` : ""}
+      </p>
 
-      <audio
-        ref={audioRef}
-        src={material.media.audio}
-        preload="metadata"
-        onLoadedMetadata={(event) => {
-          if (pendingSeekRef.current !== null) {
-            event.currentTarget.currentTime = Math.max(0, pendingSeekRef.current / 1000);
-            pendingSeekRef.current = null;
-          }
-        }}
-      />
-
-      {toast ? <div className="wb-toast">{toast}</div> : null}
+      {helpOpen && (
+        <div className="wb-modal-backdrop" onClick={() => setHelpOpen(false)}>
+          <div
+            className="wb-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wb-help-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header>
+              <h2 id="wb-help-title">快捷键</h2>
+              <button
+                type="button"
+                className="wb-icon-button"
+                aria-label="关闭帮助"
+                onClick={() => setHelpOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <dl className="wb-shortcuts">
+              <div><dt>Tab</dt><dd>Hidden ↔ Peek；Pinned 内按焦点顺序循环</dd></div>
+              <div><dt>P</dt><dd>Peek ↔ Pinned</dd></div>
+              <div><dt>Esc</dt><dd>回到 Hidden；播放继续</dd></div>
+              <div><dt>Space</dt><dd>播放 / 暂停</dd></div>
+              <div><dt>← / →</dt><dd>后退 / 前进 5 秒</dd></div>
+              <div><dt>Shift + ← / →</dt><dd>后退 / 前进 1 秒</dd></div>
+              <div><dt>画布 ↑ / ↓</dt><dd>上一 / 下一兄弟</dd></div>
+              <div><dt>画布 ← / →</dt><dd>父 / 第一个子节点</dd></div>
+              <div><dt>E</dt><dd>展开 / 折叠焦点子树</dd></div>
+              <div><dt>F</dt><dd>聚焦选中对象</dd></div>
+              <div><dt>0</dt><dd>适配素材</dd></div>
+              <div><dt>R</dt><dd>循环当前选择</dd></div>
+              <div><dt>V</dt><dd>显示 / 隐藏视频轨</dd></div>
+              <div><dt>?</dt><dd>打开本帮助</dd></div>
+            </dl>
+            <p className="wb-modal-note">
+              单击对象只循环该对象范围；Shift+单击只选择；双击聚焦到主 LOD。
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
-}
-
-interface CanvasLayerProps {
-  layout: Layout;
-  viewport: Viewport;
-  width: number;
-  height: number;
-  selectionUid: string | null;
-  startUid: string | null;
-  focusSet: Set<string> | null;
-  onSelect: (uid: string, alt: boolean) => void;
-  onToggle: (uid: string, collapsed: boolean) => void;
-  onDouble: (uid: string) => void;
-}
-
-const CanvasLayer = memo(function CanvasLayer({
-  layout,
-  viewport,
-  width,
-  height,
-  selectionUid,
-  startUid,
-  focusSet,
-  onSelect,
-  onToggle,
-  onDouble,
-}: CanvasLayerProps) {
-  const tx = width / 2 - viewport.cx * viewport.zoom;
-  const ty = height / 2 - viewport.cy * viewport.zoom;
-  return (
-    <svg className="wb-canvas-svg" width={width} height={height} role="img" aria-label="结构树画布">
-      <defs>
-        <pattern id="wb-mask-pattern" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="8" height="8" fill="rgba(226,131,114,0.12)" />
-          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(226,131,114,0.5)" strokeWidth="2" />
-        </pattern>
-        <pattern id="wb-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r="1" fill="rgba(255,255,255,0.09)" />
-        </pattern>
-      </defs>
-      <g transform={`translate(${tx} ${ty}) scale(${viewport.zoom})`}>
-        {layout.edges.map((edge) => {
-          const dim = focusSet ? !focusSet.has(edge.to.node.uid) && !focusSet.has(edge.from.node.uid) : false;
-          const startX = edge.from.x + edge.from.w;
-          const endX = edge.to.x;
-          const midX = startX + (endX - startX) * 0.55;
-          const path = `M ${startX} ${edge.from.y} C ${midX} ${edge.from.y}, ${midX} ${edge.to.y}, ${endX} ${edge.to.y}`;
-          return (
-            <path
-              key={`${edge.from.node.uid}-${edge.to.node.uid}`}
-              d={path}
-              fill="none"
-              stroke={BRANCH_COLORS[edge.branch]}
-              strokeOpacity={dim ? 0.07 : 0.48}
-              strokeWidth={1.3}
-              vectorEffect="non-scaling-stroke"
-            />
-          );
-        })}
-        {layout.nodes.map((item) => (
-          <CanvasNode
-            key={item.node.uid}
-            item={item}
-            selected={selectionUid === item.node.uid}
-            isStart={startUid === item.node.uid}
-            dimmed={focusSet ? !focusSet.has(item.node.uid) : false}
-            onSelect={onSelect}
-            onToggle={onToggle}
-            onDouble={onDouble}
-          />
-        ))}
-      </g>
-    </svg>
-  );
-});
-
-interface CanvasNodeProps {
-  item: LayoutNode;
-  selected: boolean;
-  isStart: boolean;
-  dimmed: boolean;
-  onSelect: (uid: string, alt: boolean) => void;
-  onToggle: (uid: string, collapsed: boolean) => void;
-  onDouble: (uid: string) => void;
-}
-
-const CanvasNode = memo(function CanvasNode({ item, selected, isStart, dimmed, onSelect, onToggle, onDouble }: CanvasNodeProps) {
-  const { node, x, y, w, h } = item;
-  const color = BRANCH_COLORS[item.branch];
-  const title = nodeTitle(node);
-  const isSmall = node.level === "word" || node.level === "morpheme" || node.level === "letter_cluster";
-  const fill =
-    node.level === "material"
-      ? "rgba(226,177,94,0.10)"
-      : node.level === "summary"
-        ? "rgba(127,201,183,0.08)"
-        : node.level === "chapter"
-          ? "rgba(255,255,255,0.045)"
-          : node.level === "paragraph"
-            ? "rgba(255,255,255,0.035)"
-            : "rgba(10,12,16,0.72)";
-  const radius = node.level === "letter_cluster" || node.level === "morpheme" || node.level === "word" ? h / 2 : 10;
-  const masked = node.masked;
-  const summaryLines = node.level === "summary" ? wrapByWidth(node.text, w - 34, 16, 3) : [];
-  const fontSize =
-    node.level === "material" ? 25 : node.level === "summary" ? 16 : node.level === "chapter" ? 19 : node.level === "paragraph" ? 16 : isSmall ? 12 : 13.5;
-
-  return (
-    <g
-      transform={`translate(${x} ${y})`}
-      data-testid="wb-node"
-      data-uid={node.uid}
-      data-level={node.level}
-      data-title={title}
-      data-masked={node.masked ? "true" : "false"}
-      data-note-count={node.noteCount}
-      className={`wb-node level-${node.level}${selected ? " selected" : ""}${node.virtual ? " virtual" : ""}`}
-      opacity={dimmed ? 0.16 : 1}
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelect(node.uid, event.altKey);
-      }}
-      onDoubleClick={(event) => {
-        event.stopPropagation();
-        onDouble(node.uid);
-      }}
-    >
-      <rect
-        x={0}
-        y={-h / 2}
-        width={w}
-        height={h}
-        rx={radius}
-        fill={fill}
-        stroke={selected ? "#e2b15e" : color}
-        strokeOpacity={selected ? 1 : node.level === "material" || node.level === "chapter" ? 0.55 : 0.32}
-        strokeWidth={selected ? 2.4 : 1.1}
-        vectorEffect="non-scaling-stroke"
-        strokeDasharray={node.virtual ? "5 4" : undefined}
-      />
-      {node.level === "chapter" || node.level === "paragraph" ? (
-        <rect x={0} y={-h / 2 + 8} width={3} height={h - 16} rx={2} fill={color} opacity={0.9} />
-      ) : null}
-      {masked ? <rect x={0} y={-h / 2} width={w} height={h} rx={radius} fill="url(#wb-mask-pattern)" /> : null}
-
-      {node.level === "material" ? (
-        <>
-          <text x={18} y={-12} fontSize={25} fontWeight={620} fill="#eae6dc">
-            {truncateByWidth(title, w - 36, 25)}
-          </text>
-          <text x={18} y={16} fontSize={12} fill="#aaa89f">
-            {node.text ?? ""}
-          </text>
-          <text x={18} y={33} fontSize={11} fill="#7fc9b7">
-            3:44 · 4 章 · 规则种子结构
-          </text>
-        </>
-      ) : null}
-
-      {node.level === "summary" ? (
-        <>
-          <text x={16} y={-h / 2 + 24} fontSize={11} letterSpacing={2} fill="#7fc9b7">
-            素材摘要
-          </text>
-          {summaryLines.map((line, index) => (
-            <text key={index} x={16} y={-h / 2 + 48 + index * 21} fontSize={16} fill="#eae6dc">
-              {line}
-            </text>
-          ))}
-        </>
-      ) : null}
-
-      {(node.level === "chapter" || node.level === "paragraph") && !masked ? (
-        <>
-          <text x={18} y={-2} fontSize={fontSize} fontWeight={node.level === "chapter" ? 600 : 500} fill="#eae6dc">
-            {truncateByWidth(title, w - 36, fontSize)}
-          </text>
-          <text x={18} y={16} fontSize={11} fill="#9c9e96">
-            {truncateByWidth(node.level === "chapter" ? "展开后看段落与句子" : item.preview, w - 36, 11)}
-          </text>
-        </>
-      ) : null}
-
-      {!isSmall && node.level !== "material" && node.level !== "summary" && node.level !== "chapter" && node.level !== "paragraph" ? (
-        <text x={isSmall ? w / 2 : 14} y={masked ? 4 : 4} textAnchor={isSmall ? "middle" : "start"} fontSize={fontSize} fill={masked ? "#e28372" : "#eae6dc"}>
-          {masked ? "已掩码" : truncateByWidth(node.text ?? title, w - 28, fontSize)}
-        </text>
-      ) : null}
-
-      {isSmall ? (
-        <text x={w / 2} y={masked ? 4 : 4} textAnchor="middle" fontSize={fontSize} fill={masked ? "#e28372" : "#eae6dc"}>
-          {masked ? "•••" : truncateByWidth(node.text ?? title, w - 16, fontSize)}
-        </text>
-      ) : null}
-
-      {node.level === "letter_cluster" && node.definitionRef ? (
-        <circle cx={w - 8} cy={-h / 2 + 7} r={3} fill="#e2b15e" />
-      ) : null}
-
-      {node.noteCount > 0 ? (
-        <g transform={`translate(${w - 9} ${-h / 2 + 9})`} data-testid="wb-note-badge">
-          <circle r={8} fill="#e2b15e" stroke="#0a0c10" strokeWidth={1.5} />
-          <text textAnchor="middle" y={3.2} fontSize={9} fontWeight={700} fill="#1a1206">
-            {node.noteCount}
-          </text>
-        </g>
-      ) : null}
-
-      {node.virtual ? (
-        <g transform={`translate(8 ${h / 2 - 3})`}>
-          <rect x={0} y={-12} width={38} height={14} rx={7} fill="rgba(127,201,183,0.18)" stroke="#7fc9b7" strokeWidth={0.8} />
-          <text x={19} y={-1} textAnchor="middle" fontSize={9} fill="#7fc9b7">
-            个人
-          </text>
-        </g>
-      ) : null}
-
-      {isStart ? (
-        <g transform={`translate(${w / 2 - 19} ${-h / 2 - 13})`} data-testid="wb-start-marker">
-          <rect x={0} y={-10} width={38} height={15} rx={7} fill="rgba(226,177,94,0.22)" stroke="#e2b15e" strokeWidth={0.9} />
-          <text x={19} y={1.5} textAnchor="middle" fontSize={9} fontWeight={600} fill="#e2b15e">
-            起点
-          </text>
-        </g>
-      ) : null}
-
-      {item.childCount > 0 ? (
-        <g
-          transform={`translate(${w + 12} 0)`}
-          className={`wb-collapse${item.lazy ? " lazy" : ""}`}
-          data-testid="wb-collapse-toggle"
-          data-lazy={item.lazy ? "true" : "false"}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggle(node.uid, !item.collapsed);
-          }}
-        >
-          <title>{item.lazy ? "加载子对象" : item.collapsed ? "展开" : "折叠"}</title>
-          <circle r={9} fill="#12161d" stroke="#38404e" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-          <text textAnchor="middle" y={3.2} fontSize={11} fill="#e2b15e">
-            {item.collapsed ? "+" : "−"}
-          </text>
-        </g>
-      ) : null}
-    </g>
-  );
-});
-
-interface MinimapProps {
-  layout: Layout;
-  viewport: Viewport;
-  width: number;
-  height: number;
-  selectedUid: string | null;
-  onJump: (cx: number, cy: number) => void;
-}
-
-function Minimap({ layout, viewport, width, height, selectedUid, onJump }: MinimapProps) {
-  const mapWidth = 168;
-  const mapHeight = 104;
-  const padding = 7;
-  const scale = Math.min(
-    (mapWidth - padding * 2) / Math.max(layout.bounds.width, 1),
-    (mapHeight - padding * 2) / Math.max(layout.bounds.height, 1),
-  );
-  const offsetX = padding + (mapWidth - padding * 2 - layout.bounds.width * scale) / 2 - layout.bounds.minX * scale;
-  const offsetY = padding + (mapHeight - padding * 2 - layout.bounds.height * scale) / 2 - layout.bounds.minY * scale;
-  const viewWorldX = viewport.cx - width / (2 * viewport.zoom);
-  const viewWorldY = viewport.cy - height / (2 * viewport.zoom);
-  const viewWorldW = width / viewport.zoom;
-  const viewWorldH = height / viewport.zoom;
-
-  return (
-    <div className="wb-minimap" data-testid="wb-minimap">
-      <svg
-        width={mapWidth}
-        height={mapHeight}
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          const x = (event.clientX - rect.left - offsetX) / scale;
-          const y = (event.clientY - rect.top - offsetY) / scale;
-          onJump(x, y);
-        }}
-      >
-        {layout.nodes.map((item) => (
-          <rect
-            key={item.node.uid}
-            x={item.x * scale + offsetX}
-            y={(item.y - item.h / 2) * scale + offsetY}
-            width={Math.max(1.5, item.w * scale)}
-            height={Math.max(1, item.h * scale)}
-            fill={BRANCH_COLORS[item.branch]}
-            opacity={selectedUid === item.node.uid ? 1 : item.rank <= 2 ? 0.42 : 0.2}
-          />
-        ))}
-        <rect
-          x={viewWorldX * scale + offsetX}
-          y={viewWorldY * scale + offsetY}
-          width={viewWorldW * scale}
-          height={viewWorldH * scale}
-          fill="rgba(226,177,94,0.08)"
-          stroke="#e2b15e"
-          strokeWidth={1.2}
-        />
-      </svg>
-      <span>小地图 · 点击跳转</span>
-    </div>
-  );
-}
-
-function drawWaveform(canvas: HTMLCanvasElement | null, peaks: number[]) {
-  if (!canvas) return;
-  const width = canvas.clientWidth || 360;
-  const height = canvas.clientHeight || 46;
-  const ratio = window.devicePixelRatio || 1;
-  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-  }
-  const context = canvas.getContext("2d");
-  if (!context) return;
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.clearRect(0, 0, width, height);
-  if (!peaks.length) return;
-  const count = peaks.length;
-  const barWidth = Math.max(0.6, width / count - 0.25);
-  context.fillStyle = "rgba(127,201,183,0.55)";
-  peaks.forEach((peak, index) => {
-    const x = (index / count) * width;
-    const barHeight = Math.max(1, peak * (height - 6));
-    context.fillRect(x, height - barHeight - 3, barWidth, barHeight);
-  });
 }

@@ -19,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from .db import get_conn
+from .workbench_versions import resolve_version
 
 router = APIRouter(prefix="/api/workbench", tags=["workbench"])
 
@@ -47,6 +48,13 @@ EVENT_TYPES = {
     "learning_goal_updated",
     "learning_progress",
     "learning_completed",
+    "overlay_change",
+    "panel_change",
+    "follow_change",
+    "stale_dropped",
+    "viewer_state_saved",
+    "loop_change",
+    "rate_change",
 }
 
 LEVEL_DEPTH = {
@@ -105,22 +113,71 @@ def _current_version(conn: Connection, material_id: UUID) -> dict:
     row = _one(
         conn,
         """
-        SELECT id, version_no, status, payload, published_at, created_at
-        FROM core.content_versions
-        WHERE content_item_uuid = :mid AND kind = 'structure' AND status = 'published'
-        ORDER BY version_no DESC
-        LIMIT 1
+        SELECT cv.id, cv.version_no, cv.status, cv.payload, cv.published_at, cv.created_at
+        FROM core.published_pointers pp
+        JOIN core.content_versions cv ON cv.id = pp.content_version_id
+        WHERE pp.content_item_uuid = :mid AND pp.kind = 'structure' AND pp.language = 'en'
         """,
         {"mid": material_id},
     )
+    if row is None:
+        row = _one(
+            conn,
+            """
+            SELECT id, version_no, status, payload, published_at, created_at
+            FROM core.content_versions
+            WHERE content_item_uuid = :mid AND kind = 'structure' AND status = 'published'
+            ORDER BY version_no DESC
+            LIMIT 1
+            """,
+            {"mid": material_id},
+        )
     if row is None:
         raise HTTPException(status_code=404, detail="material has no published structure version")
     return row
 
 
-def _version(conn: Connection, material_id: UUID, version_id: UUID | None) -> dict:
-    if version_id is None:
-        return _current_version(conn, material_id)
+def _version(
+    conn: Connection,
+    material_id: UUID,
+    version_id: UUID | None,
+    content_version: UUID | None = None,
+) -> tuple[dict, bool]:
+    """Return (version, stale).
+
+    ``version_id`` explicitly opens a historical version.  ``content_version``
+    is the version the client expects; a mismatch is returned with ``stale`` so
+    the client can drop the payload instead of merging it.
+    """
+    current = _current_version(conn, material_id)
+    if version_id is None and content_version is None:
+        return current, False
+    ids = [uid for uid in (version_id, content_version) if uid is not None]
+    placeholders = ", ".join(f":v{index}" for index in range(len(ids)))
+    params: dict[str, Any] = {"mid": material_id}
+    params.update({f"v{index}": uid for index, uid in enumerate(ids)})
+    existing = {
+        str(row["id"])
+        for row in _rows(
+            conn,
+            f"""
+            SELECT id FROM core.content_versions
+            WHERE content_item_uuid = :mid AND kind = 'structure'
+              AND id IN ({placeholders})
+            """,
+            params,
+        )
+    }
+    resolution = resolve_version(
+        str(current["id"]),
+        requested_version_id=str(version_id) if version_id else None,
+        expected_version_id=str(content_version) if content_version else None,
+        available_version_ids=existing,
+    )
+    if resolution.missing and version_id is not None:
+        raise HTTPException(status_code=410, detail="structure version missing")
+    if resolution.content_version_id == str(current["id"]):
+        return current, resolution.stale
     row = _one(
         conn,
         """
@@ -128,11 +185,27 @@ def _version(conn: Connection, material_id: UUID, version_id: UUID | None) -> di
         FROM core.content_versions
         WHERE id = :vid AND content_item_uuid = :mid AND kind = 'structure'
         """,
-        {"vid": version_id, "mid": material_id},
+        {"vid": resolution.content_version_id, "mid": material_id},
     )
     if row is None:
-        raise HTTPException(status_code=404, detail="structure version not found")
-    return row
+        return current, True
+    return row, resolution.stale
+
+
+def _response_meta(
+    version: dict,
+    stale: bool,
+    selection_token: int | None = None,
+) -> dict:
+    meta = {
+        "content_version": str(version["id"]),
+        "contentVersion": str(version["id"]),
+        "stale": stale,
+    }
+    if selection_token is not None:
+        meta["selection_token"] = selection_token
+        meta["selectionToken"] = selection_token
+    return meta
 
 
 def _definitions(conn: Connection, refs: set[UUID]) -> dict[str, dict]:
@@ -141,7 +214,7 @@ def _definitions(conn: Connection, refs: set[UUID]) -> dict[str, dict]:
     rows = _rows(
         conn,
         """
-        SELECT id, version_no, payload, published_at
+        SELECT id, version_no, status, payload, published_at
         FROM core.content_versions
         WHERE kind = 'knowledge_entry'
         """,
@@ -150,6 +223,8 @@ def _definitions(conn: Connection, refs: set[UUID]) -> dict[str, dict]:
         str(row["id"]): {
             "versionId": str(row["id"]),
             "versionNo": row["version_no"],
+            "status": row["status"],
+            "published": row["status"] == "published" and row["published_at"] is not None,
             "publishedAt": row["published_at"].isoformat() if row["published_at"] else None,
             **(row["payload"] or {}),
         }
@@ -162,8 +237,8 @@ def _annotations(conn: Connection, material_id: UUID, viewer: str, version_id: U
     rows = _rows(
         conn,
         """
-        SELECT a.id, a.kind, a.body, a.payload, a.status, a.created_at,
-               t.segment_uid, t.content_version_id, t.level, t.start_ms, t.end_ms,
+        SELECT a.id, a.kind, a.body, a.payload, a.status, a.created_at, a.content_version_id,
+               t.segment_uid, t.content_version_id AS target_version_id, t.level, t.start_ms, t.end_ms,
                t.char_start, t.char_end, t.surface_snapshot
         FROM core.annotations a
         JOIN core.annotation_targets t ON t.annotation_id = a.id
@@ -185,6 +260,7 @@ def _annotations(conn: Connection, material_id: UUID, viewer: str, version_id: U
                 "payload": row["payload"] or {},
                 "status": row["status"],
                 "createdAt": row["created_at"].isoformat(),
+                "contentVersionId": str(row["content_version_id"]),
                 "basedOnOldVersion": row["content_version_id"] != version_id,
                 "targets": [],
             },
@@ -192,7 +268,7 @@ def _annotations(conn: Connection, material_id: UUID, viewer: str, version_id: U
         annotation["targets"].append(
             {
                 "segmentUid": str(row["segment_uid"]),
-                "contentVersionId": str(row["content_version_id"]),
+                "contentVersionId": str(row["target_version_id"]),
                 "level": row["level"],
                 "startMs": row["start_ms"],
                 "endMs": row["end_ms"],
@@ -238,8 +314,49 @@ def _overlays(conn: Connection, material_id: UUID, viewer: str, version_id: UUID
     return result
 
 
-def _apply_structure_edits(nodes: list[dict], overlays: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Apply personal split/merge to the read model, referencing canonical uids only."""
+def _structure_warnings(virtual: dict, children: list[dict]) -> list[dict]:
+    warnings: list[dict] = []
+    ordered = sorted(children, key=lambda item: (item["startMs"] is None, item["startMs"] or 0, item["ordinal"]))
+    previous_end: int | None = None
+    for child in ordered:
+        start = child.get("startMs")
+        end = child.get("endMs")
+        if start is None or end is None:
+            continue
+        if previous_end is not None:
+            if start > previous_end:
+                warnings.append(
+                    {
+                        "code": "gap",
+                        "overlayId": virtual["overlayId"],
+                        "parentUid": virtual["uid"],
+                        "fromMs": previous_end,
+                        "toMs": start,
+                    }
+                )
+            elif start < previous_end:
+                warnings.append(
+                    {
+                        "code": "overlap",
+                        "overlayId": virtual["overlayId"],
+                        "parentUid": virtual["uid"],
+                        "fromMs": start,
+                        "toMs": min(previous_end, end),
+                    }
+                )
+        previous_end = end if previous_end is None else max(previous_end, end)
+    return warnings
+
+
+def _apply_structure_edits(
+    nodes: list[dict], overlays: list[dict]
+) -> tuple[list[dict], list[dict], list[dict]]:
+    """Apply personal split/merge to the read model, referencing canonical uids only.
+
+    Virtual nodes carry member uids and boundaries, never copied text.  Gaps and
+    overlaps in the personal structure are reported as warnings instead of being
+    silently normalised.
+    """
     by_uid = {node["uid"]: node for node in nodes}
     children: dict[str | None, list[dict]] = defaultdict(list)
     for node in nodes:
@@ -249,6 +366,7 @@ def _apply_structure_edits(nodes: list[dict], overlays: list[dict]) -> tuple[lis
 
     applied: list[dict] = []
     virtual_nodes: list[dict] = []
+    warnings: list[dict] = []
     for overlay in overlays:
         if not overlay["active"] or overlay["kind"] != "structure_edit":
             continue
@@ -262,41 +380,55 @@ def _apply_structure_edits(nodes: list[dict], overlays: list[dict]) -> tuple[lis
                 if len(members) < 2:
                     continue
                 boundary = op.get("boundaryMs")
+                if boundary is None:
+                    continue
                 left, right = [], []
                 for member in members:
-                    if member.get("endMs") is not None and boundary is not None and member["endMs"] <= boundary:
+                    if member.get("endMs") is not None and member["endMs"] <= boundary:
                         left.append(member)
                     else:
                         right.append(member)
                 if not left or not right:
                     continue
-                pair = []
-                for suffix, group in (("a", left), ("b", right)):
+                parent_start = parent.get("startMs")
+                parent_end = parent.get("endMs")
+                pair: list[dict] = []
+                groups = (("a", left), ("b", right))
+                for suffix, group in groups:
                     uid = f"virtual:{overlay['id']}:{suffix}"
-                    text = " ".join((node.get("text") or "") for node in group).strip()
+                    start = parent_start if suffix == "a" else boundary
+                    end = boundary if suffix == "a" else parent_end
                     virtual = {
                         "uid": uid,
                         "parentUid": parent["uid"],
                         "level": parent["level"],
                         "ordinal": 0 if suffix == "a" else 1,
                         "stableKey": f"{parent['stableKey']}/{suffix}",
-                        "startMs": min(node["startMs"] for node in group if node["startMs"] is not None)
-                        if any(node["startMs"] is not None for node in group) else parent["startMs"],
-                        "endMs": max(node["endMs"] for node in group if node["endMs"] is not None)
-                        if any(node["endMs"] is not None for node in group) else parent["endMs"],
-                        "text": text,
-                        "label": "个人切分",
+                        "startMs": start,
+                        "endMs": end,
+                        "text": None,
+                        "label": f"个人切分 {suffix.upper()}",
                         "charStart": None,
                         "charEnd": None,
                         "definitionRef": None,
                         "virtual": True,
                         "overlayId": overlay["id"],
+                        "memberUids": [node["uid"] for node in group],
                     }
                     for member in group:
                         member["parentUid"] = uid
                     pair.append(virtual)
+                    warnings.extend(_structure_warnings(virtual, group))
                 virtual_nodes.extend(pair)
-                applied.append({"overlayId": overlay["id"], "op": "split", "parentUid": parent["uid"], "virtualUids": [v["uid"] for v in pair]})
+                applied.append(
+                    {
+                        "overlayId": overlay["id"],
+                        "op": "split",
+                        "parentUid": parent["uid"],
+                        "virtualUids": [v["uid"] for v in pair],
+                        "boundaryMs": boundary,
+                    }
+                )
             elif op.get("op") == "merge":
                 member_uids = [str(uid) for uid in op.get("memberUids") or []]
                 members = [by_uid[uid] for uid in member_uids if uid in by_uid]
@@ -304,30 +436,45 @@ def _apply_structure_edits(nodes: list[dict], overlays: list[dict]) -> tuple[lis
                     continue
                 parent_uid = members[0]["parentUid"]
                 uid = f"virtual:{overlay['id']}:merged"
-                text = " ".join((node.get("text") or "") for node in members).strip()
+                start = min(
+                    (node["startMs"] for node in members if node["startMs"] is not None),
+                    default=None,
+                )
+                end = max(
+                    (node["endMs"] for node in members if node["endMs"] is not None),
+                    default=None,
+                )
                 virtual = {
                     "uid": uid,
                     "parentUid": parent_uid,
                     "level": members[0]["level"],
                     "ordinal": min(node["ordinal"] for node in members),
                     "stableKey": f"merged/{overlay['id']}",
-                    "startMs": min(node["startMs"] for node in members if node["startMs"] is not None)
-                    if any(node["startMs"] is not None for node in members) else None,
-                    "endMs": max(node["endMs"] for node in members if node["endMs"] is not None)
-                    if any(node["endMs"] is not None for node in members) else None,
-                    "text": text,
-                    "label": "个人合并",
+                    "startMs": start,
+                    "endMs": end,
+                    "text": None,
+                    "label": f"个人合并（{len(members)} 对象）",
                     "charStart": None,
                     "charEnd": None,
                     "definitionRef": None,
                     "virtual": True,
                     "overlayId": overlay["id"],
+                    "memberUids": member_uids,
                 }
                 for member in members:
                     member["parentUid"] = uid
                 virtual_nodes.append(virtual)
-                applied.append({"overlayId": overlay["id"], "op": "merge", "memberUids": member_uids, "virtualUid": uid})
-    return nodes + virtual_nodes, applied
+                warnings.extend(_structure_warnings(virtual, members))
+                applied.append(
+                    {
+                        "overlayId": overlay["id"],
+                        "op": "merge",
+                        "memberUids": member_uids,
+                        "virtualUid": uid,
+                        "range": {"startMs": start, "endMs": end},
+                    }
+                )
+    return nodes + virtual_nodes, applied, warnings
 
 
 def _node_payload(row: dict, definitions: dict[str, dict]) -> dict:
@@ -340,14 +487,22 @@ def _node_payload(row: dict, definitions: dict[str, dict]) -> dict:
         "stableKey": row["stable_key"],
         "startMs": row["start_ms"],
         "endMs": row["end_ms"],
+        "startTokenOrdinal": row["start_token_ordinal"],
+        "endTokenOrdinal": row["end_token_ordinal"],
         "charStart": row["char_start"],
         "charEnd": row["char_end"],
         "text": row["text_surface"],
         "label": row["label"],
+        "speakerId": row.get("speaker_id"),
+        "speakerLabel": row.get("speaker_label"),
+        "speakerColorToken": row.get("speaker_color_token"),
+        "overlap": bool(row.get("overlap")),
+        "metadata": row.get("metadata") or {},
         "definitionRef": str(row["definition_ref"]) if row["definition_ref"] else None,
         "definition": definition,
         "virtual": False,
         "overlayId": None,
+        "memberUids": [],
     }
 
 
@@ -385,6 +540,8 @@ class AnnotationIn(BaseModel):
     body: str | None = Field(default=None, max_length=4000)
     payload: dict[str, Any] = Field(default_factory=dict)
     target: TargetIn
+    contentVersionId: UUID | None = None
+    content_version_id: UUID | None = None
 
 
 class SplitIn(BaseModel):
@@ -408,6 +565,23 @@ class EventIn(BaseModel):
     eventType: str
     payload: dict[str, Any] = Field(default_factory=dict)
     clientEventId: str | None = None
+
+
+class ViewerStateIn(BaseModel):
+    viewerId: UUID
+    lens: Literal["preview", "learn", "review", "recite", "create"] = "preview"
+    contentVersionId: UUID | None = None
+    overlayMode: Literal["hidden", "peek", "pinned"] = "hidden"
+    panel: dict[str, Any] = Field(
+        default_factory=lambda: {"inspectorOpen": True, "activeTab": "object"}
+    )
+    viewport: dict[str, Any] = Field(default_factory=lambda: {"cx": 0, "cy": 0, "zoom": 1})
+    zoomLevel: Literal["L0", "L1", "L2", "L3", "L4"] = "L0"
+    expandedNodeIds: list[str] = Field(default_factory=list)
+    focusNodeId: str | None = None
+    selection: dict[str, Any] | None = None
+    playheadMs: int = Field(default=0, ge=0, le=86_400_000)
+    follow: bool = True
 
 
 # ---------------------------------------------------------------------------
@@ -474,12 +648,14 @@ def _decorate_counts(nodes: list[dict], annotations: list[dict]) -> None:
 
 def _load_nodes(
     conn: Connection, material_id: UUID, version: dict, viewer: str
-) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict]]:
     rows = _rows(
         conn,
         """
         SELECT segment_uid, parent_uid, level, ordinal, stable_key, start_ms, end_ms,
-               char_start, char_end, text_surface, label, definition_ref
+               start_token_ordinal, end_token_ordinal,
+               char_start, char_end, text_surface, label, definition_ref,
+               speaker_id, speaker_label, speaker_color_token, overlap, metadata
         FROM core.structure_segments
         WHERE content_version_id = :vid
         ORDER BY path
@@ -489,14 +665,14 @@ def _load_nodes(
     definitions = _definitions(conn, {row["definition_ref"] for row in rows if row["definition_ref"]})
     nodes = [_node_payload(row, definitions) for row in rows]
     overlays = _overlays(conn, material_id, viewer, version["id"])
-    nodes, applied = _apply_structure_edits(nodes, overlays)
+    nodes, applied, warnings = _apply_structure_edits(nodes, overlays)
     annotations = _annotations(conn, material_id, viewer, version["id"])
     _decorate_counts(nodes, annotations)
-    return nodes, overlays, annotations, applied
+    return nodes, overlays, annotations, applied, warnings
 
 
-def _transcript(conn: Connection, version_id: UUID) -> list[dict]:
-    rows = _rows(
+def _transcript_rows(conn: Connection, version_id: UUID) -> list[dict]:
+    return _rows(
         conn,
         """
         WITH RECURSIVE chain AS (
@@ -512,7 +688,11 @@ def _transcript(conn: Connection, version_id: UUID) -> list[dict]:
              AND cur.level <> 'sentence'
         )
         SELECT w.segment_uid, w.text_surface, w.start_ms, w.end_ms, w.char_start,
-               w.char_end, w.ordinal, w.parent_uid, s.segment_uid AS sentence_uid
+               w.char_end, w.ordinal, w.parent_uid, s.segment_uid AS sentence_uid,
+               s.ordinal AS sentence_ordinal, s.start_ms AS sentence_start,
+               s.end_ms AS sentence_end, s.text_surface AS sentence_text,
+               s.speaker_id, s.speaker_label, s.speaker_color_token, s.overlap,
+               s.char_start AS sentence_char_start, s.char_end AS sentence_char_end
         FROM core.structure_segments w
         JOIN chain ON chain.word_uid = w.segment_uid
         JOIN core.structure_segments s
@@ -524,17 +704,83 @@ def _transcript(conn: Connection, version_id: UUID) -> list[dict]:
         """,
         {"vid": version_id},
     )
-    return [
-        {
+
+
+def _transcript(
+    conn: Connection,
+    version_id: UUID,
+    from_ms: int | None = None,
+    to_ms: int | None = None,
+) -> dict:
+    rows = _transcript_rows(conn, version_id)
+    tokens: list[dict] = []
+    sentences: dict[str, dict] = {}
+    for row in rows:
+        start = row["start_ms"]
+        end = row["end_ms"]
+        if from_ms is not None and end is not None and end < from_ms:
+            continue
+        if to_ms is not None and start is not None and start > to_ms:
+            continue
+        token = {
             "uid": str(row["segment_uid"]),
             "sentenceUid": str(row["sentence_uid"]),
+            "sentence_uid": str(row["sentence_uid"]),
+            "parentUid": str(row["parent_uid"]) if row["parent_uid"] else None,
             "text": row["text_surface"],
-            "startMs": row["start_ms"],
-            "endMs": row["end_ms"],
+            "startMs": start,
+            "endMs": end,
+            "start_ms": start,
+            "end_ms": end,
             "charStart": row["char_start"],
             "charEnd": row["char_end"],
+            "char_start": row["char_start"],
+            "char_end": row["char_end"],
+            "ordinal": row["ordinal"],
         }
-        for row in rows
+        tokens.append(token)
+        sentence = sentences.get(token["sentenceUid"])
+        if sentence is None:
+            sentence_start = row["sentence_start"]
+            sentence_end = row["sentence_end"]
+            sentence = {
+                "uid": token["sentenceUid"],
+                "ordinal": row["sentence_ordinal"],
+                "speakerId": row["speaker_id"],
+                "speaker_id": row["speaker_id"],
+                "speaker_label": row["speaker_label"],
+                "speakerLabel": row["speaker_label"],
+                "color_token": row["speaker_color_token"],
+                "colorToken": row["speaker_color_token"],
+                "overlap": bool(row["overlap"]),
+                "start_ms": sentence_start,
+                "end_ms": sentence_end,
+                "startMs": sentence_start,
+                "endMs": sentence_end,
+                "char_start": row["sentence_char_start"],
+                "char_end": row["sentence_char_end"],
+                "text": row["sentence_text"],
+                "tokens": [],
+            }
+            sentences[token["sentenceUid"]] = sentence
+        sentence["tokens"].append(token)
+    return {"tokens": tokens, "sentences": list(sentences.values())}
+
+
+def _speakers(version: dict) -> list[dict]:
+    payload = version.get("payload") or {}
+    speakers = payload.get("speakers") or []
+    return [
+        {
+            "id": speaker.get("id"),
+            "name": speaker.get("label") or speaker.get("name"),
+            "label": speaker.get("role") or speaker.get("label"),
+            "role": speaker.get("role"),
+            "color_token": speaker.get("color_token"),
+            "colorToken": speaker.get("color_token"),
+            "ordinal": speaker.get("ordinal"),
+        }
+        for speaker in speakers
     ]
 
 
@@ -544,30 +790,258 @@ def get_transcript(
     request: Request,
     viewer_id: UUID | None = Query(default=None, alias="viewerId"),
     version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
+    from_ms: int | None = Query(default=None, ge=0, alias="from_ms"),
+    to_ms: int | None = Query(default=None, ge=0, alias="to_ms"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
-    version = _version(conn, material_id, version_id)
+    version, stale = _version(conn, material_id, version_id, content_version)
+    transcript = _transcript(conn, version["id"], from_ms, to_ms)
     return {
-        "versionId": str(version["id"]),
-        "tokens": _transcript(conn, version["id"]),
+        **_response_meta(version, stale, selection_token),
+        **transcript,
+        "speakers": _speakers(version),
+        "from_ms": from_ms,
+        "to_ms": to_ms,
+    }
+
+
+@router.get("/materials/{material_id}/l4")
+def get_l4(
+    material_id: UUID,
+    request: Request,
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
+    word_uid: str | None = Query(default=None, alias="word_uid"),
+    range_start: int | None = Query(default=None, ge=0, alias="range_start"),
+    range_end: int | None = Query(default=None, ge=0, alias="range_end"),
+    axis: str = Query(default="both"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    if axis not in {"morpheme", "letter_cluster", "both"}:
+        raise HTTPException(status_code=400, detail="axis must be morpheme, letter_cluster or both")
+    version, stale = _version(conn, material_id, version_id, content_version)
+    levels = ["morpheme", "letter_cluster"] if axis == "both" else [axis]
+    placeholders = ", ".join(f":l{index}" for index in range(len(levels)))
+    params: dict[str, Any] = {"vid": version["id"]}
+    params.update({f"l{index}": level for index, level in enumerate(levels)})
+    where = [f"child.level IN ({placeholders})", "child.content_version_id = :vid"]
+    if word_uid:
+        where.append("child.parent_uid = :word_uid")
+        params["word_uid"] = word_uid
+    if range_start is not None:
+        where.append("COALESCE(child.end_ms, child.start_ms, 0) >= :range_start")
+        params["range_start"] = range_start
+    if range_end is not None:
+        where.append("COALESCE(child.start_ms, child.end_ms, 0) <= :range_end")
+        params["range_end"] = range_end
+    rows = _rows(
+        conn,
+        f"""
+        SELECT child.segment_uid, child.parent_uid, child.level, child.ordinal,
+               child.start_ms, child.end_ms, child.char_start, child.char_end,
+               child.text_surface, child.definition_ref, child.metadata,
+               word.text_surface AS word_text
+        FROM core.structure_segments child
+        JOIN core.structure_segments word
+          ON word.content_version_id = child.content_version_id
+         AND word.segment_uid = child.parent_uid
+         AND word.level = 'word'
+        WHERE {" AND ".join(where)}
+        ORDER BY word.path, child.ordinal
+        """,
+        params,
+    )
+    definitions = _definitions(
+        conn, {row["definition_ref"] for row in rows if row["definition_ref"]}
+    )
+    occurrences = []
+    for row in rows:
+        definition = definitions.get(str(row["definition_ref"])) if row["definition_ref"] else None
+        metadata = row["metadata"] or {}
+        occurrences.append(
+            {
+                "uid": str(row["segment_uid"]),
+                "wordUid": str(row["parent_uid"]),
+                "word_uid": str(row["parent_uid"]),
+                "wordText": row["word_text"],
+                "axis": metadata.get("axis") or row["level"],
+                "part": metadata.get("part") or row["text_surface"],
+                "surface": row["text_surface"],
+                "ordinal": row["ordinal"],
+                "startMs": row["start_ms"],
+                "endMs": row["end_ms"],
+                "charStart": row["char_start"],
+                "charEnd": row["char_end"],
+                "definitionRef": str(row["definition_ref"]) if row["definition_ref"] else None,
+                "knowledgeEntryVersionId": str(row["definition_ref"]) if row["definition_ref"] else None,
+                "pinned": True,
+                "definition": definition,
+            }
+        )
+    return {
+        **_response_meta(version, stale, selection_token),
+        "occurrences": occurrences,
+        "axis": axis,
+        "wordUid": word_uid,
+    }
+
+
+@router.get("/materials/{material_id}/viewer-state")
+def get_viewer_state(
+    material_id: UUID,
+    viewer_id: UUID = Query(alias="viewerId"),
+    lens: Literal["preview", "learn", "review", "recite", "create"] = Query(default="preview"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    row = _one(
+        conn,
+        """
+        SELECT overlay_mode, panel, viewport_by_lens, zoom_level, expanded_node_ids,
+               focus_node_id, selection, playhead_ms, follow, updated_at
+        FROM core.viewer_states
+        WHERE owner_key = :owner AND material_content_item_uuid = :mid AND active_lens = :lens
+        """,
+        {"owner": str(viewer_id), "mid": material_id, "lens": lens},
+    )
+    current = _current_version(conn, material_id)
+    if row is None:
+        return {
+            **_response_meta(current, False),
+            "state": {
+                "overlayMode": "hidden",
+                "panel": {"inspectorOpen": True, "activeTab": "object"},
+                "viewport": {"cx": 0, "cy": 0, "zoom": 1},
+                "zoomLevel": "L0",
+                "expandedNodeIds": [],
+                "focusNodeId": None,
+                "selection": None,
+                "playheadMs": 0,
+                "follow": True,
+            },
+            "saved": False,
+            "updatedAt": None,
+        }
+    selection = row["selection"] or {}
+    state_version = selection.get("contentVersionId") if isinstance(selection, dict) else None
+    stale = bool(state_version) and state_version != str(current["id"])
+    viewports = row["viewport_by_lens"] or {}
+    return {
+        **_response_meta(current, stale),
+        "state": {
+            "overlayMode": row["overlay_mode"],
+            "panel": row["panel"] or {"inspectorOpen": True, "activeTab": "object"},
+            "viewport": viewports.get(lens, {"cx": 0, "cy": 0, "zoom": 1}),
+            "zoomLevel": row["zoom_level"],
+            "expandedNodeIds": row["expanded_node_ids"] or [],
+            "focusNodeId": row["focus_node_id"],
+            "selection": row["selection"],
+            "playheadMs": row["playhead_ms"],
+            "follow": row["follow"],
+        },
+        "saved": True,
+        "updatedAt": row["updated_at"].isoformat(),
+    }
+
+
+@router.put("/materials/{material_id}/viewer-state")
+def put_viewer_state(
+    material_id: UUID,
+    payload: ViewerStateIn,
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    existing = _one(
+        conn,
+        """
+        SELECT viewport_by_lens FROM core.viewer_states
+        WHERE owner_key = :owner AND material_content_item_uuid = :mid AND active_lens = :lens
+        """,
+        {"owner": str(payload.viewerId), "mid": material_id, "lens": payload.lens},
+    )
+    viewports = dict((existing or {}).get("viewport_by_lens") or {})
+    viewports[payload.lens] = payload.viewport
+    conn.execute(
+        text(
+            """
+            INSERT INTO core.viewer_states
+                (owner_key, material_content_item_uuid, active_lens, viewport_by_lens,
+                 selection, playhead_ms, overlay_mode, panel, zoom_level,
+                 expanded_node_ids, focus_node_id, follow, updated_at)
+            VALUES (:owner, :mid, :lens, CAST(:viewports AS jsonb), CAST(:selection AS jsonb),
+                    :playhead, :overlay_mode, CAST(:panel AS jsonb), :zoom_level,
+                    CAST(:expanded AS jsonb), :focus, :follow, now())
+            ON CONFLICT (owner_key, material_content_item_uuid, active_lens) DO UPDATE SET
+                viewport_by_lens = EXCLUDED.viewport_by_lens,
+                selection = EXCLUDED.selection,
+                playhead_ms = EXCLUDED.playhead_ms,
+                overlay_mode = EXCLUDED.overlay_mode,
+                panel = EXCLUDED.panel,
+                zoom_level = EXCLUDED.zoom_level,
+                expanded_node_ids = EXCLUDED.expanded_node_ids,
+                focus_node_id = EXCLUDED.focus_node_id,
+                follow = EXCLUDED.follow,
+                updated_at = now()
+            """
+        ),
+        {
+            "owner": str(payload.viewerId),
+            "mid": material_id,
+            "lens": payload.lens,
+            "viewports": json.dumps(viewports),
+            "selection": json.dumps(payload.selection) if payload.selection is not None else None,
+            "playhead": payload.playheadMs,
+            "overlay_mode": payload.overlayMode,
+            "panel": json.dumps(payload.panel),
+            "zoom_level": payload.zoomLevel,
+            "expanded": json.dumps(payload.expandedNodeIds),
+            "focus": payload.focusNodeId,
+            "follow": payload.follow,
+        },
+    )
+    conn.commit()
+    current = _current_version(conn, material_id)
+    selection = payload.selection or {}
+    state_version = selection.get("contentVersionId") if isinstance(selection, dict) else None
+    stale = bool(state_version) and state_version != str(current["id"])
+    return {
+        **_response_meta(current, stale),
+        "state": {
+            "overlayMode": payload.overlayMode,
+            "panel": payload.panel,
+            "viewport": payload.viewport,
+            "zoomLevel": payload.zoomLevel,
+            "expandedNodeIds": payload.expandedNodeIds,
+            "focusNodeId": payload.focusNodeId,
+            "selection": payload.selection,
+            "playheadMs": payload.playheadMs,
+            "follow": payload.follow,
+        },
+        "saved": True,
+        "updatedAt": datetime.now(UTC).isoformat(),
     }
 
 
 @router.get("/materials/{material_id}/tree")
+@router.get("/materials/{material_id}/outline")
 def get_tree(
     material_id: UUID,
     request: Request,
     viewer_id: UUID | None = Query(default=None, alias="viewerId"),
     version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
     depth: int | None = Query(default=None, ge=0, le=6),
     include_transcript: bool = Query(default=False, alias="includeTranscript"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
     viewer = _viewer(request, viewer_id)
     material = _material(conn, material_id)
-    version = _version(conn, material_id, version_id)
+    version, stale = _version(conn, material_id, version_id, content_version)
     current = _current_version(conn, material_id)
-    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    nodes, overlays, annotations, applied, warnings = _load_nodes(conn, material_id, version, viewer)
     total_count = len(nodes)
     visible = nodes
     if depth is not None:
@@ -575,8 +1049,11 @@ def get_tree(
     level_counts: dict[str, int] = defaultdict(int)
     for node in nodes:
         level_counts[node["level"]] += 1
+    payload = version["payload"] or {}
 
-    payload = {
+    result = {
+        **_response_meta(version, stale, selection_token),
+        "versionId": str(version["id"]),
         "material": {
             "id": str(material["id"]),
             "segmentId": str(material["segment_id"]),
@@ -594,24 +1071,29 @@ def get_tree(
             "versionNo": version["version_no"],
             "status": version["status"],
             "publishedAt": version["published_at"].isoformat() if version["published_at"] else None,
-            "demoStructure": bool((version["payload"] or {}).get("demo_structure")),
-            "payload": version["payload"] or {},
+            "demoStructure": bool(payload.get("demo_structure")),
+            "payload": payload,
         },
         "currentVersionId": str(current["id"]),
         "currentVersionNo": current["version_no"],
         "isHistorical": version["id"] != current["id"],
+        "summary": payload.get("summary"),
+        "questions": payload.get("questions") or [],
+        "speakers": _speakers(version),
+        "demo": bool(payload.get("demo_structure") or payload.get("demo_material")),
         "nodes": visible,
         "annotations": annotations,
         "overlays": overlays,
         "appliedEdits": applied,
+        "warnings": warnings,
         "totalCount": total_count,
         "loadedCount": len(visible),
         "levelCounts": dict(level_counts),
         "depth": depth,
     }
     if include_transcript:
-        payload["transcript"] = _transcript(conn, version["id"])
-    return payload
+        result["transcript"] = _transcript(conn, version["id"])
+    return result
 
 
 @router.get("/materials/{material_id}/children")
@@ -621,12 +1103,14 @@ def get_children(
     parent_uid: str = Query(alias="parentUid"),
     viewer_id: UUID | None = Query(default=None, alias="viewerId"),
     version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
     viewer = _viewer(request, viewer_id)
     _material(conn, material_id)
-    version = _version(conn, material_id, version_id)
-    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    version, stale = _version(conn, material_id, version_id, content_version)
+    nodes, overlays, annotations, applied, warnings = _load_nodes(conn, material_id, version, viewer)
     if not any(node["uid"] == parent_uid for node in nodes):
         raise HTTPException(status_code=404, detail="parent object not found in version")
     children = sorted(
@@ -634,11 +1118,13 @@ def get_children(
         key=lambda node: node["ordinal"],
     )
     return {
+        **_response_meta(version, stale, selection_token),
         "parentUid": parent_uid,
         "nodes": children,
         "annotations": annotations,
         "overlays": overlays,
         "appliedEdits": applied,
+        "warnings": warnings,
     }
 
 
@@ -650,14 +1136,16 @@ def get_nodes_by_level(
     parent_uid: str | None = Query(default=None, alias="parentUid"),
     viewer_id: UUID | None = Query(default=None, alias="viewerId"),
     version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
     if level not in LEVELS:
         raise HTTPException(status_code=400, detail="unknown level")
     viewer = _viewer(request, viewer_id)
     _material(conn, material_id)
-    version = _version(conn, material_id, version_id)
-    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    version, stale = _version(conn, material_id, version_id, content_version)
+    nodes, overlays, annotations, applied, warnings = _load_nodes(conn, material_id, version, viewer)
     by_uid = {node["uid"]: node for node in nodes}
 
     def under_parent(node: dict) -> bool:
@@ -676,12 +1164,14 @@ def get_nodes_by_level(
         if node["level"] == level and (parent_uid is None or under_parent(node))
     ]
     return {
+        **_response_meta(version, stale, selection_token),
         "level": level,
         "parentUid": parent_uid,
         "nodes": selected,
         "annotations": annotations,
         "overlays": overlays,
         "appliedEdits": applied,
+        "warnings": warnings,
     }
 
 
@@ -692,12 +1182,14 @@ def get_node(
     uid: str = Query(),
     viewer_id: UUID | None = Query(default=None, alias="viewerId"),
     version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
     viewer = _viewer(request, viewer_id)
     _material(conn, material_id)
-    version = _version(conn, material_id, version_id)
-    nodes, overlays, annotations, applied = _load_nodes(conn, material_id, version, viewer)
+    version, stale = _version(conn, material_id, version_id, content_version)
+    nodes, overlays, annotations, applied, warnings = _load_nodes(conn, material_id, version, viewer)
     by_uid = {node["uid"]: node for node in nodes}
     node = by_uid.get(uid)
     if node is None:
@@ -711,11 +1203,13 @@ def get_node(
         cursor = by_uid.get(cursor.get("parentUid") or "")
         seen += 1
     return {
+        **_response_meta(version, stale, selection_token),
         "node": node,
         "path": list(reversed(path)),
         "annotations": annotations,
         "overlays": overlays,
         "appliedEdits": applied,
+        "warnings": warnings,
     }
 
 
@@ -815,12 +1309,59 @@ def list_annotations(
     version_id: UUID | None = Query(default=None, alias="versionId"),
     conn: Connection = Depends(get_conn),
 ) -> list[dict]:
-    version = _version(conn, material_id, version_id)
+    version, _stale = _version(conn, material_id, version_id)
     return _annotations(conn, material_id, str(viewer_id), version["id"])
+
+
+@router.get("/materials/{material_id}/annotations")
+def list_material_annotations(
+    material_id: UUID,
+    request: Request,
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    viewer = _viewer(request, viewer_id)
+    version, stale = _version(conn, material_id, None, content_version)
+    return {
+        **_response_meta(version, stale, selection_token),
+        "annotations": _annotations(conn, material_id, viewer, version["id"]),
+    }
+
+
+@router.post("/materials/{material_id}/annotations", status_code=201)
+def create_material_annotation(
+    material_id: UUID,
+    payload: AnnotationIn,
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    if payload.materialId != material_id:
+        raise HTTPException(status_code=400, detail="materialId must match path")
+    return create_annotation(payload, conn)
 
 
 @router.post("/annotations", status_code=201)
 def create_annotation(payload: AnnotationIn, conn: Connection = Depends(get_conn)) -> dict:
+    expected_version = payload.contentVersionId or payload.content_version_id
+    if expected_version is None:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": {"code": "missing_content_version", "message": "content_version_id is required"}},
+        )
+    version = _one(
+        conn,
+        """
+        SELECT id, version_no FROM core.content_versions
+        WHERE id = :vid AND content_item_uuid = :mid AND kind = 'structure'
+        """,
+        {"vid": expected_version, "mid": payload.materialId},
+    )
+    if version is None:
+        raise HTTPException(
+            status_code=409,
+            detail={"error": {"code": "content_version_conflict", "message": "content version not found"}},
+        )
     current = _current_version(conn, payload.materialId)
     target = payload.target
     if target.level not in LEVELS:
@@ -831,17 +1372,20 @@ def create_annotation(payload: AnnotationIn, conn: Connection = Depends(get_conn
         SELECT segment_uid, level FROM core.structure_segments
         WHERE content_version_id = :vid AND segment_uid = :uid
         """,
-        {"vid": current["id"], "uid": target.segmentUid},
+        {"vid": version["id"], "uid": target.segmentUid},
     )
     if parent is None:
-        raise HTTPException(status_code=404, detail="target object not found in current version")
+        raise HTTPException(
+            status_code=410,
+            detail={"error": {"code": "missing", "message": "target object missing in content version"}},
+        )
     annotation_id = uuid4()
     conn.execute(
         text(
             """
             INSERT INTO core.annotations
-                (id, owner_key, material_content_item_uuid, kind, body, payload)
-            VALUES (:id, :owner, :mid, :kind, :body, CAST(:payload AS jsonb))
+                (id, owner_key, material_content_item_uuid, kind, body, payload, content_version_id)
+            VALUES (:id, :owner, :mid, :kind, :body, CAST(:payload AS jsonb), :vid)
             """
         ),
         {
@@ -851,6 +1395,7 @@ def create_annotation(payload: AnnotationIn, conn: Connection = Depends(get_conn
             "kind": payload.kind,
             "body": payload.body,
             "payload": json.dumps(payload.payload),
+            "vid": version["id"],
         },
     )
     conn.execute(
@@ -865,7 +1410,7 @@ def create_annotation(payload: AnnotationIn, conn: Connection = Depends(get_conn
         {
             "aid": annotation_id,
             "uid": target.segmentUid,
-            "vid": current["id"],
+            "vid": version["id"],
             "anchor": "mask" if payload.kind == "mask" else "object",
             "level": target.level,
             "start": target.startMs,
@@ -876,11 +1421,21 @@ def create_annotation(payload: AnnotationIn, conn: Connection = Depends(get_conn
         },
     )
     conn.commit()
-    return {
+    annotation = {
         "id": str(annotation_id),
         "kind": payload.kind,
         "body": payload.body,
-        "contentVersionId": str(current["id"]),
+        "contentVersionId": str(version["id"]),
+        "content_version_id": str(version["id"]),
+        "basedOnOldVersion": version["id"] != current["id"],
+    }
+    return {
+        **_response_meta(version, version["id"] != current["id"]),
+        "annotation": annotation,
+        "id": str(annotation_id),
+        "kind": payload.kind,
+        "body": payload.body,
+        "contentVersionId": str(version["id"]),
     }
 
 
@@ -963,11 +1518,17 @@ def split_object(payload: SplitIn, conn: Connection = Depends(get_conn)) -> dict
         text(
             """
             INSERT INTO core.annotations
-                (id, owner_key, material_content_item_uuid, kind, payload)
-            VALUES (:id, :owner, :mid, 'split', CAST(:payload AS jsonb))
+                (id, owner_key, material_content_item_uuid, kind, payload, content_version_id)
+            VALUES (:id, :owner, :mid, 'split', CAST(:payload AS jsonb), :vid)
             """
         ),
-        {"id": annotation_id, "owner": str(payload.viewerId), "mid": payload.materialId, "payload": json.dumps({"overlayId": str(overlay_id)})},
+        {
+            "id": annotation_id,
+            "owner": str(payload.viewerId),
+            "mid": payload.materialId,
+            "payload": json.dumps({"overlayId": str(overlay_id)}),
+            "vid": current["id"],
+        },
     )
     conn.execute(
         text(
@@ -1062,7 +1623,7 @@ def list_overlays(
     version_id: UUID | None = Query(default=None, alias="versionId"),
     conn: Connection = Depends(get_conn),
 ) -> list[dict]:
-    version = _version(conn, material_id, version_id)
+    version, _stale = _version(conn, material_id, version_id)
     return _overlays(conn, material_id, str(viewer_id), version["id"])
 
 
@@ -1140,14 +1701,14 @@ def simulate_version(material_id: UUID, conn: Connection = Depends(get_conn)) ->
                      char_start, char_end, text_surface, text_normalized, label, language,
                      anchor_status, primary_token_id, knowledge_entry_id, definition_ref,
                      source, model_version, confidence, review_status, derived_from_id,
-                     flags, metadata)
+                     flags, metadata, speaker_id, speaker_label, speaker_color_token, overlap)
                 SELECT :id, segment_uid, :new_vid, material_content_item_uuid,
                        NULL, parent_uid, level, ordinal, stable_key, path,
                        start_ms, end_ms, start_token_ordinal, end_token_ordinal,
                        char_start, char_end, text_surface, text_normalized, label, language,
                        anchor_status, primary_token_id, knowledge_entry_id, definition_ref,
                        source, model_version, confidence, review_status, derived_from_id,
-                       flags, metadata
+                       flags, metadata, speaker_id, speaker_label, speaker_color_token, overlap
                 FROM core.structure_segments WHERE id = :old_id
                 """
             ),
@@ -1165,6 +1726,19 @@ def simulate_version(material_id: UUID, conn: Connection = Depends(get_conn)) ->
     conn.execute(
         text("UPDATE core.content_versions SET status = 'superseded' WHERE id = :id"),
         {"id": current["id"]},
+    )
+    conn.execute(
+        text(
+            """
+            INSERT INTO core.published_pointers
+                (content_item_uuid, kind, language, content_version_id, published_at)
+            VALUES (:mid, 'structure', 'en', :vid, now())
+            ON CONFLICT (content_item_uuid, kind, language) DO UPDATE SET
+                content_version_id = EXCLUDED.content_version_id,
+                published_at = EXCLUDED.published_at
+            """
+        ),
+        {"mid": material_id, "vid": new_id},
     )
     conn.commit()
     return {"versionId": str(new_id), "versionNo": next_no}
