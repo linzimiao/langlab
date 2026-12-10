@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-09'
+generated_at: '2026-12-10'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 799
-  total_bytes: 4957821225
+  total_files: 800
+  total_bytes: 4957870054
   missing_entries: 1
-  platform_files: 552
-  platform_bytes: 37370735
+  platform_files: 553
+  platform_bytes: 37419564
 counts:
   by_category:
     source: 2
@@ -46,7 +46,7 @@ counts:
     intermediate: 1
     final: 19
     evidence: 111
-    doc: 131
+    doc: 132
     script: 115
     temp: 0
     environment: 0
@@ -55,17 +55,17 @@ counts:
     intermediate: 6
     final: 24
     evidence: 245
-    doc: 133
+    doc: 134
     script: 127
     temp: 49
     environment: 38
   by_status_platform:
-    active: 544
+    active: 545
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 593
+    active: 594
     temp: 53
     archived: 144
     deprecated: 1
@@ -16747,6 +16747,34 @@ files:
   used_by: []
   size_bytes: 7294
   checksum: md5:4ef4dfa53fb25af42d3a21a2675abd30
+- path: /data/shared/langlab/docs/product/workbench/CUT_0_1.md
+  category: doc
+  purpose: 0+1 刀开工前契约：同一转写两个投影、In/Out、状态/数据/API/交互契约、C-01–C-08 与 D-01–D-04 验收、演示脚本和路线图。
+  owner: langlab
+  source: 人工编写（产品契约，待用户确认）
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的开工前契约，用户确认后作为 0+1 刀实现依据
+  notes: 仅文档；未改代码、迁移、前后端。实现须待用户确认后开始；冲突处以本文为准并标注旧表述 superseded。
+  future_path: docs/product/workbench/CUT_0_1.md
+  scope: platform
+  id: DOC-136
+  derived_from:
+  - DOC-117
+  - DOC-119
+  - DOC-128
+  - DOC-129
+  - DOC-130
+  - DOC-131
+  - DOC-132
+  - DOC-133
+  used_by: []
+  size_bytes: 48829
+  checksum: md5:9447892be7e2c753510edaf5837e8765
 - path: /data/shared/langlab/migrations/versions/0018_learn_slice.py
   category: source
   purpose: 迁移 0018：additive 为 viewer_states 增加 start_intent/learning_state/rate，并扩展 activity_events 事件类型。

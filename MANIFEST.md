@@ -1,6 +1,6 @@
 # langlab 文件台账
 
-> 生成时间：2026-12-09 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
+> 生成时间：2026-12-10 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
 
 本文件是 `MANIFEST.yaml` 的可读镜像；逐文件明细以 YAML 与交互式 [file-ledger.html](file-ledger.html) 为准。
 
@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 552 | 35.6 MiB |
+| 平台文件（`/data/shared/langlab`） | 553 | 35.7 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 799 | 4.62 GiB |
+| 合计 | 800 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -37,12 +37,12 @@
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 19 | 2.5 MiB | 对外交付物 |
 | 证据（evidence） | 113 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 133 | 1.3 MiB | 质检与校对文档 |
+| 文档（doc） | 134 | 1.4 MiB | 质检与校对文档 |
 | 脚本（script） | 117 | 1.4 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 552
+状态分布（平台文件）：使用中 553
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，552 项，完整字段）
+## 6. 平台文件（langlab，553 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -452,6 +452,7 @@
 | DOC-133 | `langlab/docs/adr/0027-canvas-first-object-projection.md` | 文档 | ADR 0027：画布优先与对象投影；取代 ADR 0023 §4 布局，明确舞台停靠、镜头非页面、全层级对象模型与 ADR 0021–0026 一致性。 | 人工编写（设计任务） | — | — | Markdown | v0.1 | 12.4 KiB | 使用中 | 项目周期 | 项目归档且该设计被替代时 | langlab | 不可重建 · 人工维护的 ADR 文档 | `fe9813f4dc5f` | 设计分支 design/material-brief-v1；仅设计，不改 web/api/migrations；ADR 0027；取代 ADR 0023 §4。 |
 | DOC-134 | `langlab/docs/product/workbench/PREVIEW_SLICE.md` | 文档 | 镜头工作台 Preview 垂直切片实现规格：目标/非目标、演示素材、画布 LOD、数据最小集、P-01–P-08 验收与完成定义。 | 人工编写（实现任务） | DOC-128, DOC-129, DOC-130, DOC-131, DOC-132, DOC-133 | — | Markdown | v1.0 | 9.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的切片规格 | `f07d6d53544a` | 实现分支 design/material-brief-v1；Preview 切片已实现并 8/8 通过。 |
 | DOC-135 | `langlab/docs/product/workbench/LEARN_SLICE.md` | 文档 | Learn 垂直切片实现规格：Preview 打磨八项、三轨精听、目标闭环、L-01–L-08 验收与完成定义。 | 人工编写（实现任务） | DOC-134 | — | Markdown | v1.0 | 7.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的切片规格 | `4ef4dfa53fb2` | 实现分支 design/material-brief-v1；Learn 切片与 Preview 打磨已实现，L-01–L-08 全部通过。 |
+| DOC-136 | `langlab/docs/product/workbench/CUT_0_1.md` | 文档 | 0+1 刀开工前契约：同一转写两个投影、In/Out、状态/数据/API/交互契约、C-01–C-08 与 D-01–D-04 验收、演示脚本和路线图。 | 人工编写（产品契约，待用户确认） | DOC-117, DOC-119, DOC-128, DOC-129, DOC-130, DOC-131, DOC-132, DOC-133 | — | Markdown | v1.0 | 47.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的开工前契约，用户确认后作为 0+1 刀实现依据 | `9447892be7e2` | 仅文档；未改代码、迁移、前后端。实现须待用户确认后开始；冲突处以本文为准并标注旧表述 superseded。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
 | EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 53.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `c517de93b771` | 平台文件；2026-12-06 治理审查补齐时登记。 |
