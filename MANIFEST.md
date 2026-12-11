@@ -610,7 +610,7 @@
 | SCR-033 | `langlab/migrations/env.py` | 脚本 | Alembic 环境：从 DATABASE_URL 读取，支持离线/在线与类型比较。 | 人工编写 | — | — | Python | v1.0 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `d919be927c98` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-034 | `langlab/migrations/script.py.mako` | 脚本 | Alembic 迁移脚本模板。 | Alembic 标准模板 | — | — | Mako | v1.0 | 616 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `a393221c0304` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-035 | `langlab/migrations/versions/0001_baseline.py` | 脚本 | 基线迁移：执行 db/schema.sql；downgrade 逆序清理视图、表与函数。 | 人工编写 | — | — | Python | v1.0 | 1.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `a1f887284860` | 平台文件；2026-12-06 治理审查补齐时登记。 |
-| SCR-036 | `langlab/pyproject.toml` | 脚本 | Python 项目元数据、ruff 与 pytest 配置。 | 人工编写 | — | — | TOML | v1.0 | 2.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `702fd3a40724` | 平台文件；2026-12-06 治理审查补齐时登记。 |
+| SCR-036 | `langlab/pyproject.toml` | 脚本 | Python 项目元数据、ruff 与 pytest 配置。 | 人工编写 | — | — | TOML | v1.0 | 2.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `fab062fe2815` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-037 | `langlab/requirements-dev.txt` | 脚本 | 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。 | 人工编写 | — | — | Text | v1.0 | 215 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `44fcc534324c` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-038 | `langlab/requirements.txt` | 脚本 | 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。 | 人工编写 | — | — | Text | v1.0 | 166 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `9b4d0f5a5237` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SCR-039 | `langlab/scripts/backup_db.sh` | 脚本 | pg_dump 自定义格式备份到 .backups，并生成 sha256 校验文件。 | 人工编写 | — | — | Shell | v1.0 | 1.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 由生成器重建 | `926ffd9f0eaa` | 平台文件；2026-12-06 治理审查补齐时登记。 |

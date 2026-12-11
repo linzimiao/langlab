@@ -7511,8 +7511,8 @@ files:
   id: SCR-036
   derived_from: []
   used_by: []
-  size_bytes: 2250
-  checksum: md5:702fd3a40724a3e878fa466c7f913d9b
+  size_bytes: 2298
+  checksum: md5:fab062fe28156b2f3cd4b3da5a3c8f5d
 - path: /data/shared/langlab/requirements-dev.txt
   category: script
   purpose: 开发依赖：pytest、ruff、httpx、alembic、pip-audit、pre-commit。
