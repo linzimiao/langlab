@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 819
-  total_bytes: 4959215103
+  total_bytes: 4959215102
   missing_entries: 1
   platform_files: 572
-  platform_bytes: 38774613
+  platform_bytes: 38774612
 counts:
   by_category:
     source: 2
@@ -17147,8 +17147,8 @@ files:
   id: SCR-140
   derived_from: []
   used_by: []
-  size_bytes: 22898
-  checksum: md5:072731c7c045c5e19e85d39ef7b629d5
+  size_bytes: 22897
+  checksum: md5:13711042e5d3ee5822c39954c2f2edd8
 - path: /data/shared/langlab/scripts/seed_workbench_full.py
   category: script
   purpose: 种子脚本：为完整版草稿生成 4 章 / 16 段 / 208 句 / 语块 / 词 / L4 两轴的结构树。

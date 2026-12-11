@@ -399,7 +399,7 @@ def main() -> None:
                 PUBLIC,
                 "audio",
                 "audio/mp4",
-                {"codec": "AAC", "bitrate": "128k", "duration_seconds": duration},
+                {"codec": "AAC", "bitrate": "82k", "duration_seconds": duration},
             )
             add_asset(
                 uid("asset", "full-draft:placeholder-mp4"),
