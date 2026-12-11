@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-10'
+generated_at: '2026-12-11'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 804
-  total_bytes: 4958140109
+  total_files: 814
+  total_bytes: 4958157694
   missing_entries: 1
-  platform_files: 557
-  platform_bytes: 37699619
+  platform_files: 567
+  platform_bytes: 37717204
 counts:
   by_category:
     source: 2
@@ -46,8 +46,8 @@ counts:
     intermediate: 1
     final: 19
     evidence: 113
-    doc: 134
-    script: 119
+    doc: 135
+    script: 128
     temp: 0
     environment: 0
   by_category_all:
@@ -55,8 +55,8 @@ counts:
     intermediate: 6
     final: 24
     evidence: 247
-    doc: 136
-    script: 131
+    doc: 137
+    script: 140
     temp: 49
     environment: 38
   by_status_platform:
@@ -16929,6 +16929,206 @@ files:
   - SRC-175
   size_bytes: 5523
   checksum: md5:3b7aa976a5be97f8af7be7d59c838de9
+- path: /data/shared/langlab/deploy/README.md
+  category: doc
+  purpose: Ubuntu 24.04 单机部署手册：基础环境、建库、构建、systemd、Nginx/TLS、备份与更新回滚。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的部署手册
+  notes: 生产路径 /opt/langlab；域名与密钥均为占位符。
+  future_path: deploy/README.md
+  scope: platform
+  id: DOC-137
+  derived_from: []
+  used_by: []
+  size_bytes: 6557
+  checksum: md5:07207910a49125e1d6e189cb99d9b114
+- path: /data/shared/langlab/deploy/bootstrap.sh
+  category: script
+  purpose: Ubuntu 24.04 基础环境引导：Python 3.12、Node 22、PostgreSQL 16 + pgvector、Nginx、certbot、ufw 与运行用户/目录。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Shell
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的引导脚本
+  notes: 仅支持 Ubuntu 24.04，需 root 执行；可重复运行。
+  future_path: deploy/bootstrap.sh
+  scope: platform
+  id: SCR-131
+  derived_from: []
+  used_by: []
+  size_bytes: 1726
+  checksum: md5:9d523ce83981d3614371203639c0beee
+- path: /data/shared/langlab/deploy/init_db.sh
+  category: script
+  purpose: 从 DATABASE_URL 创建/更新角色、数据库，并安装 pgcrypto、citext、pg_trgm、unaccent、vector 扩展。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Shell
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的建库脚本
+  notes: 幂等；角色名与库名限制为字母数字下划线。
+  future_path: deploy/init_db.sh
+  scope: platform
+  id: SCR-132
+  derived_from: []
+  used_by: []
+  size_bytes: 2232
+  checksum: md5:190441be075a4927cce04bd455382c26
+- path: /data/shared/langlab/deploy/deploy_app.sh
+  category: script
+  purpose: 服务器安装/更新：venv 依赖、前端构建、Alembic 迁移、可选种子数据、重启 API 与健康检查。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Shell
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的部署脚本
+  notes: 需 root 执行并已安装 langlab-api.service；RUN_SEED=1 仅首次。
+  future_path: deploy/deploy_app.sh
+  scope: platform
+  id: SCR-133
+  derived_from: []
+  used_by: []
+  size_bytes: 2149
+  checksum: md5:c6ac6705eab7132fd63fbb738b5929fc
+- path: /data/shared/langlab/deploy/certbot.sh
+  category: script
+  purpose: Let's Encrypt 证书申请包装：certbot --nginx 非交互签发并启用 HTTPS 重定向。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Shell
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的证书脚本
+  notes: 需 DOMAIN/EMAIL；DNS 必须先指向目标主机。
+  future_path: deploy/certbot.sh
+  scope: platform
+  id: SCR-134
+  derived_from: []
+  used_by: []
+  size_bytes: 766
+  checksum: md5:c045365583a6ef0a8d785245ad2039f5
+- path: /data/shared/langlab/deploy/nginx/langlab.conf.template
+  category: script
+  purpose: Nginx 站点模板：域名变量化，静态 SPA、/api 与 /media 反代、登录页代理与缓存策略。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Nginx
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的站点模板
+  notes: 用 envsubst '${DOMAIN}' 渲染；certbot --nginx 追加 TLS。
+  future_path: deploy/nginx/langlab.conf.template
+  scope: platform
+  id: SCR-135
+  derived_from: []
+  used_by: []
+  size_bytes: 1495
+  checksum: md5:16d5e7d0ec7c162890d72889aaae2fd1
+- path: /data/shared/langlab/deploy/systemd/production/langlab-api.service
+  category: script
+  purpose: 生产 systemd 单元：langlab 用户运行 uvicorn，仅监听 127.0.0.1:8000，带基础沙箱与日志。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: systemd
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的单元文件
+  notes: 依赖 /opt/langlab 与 /etc/langlab/langlab.env。
+  future_path: deploy/systemd/production/langlab-api.service
+  scope: platform
+  id: SCR-136
+  derived_from: []
+  used_by: []
+  size_bytes: 796
+  checksum: md5:c6c2d40599f7c96343cc293a9806c80a
+- path: /data/shared/langlab/deploy/systemd/production/langlab-backup.service
+  category: script
+  purpose: 生产备份 systemd 单元：读取 /etc/langlab/langlab.env，执行全库 pg_dump，保留 7 天。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: systemd
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的单元文件
+  notes: 以 langlab 用户执行；日志写入 logs/backup.log。
+  future_path: deploy/systemd/production/langlab-backup.service
+  scope: platform
+  id: SCR-137
+  derived_from: []
+  used_by: []
+  size_bytes: 531
+  checksum: md5:c078e0cc48c2e10bec97c4d99109932e
+- path: /data/shared/langlab/deploy/systemd/production/langlab-backup.timer
+  category: script
+  purpose: 生产备份定时器：每日 03:15（±15 分钟）触发 langlab-backup.service，Persistent 补跑。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: systemd
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工编写的定时器
+  notes: 与本地 deploy/systemd/langlab-backup.timer 相互独立。
+  future_path: deploy/systemd/production/langlab-backup.timer
+  scope: platform
+  id: SCR-138
+  derived_from: []
+  used_by: []
+  size_bytes: 187
+  checksum: md5:e47f920004a296bd61f04eb893cd03c5
+- path: /data/shared/langlab/deploy/langlab.env.example
+  category: script
+  purpose: 生产环境变量模板：数据库、域名、Cookie/SMTP、限流与 RESEARCH_PII_KEY 占位符，无真实密钥。
+  owner: langlab
+  source: 人工编写（部署资产）
+  format: Dotenv
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 可按 .env.example 重建
+  notes: 安装为 /etc/langlab/langlab.env（0600）；CHANGE_ME 必须替换。
+  future_path: deploy/langlab.env.example
+  scope: platform
+  id: SCR-139
+  derived_from: []
+  used_by: []
+  size_bytes: 1146
+  checksum: md5:5c2cf22b8f9730d0e9cdfcdf0a29f0ac
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

@@ -1,6 +1,6 @@
 # langlab 文件台账
 
-> 生成时间：2026-12-10 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
+> 生成时间：2026-12-11 · 数据源：[MANIFEST.yaml](MANIFEST.yaml) · 生成器：[scripts/build_ledger.py](scripts/build_ledger.py)
 
 本文件是 `MANIFEST.yaml` 的可读镜像；逐文件明细以 YAML 与交互式 [file-ledger.html](file-ledger.html) 为准。
 
@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 557 | 36.0 MiB |
+| 平台文件（`/data/shared/langlab`） | 567 | 36.0 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 804 | 4.62 GiB |
+| 合计 | 814 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -37,12 +37,12 @@
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 19 | 2.6 MiB | 对外交付物 |
 | 证据（evidence） | 113 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 134 | 1.4 MiB | 质检与校对文档 |
-| 脚本（script） | 119 | 1.5 MiB | 可复用脚本 |
+| 文档（doc） | 135 | 1.4 MiB | 质检与校对文档 |
+| 脚本（script） | 128 | 1.5 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 557
+状态分布（平台文件）：使用中 567
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，557 项，完整字段）
+## 6. 平台文件（langlab，567 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -453,6 +453,7 @@
 | DOC-134 | `langlab/docs/product/workbench/PREVIEW_SLICE.md` | 文档 | 镜头工作台 Preview 垂直切片实现规格：目标/非目标、演示素材、画布 LOD、数据最小集、P-01–P-08 验收与完成定义。 | 人工编写（实现任务） | DOC-128, DOC-129, DOC-130, DOC-131, DOC-132, DOC-133 | — | Markdown | v1.0 | 9.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的切片规格 | `f07d6d53544a` | 实现分支 design/material-brief-v1；Preview 切片已实现并 8/8 通过。 |
 | DOC-135 | `langlab/docs/product/workbench/LEARN_SLICE.md` | 文档 | Learn 垂直切片实现规格：Preview 打磨八项、三轨精听、目标闭环、L-01–L-08 验收与完成定义。 | 人工编写（实现任务） | DOC-134 | — | Markdown | v1.0 | 7.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的切片规格 | `4ef4dfa53fb2` | 实现分支 design/material-brief-v1；Learn 切片与 Preview 打磨已实现，L-01–L-08 全部通过。 |
 | DOC-136 | `langlab/docs/product/workbench/CUT_0_1.md` | 文档 | 0+1 刀开工前契约：同一转写两个投影、In/Out、状态/数据/API/交互契约、C-01–C-08 与 D-01–D-04 验收、演示脚本和路线图。 | 人工编写（产品契约，待用户确认） | DOC-117, DOC-119, DOC-128, DOC-129, DOC-130, DOC-131, DOC-132, DOC-133 | — | Markdown | v1.0 | 47.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的开工前契约，用户确认后作为 0+1 刀实现依据 | `9447892be7e2` | 仅文档；未改代码、迁移、前后端。实现须待用户确认后开始；冲突处以本文为准并标注旧表述 superseded。 |
+| DOC-137 | `langlab/deploy/README.md` | 文档 | Ubuntu 24.04 单机部署手册：基础环境、建库、构建、systemd、Nginx/TLS、备份与更新回滚。 | 人工编写（部署资产） | — | — | Markdown | v1.0 | 6.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的部署手册 | `07207910a491` | 生产路径 /opt/langlab；域名与密钥均为占位符。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
 | EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 53.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `c517de93b771` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -704,6 +705,15 @@
 | SCR-128 | `langlab/web/src/features/workbench/timing.test.ts` | 脚本 | timing.ts 单元测试：既有锚点保留、句内字符比例插值、无句时间时回退并排序。 | 人工编写（实现任务） | SRC-177 | — | TypeScript | v1.0 | 2.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · npx vitest run src/features/workbench/timing.test.ts | `da0926652bec` | 3 项通过；web 全量 19 文件 / 110 测试。 |
 | SCR-129 | `langlab/api/workbench_versions.py` | 脚本 | 工作台内容版本解析：ChangeSet→ContentVersion→PublishedPointer 链、stale 判定与版本化读取。 | 人工编写（实现任务） | DOC-136, SCR-122 | SCR-122 | Python | v1.0 | 2.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · uvicorn api.main:app 挂载 /api/workbench | `3aa99453952f` | 发布指针按 (material, lens) 唯一；旧 base version + 新 pointer 返回 stale，不自动重绑。 |
 | SCR-130 | `langlab/scripts/cut01_acceptance.js` | 脚本 | CUT_0_1 验收：C-01–C-08 桌面 1280×800 与移动 390×844 双视口，覆盖双投影、覆盖层、选择循环、持久化、L4、种子内容与响应式。 | 人工编写（实现任务） | DOC-132, DOC-136 | — | JavaScript | v1.0 | 51.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · node scripts/cut01_acceptance.js（需 API、预览服务与 Chromium） | `fd7779a312bf` | 通过 Playwright Chromium 驱动；输出 artifacts/preview-slice/cut01-acceptance.json 与截图；16/16 通过。 |
+| SCR-131 | `langlab/deploy/bootstrap.sh` | 脚本 | Ubuntu 24.04 基础环境引导：Python 3.12、Node 22、PostgreSQL 16 + pgvector、Nginx、certbot、ufw 与运行用户/目录。 | 人工编写（部署资产） | — | — | Shell | v1.0 | 1.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的引导脚本 | `9d523ce83981` | 仅支持 Ubuntu 24.04，需 root 执行；可重复运行。 |
+| SCR-132 | `langlab/deploy/init_db.sh` | 脚本 | 从 DATABASE_URL 创建/更新角色、数据库，并安装 pgcrypto、citext、pg_trgm、unaccent、vector 扩展。 | 人工编写（部署资产） | — | — | Shell | v1.0 | 2.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的建库脚本 | `190441be075a` | 幂等；角色名与库名限制为字母数字下划线。 |
+| SCR-133 | `langlab/deploy/deploy_app.sh` | 脚本 | 服务器安装/更新：venv 依赖、前端构建、Alembic 迁移、可选种子数据、重启 API 与健康检查。 | 人工编写（部署资产） | — | — | Shell | v1.0 | 2.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的部署脚本 | `c6ac6705eab7` | 需 root 执行并已安装 langlab-api.service；RUN_SEED=1 仅首次。 |
+| SCR-134 | `langlab/deploy/certbot.sh` | 脚本 | Let's Encrypt 证书申请包装：certbot --nginx 非交互签发并启用 HTTPS 重定向。 | 人工编写（部署资产） | — | — | Shell | v1.0 | 766 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的证书脚本 | `c045365583a6` | 需 DOMAIN/EMAIL；DNS 必须先指向目标主机。 |
+| SCR-135 | `langlab/deploy/nginx/langlab.conf.template` | 脚本 | Nginx 站点模板：域名变量化，静态 SPA、/api 与 /media 反代、登录页代理与缓存策略。 | 人工编写（部署资产） | — | — | Nginx | v1.0 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的站点模板 | `16d5e7d0ec7c` | 用 envsubst '${DOMAIN}' 渲染；certbot --nginx 追加 TLS。 |
+| SCR-136 | `langlab/deploy/systemd/production/langlab-api.service` | 脚本 | 生产 systemd 单元：langlab 用户运行 uvicorn，仅监听 127.0.0.1:8000，带基础沙箱与日志。 | 人工编写（部署资产） | — | — | systemd | v1.0 | 796 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的单元文件 | `c6c2d40599f7` | 依赖 /opt/langlab 与 /etc/langlab/langlab.env。 |
+| SCR-137 | `langlab/deploy/systemd/production/langlab-backup.service` | 脚本 | 生产备份 systemd 单元：读取 /etc/langlab/langlab.env，执行全库 pg_dump，保留 7 天。 | 人工编写（部署资产） | — | — | systemd | v1.0 | 531 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的单元文件 | `c078e0cc48c2` | 以 langlab 用户执行；日志写入 logs/backup.log。 |
+| SCR-138 | `langlab/deploy/systemd/production/langlab-backup.timer` | 脚本 | 生产备份定时器：每日 03:15（±15 分钟）触发 langlab-backup.service，Persistent 补跑。 | 人工编写（部署资产） | — | — | systemd | v1.0 | 187 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的定时器 | `e47f920004a2` | 与本地 deploy/systemd/langlab-backup.timer 相互独立。 |
+| SCR-139 | `langlab/deploy/langlab.env.example` | 脚本 | 生产环境变量模板：数据库、域名、Cookie/SMTP、限流与 RESEARCH_PII_KEY 占位符，无真实密钥。 | 人工编写（部署资产） | — | — | Dotenv | v1.0 | 1.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可按 .env.example 重建 | `5c2cf22b8f97` | 安装为 /etc/langlab/langlab.env（0600）；CHANGE_ME 必须替换。 |
 | SRC-003 | `langlab/data/seed/media_assets.json` | 源文件 | 8 个媒体资产的便携 fixture（相对路径、字节数、sha256、PNG 尺寸），供无媒体环境重建 seed。 | 从 media-lab 实测资产提取 | — | — | JSON | v1.0 | 1.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c0fda08b69e7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-004 | `langlab/data/seed/seg01_cleaned_reference_only.srt` | 源文件 | 清理版参考字幕便携副本，仅作参考，不作为逐字事实源。 | 复制自 media-lab/out/seg01_cleaned_reference_only.srt | — | — | SRT | v1.0 | 6.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c002d1207e07` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-005 | `langlab/data/seed/seg01_verbatim.srt` | 源文件 | Segment 01 逐字 SRT 便携副本，供 seed 与 CI 使用，不改动原交付物。 | 复制自 media-lab/out/seg01_verbatim.srt | — | — | SRT | v1.0 | 6.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `911b62a81fcc` | 平台文件；2026-12-06 治理审查补齐时登记。 |
