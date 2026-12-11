@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 814
-  total_bytes: 4958157694
+  total_bytes: 4958158366
   missing_entries: 1
   platform_files: 567
-  platform_bytes: 37717204
+  platform_bytes: 37717876
 counts:
   by_category:
     source: 2
@@ -7551,8 +7551,8 @@ files:
   id: SCR-038
   derived_from: []
   used_by: []
-  size_bytes: 129
-  checksum: md5:09c868d113edbfb2629382916b7b9865
+  size_bytes: 166
+  checksum: md5:9b4d0f5a5237215be46130f65bd023d3
 - path: /data/shared/langlab/scripts/backup_db.sh
   category: script
   purpose: pg_dump 自定义格式备份到 .backups，并生成 sha256 校验文件。
@@ -9053,8 +9053,8 @@ files:
   id: SRC-014
   derived_from: []
   used_by: []
-  size_bytes: 377
-  checksum: md5:919b61a26a5f2df24e0d7e9eb70b9ae3
+  size_bytes: 382
+  checksum: md5:76fc0c04eb500050f43cf94bdfa5782e
 - path: /data/shared/langlab/web/src/core/api.ts
   category: source
   purpose: 前端 API 客户端：四域 + 模块/语言/字幕渲染/事件。
@@ -9073,8 +9073,8 @@ files:
   id: SRC-015
   derived_from: []
   used_by: []
-  size_bytes: 23273
-  checksum: md5:13a118a2e8098897f9d217e28f08be1d
+  size_bytes: 23290
+  checksum: md5:da817b197de066f14175d3526a17301c
 - path: /data/shared/langlab/web/src/core/CapabilityCard.tsx
   category: source
   purpose: 能力卡：展示域状态、特性与下一步。
@@ -9133,8 +9133,8 @@ files:
   id: SRC-018
   derived_from: []
   used_by: []
-  size_bytes: 3547
-  checksum: md5:3cb18c8ef9302025e66d42b589ba0741
+  size_bytes: 4097
+  checksum: md5:b90148285103096872328789a648262a
 - path: /data/shared/langlab/web/src/core/styles.css
   category: source
   purpose: 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。
@@ -9353,8 +9353,8 @@ files:
   id: SRC-030
   derived_from: []
   used_by: []
-  size_bytes: 41070
-  checksum: md5:c757b135a92183d900ecdbf8ec3a8d94
+  size_bytes: 41024
+  checksum: md5:6ca5508fe9ceae11b53f84ff077c4a60
 - path: /data/shared/langlab/web/src/features/writing/WritingPage.tsx
   category: source
   purpose: 写作页：题目/rubric 权重、本地草稿字数、阶段 2 提交占位。
@@ -9373,8 +9373,8 @@ files:
   id: SRC-031
   derived_from: []
   used_by: []
-  size_bytes: 40852
-  checksum: md5:90fbc59879367261e2ab5cdded4ddf8b
+  size_bytes: 40878
+  checksum: md5:2a2db2caf9ef401dad75e73c18315592
 - path: /data/shared/langlab/artifacts/listening/01-preview.png
   category: evidence
   purpose: 预看卡片与概览页。
@@ -10793,8 +10793,8 @@ files:
   id: SRC-073
   derived_from: []
   used_by: []
-  size_bytes: 4124
-  checksum: md5:8deee58e36a59ac90f2c1d99133eb249
+  size_bytes: 3897
+  checksum: md5:02a74cf62b62f506fa5000261f195430
 - path: /data/shared/langlab/web/src/packages/subtitles/types.ts
   category: source
   purpose: 字幕包 TypeScript 类型与契约/层 ID 常量。
@@ -11566,8 +11566,8 @@ files:
   id: SRC-089
   derived_from: []
   used_by: []
-  size_bytes: 2578
-  checksum: md5:517647ca1bf10014b141f43ac65e187e
+  size_bytes: 2595
+  checksum: md5:53bdbc32cb038a28d273db54e2eb3569
 - path: /data/shared/langlab/web/src/features/research/AdminDashboard.tsx
   category: source
   purpose: 研究基线管理看板。
@@ -11606,8 +11606,8 @@ files:
   id: SRC-091
   derived_from: []
   used_by: []
-  size_bytes: 10882
-  checksum: md5:fce939960f9fce7c9de1c9f12eb3018c
+  size_bytes: 10908
+  checksum: md5:a046a1170c3fb386bedf38f3e950d4ee
 - path: /data/shared/langlab/web/src/features/research/ResearchPage.tsx
   category: source
   purpose: 研究模块页面与 tab。
@@ -12180,8 +12180,8 @@ files:
   id: SRC-103
   derived_from: []
   used_by: []
-  size_bytes: 17986
-  checksum: md5:06a6216e9abee4aa5dbf167cb1801ff8
+  size_bytes: 17871
+  checksum: md5:34e62d75b005e22fc8a4b8edd1e245c9
 - path: /data/shared/langlab/web/src/features/guidance/GuidanceSidebar.tsx
   category: source
   purpose: 引导侧栏：地图/解释/研究三卡、提示、反馈、提问与快照 footer。
@@ -13441,8 +13441,8 @@ files:
   id: SRC-123
   derived_from: []
   used_by: []
-  size_bytes: 21582
-  checksum: md5:f053587fce7be79ced824bc0b275f91e
+  size_bytes: 21471
+  checksum: md5:0ce612e09ede262994c4cd61081e2d10
 - path: /data/shared/langlab/web/src/features/language/language.css
   category: source
   purpose: 语言设置页响应式样式：包卡片、语言库、回退统计、内容预览与移动端单列。
@@ -16947,8 +16947,8 @@ files:
   id: DOC-137
   derived_from: []
   used_by: []
-  size_bytes: 6557
-  checksum: md5:07207910a49125e1d6e189cb99d9b114
+  size_bytes: 8554
+  checksum: md5:07aad96d2e7262505467f5da2ad20ba6
 - path: /data/shared/langlab/deploy/bootstrap.sh
   category: script
   purpose: Ubuntu 24.04 基础环境引导：Python 3.12、Node 22、PostgreSQL 16 + pgvector、Nginx、certbot、ufw 与运行用户/目录。

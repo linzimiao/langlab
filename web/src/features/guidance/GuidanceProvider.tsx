@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { uuid } from "../../core/lib";
 import { anonymousId } from "../../core/anonymous";
 import { api } from "../../core/api";
 import { useLanguage } from "../../core/i18n";
@@ -72,11 +73,7 @@ interface GuidanceContextValue {
 const GuidanceContext = createContext<GuidanceContextValue | null>(null);
 
 function newId(prefix: string): string {
-  const random =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
-      : Math.random().toString(36).slice(2, 18);
-  return `${prefix}-${random}`;
+  return `${prefix}-${uuid().replace(/-/g, "").slice(0, 16)}`;
 }
 
 function sameAnchor(left?: GuidanceAnchor | null, right?: GuidanceAnchor | null): boolean {

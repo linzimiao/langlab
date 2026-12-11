@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../core/api";
 import { useLanguage } from "../../core/i18n";
+import { uuid } from "../../core/lib";
 import type {
   AssessmentAdapter,
   LanguageContent,
@@ -60,11 +61,7 @@ function draftFrom(settings: LanguageSettings): Draft {
 }
 
 function eventId(prefix: string): string {
-  const random =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : Math.random().toString(36).slice(2);
-  return `${prefix}-${random}`.slice(0, 80);
+  return `${prefix}-${uuid()}`.slice(0, 80);
 }
 
 function primaryCode(items: LearnerLanguageInput[]): string {

@@ -79,6 +79,7 @@ import type {
   WritingUsageList,
   WritingFeedback,
 } from "./types";
+import { uuid } from "./lib";
 
 const BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
 
@@ -434,7 +435,7 @@ export const api = {
           anonymous_id: anonymousId,
           events: events.map((event) => ({
             ...event,
-            client_event_id: event.client_event_id ?? crypto.randomUUID(),
+            client_event_id: event.client_event_id ?? uuid(),
           })),
         },
       },

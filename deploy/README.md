@@ -19,6 +19,24 @@
 - 域名 A/AAAA 记录已指向服务器公网 IP；安全组/防火墙放行 22、80、443。
 - 首次安装约 10–15 分钟，主要耗时在 apt、pip、npm 下载。
 
+## 0.1 登录密钥（腾讯云轻量）
+
+在腾讯云控制台「轻量应用服务器 → SSH 密钥」导入 `~/.ssh/langlab_hk_deploy.pub` 的整行公钥；创建实例时选择「密钥登录」并选中该密钥，已创建的实例可在实例详情中绑定/重置密钥。
+
+只能用密码登录时，登录服务器后手工写入：
+
+```bash
+install -d -m 0700 /root/.ssh
+printf '%s\n' '<粘贴 langlab_hk_deploy.pub 的整行内容>' >> /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+```
+
+本地连接（默认 22 端口，非默认时加 `-p <PORT>`）：
+
+```bash
+ssh -i ~/.ssh/langlab_hk_deploy -o IdentitiesOnly=yes root@<SERVER_IP>
+```
+
 ## 1. 基础环境
 
 ```bash
@@ -114,6 +132,28 @@ DOMAIN=example.com EMAIL=ops@example.com sudo -E deploy/certbot.sh
 
 `certbot --nginx` 申请证书并把 80 端口重定向到 HTTPS。DNS 未生效或 80 端口不可达时 certbot 会失败；先修网络再重试。
 
+## 8.1 仅 IP 内测（无域名、无 HTTPS）
+
+没有域名时可以直接用公网 IP 内测，只监听 80：
+
+```bash
+# /etc/langlab/langlab.env
+APP_BASE_URL=http://<公网IP>
+COOKIE_SECURE=false          # HTTP 下 Secure cookie 不会被浏览器回传
+
+DOMAIN=<公网IP> envsubst '${DOMAIN}' < deploy/nginx/langlab.conf.template \
+  | sudo tee /etc/nginx/sites-available/langlab.conf >/dev/null
+sudo ln -sf /etc/nginx/sites-available/langlab.conf /etc/nginx/sites-enabled/langlab.conf
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+不要执行 `certbot.sh`：Let's Encrypt 需要域名解析到本机。此模式下的限制：
+
+- 浏览器安全上下文 API 不可用。前端已为 UUID 生成提供回退，但口语录音用的 `navigator.mediaDevices.getUserMedia` 必须等 HTTPS。
+- 登录邮件仍是 `console` 适配器，登录链接写入 `/opt/langlab/logs/magic_links.log`。
+- 等域名就绪后，改回 `APP_BASE_URL=https://<域名>`、`COOKIE_SECURE=true`，再按第 8 节申请证书。
+
 ## 9. 验收
 
 ```bash
@@ -142,6 +182,8 @@ cd /opt/langlab
 sudo git pull --ff-only
 sudo deploy/deploy_app.sh
 ```
+
+如果目标目录是用 rsync 同步的（没有 `.git`），在开发机重跑第 2 节的 rsync 命令覆盖文件，再到服务器执行 `sudo deploy/deploy_app.sh`。覆盖前用 `rsync --dry-run` 或目录副本确认不会丢掉服务器侧改动。
 
 有 schema 变更时先手动备份：
 
