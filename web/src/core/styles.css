@@ -3048,6 +3048,19 @@ code {
   color: var(--ink-faint);
 }
 
+.listening-draft-note {
+  display: inline-flex;
+  align-items: center;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(232, 132, 90, 0.45);
+  border-radius: 999px;
+  background: rgba(232, 132, 90, 0.12);
+  color: #f0b28e;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
 .study-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 390px;

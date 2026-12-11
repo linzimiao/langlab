@@ -151,6 +151,22 @@
   color: #b6e6da;
 }
 
+.wb-demo-badge.is-draft {
+  border-color: rgba(232, 132, 90, 0.55);
+  background: rgba(232, 132, 90, 0.14);
+  color: #ffc5a8;
+}
+
+.wb-draft-note {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  color: #e8a984;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
 .wb-title-block h1 {
   margin: 0;
   overflow: hidden;

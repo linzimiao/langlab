@@ -465,7 +465,7 @@ export function WorkbenchPage() {
         );
         const transcriptPromise = request<TranscriptResponse>(
           viewer,
-          `/materials/${material.id}/transcript?viewerId=${viewer}&lens=${lens}&selection_token=1`,
+          `/materials/${material.id}/transcript?viewerId=${viewer}&lens=${lens}&selection_token=1&includeSentenceTokens=false`,
           { signal: abort.signal, timeoutMs: 45000 },
         );
 
@@ -2202,18 +2202,30 @@ export function WorkbenchPage() {
             <header className="wb-topbar">
               <div className="wb-title-block">
                 <div className="wb-demo-row">
-                  <span className="wb-demo-badge" data-wb="demo-badge">
-                    演示素材
-                  </span>
+                  {tree.material.draft ? (
+                    <span className="wb-demo-badge is-draft" data-wb="draft-badge">
+                      草稿版
+                    </span>
+                  ) : (
+                    <span className="wb-demo-badge" data-wb="demo-badge">
+                      演示素材
+                    </span>
+                  )}
                   {(tree.version?.demoStructure ?? tree.material.demoStructure) && (
                     <span className="wb-demo-badge is-structure" data-wb="demo-badge">
                       演示结构
                     </span>
                   )}
+                  {tree.material.draft && tree.material.draftNote ? (
+                    <span className="wb-draft-note" data-wb="draft-note">
+                      {tree.material.draftNote}
+                    </span>
+                  ) : null}
                 </div>
                 <h1>{tree.material.title}</h1>
                 <p className="wb-subtitle-line">
-                  Segment 01 · {tree.material.videoTitle ?? "访谈片段"} ·{" "}
+                  {tree.material.segmentLabel ?? "Segment 01"} ·{" "}
+                  {tree.material.videoTitle ?? "访谈片段"} ·{" "}
                   <span className="wb-time">{formatTime(tree.material.durationMs)}</span>
                 </p>
               </div>

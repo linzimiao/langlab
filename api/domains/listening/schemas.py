@@ -70,6 +70,10 @@ class SegmentOut(BaseModel):
     source_url: str
     channel_name: str | None
     speaker_names: list[str]
+    draft: bool = False
+    draft_note: str | None = None
+    segment_label: str | None = None
+    is_default: bool = False
 
 
 class LevelCountsOut(BaseModel):
@@ -161,6 +165,10 @@ class SegmentListItemOut(BaseModel):
     alignment_ready: bool
     sentence_count: int
     session_count: int
+    draft: bool = False
+    draft_note: str | None = None
+    segment_label: str | None = None
+    is_default: bool = False
 
 
 class AlignmentPageOut(BaseModel):

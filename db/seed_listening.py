@@ -412,7 +412,16 @@ def build_phenomena(segment_id: str, utterances: list[dict], sentence_uids: dict
     return result
 
 
-def build_preview(segment: dict) -> dict[str, Any]:
+def build_preview(segment: dict, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    if payload is not None:
+        return {
+            **payload,
+            "id": str(uid(segment["id"], "preview", "v1")),
+            "segment_id": segment["id"],
+            "version": payload.get("version", "v1"),
+            "status": payload.get("status", "published"),
+            "source": payload.get("source", "human"),
+        }
     return {
         "id": str(uid(segment["id"], "preview", "v1")),
         "segment_id": segment["id"],
@@ -731,12 +740,16 @@ def build_units(segment: dict, utterances: list[dict]) -> tuple[list[dict], list
     return units, links
 
 
-def seed(conn: psycopg.Connection, segment_id: str | None = None) -> dict[str, int]:
+def seed(
+    conn: psycopg.Connection,
+    segment_id: str | None = None,
+    preview_payload: dict[str, Any] | None = None,
+) -> dict[str, int]:
     segment = fetch_segment(conn, segment_id)
     utterances = fetch_utterances(conn, segment["id"])
     if not utterances:
         raise SystemExit(f"segment {segment['id']} has no utterances")
-    preview = build_preview(segment)
+    preview = build_preview(segment, preview_payload)
     units, links = build_units(segment, utterances)
 
     with conn.transaction():
@@ -809,10 +822,14 @@ def seed(conn: psycopg.Connection, segment_id: str | None = None) -> dict[str, i
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--segment-id", default=None)
+    parser.add_argument("--preview", default=None, help="JSON file with preview content")
     parser.add_argument("--database-url", default=DEFAULT_DATABASE_URL)
     args = parser.parse_args()
+    preview_payload = None
+    if args.preview:
+        preview_payload = json.loads(Path(args.preview).read_text(encoding="utf-8"))
     with psycopg.connect(_plain_url(args.database_url)) as conn:
-        result = seed(conn, args.segment_id)
+        result = seed(conn, args.segment_id, preview_payload)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

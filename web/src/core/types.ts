@@ -45,6 +45,10 @@ export interface Segment {
   source_url: string;
   channel_name: string | null;
   speaker_names: string[];
+  draft?: boolean;
+  draft_note?: string | null;
+  segment_label?: string | null;
+  is_default?: boolean;
 }
 
 export interface WordAnchor {
@@ -179,6 +183,10 @@ export interface SegmentListItem {
   alignment_ready: boolean;
   sentence_count: number;
   session_count: number;
+  draft?: boolean;
+  draft_note?: string | null;
+  segment_label?: string | null;
+  is_default?: boolean;
 }
 
 export interface ListeningSession {

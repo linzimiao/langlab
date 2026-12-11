@@ -75,6 +75,10 @@ export interface Material {
   versionId: string;
   versionNo: number;
   demoStructure: boolean;
+  draft?: boolean;
+  draftNote?: string | null;
+  segmentLabel?: string | null;
+  isDefault?: boolean;
   media: MediaInfo;
 }
 

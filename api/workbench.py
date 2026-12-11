@@ -91,11 +91,31 @@ def _viewer(request: Request, viewer_id: UUID | None = None) -> str:
     return str(parsed)
 
 
+def _material_media(metadata: dict | None) -> dict:
+    media = (metadata or {}).get("media") or {}
+    return {
+        "video": media.get("video") or "/media/demo/seg01/proto_media.mp4",
+        "audio": media.get("audio") or "/media/demo/seg01/seg01_16k_mono.wav",
+        "poster": media.get("poster") or "/media/demo/seg01/poster.jpg",
+    }
+
+
+def _material_flags(metadata: dict | None) -> dict:
+    metadata = metadata or {}
+    return {
+        "draft": bool(metadata.get("draft")),
+        "draftNote": metadata.get("draft_note"),
+        "segmentLabel": metadata.get("segment_label"),
+        "isDefault": bool(metadata.get("is_default")),
+    }
+
+
 def _material(conn: Connection, material_id: UUID) -> dict:
     row = _one(
         conn,
         """
-        SELECT ci.id, s.id AS segment_id, s.title, s.summary, s.start_seconds, s.end_seconds,
+        SELECT ci.id, ci.metadata, s.id AS segment_id, s.title, s.summary,
+               s.start_seconds, s.end_seconds,
                v.title AS video_title, v.duration_seconds AS video_duration
         FROM core.content_items ci
         JOIN public.segments s ON s.id::text = ci.source_id
@@ -592,13 +612,14 @@ def list_materials(conn: Connection = Depends(get_conn)) -> list[dict]:
     rows = _rows(
         conn,
         """
-        SELECT ci.id, s.id AS segment_id, s.title, s.summary, s.start_seconds, s.end_seconds,
+        SELECT ci.id, ci.metadata, s.id AS segment_id, s.title, s.summary,
+               s.start_seconds, s.end_seconds,
                v.title AS video_title, v.duration_seconds AS video_duration
         FROM core.content_items ci
         JOIN public.segments s ON s.id::text = ci.source_id
         JOIN public.video_sources v ON v.id = s.video_source_id
         WHERE ci.module = 'listening' AND ci.kind = 'segment'
-        ORDER BY ci.created_at
+        ORDER BY coalesce((ci.metadata->>'is_default')::boolean, false) DESC, s.idx
         """,
     )
     result = []
@@ -618,11 +639,8 @@ def list_materials(conn: Connection = Depends(get_conn)) -> list[dict]:
                 "versionId": str(version["id"]),
                 "versionNo": version["version_no"],
                 "demoStructure": bool((version["payload"] or {}).get("demo_structure")),
-                "media": {
-                    "video": "/media/demo/seg01/proto_media.mp4",
-                    "audio": "/media/demo/seg01/seg01_16k_mono.wav",
-                    "poster": "/media/demo/seg01/poster.jpg",
-                },
+                "media": _material_media(row["metadata"]),
+                **_material_flags(row["metadata"]),
             }
         )
     return result
@@ -711,6 +729,7 @@ def _transcript(
     version_id: UUID,
     from_ms: int | None = None,
     to_ms: int | None = None,
+    include_sentence_tokens: bool = True,
 ) -> dict:
     rows = _transcript_rows(conn, version_id)
     tokens: list[dict] = []
@@ -763,7 +782,8 @@ def _transcript(
                 "tokens": [],
             }
             sentences[token["sentenceUid"]] = sentence
-        sentence["tokens"].append(token)
+        if include_sentence_tokens:
+            sentence["tokens"].append(token)
     return {"tokens": tokens, "sentences": list(sentences.values())}
 
 
@@ -794,10 +814,11 @@ def get_transcript(
     selection_token: int | None = Query(default=None, alias="selection_token"),
     from_ms: int | None = Query(default=None, ge=0, alias="from_ms"),
     to_ms: int | None = Query(default=None, ge=0, alias="to_ms"),
+    include_sentence_tokens: bool = Query(default=True, alias="includeSentenceTokens"),
     conn: Connection = Depends(get_conn),
 ) -> dict:
     version, stale = _version(conn, material_id, version_id, content_version)
-    transcript = _transcript(conn, version["id"], from_ms, to_ms)
+    transcript = _transcript(conn, version["id"], from_ms, to_ms, include_sentence_tokens)
     return {
         **_response_meta(version, stale, selection_token),
         **transcript,
@@ -1060,11 +1081,8 @@ def get_tree(
             "title": material["title"],
             "summary": material["summary"],
             "durationMs": int(float(material["end_seconds"]) * 1000),
-            "media": {
-                "video": "/media/demo/seg01/proto_media.mp4",
-                "audio": "/media/demo/seg01/seg01_16k_mono.wav",
-                "poster": "/media/demo/seg01/poster.jpg",
-            },
+            "media": _material_media(material["metadata"]),
+            **_material_flags(material["metadata"]),
         },
         "version": {
             "id": str(version["id"]),
