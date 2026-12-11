@@ -52,6 +52,21 @@ const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 const LENSES: Lens[] = ["preview", "learn", "review", "recite", "create"];
 
 type SubtitleSize = 0 | 1 | 2;
+type LoadStage = "materials" | "structure" | "transcript" | "detail" | "ready";
+const LOAD_STAGE_COPY: Record<LoadStage, string> = {
+  materials: "正在连接素材库",
+  structure: "正在载入结构与字幕",
+  transcript: "正在载入逐词时间",
+  detail: "正在载入词汇层",
+  ready: "就绪",
+};
+const LOAD_STAGE_PROGRESS: Record<LoadStage, number> = {
+  materials: 12,
+  structure: 55,
+  transcript: 78,
+  detail: 92,
+  ready: 100,
+};
 type TranscriptResponse = TranscriptPayload & {
   content_version: string;
   contentVersion?: string;
@@ -76,13 +91,19 @@ function randomUuid(): string {
   });
 }
 
+function isViewerId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 function ensureViewer(): string {
   const query = new URLSearchParams(window.location.search);
-  const candidate = query.get("viewer") || window.localStorage.getItem(VIEWER_KEY) || "";
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate)) {
-    window.localStorage.setItem(VIEWER_KEY, candidate);
-    return candidate;
+  const requested = query.get("viewer");
+  if (requested && isViewerId(requested)) {
+    window.localStorage.setItem(VIEWER_KEY, requested);
+    return requested;
   }
+  const stored = window.localStorage.getItem(VIEWER_KEY);
+  if (stored && isViewerId(stored)) return stored;
   const generated = randomUuid();
   window.localStorage.setItem(VIEWER_KEY, generated);
   return generated;
@@ -98,34 +119,58 @@ function readSubtitleSize(): SubtitleSize {
   return raw === 1 || raw === 2 ? raw : 0;
 }
 
-async function request<T>(viewer: string, path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/workbench${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Viewer-Id": viewer,
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!response.ok) {
-    let detail = `${response.status} ${response.statusText}`;
-    try {
-      const payload = (await response.json()) as {
-        detail?: unknown;
-        error?: { message?: string };
-      };
-      if (typeof payload.detail === "string") detail = payload.detail;
-      else if (payload.detail && typeof payload.detail === "object") {
-        const nested = payload.detail as { error?: { message?: string } };
-        detail = nested.error?.message || JSON.stringify(payload.detail);
-      } else if (payload.error?.message) detail = payload.error.message;
-    } catch {
-      // keep status text
+async function request<T>(
+  viewer: string,
+  path: string,
+  init?: RequestInit & { timeoutMs?: number },
+): Promise<T> {
+  const timeoutMs = init?.timeoutMs ?? 30000;
+  const external = init?.signal;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort("timeout"), timeoutMs);
+  const forwardAbort = () => controller.abort("external");
+  external?.addEventListener("abort", forwardAbort);
+  try {
+    const response = await fetch(`/api/workbench${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Viewer-Id": viewer,
+        ...(init?.headers ?? {}),
+      },
+    });
+    if (!response.ok) {
+      let detail = `${response.status} ${response.statusText}`;
+      try {
+        const payload = (await response.json()) as {
+          detail?: unknown;
+          error?: { message?: string };
+        };
+        if (typeof payload.detail === "string") detail = payload.detail;
+        else if (payload.detail && typeof payload.detail === "object") {
+          const nested = payload.detail as { error?: { message?: string } };
+          detail = nested.error?.message || JSON.stringify(payload.detail);
+        } else if (payload.error?.message) detail = payload.error.message;
+      } catch {
+        // keep status text
+      }
+      throw new Error(detail);
     }
-    throw new Error(detail);
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
+  } catch (error) {
+    if (controller.signal.aborted && !external?.aborted) {
+      throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s），请检查网络后重试`);
+    }
+    if (error instanceof TypeError) {
+      throw new Error("网络请求失败，请检查连接后重试");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timer);
+    external?.removeEventListener("abort", forwardAbort);
   }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
 }
 
 function sentenceStart(sentence: TranscriptSentence): number {
@@ -244,6 +289,10 @@ export function WorkbenchPage() {
   const [transcript, setTranscript] = useState<TranscriptResponse | null>(null);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadStage, setLoadStage] = useState<LoadStage>("materials");
+  const [detailLoaded, setDetailLoaded] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  const [loadElapsed, setLoadElapsed] = useState(0);
   const [staleContent, setStaleContent] = useState(false);
 
   const [overlayMode, setOverlayMode] = useState<OverlayMode>("hidden");
@@ -272,6 +321,7 @@ export function WorkbenchPage() {
   const [subtitleSize, setSubtitleSize] = useState<SubtitleSize>(() => readSubtitleSize());
   const [videoVisible, setVideoVisible] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [splitPct, setSplitPct] = useState(45);
   const [sheetPct, setSheetPct] = useState<number | null>(null);
@@ -326,7 +376,7 @@ export function WorkbenchPage() {
     const hydrate = (
       saved: SavedViewerState,
       loadedTree: TreeResponse,
-      loadedTranscript: TranscriptResponse,
+      loadedTranscript: TranscriptResponse | null,
     ) => {
       const previous = saved.state;
       setOverlayMode(previous.overlayMode ?? "hidden");
@@ -356,45 +406,36 @@ export function WorkbenchPage() {
       const restoredSelection = normalizeSelection(previous.selection);
       if (restoredSelection) {
         setSelection(restoredSelection);
-        const targetUid = restoredSelection.targetIds[0];
-        const node = loadedTree.nodes.find((item) => item.uid === targetUid);
-        let status: SelectionResolution["status"] = "exact";
-        if (
-          restoredSelection.contentVersionId &&
-          restoredSelection.contentVersionId !== loadedTree.content_version
-        ) {
-          status = "stale";
-        } else if (!node) {
-          status = "missing";
-        } else {
-          const range = restoredSelection.ranges[targetUid];
-          if (
-            !range ||
-            Math.abs(range.startMs - (node.startMs ?? -1)) > 1 ||
-            Math.abs(range.endMs - (node.endMs ?? -1)) > 1
-          ) {
-            status = "moved";
-          }
-        }
-        setSelectionResolution({ status, uid: targetUid });
         setRestoreNotice(true);
       } else {
         setSelectionResolution({ status: "none" });
         setRestoreNotice(false);
       }
 
-      const preferredFocus =
-        previous.focusNodeId ??
-        restoredSelection?.targetIds[0] ??
-        loadedTranscript.sentences[0]?.uid ??
+      const firstSentenceUid =
+        loadedTranscript?.sentences?.[0]?.uid ??
+        [...loadedTree.nodes]
+          .filter((node) => node.level === "sentence")
+          .sort((a, b) => a.ordinal - b.ordinal)[0]?.uid ??
         null;
+      const preferredFocus =
+        previous.focusNodeId ?? restoredSelection?.targetIds[0] ?? firstSentenceUid ?? null;
       setFocusNodeId(preferredFocus);
       setNotes(loadedTree.annotations ?? []);
-      setStaleContent(Boolean(loadedTree.stale || loadedTranscript.stale));
+      setStaleContent(Boolean(loadedTree.stale || loadedTranscript?.stale));
       hydratedRef.current = true;
     };
 
     const load = async () => {
+      setReady(false);
+      setLoadError(null);
+      setLoadStage("materials");
+      setLoadElapsed(0);
+      setTree(null);
+      setTranscript(null);
+      setDetailLoaded(false);
+      hydratedRef.current = false;
+      restoredViewportRef.current = false;
       try {
         requestCounts.current.materials += 1;
         const materials = await request<Material[]>(viewer, "/materials", {
@@ -408,38 +449,77 @@ export function WorkbenchPage() {
           return;
         }
 
+        setLoadStage("structure");
         requestCounts.current.viewerState += 1;
-        const stateResponse = await request<ViewerStateResponse>(
+        requestCounts.current.tree += 1;
+        requestCounts.current.transcript += 1;
+        const statePromise = request<ViewerStateResponse>(
           viewer,
           `/materials/${material.id}/viewer-state?viewerId=${viewer}&lens=${lens}`,
           { signal: abort.signal },
+        ).catch(() => null);
+        const treePromise = request<TreeResponse>(
+          viewer,
+          `/materials/${material.id}/tree?viewerId=${viewer}&lens=${lens}&includeTranscript=false&depth=3&selection_token=1`,
+          { signal: abort.signal },
         );
-        if (cancelled) return;
-        const version = stateResponse.content_version || stateResponse.contentVersion || "";
-        const versionQuery = version ? `&content_version=${version}` : "";
+        const transcriptPromise = request<TranscriptResponse>(
+          viewer,
+          `/materials/${material.id}/transcript?viewerId=${viewer}&lens=${lens}&selection_token=1`,
+          { signal: abort.signal, timeoutMs: 45000 },
+        );
 
-        requestCounts.current.tree += 1;
-        requestCounts.current.transcript += 1;
-        const [treeResponse, transcriptResponse] = await Promise.all([
-          request<TreeResponse>(
-            viewer,
-            `/materials/${material.id}/tree?viewerId=${viewer}&lens=${lens}&includeTranscript=false${versionQuery}&selection_token=1`,
-            { signal: abort.signal },
-          ),
-          request<TranscriptResponse>(
-            viewer,
-            `/materials/${material.id}/transcript?viewerId=${viewer}&lens=${lens}${versionQuery}&selection_token=1`,
-            { signal: abort.signal },
-          ),
-        ]);
+        const [stateResponse, treeResponse] = await Promise.all([statePromise, treePromise]);
         if (cancelled) return;
         setTree(treeResponse);
-        setTranscript(transcriptResponse);
         hydrate(
-          { state: stateResponse.state, saved: stateResponse.saved },
+          stateResponse
+            ? { state: stateResponse.state, saved: stateResponse.saved }
+            : { state: {} as ViewerStateResponse["state"], saved: false },
           treeResponse,
-          transcriptResponse,
+          null,
         );
+        setReady(true);
+
+        void transcriptPromise
+          .then((transcriptResponse) => {
+            if (cancelled) return;
+            setTranscript(transcriptResponse);
+          })
+          .catch(() => undefined);
+
+        window.setTimeout(() => {
+          if (cancelled) return;
+          setLoadStage("detail");
+          request<TreeResponse>(
+            viewer,
+            `/materials/${material.id}/tree?viewerId=${viewer}&lens=${lens}&includeTranscript=false&depth=6&selection_token=1`,
+            { signal: abort.signal, timeoutMs: 45000 },
+          )
+            .then((fullTree) => {
+              if (cancelled) return;
+              setTree((previousTree) =>
+                previousTree
+                  ? {
+                      ...previousTree,
+                      nodes: fullTree.nodes,
+                      totalCount: fullTree.totalCount,
+                      loadedCount: fullTree.loadedCount,
+                      levelCounts: fullTree.levelCounts,
+                      depth: fullTree.depth,
+                      warnings: fullTree.warnings ?? previousTree.warnings,
+                    }
+                  : fullTree,
+              );
+            })
+            .catch(() => undefined)
+            .finally(() => {
+              if (!cancelled) {
+                setDetailLoaded(true);
+                setLoadStage("ready");
+              }
+            });
+        }, 250);
       } catch (error) {
         if (!cancelled && !(error instanceof DOMException && error.name === "AbortError")) {
           setLoadError(errorMessage(error, "工作台加载失败"));
@@ -454,7 +534,13 @@ export function WorkbenchPage() {
       cancelled = true;
       abort.abort();
     };
-  }, [controller, lens, requestedMaterial, viewer]);
+  }, [controller, lens, requestedMaterial, retryKey, viewer]);
+
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setInterval(() => setLoadElapsed((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [ready]);
 
   useEffect(() => {
     controller.attach(videoRef.current);
@@ -480,13 +566,66 @@ export function WorkbenchPage() {
 
   const nodes = tree?.nodes ?? [];
   const nodeByUid = useMemo(() => new Map(nodes.map((node) => [node.uid, node])), [nodes]);
-  const tokens = transcript?.tokens ?? [];
-  const sentences = transcript?.sentences ?? [];
+
+  useEffect(() => {
+    if (!tree || !selection) return;
+    const targetUid = selection.targetIds[0];
+    const node = nodeByUid.get(targetUid);
+    if (!node) {
+      if (detailLoaded) setSelectionResolution({ status: "missing", uid: targetUid });
+      return;
+    }
+    if (
+      selection.contentVersionId &&
+      tree.content_version &&
+      selection.contentVersionId !== tree.content_version
+    ) {
+      setSelectionResolution({ status: "stale", uid: targetUid });
+      return;
+    }
+    const range = selection.ranges[targetUid];
+    if (
+      range &&
+      (Math.abs(range.startMs - (node.startMs ?? -1)) > 1 ||
+        Math.abs(range.endMs - (node.endMs ?? -1)) > 1)
+    ) {
+      setSelectionResolution({ status: "moved", uid: targetUid });
+      return;
+    }
+    setSelectionResolution({ status: "exact", uid: targetUid });
+  }, [detailLoaded, nodeByUid, selection, tree]);
+  const tokens = useMemo(() => transcript?.tokens ?? [], [transcript]);
+  const transcriptSentences = useMemo(() => transcript?.sentences ?? [], [transcript]);
   const speakers: Speaker[] = tree?.speakers ?? [];
   const sentenceNodes = useMemo(
     () => nodes.filter((node) => node.level === "sentence"),
     [nodes],
   );
+  const fallbackSentences = useMemo<TranscriptSentence[]>(
+    () =>
+      [...sentenceNodes]
+        .sort((a, b) => a.ordinal - b.ordinal || (a.startMs ?? 0) - (b.startMs ?? 0))
+        .map((node) => ({
+          uid: node.uid,
+          ordinal: node.ordinal,
+          speakerId: node.speakerId ?? null,
+          speaker_id: node.speakerId ?? null,
+          speaker_label: node.speakerLabel ?? null,
+          speakerLabel: node.speakerLabel ?? null,
+          color_token: node.speakerColorToken ?? null,
+          colorToken: node.speakerColorToken ?? null,
+          overlap: Boolean(node.overlap),
+          start_ms: node.startMs,
+          end_ms: node.endMs,
+          startMs: node.startMs,
+          endMs: node.endMs,
+          text: node.text ?? node.label ?? "",
+          tokens: [],
+        })),
+    [sentenceNodes],
+  );
+  const sentences =
+    transcriptSentences.length > 0 ? transcriptSentences : fallbackSentences;
   const sentenceTiming = useMemo(
     () =>
       new Map(
@@ -569,9 +708,36 @@ export function WorkbenchPage() {
         : [],
     [world, zoomLevel, focusNodeId, expandedSet, currentSentenceUid],
   );
-  const visibleSet = useMemo(
-    () => new Set(visibleLayouts.map((layout) => layout.node.uid)),
-    [visibleLayouts],
+  const renderedLayouts = useMemo(() => {
+    if (overlayMode === "hidden" || canvasSize.width === 0 || canvasSize.height === 0) {
+      return visibleLayouts;
+    }
+    const margin = 260;
+    const halfW = canvasSize.width / 2 / viewport.zoom;
+    const halfH = canvasSize.height / 2 / viewport.zoom;
+    const minX = viewport.cx - halfW - margin;
+    const maxX = viewport.cx + halfW + margin;
+    const minY = viewport.cy - halfH - margin;
+    const maxY = viewport.cy + halfH + margin;
+    return visibleLayouts.filter((layout) => {
+      const left = layout.x;
+      const right = layout.x + layout.w;
+      const top = layout.y - layout.h / 2;
+      const bottom = layout.y + layout.h / 2;
+      return right >= minX && left <= maxX && bottom >= minY && top <= maxY;
+    });
+  }, [
+    canvasSize.height,
+    canvasSize.width,
+    overlayMode,
+    viewport.cx,
+    viewport.cy,
+    viewport.zoom,
+    visibleLayouts,
+  ]);
+  const renderedSet = useMemo(
+    () => new Set(renderedLayouts.map((layout) => layout.node.uid)),
+    [renderedLayouts],
   );
   const focusPath = useMemo(() => {
     if (!world || !focusNodeId) return [] as TreeNode[];
@@ -758,9 +924,12 @@ export function WorkbenchPage() {
       setToast("派生节点无独立时间，无法循环。");
       return;
     }
+    if (loopTimerRef.current !== null) window.clearTimeout(loopTimerRef.current);
+    // Drop the previous range before seeking: otherwise the old loop snaps the
+    // playhead back as soon as the new target sits outside it.
+    controller.setLoop(null);
     controller.seek(startMs);
     void controller.play();
-    if (loopTimerRef.current !== null) window.clearTimeout(loopTimerRef.current);
     const nextLoop: LoopState = { startMs, endMs };
     loopTimerRef.current = window.setTimeout(() => {
       controller.setLoop(nextLoop);
@@ -779,9 +948,19 @@ export function WorkbenchPage() {
     setSelectionResolution({ status: "none" });
     setRestoreNotice(false);
     emitEvent("selection_change", { cleared: true });
+    if (controller.getSnapshot().loop) {
+      setToast("已清除选择；循环仍在进行，按 R 或点循环条 × 退出。");
+    }
   };
 
   const repeatSelection = () => {
+    const activeLoop = controller.getSnapshot().loop;
+    if (activeLoop) {
+      controller.setLoop(null);
+      emitEvent("loop_change", { cleared: true, keyboard: true });
+      setToast("已退出循环。");
+      return;
+    }
     const currentSelection = selectionRef.current;
     if (!currentSelection) {
       setToast("先选择一个句子、语块、词或段落。");
@@ -819,7 +998,7 @@ export function WorkbenchPage() {
   };
 
   const togglePin = () => {
-    if (overlayMode === "hidden") changeOverlay("peek");
+    if (overlayMode === "hidden") changeOverlay("pinned");
     else changeOverlay(overlayMode === "pinned" ? "peek" : "pinned");
   };
 
@@ -1759,6 +1938,11 @@ export function WorkbenchPage() {
         <p className="wb-copy">
           词素（词根/词缀）与字母组合是两套独立轴；这里只显示 occurrence 与定义，不生成单词列表。
         </p>
+        {!detailLoaded && (
+          <p className="wb-empty" data-wb="l4-loading" role="status">
+            词汇层仍在载入；L4 occurrence 稍后出现，不影响播放。
+          </p>
+        )}
         <div className="wb-l4-picker" role="group" aria-label="L4 示例词">
           {l4ExampleWords.question && (
             <button
@@ -1869,6 +2053,7 @@ export function WorkbenchPage() {
     selection,
     selectionResolution,
     visibleUids: visibleLayouts.map((layout) => layout.node.uid),
+    renderedUids: renderedLayouts.map((layout) => layout.node.uid),
     currentSentenceUid,
     currentTokenUid,
     loop: controller.getSnapshot().loop,
@@ -1928,18 +2113,74 @@ export function WorkbenchPage() {
         } as CSSProperties
       }
     >
-      {!ready && (
-        <div className="wb-loading" data-wb="loading" role="status">
-          载入演示素材与结构…
+      {!ready && !loadError && (
+        <div
+          className="wb-boot"
+          data-wb="loading"
+          data-load-stage={loadStage}
+          data-load-elapsed={loadElapsed}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="wb-boot-stage" aria-hidden="true">
+            <div className="wb-boot-topbar">
+              <span className="wb-boot-pill" />
+              <span className="wb-boot-line is-short" />
+            </div>
+            <div className="wb-boot-title">
+              <span className="wb-boot-line is-title" />
+              <span className="wb-boot-line is-sub" />
+            </div>
+            <div className="wb-boot-caption">
+              <span />
+              <span />
+            </div>
+            <div className="wb-boot-transport">
+              <span className="wb-boot-round" />
+              <span className="wb-boot-track" />
+              <span className="wb-boot-chip" />
+            </div>
+          </div>
+          <div className="wb-boot-card">
+            <span className="wb-boot-spinner" aria-hidden="true" />
+            <div className="wb-boot-copy">
+              <strong data-wb="loading-stage">{LOAD_STAGE_COPY[loadStage]}</strong>
+              <p>先显示结构骨架，词与逐词时间随后补载；无需等待全部对象。</p>
+              {loadElapsed >= 4 && (
+                <p className="wb-boot-hint" data-wb="loading-elapsed">
+                  已等待 {loadElapsed} 秒；网络较慢时仍会分段载入，无需刷新。
+                </p>
+              )}
+              {loadElapsed >= 20 && (
+                <p className="wb-boot-hint">超过 30 秒会自动超时并给出重试按钮。</p>
+              )}
+            </div>
+            <div className="wb-boot-progress" aria-hidden="true">
+              <span style={{ width: `${LOAD_STAGE_PROGRESS[loadStage]}%` }} />
+            </div>
+          </div>
         </div>
       )}
-      {ready && loadError && (
+      {loadError && (
         <div className="wb-fatal" data-wb="error" role="alert">
-          <h1>内容未就绪</h1>
+          <h1>工作台加载失败</h1>
           <p>{loadError}</p>
-          <button type="button" className="wb-primary-action" onClick={() => window.location.reload()}>
-            重试
-          </button>
+          <div className="wb-fatal-actions">
+            <button
+              type="button"
+              className="wb-primary-action"
+              onClick={() => setRetryKey((value) => value + 1)}
+            >
+              重试
+            </button>
+            <button
+              type="button"
+              className="wb-secondary-action"
+              onClick={() => window.location.reload()}
+            >
+              刷新页面
+            </button>
+          </div>
         </div>
       )}
 
@@ -2256,6 +2497,11 @@ export function WorkbenchPage() {
                     ))}
                   </div>
                   <span className="wb-zoom-readout">{Math.round(viewport.zoom * 100)}%</span>
+                  {!detailLoaded && (
+                    <span className="wb-detail-chip" data-wb="detail-loading" role="status">
+                      词汇层载入中…
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="wb-round-small"
@@ -2273,6 +2519,16 @@ export function WorkbenchPage() {
                     onClick={() => zoomBy(1.2)}
                   >
                     +
+                  </button>
+                  <button
+                    type="button"
+                    className={`wb-control-button ${outlineOpen ? "is-active" : ""}`}
+                    data-wb="outline-toggle"
+                    aria-pressed={outlineOpen}
+                    title={`句子大纲（共 ${sentenceNodes.length} 句）`}
+                    onClick={() => setOutlineOpen((value) => !value)}
+                  >
+                    大纲 · {sentenceNodes.length}
                   </button>
                   <button
                     type="button"
@@ -2311,6 +2567,57 @@ export function WorkbenchPage() {
                   ))}
                 </div>
                 <div className="wb-canvas-body">
+                  {outlineOpen && (
+                    <aside className="wb-outline" data-wb="outline" aria-label="句子大纲">
+                      <header className="wb-outline-head">
+                        <div>
+                          <strong>句子大纲</strong>
+                          <span>
+                            {sentenceNodes.length} 句 · {formatTime(tree?.material.durationMs ?? null)}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="wb-icon-button"
+                          aria-label="关闭大纲"
+                          data-wb="outline-close"
+                          onClick={() => setOutlineOpen(false)}
+                        >
+                          ×
+                        </button>
+                      </header>
+                      <ol className="wb-outline-list">
+                        {[...sentenceNodes]
+                          .sort(
+                            (a, b) =>
+                              a.ordinal - b.ordinal || (a.startMs ?? 0) - (b.startMs ?? 0),
+                          )
+                          .map((node, index) => (
+                            <li key={node.uid}>
+                              <button
+                                type="button"
+                                data-wb="outline-item"
+                                data-node-uid={node.uid}
+                                data-current={currentSentenceUid === node.uid ? "true" : undefined}
+                                className={
+                                  currentSentenceUid === node.uid ? "is-current" : undefined
+                                }
+                                onClick={() => {
+                                  selectNode(node, "canvas", true);
+                                  if (isMobile) setOutlineOpen(false);
+                                }}
+                              >
+                                <span className="wb-outline-idx">{index + 1}</span>
+                                <span className="wb-outline-text">{node.text}</span>
+                                <span className="wb-outline-meta">
+                                  {node.speakerLabel ?? "—"} · {formatTime(node.startMs)}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                      </ol>
+                    </aside>
+                  )}
                   <div
                     ref={canvasElRef}
                     className="wb-canvas-viewport"
@@ -2332,10 +2639,10 @@ export function WorkbenchPage() {
                       }}
                     >
                       <svg className="wb-edges" aria-hidden="true">
-                        {visibleLayouts.map((layout) => {
+                        {renderedLayouts.map((layout) => {
                           const parentUid = layout.node.parentUid;
                           const parent = parentUid ? world?.byUid.get(parentUid) : null;
-                          if (!parent || !visibleSet.has(parent.node.uid)) return null;
+                          if (!parent || !renderedSet.has(parent.node.uid)) return null;
                           const x1 = parent.x + parent.w;
                           const y1 = parent.y;
                           const x2 = layout.x;
@@ -2350,7 +2657,7 @@ export function WorkbenchPage() {
                           );
                         })}
                       </svg>
-                      {visibleLayouts.map(renderNode)}
+                      {renderedLayouts.map(renderNode)}
                     </div>
                   </div>
                   {inspectorVisible && renderInspector()}
@@ -2387,7 +2694,7 @@ export function WorkbenchPage() {
             </header>
             <dl className="wb-shortcuts">
               <div><dt>Tab</dt><dd>Hidden ↔ Peek；Pinned 内按焦点顺序循环</dd></div>
-              <div><dt>P</dt><dd>Peek ↔ Pinned</dd></div>
+              <div><dt>P</dt><dd>Pinned；再按回到 Peek</dd></div>
               <div><dt>Esc</dt><dd>回到 Hidden；播放继续</dd></div>
               <div><dt>Space</dt><dd>播放 / 暂停</dd></div>
               <div><dt>← / →</dt><dd>后退 / 前进 5 秒</dd></div>
@@ -2397,7 +2704,7 @@ export function WorkbenchPage() {
               <div><dt>E</dt><dd>展开 / 折叠焦点子树</dd></div>
               <div><dt>F</dt><dd>聚焦选中对象</dd></div>
               <div><dt>0</dt><dd>适配素材</dd></div>
-              <div><dt>R</dt><dd>循环当前选择</dd></div>
+              <div><dt>R</dt><dd>循环当前选择 / 再按退出循环</dd></div>
               <div><dt>V</dt><dd>显示 / 隐藏视频轨</dd></div>
               <div><dt>?</dt><dd>打开本帮助</dd></div>
             </dl>

@@ -62,6 +62,8 @@ export function ListeningPage() {
   const anon = useMemo(() => anonymousId(), []);
   const guidance = useGuidance();
   const { t, contentLanguage } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const tracker = useTracker(anon);
   const subtitleTelemetry = useSubtitleTelemetry(anon, tracker.sessionId);
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
@@ -155,7 +157,7 @@ export function ListeningPage() {
         if (preferred) setSegmentId(preferred.id);
         else if (items.length > 0) setSegmentId(items[0].id);
         else {
-          setError(t("language.content_empty"));
+          setError(tRef.current("language.content_empty"));
           setLoading(false);
         }
       })
@@ -168,7 +170,7 @@ export function ListeningPage() {
     return () => {
       cancelled = true;
     };
-  }, [contentLanguage, t]);
+  }, [contentLanguage]);
 
   useEffect(() => {
     if (!segmentId) return;

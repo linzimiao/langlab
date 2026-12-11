@@ -9013,8 +9013,8 @@ files:
   id: SRC-012
   derived_from: []
   used_by: []
-  size_bytes: 1371
-  checksum: md5:d5cdbf14e15e84f232a780dffd2958d5
+  size_bytes: 1004
+  checksum: md5:e406d792b0d733e0d77ee15cc63442ad
 - path: /data/shared/langlab/web/src/app/AppShell.tsx
   category: source
   purpose: 应用壳：注册表六模块导航、状态徽章、ModuleHost 与页脚。
@@ -9033,8 +9033,8 @@ files:
   id: SRC-013
   derived_from: []
   used_by: []
-  size_bytes: 4712
-  checksum: md5:d63eb958bf1d11d97a0d17dc591aef9d
+  size_bytes: 5458
+  checksum: md5:058099c704113875527dc3a25ab5945f
 - path: /data/shared/langlab/web/src/core/anonymous.ts
   category: source
   purpose: 匿名 ID 持久化：localStorage UUID，失败时内存回退。
@@ -9153,8 +9153,8 @@ files:
   id: SRC-019
   derived_from: []
   used_by: []
-  size_bytes: 80007
-  checksum: md5:fc92d9023c2a3d6841178819dc1acf02
+  size_bytes: 80742
+  checksum: md5:6004a19b8bc7f0c8d276acb34eaa4cb9
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
   purpose: 共享类型：四域 + 模块清单/语言包。
@@ -9253,8 +9253,8 @@ files:
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 37937
-  checksum: md5:396924e772f0f72e273f9cf93ae50e8b
+  size_bytes: 37991
+  checksum: md5:f5a4c775c14d1d2e07144aded67b836f
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 38043
-  checksum: md5:215e52000f1f9e8c044fd37d49a1b938
+  size_bytes: 44377
+  checksum: md5:110ef953995d23e8b7bc336db51e67dc
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16702,8 +16702,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 87927
-  checksum: md5:74994413a9ea1c98a4df4c9434653ef1
+  size_bytes: 100027
+  checksum: md5:b87bed457a1dd67c161922fc382f5177
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -17047,8 +17047,8 @@ files:
   id: SCR-135
   derived_from: []
   used_by: []
-  size_bytes: 1495
-  checksum: md5:16d5e7d0ec7c162890d72889aaae2fd1
+  size_bytes: 2068
+  checksum: md5:2def2134911050571a540f1de526a976
 - path: /data/shared/langlab/deploy/systemd/production/langlab-api.service
   category: script
   purpose: 生产 systemd 单元：langlab 用户运行 uvicorn，仅监听 127.0.0.1:8000，带基础沙箱与日志。
