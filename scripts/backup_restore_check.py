@@ -31,6 +31,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from psycopg.conninfo import make_conninfo
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -49,6 +51,10 @@ def run(cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True) -> subpro
         detail = (proc.stderr or proc.stdout).strip().splitlines()
         raise RuntimeError(f"{cmd[0]} exit {proc.returncode}: {detail[0][:300] if detail else 'no output'}")
     return proc
+
+
+def database_dsn(dbname: str) -> str:
+    return make_conninfo(RAW_URL, dbname=dbname)
 
 
 def _ident(name: str) -> str:
@@ -121,11 +127,11 @@ def verify_restore(dump: Path, started: float) -> dict:
     created = False
     try:
         source_stats, source_views, source_alembic = database_stats(RAW_URL)
-        run(["createdb", target])
+        run(["createdb", "--maintenance-db", database_dsn("postgres"), target])
         created = True
-        run(["pg_restore", "--dbname", target, "--no-owner", "--no-privileges", str(dump)])
-        restored_stats, restored_views, restored_alembic = database_stats(f"postgresql:///{target}")
-        verify = run(["psql", f"postgresql:///{target}", "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
+        run(["pg_restore", "--dbname", database_dsn(target), "--no-owner", "--no-privileges", str(dump)])
+        restored_stats, restored_views, restored_alembic = database_stats(database_dsn(target))
+        verify = run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
         verify_ok = "ALL CHECKS PASSED" in verify.stdout
 
         missing = sorted(set(source_stats) - set(restored_stats))
@@ -201,7 +207,12 @@ def verify_restore(dump: Path, started: float) -> dict:
             )
     finally:
         if created:
-            subprocess.run(["dropdb", "--if-exists", target], capture_output=True, text=True, timeout=60)
+            subprocess.run(
+                ["dropdb", "--if-exists", "--maintenance-db", database_dsn("postgres"), target],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
     return result
 
 

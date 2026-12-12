@@ -7611,8 +7611,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 69829
-  checksum: md5:a8d3a3d792473c665681dd56b2113ac3
+  size_bytes: 70478
+  checksum: md5:6b076c4ac93e27dbdaf81bd9a311254f
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7896,15 +7896,15 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: 7,710 B；md5 5087ce430e937e3b7c3e97a208a2d6c8
+  notes: '10,910 B；md5 61464d484ed682e7fbd42b71286c7006'
   future_path: scripts/backup_restore_check.py
   scope: platform
   id: SCR-051
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 10590
-  checksum: md5:5b8575d027e95941c55a42383ae44042
+  size_bytes: 10910
+  checksum: md5:61464d484ed682e7fbd42b71286c7006
 - path: /data/shared/langlab/scripts/check_the_checker.py
   category: script
   purpose: 检查检查器：在临时副本注入缺失文档/篡改哈希/假密钥/结构缺失/lint 缺陷，要求健康检查失败
@@ -7917,15 +7917,15 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: 9,321 B；md5 f1c2592f579437ed8cb158deaec87c07
+  notes: '9,598 B；md5 f1b236ef39d781daecccd2c198fce6c2'
   future_path: scripts/check_the_checker.py
   scope: platform
   id: SCR-052
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 9321
-  checksum: md5:f1c2592f579437ed8cb158deaec87c07
+  size_bytes: 9598
+  checksum: md5:f1b236ef39d781daecccd2c198fce6c2
 - path: /data/shared/langlab/scripts/independent_review.py
   category: script
   purpose: 脚本化独立复核：复算 Gate/Confidence/变异/性能/恢复/checker，抽样 findings 与看板 payload

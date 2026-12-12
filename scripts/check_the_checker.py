@@ -88,11 +88,21 @@ def run_health(root: Path, only: str, timeout: int = 180) -> subprocess.Complete
 def rewrite_manifest(fixture: Path) -> None:
     manifest = fixture / "MANIFEST.yaml"
     data = yaml.safe_load(manifest.read_text(encoding="utf-8"))
+    bases = [ROOT.resolve(), CANONICAL_ROOT.resolve()]
+    for value in (data.get("roots") or {}).values():
+        if value:
+            bases.append(Path(value).resolve())
     for entry in data.get("files", []):
         path = Path(entry["path"])
-        base = ROOT if path.is_relative_to(ROOT) else CANONICAL_ROOT
-        if path.is_relative_to(base):
-            entry["path"] = str(fixture / path.relative_to(base))
+        if not path.is_absolute():
+            continue
+        for base in bases:
+            try:
+                relative = path.relative_to(base)
+            except ValueError:
+                continue
+            entry["path"] = str(fixture / relative)
+            break
     manifest.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
 
