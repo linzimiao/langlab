@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import {
   FLOW_PX_PER_MS,
   buildLocalStructure,
   flowPinOffset,
   flowScrollTop,
+  localStructureShift,
   readingLinePx,
   virtualWindow,
 } from "./flow";
@@ -79,6 +80,8 @@ export function FlowLayer({
   const [height, setHeight] = useState(0);
   const [manualAnchor, setManualAnchor] = useState<number | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const [localShift, setLocalShift] = useState(0);
+  const localRef = useRef<HTMLDivElement | null>(null);
   const followRef = useRef(follow);
   const playheadRef = useRef(playheadMs);
   const manualAtRef = useRef(0);
@@ -125,6 +128,55 @@ export function FlowLayer({
         : { chunks: [], currentChunkUid: null, words: [], currentWordUid: null },
     [paused, currentSentenceUid, childrenByParent, playheadMs],
   );
+
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    const localElement = localRef.current;
+    if (!paused || !element || !localElement || activeIndex < 0) {
+      if (localShift !== 0) setLocalShift(0);
+      return;
+    }
+    const compute = () => {
+      const active = element.querySelector(
+        `[data-wb='flow-sentence'][data-flow-index='${activeIndex}']`,
+      );
+      const localBox = localRef.current?.getBoundingClientRect();
+      if (!active || !localBox) return;
+      const following = [...element.querySelectorAll<HTMLElement>("[data-wb='flow-sentence']")]
+        .map((node) => ({
+          node,
+          index: Number(node.getAttribute("data-flow-index")),
+        }))
+        .filter((item) => item.index > activeIndex);
+      if (following.length === 0) {
+        setLocalShift(0);
+        return;
+      }
+      const nextTops = following.map(
+        (item) => item.node.getBoundingClientRect().top - localShift,
+      );
+      const desired = localStructureShift(localBox.bottom, nextTops);
+      setLocalShift((previous) =>
+        Math.abs(previous - desired) > 0.5 ? desired : previous,
+      );
+    };
+    compute();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(compute);
+    observer.observe(localElement);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [
+    paused,
+    activeIndex,
+    currentSentenceUid,
+    playheadMs,
+    showTranslation,
+    height,
+    localShift,
+    local.chunks.length,
+    local.words.length,
+  ]);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -263,11 +315,14 @@ export function FlowLayer({
     }
   };
 
-  const translateFor = (sentence: TranscriptSentence, isActive: boolean) => {
+  const translateFor = (sentence: TranscriptSentence, isActive: boolean, index: number) => {
     const start = sentenceStartValue(sentence);
     if (follow && isActive) {
       const offset = flowPinOffset(start, playheadMs);
       return `translateY(calc(-50% + ${offset}px))`;
+    }
+    if (!isActive && index > activeIndex && localShift > 0) {
+      return `translateY(calc(-50% + ${localShift}px))`;
     }
     return "translateY(-50%)";
   };
@@ -351,12 +406,13 @@ export function FlowLayer({
               data-end-ms={Number.isFinite(sentence.endMs) ? sentence.endMs : undefined}
               data-current={isActive ? "true" : undefined}
               data-status={isActive ? status : undefined}
+              data-local-shift={!isActive && localShift > 0 ? Math.round(localShift) : undefined}
               aria-current={isActive ? "true" : undefined}
               role="listitem"
               tabIndex={isFocused || (focusedIndex === null && isActive) ? 0 : -1}
               style={{
                 top: readingLinePx(height) + start * FLOW_PX_PER_MS,
-                transform: translateFor(sentence, isActive),
+                transform: translateFor(sentence, isActive, index),
               }}
               onClick={(event) => {
                 if (suppressClickRef.current) {
@@ -424,7 +480,7 @@ export function FlowLayer({
                 </p>
               ) : null}
               {isActive && paused && (local.chunks.length > 0 || local.words.length > 0) ? (
-                <div className="wb-flow-local" data-wb="flow-local" data-expanded="true">
+                <div ref={localRef} className="wb-flow-local" data-wb="flow-local" data-expanded="true">
                   <div className="wb-flow-chunks" role="group" aria-label="当前句语块">
                     {local.chunks.map((chunk) => (
                       <button

@@ -705,11 +705,18 @@
 }
 
 .wb-flow-local {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 14px;
+  right: 14px;
+  z-index: 4;
   max-height: calc(var(--flow-height, 320px) * 0.4);
-  margin-top: 8px;
-  padding-top: 8px;
+  padding: 10px 12px;
   overflow: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(226, 177, 94, 0.28);
+  border-radius: 10px;
+  background: rgba(8, 12, 18, 0.97);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
   cursor: default;
   animation: wb-flow-expand 180ms var(--ease);
 }
@@ -2728,6 +2735,12 @@
     left: 6px;
     right: 6px;
     padding: 6px 10px;
+  }
+
+  .wb-flow-local {
+    left: 10px;
+    right: 10px;
+    padding: 8px 10px;
   }
 
   .wb-flow-text {

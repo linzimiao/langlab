@@ -12,10 +12,10 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   total_files: 848
-  total_bytes: 4960451953
+  total_bytes: 4960454719
   missing_entries: 1
   platform_files: 601
-  platform_bytes: 40011463
+  platform_bytes: 40014229
 counts:
   by_category:
     source: 2
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 59510
-  checksum: md5:53b1a6d2494672ce7313579723e9ead1
+  size_bytes: 59766
+  checksum: md5:3a880bd30707b4d092fab66b2eedaacd
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -17521,8 +17521,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 18230
-  checksum: md5:0baa95c020aaf7d37260da3c0f168739
+  size_bytes: 20198
+  checksum: md5:a3f40fac4586a1d927bbee9d8d288314
 - path: /data/shared/langlab/web/src/features/workbench/calibration.test.ts
   category: source
   purpose: 时间校准单测：offset/scale 归一化、内容/媒体时间互转与标签。
@@ -17584,8 +17584,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 1838
-  checksum: md5:2d6480e3fcecec5b2736d45fad8074dc
+  size_bytes: 2168
+  checksum: md5:7433087753d98b6216c82dadd933a98a
 - path: /data/shared/langlab/web/src/features/workbench/flow.ts
   category: source
   purpose: 歌词流计算：60% 阅读线、可见窗口虚拟化、句索引与锚点。
@@ -17605,8 +17605,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 3474
-  checksum: md5:0fc46521658801b5632265c034a6ac3a
+  size_bytes: 3686
+  checksum: md5:a842632c6cbbee905adcd4fc8d01575e
 - path: /data/shared/langlab/web/src/features/workbench/language.test.ts
   category: source
   purpose: 语言层单测：句级译文、空译文不占位与原文保留。

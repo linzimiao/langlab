@@ -5,6 +5,7 @@ import {
   flowPinOffset,
   flowScrollTop,
   flowTopAt,
+  localStructureShift,
   readingLinePx,
   virtualWindow,
 } from "./flow";
@@ -25,6 +26,13 @@ describe("flow geometry", () => {
     expect(flowScrollTop(20_000)).toBe(1_200);
     expect(flowScrollTop(0)).toBe(0);
     expect(flowPinOffset(10_000, 12_000)).toBe(120);
+  });
+
+  it("pushes the next sentence below the paused local structure", () => {
+    expect(localStructureShift(470, [])).toBe(0);
+    expect(localStructureShift(470, [520, 640])).toBe(0);
+    expect(localStructureShift(470, [450, 640])).toBe(28);
+    expect(localStructureShift(470, [400, 410])).toBe(78);
   });
 });
 

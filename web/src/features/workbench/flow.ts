@@ -20,6 +20,15 @@ export function flowPinOffset(startMs: number, playheadMs: number): number {
   return (playheadMs - startMs) * FLOW_PX_PER_MS;
 }
 
+export function localStructureShift(
+  localBottom: number,
+  nextTops: number[],
+  gap = 8,
+): number {
+  if (nextTops.length === 0) return 0;
+  return Math.max(0, localBottom + gap - Math.min(...nextTops));
+}
+
 export interface FlowWindow {
   start: number;
   end: number;
