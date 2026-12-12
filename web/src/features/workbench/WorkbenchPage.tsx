@@ -1929,6 +1929,8 @@ export function WorkbenchPage() {
         data-wb="token"
         data-token-uid={token.uid}
         data-node-uid={token.uid}
+        data-start-ms={token.fromMs}
+        data-end-ms={token.toMs}
         data-current={isTokenCurrent(token) ? "true" : undefined}
         data-interpolated={token.interpolated ? "true" : undefined}
         title={token.interpolated ? "按句内比例估算" : undefined}
@@ -2939,6 +2941,8 @@ export function WorkbenchPage() {
                 data-subtitle-mode={subtitleMode}
                 data-caption-placement={captionPlacement}
                 data-sentence-uid={currentSentenceUid ?? undefined}
+                data-start-ms={currentSentence ? sentenceStart(currentSentence) ?? undefined : undefined}
+                data-end-ms={currentSentence ? sentenceEnd(currentSentence) ?? undefined : undefined}
                 data-status={sentenceStatus}
               >
                 <div className="wb-caption" data-wb="caption-sentence" data-status={sentenceStatus}>

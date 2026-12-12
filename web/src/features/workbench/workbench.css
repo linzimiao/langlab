@@ -440,7 +440,8 @@
   left: 50%;
   bottom: calc(var(--wb-stage-bottom) + var(--wb-wave-h));
   z-index: 12;
-  width: min(980px, calc(100% - 48px));
+  width: min(calc(42ch + 56px), calc(100% - 48px));
+  font-size: 24px;
   transform: translateX(-50%);
   pointer-events: none;
   transition: left 160ms var(--ease), right 160ms var(--ease), width 160ms var(--ease);
@@ -467,10 +468,11 @@
 .wb-caption-text {
   margin: 0;
   min-height: 2.8em;
+  max-width: 42ch;
   color: #f6f1e6;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.5;
   letter-spacing: 0.006em;
   text-wrap: pretty;
 }
@@ -519,7 +521,8 @@
     var(--wb-stage-bottom) + var(--wb-wave-h) + var(--wb-caption-stack)
   );
   z-index: 11;
-  width: min(980px, calc(100% - 48px));
+  width: min(calc(42ch + 56px), calc(100% - 48px));
+  font-size: 24px;
   height: clamp(220px, 38vh, 360px);
   max-height: calc(
     100% - var(--wb-stage-bottom) - var(--wb-wave-h) - var(--wb-caption-stack) -
@@ -625,9 +628,10 @@
 .wb-flow-text {
   display: -webkit-box;
   margin: 0;
+  max-width: 42ch;
   overflow: hidden;
   color: #f6f1e6;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.006em;
@@ -637,11 +641,11 @@
 }
 
 .wb-root[data-size="1"] .wb-flow-text {
-  font-size: 22px;
+  font-size: 26px;
 }
 
 .wb-root[data-size="2"] .wb-flow-text {
-  font-size: 26px;
+  font-size: 28px;
 }
 
 .wb-flow-block:focus-within .wb-flow-text,
@@ -776,11 +780,21 @@
 }
 
 .wb-root[data-size="1"] .wb-caption-text {
-  font-size: 22px;
+  font-size: 26px;
 }
 
 .wb-root[data-size="2"] .wb-caption-text {
+  font-size: 28px;
+}
+
+.wb-root[data-size="1"] .wb-caption-wrap,
+.wb-root[data-size="1"] .wb-flow {
   font-size: 26px;
+}
+
+.wb-root[data-size="2"] .wb-caption-wrap,
+.wb-root[data-size="2"] .wb-flow {
+  font-size: 28px;
 }
 
 .wb-token {
@@ -2670,16 +2684,16 @@
   }
 
   .wb-caption-text {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.45;
   }
 
   .wb-root[data-size="0"] .wb-caption-text {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .wb-root[data-size="1"] .wb-caption-text {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .wb-root[data-size="2"] .wb-caption-text {
@@ -2744,12 +2758,12 @@
   }
 
   .wb-flow-text {
-    font-size: 16px;
+    font-size: 18px;
     line-height: 1.45;
   }
 
   .wb-root[data-size="1"] .wb-flow-text {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .wb-root[data-size="2"] .wb-flow-text {

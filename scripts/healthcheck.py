@@ -361,9 +361,21 @@ def _schema_counts() -> tuple[int, int, int]:
 
 
 def _run_verify_sql() -> None:
+    from db.seed_media_manifest import expected_media_counts
+
+    expected_assets, expected_jobs = expected_media_counts()
     psql = shutil.which("psql")
     if psql:
-        proc = run([psql, PLAIN_DATABASE_URL, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")], timeout=120)
+        proc = run(
+            [psql, PLAIN_DATABASE_URL, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")],
+            timeout=120,
+            env={
+                "PGOPTIONS": (
+                    f"-c langlab.expected_assets={expected_assets} "
+                    f"-c langlab.expected_jobs={expected_jobs}"
+                )
+            },
+        )
         if proc.returncode != 0:
             raise RuntimeError(f"verify.sql failed: {first_line(proc.stderr)}")
         if "ALL CHECKS PASSED" not in proc.stdout:
@@ -376,6 +388,8 @@ def _run_verify_sql() -> None:
         if not line.lstrip().startswith("\\")
     )
     with psycopg.connect(PLAIN_DATABASE_URL, connect_timeout=5) as conn:
+        conn.execute(f"SET langlab.expected_assets = {expected_assets}")
+        conn.execute(f"SET langlab.expected_jobs = {expected_jobs}")
         conn.execute(sql)
 
 
@@ -746,6 +760,7 @@ def check_security() -> tuple[str, str]:
 
 def check_data() -> tuple[str, str]:
     import psycopg
+    from db.seed_media_manifest import expected_media_counts
 
     with psycopg.connect(PLAIN_DATABASE_URL, connect_timeout=5) as conn:
         counts = conn.execute(
@@ -772,7 +787,18 @@ def check_data() -> tuple[str, str]:
                                        'writing','guidance','language','research'))
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 114, 12, 9)
+        expected = (
+            66,
+            701,
+            275,
+            2,
+            13,
+            *expected_media_counts(),
+            3,
+            114,
+            12,
+            9,
+        )
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])

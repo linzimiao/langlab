@@ -457,6 +457,8 @@ export function FlowLayer({
                           .join(" ")}
                         data-wb="flow-token"
                         data-token-uid={token.uid}
+                        data-start-ms={token.fromMs}
+                        data-end-ms={token.toMs}
                         data-current={
                           isActive && token.uid === currentToken?.uid ? "true" : undefined
                         }

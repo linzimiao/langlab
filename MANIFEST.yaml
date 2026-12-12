@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 848
-  total_bytes: 4960454719
+  total_files: 854
+  total_bytes: 4960494723
   missing_entries: 1
-  platform_files: 601
-  platform_bytes: 40014229
+  platform_files: 607
+  platform_bytes: 40054233
 counts:
   by_category:
     source: 2
@@ -47,7 +47,7 @@ counts:
     final: 19
     evidence: 113
     doc: 136
-    script: 135
+    script: 141
     temp: 0
     environment: 0
   by_category_all:
@@ -56,16 +56,16 @@ counts:
     final: 24
     evidence: 247
     doc: 138
-    script: 147
+    script: 153
     temp: 49
     environment: 38
   by_status_platform:
-    active: 601
+    active: 607
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 650
+    active: 656
     temp: 53
     archived: 144
     deprecated: 1
@@ -5871,7 +5871,7 @@ files:
   delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: python3 db/seed_seg01.py
-  notes: 确定性 UUIDv5；支持无媒体环境的 fixture 回退；断言 66 cue / 701 occurrence / 275 词 / 13 停顿。
+  notes: 确定性 UUIDv5；缺失媒体时显式跳过资产/任务并优先使用 committed seed 副本；断言 66 cue / 701 occurrence / 275 词 / 13 停顿。
   future_path: db/seed_seg01.py
   scope: platform
   id: SCR-015
@@ -5882,8 +5882,8 @@ files:
   - DOC-014
   - SCR-016
   - SCR-021
-  size_bytes: 49038
-  checksum: md5:53ca85cb6ae29ddba16020cbd9b4d89c
+  size_bytes: 49277
+  checksum: md5:1cc43bad0514e031dacaf946a34d8dc1
 - path: /data/shared/langlab/db/verify.sql
   category: script
   purpose: 数据库验收：114 张基础表、计数/约束/FTS/触发器，以及认证表/索引/不可变审计断言。
@@ -5906,8 +5906,8 @@ files:
   used_by:
   - DOC-013
   - DOC-014
-  size_bytes: 20603
-  checksum: md5:3cc5a5c05afafebee3192eb07e089243
+  size_bytes: 20897
+  checksum: md5:8809b48e81ea2f847c8113690c23db35
 - path: /data/shared/langlab/api/__init__.py
   category: script
   purpose: FastAPI 包标记
@@ -6351,8 +6351,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 2479
-  checksum: md5:11985ae7cf06787a74db3487c74d05b5
+  size_bytes: 4778
+  checksum: md5:e6e6f96a3d4d7b2c7ba80f05cd7f00f2
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
@@ -7611,8 +7611,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 69102
-  checksum: md5:ddac45eb62bc490741d9bf9721f065d1
+  size_bytes: 69829
+  checksum: md5:a8d3a3d792473c665681dd56b2113ac3
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7671,8 +7671,8 @@ files:
   id: SCR-044
   derived_from: []
   used_by: []
-  size_bytes: 8426
-  checksum: md5:912b67b57a37c70fdcbe5dcc9201c65f
+  size_bytes: 8505
+  checksum: md5:18ae455b141573c87a866d153a04bc28
 - path: /data/shared/langlab/tests/test_api.py
   category: script
   purpose: API 冒烟与安全行为测试：健康、错误信封、请求 ID、安全头、413、限流、登录后练习写入。
@@ -7691,8 +7691,8 @@ files:
   id: SCR-045
   derived_from: []
   used_by: []
-  size_bytes: 8508
-  checksum: md5:8d0e9452ab6d7b1689d161413abd3f44
+  size_bytes: 8705
+  checksum: md5:21fff87acb610428c5b3cc6418a6b7ed
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -7711,8 +7711,8 @@ files:
   id: SCR-046
   derived_from: []
   used_by: []
-  size_bytes: 7107
-  checksum: md5:395ac94eca0cf9c6205bb9ed0e352637
+  size_bytes: 7530
+  checksum: md5:9619601dcefdb1b7aed3541d6ddd9c62
 - path: /data/shared/langlab/tests/test_db_constraints.py
   category: script
   purpose: 数据库约束与触发器测试：账本不可变、时间/置信度、唯一性与软删除。
@@ -7731,8 +7731,8 @@ files:
   id: SCR-047
   derived_from: []
   used_by: []
-  size_bytes: 5479
-  checksum: md5:cae7cc9030b8d50e2fc7841aee61848c
+  size_bytes: 5641
+  checksum: md5:3867e6e17bd8deb50ebee5c245006bf2
 - path: /data/shared/langlab/tests/test_governance.py
   category: script
   purpose: 治理门禁测试：必需文档、findings、MANIFEST、许可证占位与忽略规则。
@@ -8873,8 +8873,8 @@ files:
   id: SCR-083
   derived_from: []
   used_by: []
-  size_bytes: 11847
-  checksum: md5:c06fe749d50b33550725c30602842f2e
+  size_bytes: 12088
+  checksum: md5:dea596244f154335e1f4ef5490f099dc
 - path: /data/shared/langlab/tests/test_domain_contracts.py
   category: script
   purpose: 四域契约测试：能力包络、只读接口字段与错误包络。
@@ -10893,8 +10893,8 @@ files:
   id: SCR-090
   derived_from: []
   used_by: []
-  size_bytes: 16291
-  checksum: md5:1cddf595141d0b596b450fed0470324d
+  size_bytes: 16609
+  checksum: md5:08dd38c257c4e363f4cb09964bcbf242
 - path: /data/shared/langlab/tests/test_speaking_scoring.py
   category: script
   purpose: 口语评分单测：特征提取、DTW、四维度、置信度、反向归一与校准指标。
@@ -12342,8 +12342,8 @@ files:
   derived_from:
   - SRC-099
   used_by: []
-  size_bytes: 16384
-  checksum: md5:02ad84726ffab46dee22a700c54ae30f
+  size_bytes: 16672
+  checksum: md5:1b161ad40ae7e8f38c0b2094cf0cb56d
 - path: /data/shared/langlab/docs/architecture/v0.5-stage5-guidance.md
   category: doc
   purpose: v0.5 阶段 5 实施记录：数据链路、提示、API/事件、前端、知识库与验证。
@@ -12921,8 +12921,8 @@ files:
   id: SCR-106
   derived_from: []
   used_by: []
-  size_bytes: 16151
-  checksum: md5:92bf76e81318d1479dbef33df0f37682
+  size_bytes: 16431
+  checksum: md5:3140bdb2d3261de15e08fb7fe2ed9edd
 - path: /data/shared/langlab/artifacts/v0.6/capture_stage6.py
   category: script
   purpose: v0.6 Playwright 采集脚本：写作任务→插入→指标→反馈→修订→趋势→三模块跳转→移动端 34 项检查。
@@ -15425,8 +15425,8 @@ files:
   id: SRC-164
   derived_from: []
   used_by: []
-  size_bytes: 6592
-  checksum: md5:07c99e1fbbf6d81e10fa0573e12e79ae
+  size_bytes: 6638
+  checksum: md5:21122e80f555f2d8e1accf3a5c23c3e4
 
 - path: /data/shared/langlab/migrations/versions/0014_subtitle_alignment_versioning.py
   category: source
@@ -16543,8 +16543,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 43010
-  checksum: md5:8299be3d2bc0afb2433b36fef4eea1ef
+  size_bytes: 43824
+  checksum: md5:31b8429c8cfd52de6c9e749de466da75
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 59766
-  checksum: md5:3a880bd30707b4d092fab66b2eedaacd
+  size_bytes: 60063
+  checksum: md5:aaa0e582e1099772adbd797c833181e7
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16702,8 +16702,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 136348
-  checksum: md5:2fc3a8fb5709bbb940587d368e7fefd4
+  size_bytes: 136626
+  checksum: md5:f135e9baf6e93dcedd6767d29c6ba60f
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -16800,8 +16800,8 @@ files:
   - DOC-133
   - DOC-136
   used_by: []
-  size_bytes: 84315
-  checksum: md5:bcb8355b19ab72a3f269cc04c4a28ba5
+  size_bytes: 85227
+  checksum: md5:77d0d18cfca3eb5650760e5a68bb24f5
 - path: /data/shared/langlab/migrations/versions/0018_learn_slice.py
   category: source
   purpose: 迁移 0018：additive 为 viewer_states 增加 start_intent/learning_state/rate，并扩展 activity_events 事件类型。
@@ -17521,8 +17521,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 20198
-  checksum: md5:a3f40fac4586a1d927bbee9d8d288314
+  size_bytes: 20300
+  checksum: md5:de068bed356acb602f24409e7106ff66
 - path: /data/shared/langlab/web/src/features/workbench/calibration.test.ts
   category: source
   purpose: 时间校准单测：offset/scale 归一化、内容/媒体时间互转与标签。
@@ -17838,6 +17838,132 @@ files:
   used_by: []
   size_bytes: 2428
   checksum: md5:859100df0914658db58d626daa741733
+- path: /data/shared/langlab/db/seed_full_translations.py
+  category: script
+  purpose: 将 657 条官方双语字幕按句边界映射到完整版 208 句，创建带 translationZh 的 reviewed 结构版本并支持校验、发布与回滚。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: python3 db/seed_full_translations.py [--verify|--publish|--rollback-to]
+  notes: 不重新对齐、不改写原文；208 句译文来自官方字幕分组；发布只移动 pointer 并保留旧版本。
+  future_path: db/seed_full_translations.py
+  scope: platform
+  id: SCR-147
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 13524
+  checksum: md5:f60fd1202024b851c0e7c468bb1e5cbb
+- path: /data/shared/langlab/db/seed_media_manifest.py
+  category: script
+  purpose: 统一 seed、测试与 health 的外部媒体可用性判断和动态资产/任务预期计数。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 由 seed、测试与 healthcheck 导入，无需单独运行
+  notes: 媒体缺失时返回真实可插入计数，不伪造哈希；存在时按真实文件计算。
+  future_path: db/seed_media_manifest.py
+  scope: platform
+  id: SCR-148
+  derived_from: []
+  used_by:
+  - SCR-147
+  size_bytes: 2458
+  checksum: md5:c49bff7eae87f4c867d01a354fcd370b
+- path: /data/shared/langlab/scripts/check_wb_typography_live.mjs
+  category: script
+  purpose: Playwright 读取计算样式，断言桌面 24/26/28px、移动 18/20/22px 与字幕/歌词流正文 42ch 行宽上限。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: WB_ONLINE=1 WB_BASE=... node scripts/check_wb_typography_live.mjs
+  notes: 本地与线上均输出 typography-results.json 和桌面/移动截图。
+  future_path: scripts/check_wb_typography_live.mjs
+  scope: platform
+  id: SCR-149
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 7460
+  checksum: md5:1581cec73ed3892105c808ec3d319a74
+- path: /data/shared/langlab/scripts/check_wb_translation_live.mjs
+  category: script
+  purpose: 验证 T 开关显示当前句官方译文、viewer state 记忆该开关、刷新后恢复译文。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: WB_ONLINE=1 WB_BASE=... node scripts/check_wb_translation_live.mjs
+  notes: 文案与 API transcript 当前句 translationZh 逐字比对；输出 translation-results.json。
+  future_path: scripts/check_wb_translation_live.mjs
+  scope: platform
+  id: SCR-150
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 7410
+  checksum: md5:c41945f6886e1978be92a5f4d1219967
+- path: /data/shared/langlab/scripts/measure_wb_first_open.mjs
+  category: script
+  purpose: 测量 Workbench 冷/热首开可用时间，并记录 926MB 视频与音频的实际下载字节和 API 耗时。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: WB_BASE=... node scripts/measure_wb_first_open.mjs
+  notes: 冷/热各 3 次；可选 abort mp4 对照；输出 first-open-results.json。
+  future_path: scripts/measure_wb_first_open.mjs
+  scope: platform
+  id: SCR-151
+  derived_from: []
+  used_by: []
+  size_bytes: 7995
+  checksum: md5:ab97f5691850aab30625df0c106fc493
+- path: /data/shared/langlab/tests/test_full_translations.py
+  category: script
+  purpose: 纯数据测试：完整版 208 句全覆盖、官方 cue 总数 657、每句源行与译文非空。
+  owner: langlab
+  source: 人工编写（2.1 修补）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: python3 -m pytest tests/test_full_translations.py
+  notes: 不连接数据库；校验 seed_full_translations.translations() 的确定性结果。
+  future_path: tests/test_full_translations.py
+  scope: platform
+  id: SCR-152
+  derived_from:
+  - SCR-147
+  used_by: []
+  size_bytes: 1157
+  checksum: md5:0ed1597e6aac2d03087f2b37a731ccd4
+
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

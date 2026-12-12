@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from db.seed_media_manifest import expected_media_counts
 from sqlalchemy import text
 
 pytestmark = pytest.mark.db
@@ -34,6 +35,7 @@ def test_baseline_counts(conn):
             """
         )
     ).mappings().one()
+    expected_assets, expected_jobs = expected_media_counts()
     assert dict(counts) == {
         "videos": 1,
         "segments": 1,
@@ -42,8 +44,8 @@ def test_baseline_counts(conn):
         "occurrences": 701,
         "speakers": 2,
         "pauses": 13,
-        "assets": 8,
-        "jobs": 6,
+        "assets": expected_assets,
+        "jobs": expected_jobs,
         "subtitles": 3,
         "sessions": 0,
     }
@@ -178,10 +180,18 @@ def test_verify_sql_passes():
         pytest.skip("psql client not installed")
     url = os.environ.get("TEST_DATABASE_URL", "postgresql:///langlab_test")
     url = url.replace("postgresql+psycopg://", "postgresql://", 1)
+    expected_assets, expected_jobs = expected_media_counts()
     result = subprocess.run(
         [psql, url, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db" / "verify.sql")],
         capture_output=True,
         text=True,
+        env={
+            **os.environ,
+            "PGOPTIONS": (
+                f"-c langlab.expected_assets={expected_assets} "
+                f"-c langlab.expected_jobs={expected_jobs}"
+            ),
+        },
     )
     assert result.returncode == 0, result.stderr
     assert "ALL CHECKS PASSED" in result.stdout

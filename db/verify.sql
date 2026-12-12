@@ -162,9 +162,13 @@ END $$;
 DO $$
 DECLARE
     n integer;
+    expected_assets integer := coalesce(
+        nullif(current_setting('langlab.expected_assets', true), '')::int, 8);
+    expected_jobs integer := coalesce(
+        nullif(current_setting('langlab.expected_jobs', true), '')::int, 6);
 BEGIN
-    IF (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) <> 8 THEN
-        RAISE EXCEPTION 'expected 8 assets';
+    IF (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) <> expected_assets THEN
+        RAISE EXCEPTION 'expected % assets', expected_assets;
     END IF;
     IF (SELECT count(*) FROM media_assets WHERE sha256 !~ '^[0-9a-f]{64}$') <> 0 THEN
         RAISE EXCEPTION 'invalid sha256 value';
@@ -178,8 +182,8 @@ BEGIN
     IF (SELECT count(*) FROM processing_jobs WHERE status <> 'succeeded') <> 0 THEN
         RAISE EXCEPTION 'unexpected non-succeeded job';
     END IF;
-    IF (SELECT count(*) FROM processing_jobs) <> 6 THEN
-        RAISE EXCEPTION 'expected 6 processing jobs';
+    IF (SELECT count(*) FROM processing_jobs) <> expected_jobs THEN
+        RAISE EXCEPTION 'expected % processing jobs', expected_jobs;
     END IF;
 END $$;
 

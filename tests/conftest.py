@@ -37,6 +37,7 @@ os.environ.setdefault("COOKIE_SECURE", "false")
 os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "100000")
 os.environ.setdefault("MAGIC_LINK_PER_EMAIL_PER_HOUR", "1000")
 os.environ.setdefault("MAGIC_LINK_PER_IP_PER_HOUR", "1000")
+os.environ.setdefault("LANG_LAB_MEDIA_ROOT", "/tmp/langlab-media-unavailable")
 
 
 def _conn_kwargs() -> dict:

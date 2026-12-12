@@ -315,10 +315,10 @@ function zoomAt(screenX: number, screenY: number, factor: number): void {
 
 | 角色 | 桌面 | 移动 |
 | --- | --- | --- |
-| 舞台字幕档 0 | 18px | 16px |
-| 舞台字幕档 1 | 22px | 19px |
-| 舞台字幕档 2 | 26px | 22px |
-| 歌词流句子（主文本） | 18px（可随字幕档位 +0/+4/+8） | 16px（+0/+3/+6） |
+| 舞台字幕档 0 | 24px | 18px |
+| 舞台字幕档 1 | 26px | 20px |
+| 舞台字幕档 2 | 28px | 22px |
+| 歌词流句子（主文本） | 24px（档 1/2 为 26/28px） | 18px（档 1/2 为 20/22px） |
 | 歌词流译文 | 0.82em | 0.82em |
 
 画布/结构镜头字号收口为角色表（CSS 变量，禁止组件内散落 px）：
@@ -334,7 +334,7 @@ function zoomAt(screenX: number, screenY: number, factor: number): void {
 
 - 画布内正文不得小于 11px（移动 12px）；删除 7px/8px/10.5px 等散落字号；徽标最小 10px。
 - `workbench.css` 中 `.wb-canvas` 范围内的 `font-size` 只允许引用上述变量；新增静态检查脚本 `scripts/check_wb_typography.py` 扫描并失败于硬编码 px。
-- 字幕盒宽度保持 `min(980px, calc(100% - 48px))`；歌词流行宽与字幕盒一致；下置字幕同宽，不横向溢出。
+- 字幕正文行宽上限 `42ch`：桌面字幕盒/歌词流容器宽 `min(calc(42ch + 56px), calc(100% - 48px))`，正文 `max-width: 42ch`；移动沿用左右 12px 单列，不横向溢出。不再使用 `980px` 固定盒宽。
 - 说话人颜色/标签、选中/当前/循环形状继续双通道，不靠字号区分。
 
 ### 3.5 包 B 验收
@@ -471,6 +471,7 @@ function zoomAt(screenX: number, screenY: number, factor: number): void {
 - 舞台字幕/歌词流/局部结构显示译文时：主文本在上，译文在下，字号 0.82em、低对比度、最多 2 行；不覆盖说话人标签/时间。
 - 没有译文时：不显示空行、不显示“暂无翻译”占位（检查器可显示“未提供译文”）；`T` 仍可切换但无内容。
 - 翻译来源：Workbench 从 `structure_segments.metadata.translation_zh` 或 `content_versions.payload.translations[sentenceUid]` 读取；Listening 继续用 `sentence_metadata.translation_zh`；两边不得互相伪造。
+- 完整版 208 句译文来自 657 条官方双语字幕 cue：按 v1 句边界用动态规划就近分组（`choose_boundaries`），每句的 `official_cues` 记录合并了几条 cue；句译文是该组中文 cue 按顺序拼接（去掉 cue 间空白，只有两侧都是 ASCII 字母/数字时才补一个空格），不增删标点、不改写原译。208 句的 `official_cues` 总和必须为 657。
 - 中文不参与英文 surface 的字符区间/词时间；切换译文不改变选择/播放/循环。
 
 ### 5.3 标题与摘要徽标
@@ -665,7 +666,7 @@ function activeSentence(t: number): Sentence | null {
 | D2-04 | verbatim surface：句/语块/词 `text` 保留缩写/大小写/标点；词字符区间可重建句文本；不出现 `expand_text` 结果作主文本 | pytest `test_seed_verbatim.py`；固定样例 `I'm/don't/gonna` |
 | D2-05 | 摘要作用域完整：每个 `summaries[].scopeUid` 存在且级别匹配；无重复 scope；`body` 非空；无时间字段 | pytest API/种子 |
 | D2-06 | viewer state round-trip：`layout/subtitleMode/showTranslation/captionPlacement/timingCalibration/mediaSource` PUT→GET 一致；旧行默认；非法 422；按 viewer+lens 隔离 | pytest `tests/test_workbench_api.py` |
-| D2-07 | 单一主时钟：Workbench 同时最多一个活动媒体元素、一个非静音；snapshot 与 `currentTime` 差 ≤50ms；无第二个 `PlaybackController`/`useMediaPlayer` | 单测 + Playwright DOM 断言 + 静态 grep |
+| D2-07 | 单一主时钟：Workbench 同时最多一个活动媒体元素、一个非静音；snapshot 与 `currentTime` 差 ≤50ms；播放中按 160ms 连续采样 ≥20 次，`data-status="active"` 时舞台字幕当前句 `data-start/end-ms` 与当前词 `data-start/end-ms` 必须包含活动媒体 `currentTime`，误差 ≤50ms；字幕与歌词流当前句 UID、当前词 UID 一致；`tail`（120ms 尾显）/`upcoming`/`gap` 是独立状态，不计入 active 高亮契约；无第二个 `PlaybackController`/`useMediaPlayer`。采样明细写入 `d2-07-sampling.json` | 单测 + Playwright DOM 采样断言 + 静态 grep |
 | D2-08 | 烧录默认：`captionsBurnedIn=true` → `subtitleMode` 默认 `app`；mask 参数 0–100 且 top+height≤100；`original` 仅在烧录时可用；placement 持久化 | pytest API + Playwright |
 
 - D2-01–D2-08 全绿才算 2.0 数据层通过；任何一条红不得进入部署。

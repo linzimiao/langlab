@@ -244,6 +244,25 @@ def main() -> None:
         conn.execute("SET TIME ZONE 'UTC'")
         cur = conn.cursor()
         cur.execute(
+            "SELECT id, title, summary FROM public.segments ORDER BY idx LIMIT 1"
+        )
+        segment = cur.fetchone()
+        if segment is None:
+            raise SystemExit("Segment 01 not found; run db/seed_seg01.py first")
+        segment_id, material_title, material_summary = segment
+        cur.execute(
+            """
+            INSERT INTO core.content_items (id, module, kind, source_id, metadata)
+            VALUES (%s, 'listening', 'segment', %s, %s)
+            ON CONFLICT (module, kind, source_id) DO NOTHING
+            """,
+            (
+                uid("content-item", f"workbench-demo-segment:{segment_id}"),
+                str(segment_id),
+                Jsonb({"demo": True, "title": material_title, "summary": material_summary}),
+            ),
+        )
+        cur.execute(
             """
             SELECT ci.id, s.id AS segment_id, s.title, s.summary
             FROM core.content_items ci

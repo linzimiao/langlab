@@ -8,9 +8,19 @@ from pathlib import Path
 
 import pytest
 from api.domains.speaking import features
+from db.seed_media_manifest import asset_present
 from sqlalchemy import text
 
-pytestmark = pytest.mark.api
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.skipif(
+        not asset_present("wav"),
+        reason=(
+            "external media-lab wav asset absent; db/seed_seg01.py skipped the audio "
+            "asset, so speaking practice endpoints have no seeded target audio"
+        ),
+    ),
+]
 
 ROOT = Path(__file__).resolve().parents[1]
 WAV = ROOT / "web/public/media/demo/seg01/seg01_16k_mono.wav"
