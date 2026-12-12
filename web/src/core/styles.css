@@ -3374,6 +3374,17 @@ code {
   overflow: hidden;
 }
 
+.sentence-translation {
+  grid-column: 3;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .sentence-detail {
   flex-shrink: 0;
   width: 36px;

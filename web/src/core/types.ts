@@ -31,6 +31,7 @@ export interface MediaInfo {
   license_note: string | null;
   demo_video: boolean;
   demo_audio: boolean;
+  captions_burned_in?: boolean;
 }
 
 export interface Segment {
@@ -89,6 +90,7 @@ export interface Cue {
   end: number;
   text: string;
   spoken_text: string;
+  translation?: string | null;
   words: WordAnchor[];
   phenomena: AlignmentUnit[];
 }

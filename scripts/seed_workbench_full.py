@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Cut 0+1 outline for the 23:55 draft segment.
+"""Build the Cut 0+1 outline for the 23:55 official-subtitle segment.
 
 4 chapters -> 16 paragraphs -> 208 sentences -> chunks -> words, plus the two
 independent L4 axes (morpheme occurrences and letter-cluster occurrences) from
@@ -31,11 +31,11 @@ from seed_workbench import (  # noqa: E402
     word_spans,
 )
 
-ROOT = Path("/data/shared/langlab")
+ROOT = Path(__file__).resolve().parents[1]
 DSN = os.environ.get("DATABASE_URL", "postgresql:///langlab")
 NAMESPACE = UUID("9a7c3d2e-5b1f-4a6c-8d0e-2f4b6a8c0d1e")
 DEMO = False
-DRAFT_NOTE = "草稿版 · 转写可能有个别误差"
+REVISION = "v2-official-srt-2026-12-12"
 
 SECTIONS = [
     {
@@ -165,8 +165,8 @@ def main() -> None:
             (segment_id,),
         )
         words = cur.fetchall()
-        if len(words) != 4379:
-            raise SystemExit(f"expected 4379 word occurrences, got {len(words)}")
+        if len(words) != 4455:
+            raise SystemExit(f"expected 4455 word occurrences, got {len(words)}")
         words_by_utterance: dict[UUID, list[tuple]] = defaultdict(list)
         for word in words:
             words_by_utterance[word[1]].append(word)
@@ -181,7 +181,7 @@ def main() -> None:
             """,
             (
                 knowledge_item_id,
-                Jsonb({"draft": True, "demo": False, "label": "Full draft L4 dictionary"}),
+                Jsonb({"draft": False, "demo": False, "label": "Official v2 L4 dictionary", "revision": REVISION}),
             ),
         )
         definitions: dict[str, tuple[str, str, str]] = {}
@@ -198,7 +198,8 @@ def main() -> None:
                 "gloss": gloss,
                 "definition": definition,
                 "language": "en",
-                "draft": True,
+                "draft": False,
+                "revision": REVISION,
                 "demo": False,
             }
             cur.execute(
@@ -221,7 +222,7 @@ def main() -> None:
             definition_refs[key] = version_id
 
         # -- one stable structure version ----------------------------------
-        version_id = uid("structure-version", str(material_id), "cut-0-1-full-draft")
+        version_id = uid("structure-version", str(material_id), "cut-0-1-official-v2")
         cur.execute("SELECT version_no FROM core.content_versions WHERE id = %s", (version_id,))
         existing = cur.fetchone()
         if existing:
@@ -248,7 +249,7 @@ def main() -> None:
                 material_id,
                 version_no,
                 Jsonb({"schema_version": "workbench-cut-0-1-v1", "demo_structure": DEMO}),
-                sha256_text("workbench-cut-0-1-full-draft-v1"),
+                sha256_text("workbench-cut-0-1-official-v2"),
             ),
         )
         cur.execute(
@@ -333,9 +334,9 @@ def main() -> None:
             ordinal=0,
             start_ms=0,
             end_ms=total_ms,
-            text=material_title or "完整版（草稿）",
-            label="完整版（草稿）",
-            metadata={"demo_material": False, "draft": True, "draft_note": DRAFT_NOTE},
+            text=material_title or "完整版 · 官方字幕 v2",
+            label="完整版 · 官方字幕 v2",
+            metadata={"demo_material": False, "draft": False, "revision": REVISION},
         )
 
         sentence_nodes: dict[int, dict] = {}
@@ -353,7 +354,7 @@ def main() -> None:
                 start_ms=int(first_sentence[2] * 1000),
                 end_ms=int(last_sentence[3] * 1000),
                 label=section["label"],
-                metadata={"draft": True},
+                metadata={"draft": False, "revision": REVISION},
             )
             for paragraph_index, (label, start_idx, end_idx) in enumerate(
                 section["paragraphs"], start=1
@@ -367,7 +368,7 @@ def main() -> None:
                     start_ms=int(paragraph_utterances[0][2] * 1000),
                     end_ms=int(paragraph_utterances[-1][3] * 1000),
                     label=label,
-                    metadata={"draft": True},
+                    metadata={"draft": False, "revision": REVISION},
                 )
                 for sentence in paragraph_utterances:
                     (
@@ -396,7 +397,7 @@ def main() -> None:
                         token_start=first_word_ordinal,
                         token_end=last_word_ordinal,
                         speaker=speaker,
-                        metadata={"draft": True, "utterance_idx": sentence_idx},
+                        metadata={"draft": False, "revision": REVISION, "utterance_idx": sentence_idx},
                     )
                     sentence_nodes[sentence_idx] = sentence_node
 
@@ -443,7 +444,7 @@ def main() -> None:
                             token_start=chunk_words[0][2],
                             token_end=chunk_words[-1][2],
                             speaker=speaker,
-                            metadata={"draft": True},
+                            metadata={"draft": False, "revision": REVISION},
                         )
                         for offset, word in enumerate(chunk_words):
                             word_span = chunk_spans[offset]
@@ -466,7 +467,7 @@ def main() -> None:
                                 token_end=word[2],
                                 primary_token_id=word[0],
                                 speaker=speaker,
-                                metadata={"draft": True, "surface": word[5]},
+                                metadata={"draft": False, "revision": REVISION, "surface": word[5]},
                             )
                             bare = clean_word(word[5])
                             if (
@@ -493,7 +494,8 @@ def main() -> None:
                                         definition_ref=definition_refs[part_key],
                                         speaker=speaker,
                                         metadata={
-                                            "draft": True,
+                                            "draft": False,
+                                            "revision": REVISION,
                                             "axis": "morpheme",
                                             "part": part_key,
                                             "definition_key": part_key,
@@ -522,7 +524,8 @@ def main() -> None:
                                     definition_ref=definition_refs[cluster_key],
                                     speaker=speaker,
                                     metadata={
-                                        "draft": True,
+                                        "draft": False,
+                                        "revision": REVISION,
                                         "axis": "letter_cluster",
                                         "part": cluster_key,
                                         "definition_key": cluster_key,
@@ -548,7 +551,7 @@ def main() -> None:
             actual = counts[level]
             if actual != target:
                 raise SystemExit(f"{level} count {actual} != {target}")
-        if not (counts["chunk"] > 1000 and counts["word"] == 4379):
+        if not (counts["chunk"] > 1000 and counts["word"] == 4455):
             raise SystemExit(f"unexpected chunk/word counts: {dict(counts)}")
 
         questions = [
@@ -577,14 +580,15 @@ def main() -> None:
             "schema_version": "workbench-cut-0-1-v1",
             "demo_structure": DEMO,
             "demo_material": DEMO,
-            "draft": True,
-            "draft_note": DRAFT_NOTE,
+            "draft": False,
+            "draft_note": None,
+            "revision": REVISION,
             "node_count": len(rows),
             "counts": dict(sorted(counts.items())),
             "summary": SUMMARY,
             "questions": questions,
             "speakers": speakers,
-            "source": "full_draft_asr_diarization",
+            "source": "official_bilingual_srt",
             "l4": {
                 "status": "sample_dictionary",
                 "morpheme_words": sorted(MORPHEME_WORDS),
@@ -609,7 +613,7 @@ def main() -> None:
             "UPDATE public.segments SET summary = %s, metadata = metadata || %s WHERE id = %s",
             (
                 SUMMARY_TEXT,
-                Jsonb({"structure": "workbench-cut-0-1-full-draft", "node_count": len(rows)}),
+                Jsonb({"structure": "workbench-cut-0-1-official-v2", "node_count": len(rows)}),
                 segment_id,
             ),
         )
@@ -687,7 +691,7 @@ def main() -> None:
                     node["primary_token_id"],
                     node["definition_ref"],
                     0.95,
-                    Jsonb({"draft": True}),
+                    Jsonb({"draft": False, "revision": REVISION}),
                     Jsonb(node["metadata"]),
                     node["speaker_id"],
                     node["speaker_label"],

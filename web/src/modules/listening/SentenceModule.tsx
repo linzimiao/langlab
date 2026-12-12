@@ -174,6 +174,11 @@ export function SentenceModule({
                     <span className="sentence-text" lang="en">
                       {lines.primary}
                     </span>
+                    {mode === "dual" && cue.translation ? (
+                      <span className="sentence-translation" lang="zh">
+                        {cue.translation}
+                      </span>
+                    ) : null}
                     {mode === "dual" && cue.spoken_text !== cue.text ? (
                       <span className="sentence-spoken" lang="en">
                         {cue.spoken_text}

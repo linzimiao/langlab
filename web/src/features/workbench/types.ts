@@ -63,6 +63,8 @@ export interface MediaInfo {
   video: string;
   audio: string;
   poster: string;
+  captionsBurnedIn?: boolean;
+  revision?: string | null;
 }
 
 export interface Material {

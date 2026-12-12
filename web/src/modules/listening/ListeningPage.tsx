@@ -203,6 +203,7 @@ export function ListeningPage() {
       .then((payload) => {
         if (cancelled) return;
         setData(payload);
+        setCaptionsVisible(!payload.media.captions_burned_in);
         setPreviewVisible(Boolean(payload.preview));
         previewOpenedAt.current = Date.now();
         const jump = jumpRef.current;

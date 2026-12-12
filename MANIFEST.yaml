@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-11'
+generated_at: '2026-12-12'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 819
-  total_bytes: 4959215102
+  total_files: 825
+  total_bytes: 4960179828
   missing_entries: 1
-  platform_files: 572
-  platform_bytes: 38774612
+  platform_files: 578
+  platform_bytes: 39739338
 counts:
   by_category:
     source: 2
@@ -42,30 +42,30 @@ counts:
     archived: 10
     deprecated: 0
   by_category_platform:
-    source: 174
+    source: 179
     intermediate: 1
     final: 19
     evidence: 113
     doc: 135
-    script: 130
+    script: 131
     temp: 0
     environment: 0
   by_category_all:
-    source: 176
+    source: 181
     intermediate: 6
     final: 24
     evidence: 247
     doc: 137
-    script: 142
+    script: 143
     temp: 49
     environment: 38
   by_status_platform:
-    active: 562
+    active: 568
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 611
+    active: 617
     temp: 53
     archived: 144
     deprecated: 1
@@ -8593,8 +8593,8 @@ files:
   id: SCR-069
   derived_from: []
   used_by: []
-  size_bytes: 6863
-  checksum: md5:09f06aeb2bd58860c4b753ff32003aee
+  size_bytes: 6935
+  checksum: md5:553d6a4ee366f43e8dc88ec6808f91f5
 - path: /data/shared/langlab/api/domains/listening/service.py
   category: script
   purpose: 听力域 SQL 服务：播放器装配、预看、会话汇总、幂等事件、对齐修正。
@@ -8613,8 +8613,8 @@ files:
   id: SCR-070
   derived_from: []
   used_by: []
-  size_bytes: 35707
-  checksum: md5:5d3656073a12edd1f35c93d34de7ff68
+  size_bytes: 35910
+  checksum: md5:f15531deed1fa4fb2cca6e911da416f1
 - path: /data/shared/langlab/api/domains/speaking/router.py
   category: script
   purpose: 口语域路由：能力包络与影子跟读提示（只读）。
@@ -9133,8 +9133,8 @@ files:
   id: SRC-018
   derived_from: []
   used_by: []
-  size_bytes: 4097
-  checksum: md5:b90148285103096872328789a648262a
+  size_bytes: 4197
+  checksum: md5:b037bfcf013a743682e0439a64ee3f84
 - path: /data/shared/langlab/web/src/core/styles.css
   category: source
   purpose: 设计系统：暗色编辑风、四域布局、播放器/字幕/预看/对齐、响应式。
@@ -9153,8 +9153,8 @@ files:
   id: SRC-019
   derived_from: []
   used_by: []
-  size_bytes: 81032
-  checksum: md5:79b2412d6d967f57572aa11d414b8dce
+  size_bytes: 81243
+  checksum: md5:f560e3c2abf47466a3feb25e141052db
 - path: /data/shared/langlab/web/src/core/types.ts
   category: source
   purpose: 共享类型：四域 + 模块清单/语言包。
@@ -9173,8 +9173,8 @@ files:
   id: SRC-020
   derived_from: []
   used_by: []
-  size_bytes: 34452
-  checksum: md5:917274142753c86562eec55f52a1bbc0
+  size_bytes: 34515
+  checksum: md5:26cc6bf2677c1c81f991f1933c5e2808
 - path: /data/shared/langlab/web/src/core/useModuleRoute.ts
   category: source
   purpose: 六模块 hash 路由与注册表校验。
@@ -9253,8 +9253,8 @@ files:
   id: SRC-024
   derived_from: []
   used_by: []
-  size_bytes: 38291
-  checksum: md5:0d31d0a4beffdd498beeedd7bc3b7f1a
+  size_bytes: 38354
+  checksum: md5:17d36af85acf19e18fb21db94bea44fb
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.tsx
   category: source
   purpose: 媒体舞台：视频/音频、字幕覆盖、播放控制、速度 chips、循环 chip。
@@ -9273,8 +9273,8 @@ files:
   id: SRC-025
   derived_from: []
   used_by: []
-  size_bytes: 8303
-  checksum: md5:281992ef4e454367c7346494e7319df3
+  size_bytes: 8532
+  checksum: md5:df6e9ba2e42edb17e3301eb0058d3e7d
 - path: /data/shared/langlab/web/src/modules/listening/PreviewGate.tsx
   category: source
   purpose: 预看门：概览/结构/小测/思维导图/词汇、跳过原因与完成。
@@ -14273,8 +14273,8 @@ files:
   id: SRC-141
   derived_from: []
   used_by: []
-  size_bytes: 10968
-  checksum: md5:aa29a7de3e1f02679946d5ba8eff649e
+  size_bytes: 11202
+  checksum: md5:3c8e035842527f9484466fae2f447ac2
 - path: /data/shared/langlab/web/src/modules/listening/SentenceModule.test.tsx
   category: source
   purpose: 句子模块 jsdom 测试：默认按句、全文切换、seek/详情回调与跟随开关。
@@ -16497,8 +16497,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 71187
-  checksum: md5:a9abe38f429635c6b3397211d6a87e81
+  size_bytes: 71308
+  checksum: md5:2ff9b1dda109c49b28a4759d54cd1332
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16544,7 +16544,7 @@ files:
   used_by:
   - SCR-126
   size_bytes: 36017
-  checksum: md5:d01f720ac8cc84f2e7a2ab88391415fc
+  checksum: md5:4afce220626857bda9793dff50d57c2f
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16632,8 +16632,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 7315
-  checksum: md5:354b538a55761a2724002c73e739d210
+  size_bytes: 7373
+  checksum: md5:524325175c8658e5588439c274393860
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 44675
-  checksum: md5:8db7ab7260c34eaca618f1e23728c25f
+  size_bytes: 44811
+  checksum: md5:0e57a5e8ab16f79fffe5e74187138117
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16702,8 +16702,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 100598
-  checksum: md5:1e933bf08bbc01bee97dc5c9c49cf53f
+  size_bytes: 101196
+  checksum: md5:b2d326f13063aa0c2a7e57c900e9c9d8
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -17167,8 +17167,28 @@ files:
   id: SCR-141
   derived_from: []
   used_by: []
-  size_bytes: 31391
-  checksum: md5:93cb9f180f1909969dd4be424dd2eb3a
+  size_bytes: 31761
+  checksum: md5:5fe88697d23065e7cf4810703eff3dc3
+- path: /data/shared/langlab/db/seed_official_upgrade.py
+  category: script
+  purpose: 种子脚本：把完整版草稿升级为官方 657 条中英字幕 v2（新 segment、208 句、词级时间对齐）。
+  source: 人工编写（实现任务）
+  owner: langlab
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: python3 db/seed_official_upgrade.py；需要官方 SRT、v1 ASR 词表与媒体文件。
+  notes: 657 官方 cue 映射到 208 学习句；4231 词用 v1 ASR 时间锚定，224 词 cue 内插值并标记不确定。
+  future_path: db/seed_official_upgrade.py
+  scope: platform
+  id: SCR-142
+  derived_from: []
+  used_by: []
+  size_bytes: 33623
+  checksum: md5:1f381b39f77475081624339f8b939fb0
 - path: /data/shared/langlab/data/seed/full_draft.srt
   category: source
   purpose: 完整版草稿的 208 条逐字 SRT，用于字幕与下载。
@@ -17229,6 +17249,106 @@ files:
   used_by: []
   size_bytes: 930665
   checksum: md5:705edbf796426c1f36584304132bacf7
+- path: /data/shared/langlab/data/seed/official_bilingual.srt
+  category: source
+  purpose: 官方中英双语 SRT 合并版（657 组 en/zh cue）。
+  source: 用户提供的官方字幕
+  owner: langlab
+  format: SRT
+  version: official-2026-12-12
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 官方字幕原件的合并副本
+  notes: 657 组 cue；英文与中文逐组配对。
+  future_path: data/seed/official_bilingual.srt
+  scope: platform
+  id: SRC-183
+  derived_from: []
+  used_by: []
+  size_bytes: 94562
+  checksum: md5:8ad3a6f518bd325e8b0e5add6e288f91
+- path: /data/shared/langlab/data/seed/official_en.srt
+  category: source
+  purpose: 官方英文 SRT（657 cue），字幕权威版本。
+  source: 用户提供的官方字幕
+  owner: langlab
+  format: SRT
+  version: official-2026-12-12
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 官方字幕原件的英文轨
+  notes: 657 cue；用于字幕版本与词级对齐。
+  future_path: data/seed/official_en.srt
+  scope: platform
+  id: SRC-184
+  derived_from: []
+  used_by: []
+  size_bytes: 46058
+  checksum: md5:39a63e13743b248741fe4f3c3ff3e1d1
+- path: /data/shared/langlab/data/seed/official_zh.srt
+  category: source
+  purpose: 官方中文 SRT（657 cue），官方中译来源。
+  source: 用户提供的官方字幕
+  owner: langlab
+  format: SRT
+  version: official-2026-12-12
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 官方字幕原件的中文轨
+  notes: 657 cue；与英文 cue 一一对应。
+  future_path: data/seed/official_zh.srt
+  scope: platform
+  id: SRC-185
+  derived_from: []
+  used_by: []
+  size_bytes: 42823
+  checksum: md5:474525cc2f7bf1cca441f896ae20ef0c
+- path: /data/shared/langlab/data/seed/official_preview.json
+  category: source
+  purpose: 完整版 v2 预看元数据（标题、摘要、版本）。
+  source: 由 seed_official_upgrade.py 生成
+  owner: langlab
+  format: JSON
+  version: v2
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 运行 db/seed_official_upgrade.py 重新生成
+  notes: 预看文案；摘要说明官方字幕与 ASR 对齐口径。
+  future_path: data/seed/official_preview.json
+  scope: platform
+  id: SRC-186
+  derived_from: []
+  used_by: []
+  size_bytes: 13081
+  checksum: md5:2de0e83ba2ad715720fbc53f0d33ee02
+- path: /data/shared/langlab/data/seed/full_official_words.json
+  category: source
+  purpose: 官方字幕 4455 词的对齐产物（词级时间、置信度、cue/句映射）。
+  source: 由 seed_official_upgrade.py 生成
+  owner: langlab
+  format: JSON
+  version: v2-official-srt-2026-12-12
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 运行 db/seed_official_upgrade.py 重新生成
+  notes: 4455 词；4231 词 ASR 锚定，224 词 cue 内插值并标记 is_uncertain。
+  future_path: data/seed/full_official_words.json
+  scope: platform
+  id: SRC-187
+  derived_from: []
+  used_by: []
+  size_bytes: 732121
+  checksum: md5:55f5db1a0c1c0ecde66b53befdcc9968
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

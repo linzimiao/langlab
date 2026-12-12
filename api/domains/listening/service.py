@@ -275,6 +275,7 @@ def _media(conn: Connection, segment_id: UUID, material: dict) -> MediaOut:
         license_note=material["license_note"],
         demo_video=bool(video_url) and bool(metadata.get("demo")),
         demo_audio=audio is not None or bool(audio_url),
+        captions_burned_in=bool(media.get("captions_burned_in")),
     )
 
 
@@ -302,7 +303,8 @@ def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[Alignm
         SELECT a.id, a.utterance_id, a.level, a.parent_id, a.ordinal, a.start_ms, a.end_ms,
                a.text, a.spoken_text, a.phenomenon_kind, a.source, a.confidence,
                a.is_verified, a.metadata, a.alignment_version_id,
-               s.idx AS cue_idx, s.speaker, s.speaker_color
+               s.idx AS cue_idx, s.speaker, s.speaker_color,
+               s.metadata AS sentence_metadata
         FROM core.alignment_units a
         JOIN core.sentences s ON s.id = a.utterance_id
         WHERE a.segment_id = :sid AND a.level = 'sentence'
@@ -376,6 +378,7 @@ def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[Alignm
                 end=round(sentence["end_ms"] / 1000, 3),
                 text=sentence["text"],
                 spoken_text=sentence["spoken_text"] or sentence["text"],
+                translation=(sentence["sentence_metadata"] or {}).get("translation_zh"),
                 words=word_anchors,
                 phenomena=[
                     _unit_out(row, links)

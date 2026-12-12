@@ -97,6 +97,8 @@ def _material_media(metadata: dict | None) -> dict:
         "video": media.get("video") or "/media/demo/seg01/proto_media.mp4",
         "audio": media.get("audio") or "/media/demo/seg01/seg01_16k_mono.wav",
         "poster": media.get("poster") or "/media/demo/seg01/poster.jpg",
+        "captionsBurnedIn": bool(media.get("captions_burned_in")),
+        "revision": (metadata or {}).get("revision"),
     }
 
 

@@ -56,6 +56,7 @@ class MediaOut(BaseModel):
     license_note: str | None
     demo_video: bool
     demo_audio: bool
+    captions_burned_in: bool = False
 
 
 class SegmentOut(BaseModel):
@@ -122,6 +123,7 @@ class CueOut(BaseModel):
     end: float
     text: str
     spoken_text: str
+    translation: str | None = None
     words: list[WordAnchorOut] = Field(default_factory=list)
     phenomena: list[AlignmentUnitOut] = Field(default_factory=list)
 

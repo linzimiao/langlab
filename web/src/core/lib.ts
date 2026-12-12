@@ -93,7 +93,12 @@ export function subtitleLines(cue: Cue | null, mode: SubtitleMode): SubtitleLine
   if (!cue || mode === "off") return null;
   if (mode === "standard") return { primary: cue.text, secondary: null };
   if (mode === "spoken") return { primary: cue.spoken_text || cue.text, secondary: null };
-  const secondary = cue.spoken_text && cue.spoken_text !== cue.text ? cue.spoken_text : null;
+  const secondary =
+    cue.translation && cue.translation !== cue.text
+      ? cue.translation
+      : cue.spoken_text && cue.spoken_text !== cue.text
+        ? cue.spoken_text
+        : null;
   return { primary: cue.text, secondary };
 }
 

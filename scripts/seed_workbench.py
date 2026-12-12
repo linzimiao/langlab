@@ -105,7 +105,7 @@ MORPHEME_WORDS: dict[str, list[tuple[str, int, int]]] = {
     "information": [("in", 0, 2), ("form", 2, 6), ("ation", 6, 11)],
     "uncomfortable": [("un", 0, 2), ("comfort", 2, 9), ("able", 9, 13)],
     "different": [("dif", 0, 3), ("fer", 3, 6), ("ent", 6, 9)],
-    "question": [("quest", 0, 5), ("ion", 5, 9)],
+    "question": [("quest", 0, 5), ("ion", 5, 8)],
     "stronger": [("strong", 0, 6), ("er", 6, 8)],
 }
 

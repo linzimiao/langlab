@@ -327,6 +327,10 @@ export function WorkbenchPage() {
   const [sheetPct, setSheetPct] = useState<number | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
 
+  useEffect(() => {
+    if (tree?.material.media.captionsBurnedIn) setSubtitleOn(false);
+  }, [tree?.material.media.captionsBurnedIn]);
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playButtonRef = useRef<HTMLButtonElement | null>(null);
   const canvasElRef = useRef<HTMLDivElement | null>(null);
@@ -2206,9 +2210,13 @@ export function WorkbenchPage() {
                     <span className="wb-demo-badge is-draft" data-wb="draft-badge">
                       草稿版
                     </span>
-                  ) : (
+                  ) : tree.material.demoStructure ? (
                     <span className="wb-demo-badge" data-wb="demo-badge">
                       演示素材
+                    </span>
+                  ) : (
+                    <span className="wb-demo-badge" data-wb="demo-badge">
+                      正式素材
                     </span>
                   )}
                   {(tree.version?.demoStructure ?? tree.material.demoStructure) && (
@@ -2219,6 +2227,11 @@ export function WorkbenchPage() {
                   {tree.material.draft && tree.material.draftNote ? (
                     <span className="wb-draft-note" data-wb="draft-note">
                       {tree.material.draftNote}
+                    </span>
+                  ) : null}
+                  {tree.material.media.captionsBurnedIn ? (
+                    <span className="wb-draft-note" data-wb="burned-in-note">
+                      画面已烧录中英字幕 · App 字幕默认关闭
                     </span>
                   ) : null}
                 </div>
