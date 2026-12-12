@@ -968,6 +968,8 @@ def check_backup() -> tuple[str, str]:
         "verify_sql_passed": data.get("verify_sql_passed"),
         "alembic": data.get("alembic_restored"),
         "restore_mode": data.get("restore_mode"),
+        "expected_assets": data.get("expected_assets"),
+        "expected_jobs": data.get("expected_jobs"),
     }
     if not ok:
         return result("fail", f"restore mismatch: {data.get('error') or 'see backup-restore.json'}")

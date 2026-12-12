@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from api.platform.schema import APP_SCHEMAS, EXPECTED_SCHEMAS, EXPECTED_TABLES, EXPECTED_VIEWS  # noqa: E402
+from db.seed_media_manifest import expected_media_counts  # noqa: E402
 
 DEFAULT_OUT = ROOT / "docs" / "health" / "backup-restore.json"
 RAW_URL = os.environ.get("DATABASE_URL", "postgresql:///langlab").replace("postgresql+psycopg://", "postgresql://", 1)
@@ -45,8 +46,10 @@ SAFE_URL = f"{_PARSED.scheme}://{_PARSED.hostname or ''}{_PARSED.path}"
 TIMEOUT = 180
 
 
-def run(cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True) -> subprocess.CompletedProcess:
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+def run(
+    cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout, env=env)
     if check and proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip().splitlines()
         raise RuntimeError(f"{cmd[0]} exit {proc.returncode}: {detail[0][:300] if detail else 'no output'}")
@@ -74,7 +77,7 @@ def restore_archive(dump: Path, target: str) -> str:
             lines = [
                 line
                 for line in sql.read_text(encoding="utf-8").splitlines(keepends=True)
-                if line.strip() != "SET transaction_timeout = 0;"
+                if not line.strip().startswith("SET transaction_timeout")
             ]
             filtered.write_text("".join(lines), encoding="utf-8")
             run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(filtered)])
@@ -156,7 +159,17 @@ def verify_restore(dump: Path, started: float) -> dict:
         created = True
         restore_mode = restore_archive(dump, target)
         restored_stats, restored_views, restored_alembic = database_stats(database_dsn(target))
-        verify = run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
+        expected_assets, expected_jobs = expected_media_counts()
+        verify = run(
+            ["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")],
+            env={
+                **os.environ,
+                "PGOPTIONS": (
+                    f"-c langlab.expected_assets={expected_assets} "
+                    f"-c langlab.expected_jobs={expected_jobs}"
+                ),
+            },
+        )
         verify_ok = "ALL CHECKS PASSED" in verify.stdout
 
         missing = sorted(set(source_stats) - set(restored_stats))
@@ -217,6 +230,8 @@ def verify_restore(dump: Path, started: float) -> dict:
                 "alembic_source": source_alembic,
                 "alembic_restored": restored_alembic,
                 "restore_mode": restore_mode,
+                "expected_assets": expected_assets,
+                "expected_jobs": expected_jobs,
                 "rto_seconds": rto,
             }
         )

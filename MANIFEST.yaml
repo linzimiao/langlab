@@ -7611,8 +7611,8 @@ files:
   id: SCR-041
   derived_from: []
   used_by: []
-  size_bytes: 70528
-  checksum: md5:2e43af06b62e3b5176c356b7a72a0a8b
+  size_bytes: 70636
+  checksum: md5:f85e3309cff6a3758338c587a5125fed
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7896,15 +7896,15 @@ files:
   delete_when: 随项目生命周期保留；废弃后归档
   rebuildable: 'no'
   rebuild_note: 人工维护代码；由 Git 历史可追溯
-  notes: '12,198 B；md5 879ab16061c936933b5abc7e2e4dca57'
+  notes: '12,761 B；md5 a24444a7c2e74fdf42a046ee4785dcf6'
   future_path: scripts/backup_restore_check.py
   scope: platform
   id: SCR-051
   derived_from: []
   used_by:
   - healthcheck.py
-  size_bytes: 12198
-  checksum: md5:879ab16061c936933b5abc7e2e4dca57
+  size_bytes: 12761
+  checksum: md5:a24444a7c2e74fdf42a046ee4785dcf6
 - path: /data/shared/langlab/scripts/check_the_checker.py
   category: script
   purpose: 检查检查器：在临时副本注入缺失文档/篡改哈希/假密钥/结构缺失/lint 缺陷，要求健康检查失败
