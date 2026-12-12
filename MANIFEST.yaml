@@ -17294,8 +17294,8 @@ files:
   id: SRC-183
   derived_from: []
   used_by: []
-  size_bytes: 94562
-  checksum: md5:8ad3a6f518bd325e8b0e5add6e288f91
+  size_bytes: 89306
+  checksum: md5:036ad88a6a3c2c6a58f99181c641c6bd
 - path: /data/shared/langlab/data/seed/official_en.srt
   category: source
   purpose: 官方英文 SRT（657 cue），字幕权威版本。
