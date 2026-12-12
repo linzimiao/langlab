@@ -1,4 +1,4 @@
-"""Workbench Cut 0+1 API tests (D-01–D-04 and API contract fields)."""
+"""Workbench API tests: Cut 0+1 invariants plus Cut 2 structure/flow data."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 from collections import Counter, defaultdict
 from uuid import uuid4
 
+import api.workbench as workbench_api
 import psycopg
 import pytest
 from api.workbench_versions import resolve_version
@@ -23,7 +24,7 @@ MATERIAL_QUERY = """
 SEED_VERSION_QUERY = """
     SELECT id, version_no FROM core.content_versions
     WHERE content_item_uuid = %s AND kind = 'structure'
-      AND payload->>'schema_version' = 'workbench-cut-0-1-v1'
+      AND payload->>'schema_version' = 'workbench-cut-2-v1'
     ORDER BY version_no
     LIMIT 1
 """
@@ -448,6 +449,12 @@ def test_viewer_state_separates_zoom_focus_and_viewport_by_lens(client, material
     assert state["state"]["follow"] is False
     assert state["state"]["panel"]["activeTab"] == "l4"
     assert state["state"]["viewport"] == preview_viewport
+    assert state["state"]["layout"] == {"splitPct": 45}
+    assert state["state"]["subtitleMode"] == "app"
+    assert state["state"]["showTranslation"] is False
+    assert state["state"]["captionPlacement"] == "overlay"
+    assert state["state"]["timingCalibration"] == {"offsetMs": 0, "scale": 1}
+    assert state["state"]["mediaSource"] == "video"
     assert state["content_version"] == tree["version"]["id"]
 
     learn_viewport = {"cx": 500, "cy": 600, "zoom": 0.7}
@@ -474,6 +481,229 @@ def test_viewer_state_separates_zoom_focus_and_viewport_by_lens(client, material
     assert learn["state"]["zoomLevel"] == "L1" and learn["state"]["viewport"] == learn_viewport
     assert preview["state"]["overlayMode"] == "pinned"
     assert learn["state"]["overlayMode"] == "peek"
+
+
+def test_cut2_tree_has_eight_levels_summary_attachments_and_inherited_l4(client, material):
+    viewer = str(uuid4())
+    tree = _tree(client, material, viewer, depth=6)
+    nodes = tree["nodes"]
+    levels = {node["level"] for node in nodes}
+    assert levels == {
+        "material",
+        "chapter",
+        "paragraph",
+        "sentence",
+        "chunk",
+        "word",
+        "morpheme",
+        "letter_cluster",
+    }
+    assert "summary" not in levels
+
+    timing_sources = {
+        "own",
+        "asr",
+        "forced_alignment",
+        "seed_interpolated",
+        "inherited",
+        "unknown",
+    }
+    assert all(node["timingSource"] in timing_sources for node in nodes)
+    by_uid = {node["uid"]: node for node in nodes}
+    l4 = [node for node in nodes if node["level"] in {"morpheme", "letter_cluster"}]
+    assert {node["level"] for node in l4} == {"morpheme", "letter_cluster"}
+    for node in l4:
+        parent = by_uid[node["parentUid"]]
+        assert parent["level"] == "word"
+        assert node["timingSource"] == "inherited"
+        assert node["startMs"] == parent["startMs"]
+        assert node["endMs"] == parent["endMs"]
+
+    summaries = tree["summaries"]
+    assert summaries
+    material_node = next(node for node in nodes if node["level"] == "material")
+    material_summary = next(item for item in summaries if item["scope"] == "material")
+    assert material_summary["scopeUid"] == material_node["uid"]
+    assert material_summary["contentVersionId"] == tree["version"]["id"]
+    assert material_summary["derived"] is True
+    assert material_summary["source"] in {"seed", "human", "ai"}
+    assert material_summary["body"].strip()
+    assert "startMs" not in material_summary and "endMs" not in material_summary
+    for item in summaries:
+        scope_node = by_uid[item["scopeUid"]]
+        assert scope_node["level"] == item["scope"]
+    assert len({item["scopeUid"] for item in summaries}) == len(summaries)
+
+    invalid = client.get(
+        f"/api/workbench/materials/{material['id']}/nodes",
+        params={"level": "summary", "viewerId": viewer},
+    )
+    assert invalid.status_code == 400
+    assert invalid.json()["error"]["message"] == "unknown level"
+
+
+def test_cut2_l4_endpoint_marks_both_axes_inherited(client, material):
+    response = client.get(
+        f"/api/workbench/materials/{material['id']}/l4",
+        params={"content_version": material["versionId"]},
+    )
+    assert response.status_code == 200, response.text
+    records = response.json()["occurrences"]
+    assert {item["axis"] for item in records} == {"morpheme", "letter_cluster"}
+    assert all(item["timingSource"] == "inherited" for item in records)
+    assert all(item["wordUid"] and item["wordText"] for item in records)
+
+
+def test_cut2_transcript_timing_sources_and_summaries_do_not_leak_into_sentences(client, material):
+    transcript = client.get(
+        f"/api/workbench/materials/{material['id']}/transcript",
+        params={"content_version": material["versionId"]},
+    )
+    assert transcript.status_code == 200, transcript.text
+    payload = transcript.json()
+    tokens = payload["tokens"]
+    assert tokens
+    allowed = {
+        "own",
+        "asr",
+        "forced_alignment",
+        "seed_interpolated",
+        "inherited",
+        "unknown",
+    }
+    assert all(token["timingSource"] in allowed for token in tokens)
+    assert all(isinstance(token["interpolated"], bool) for token in tokens)
+    interpolated = [token for token in tokens if token["interpolated"]]
+    with psycopg.connect(PLAIN_URL) as conn:
+        expected = conn.execute(
+            """
+            SELECT count(*)
+            FROM public.word_occurrences wo
+            JOIN public.utterances u ON u.id = wo.utterance_id
+            JOIN public.segments s ON s.id = u.segment_id
+            JOIN core.content_items ci ON ci.source_id = s.id::text
+            WHERE ci.id = %s::uuid AND wo.is_uncertain
+            """,
+            (material["id"],),
+        ).fetchone()[0]
+    assert len(interpolated) == expected
+    assert all(token["timingSource"] == "seed_interpolated" for token in interpolated)
+    assert all(token["startMs"] is not None and token["endMs"] is not None for token in interpolated)
+    with psycopg.connect(PLAIN_URL) as conn:
+        version_payload = conn.execute(
+            "SELECT payload FROM core.content_versions WHERE id = %s",
+            (material["versionId"],),
+        ).fetchone()[0]
+    translations = (version_payload or {}).get("translations") or {}
+    for sentence in payload["sentences"]:
+        assert sentence["translationZh"] == translations.get(sentence["uid"])
+        assert all(token["sentenceUid"] == sentence["uid"] for token in sentence["tokens"])
+
+
+def test_cut2_display_cues_are_sentence_level_and_real(client, material):
+    response = client.get(
+        f"/api/workbench/materials/{material['id']}/display-cues",
+        params={"content_version": material["versionId"]},
+    )
+    assert response.status_code == 200, response.text
+    cues = response.json()["cues"]
+    assert len(cues) == 66
+    seen: set[str] = set()
+    for cue in cues:
+        assert cue["sentenceUid"] not in seen
+        seen.add(cue["sentenceUid"])
+        assert cue["startMs"] < cue["endMs"]
+        assert 1 <= len(cue["lines"]) <= 2
+        assert len(cue["charRanges"]) == len(cue["lines"])
+        assert all(line.strip() for line in cue["lines"])
+        assert all(0 <= item["start"] < item["end"] for item in cue["charRanges"])
+
+
+def test_cut2_viewer_state_round_trip_and_validation(client, material):
+    viewer = str(uuid4())
+    base = f"/api/workbench/materials/{material['id']}/viewer-state"
+    tree = _tree(client, material, viewer)
+    burned_in = tree["material"]["media"]["captionsBurnedIn"]
+
+    put = client.put(
+        base,
+        json={
+            "viewerId": viewer,
+            "lens": "learn",
+            "layout": {"splitPct": 58},
+            "subtitleMode": "app",
+            "showTranslation": True,
+            "captionPlacement": "below",
+            "timingCalibration": {"offsetMs": 120, "scale": 1.01},
+            "mediaSource": "audio",
+        },
+    )
+    assert put.status_code == 200, put.text
+    state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
+    assert state["layout"] == {"splitPct": 58}
+    assert state["subtitleMode"] == "app"
+    assert state["showTranslation"] is True
+    assert state["captionPlacement"] == "below"
+    assert state["timingCalibration"] == {"offsetMs": 120, "scale": 1.01}
+    assert state["mediaSource"] == "audio"
+
+    assert client.put(base, json={"viewerId": viewer, "layout": {"splitPct": 90}}).status_code == 422
+    assert (
+        client.put(
+            base, json={"viewerId": viewer, "timingCalibration": {"offsetMs": 700, "scale": 1}}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put(
+            base, json={"viewerId": viewer, "timingCalibration": {"offsetMs": 0, "scale": 1.2}}
+        ).status_code
+        == 422
+    )
+    if not burned_in:
+        original = client.put(base, json={"viewerId": viewer, "subtitleMode": "original"})
+        assert original.status_code == 422
+        assert original.json()["error"]["message"] == "original_subtitles_unavailable"
+
+
+def test_cut2_burned_in_defaults_mask_and_original_availability(
+    client, material, monkeypatch
+):
+    viewer = str(uuid4())
+    base = f"/api/workbench/materials/{material['id']}/viewer-state"
+    tree = _tree(client, material, viewer)
+    media = tree["material"]["media"]
+    assert media["captionsBurnedIn"] is True
+    mask = media["burnedInMask"]
+    assert 0 <= mask["topPct"] <= 100
+    assert 0 < mask["heightPct"] <= 100
+    assert mask["topPct"] + mask["heightPct"] <= 100
+
+    state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
+    assert state["subtitleMode"] == "app"
+
+    original = client.put(
+        base,
+        json={"viewerId": viewer, "lens": "learn", "subtitleMode": "original"},
+    )
+    assert original.status_code == 200, original.text
+    state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
+    assert state["subtitleMode"] == "original"
+
+    actual_material_media = workbench_api._material_media
+
+    def without_burned_in(metadata, version_payload=None):
+        result = actual_material_media(metadata, version_payload)
+        result["captionsBurnedIn"] = False
+        return result
+
+    monkeypatch.setattr(workbench_api, "_material_media", without_burned_in)
+    rejected = client.put(
+        base,
+        json={"viewerId": viewer, "lens": "learn", "subtitleMode": "original"},
+    )
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["message"] == "original_subtitles_unavailable"
 
 
 def test_outline_children_and_stale_selection_token(client, material):
@@ -506,7 +736,19 @@ def test_outline_children_and_stale_selection_token(client, material):
 
 def test_new_workbench_events_are_accepted(client, material):
     viewer = str(uuid4())
-    for event_type in ("overlay_change", "panel_change", "follow_change", "stale_dropped", "loop_change", "rate_change"):
+    for event_type in (
+        "overlay_change",
+        "panel_change",
+        "follow_change",
+        "stale_dropped",
+        "loop_change",
+        "rate_change",
+        "subtitle_mode_change",
+        "translation_toggle",
+        "zoom_change",
+        "timing_calibration_change",
+        "media_source_change",
+    ):
         response = client.post(
             "/api/workbench/events",
             json={

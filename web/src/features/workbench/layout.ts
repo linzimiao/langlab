@@ -1,8 +1,22 @@
 import type { Level, TreeNode, Viewport, ZoomLevel } from "./types";
 
+export const STRUCTURAL_LEVELS: Level[] = [
+  "material",
+  "chapter",
+  "paragraph",
+  "sentence",
+  "chunk",
+  "word",
+  "morpheme",
+  "letter_cluster",
+];
+
+export function isStructuralLevel(value: string): value is Level {
+  return (STRUCTURAL_LEVELS as string[]).includes(value);
+}
+
 export const LEVEL_RANK: Record<Level, number> = {
   material: 0,
-  summary: 1,
   chapter: 1,
   paragraph: 2,
   sentence: 3,
@@ -14,7 +28,6 @@ export const LEVEL_RANK: Record<Level, number> = {
 
 export const LEVEL_LABEL: Record<Level, string> = {
   material: "素材",
-  summary: "摘要",
   chapter: "章",
   paragraph: "段",
   sentence: "句",
@@ -25,7 +38,7 @@ export const LEVEL_LABEL: Record<Level, string> = {
 };
 
 export const LOD_BANDS: { id: ZoomLevel; label: string; depth: number }[] = [
-  { id: "L0", label: "摘要 · 章 · 段", depth: 2 },
+  { id: "L0", label: "素材 · 章 · 段", depth: 2 },
   { id: "L1", label: "句", depth: 3 },
   { id: "L2", label: "语块", depth: 4 },
   { id: "L3", label: "词", depth: 5 },
@@ -39,7 +52,6 @@ const MAX_ROWS = 720;
 
 const X: Record<Level, number> = {
   material: 0,
-  summary: 340,
   chapter: 340,
   paragraph: 720,
   sentence: 1100,
@@ -51,7 +63,6 @@ const X: Record<Level, number> = {
 
 const WIDTH: Record<Level, number> = {
   material: 280,
-  summary: 440,
   chapter: 300,
   paragraph: 300,
   sentence: 560,
@@ -63,7 +74,6 @@ const WIDTH: Record<Level, number> = {
 
 const HEIGHT: Record<Level, number> = {
   material: 92,
-  summary: 118,
   chapter: 68,
   paragraph: 62,
   sentence: 74,
@@ -110,7 +120,8 @@ function chapterOf(node: TreeNode, byUid: Map<string, TreeNode>): string | null 
  * when zoom, focus or expansion changes. Parent Y is centered over all of its
  * children; rows are clamped to a finite canvas (`MAX_ROWS`).
  */
-export function buildWorld(nodes: TreeNode[]): WorldLayout {
+export function buildWorld(allNodes: TreeNode[]): WorldLayout {
+  const nodes = allNodes.filter((node) => isStructuralLevel(node.level));
   const byNode = new Map(nodes.map((node) => [node.uid, node]));
   const children = new Map<string, TreeNode[]>();
   for (const node of nodes) {
@@ -260,8 +271,8 @@ export function fitViewport(
   padding = 56,
   maxZoom = 1.2,
 ): Viewport {
-  const usableW = Math.max(160, width - padding * 2);
-  const usableH = Math.max(160, height - padding * 2);
+  const usableW = Math.max(1, width - padding * 2);
+  const usableH = Math.max(1, height - padding * 2);
   const zoom = Math.min(maxZoom, usableW / Math.max(bounds.width, 1), usableH / Math.max(bounds.height, 1));
   return {
     cx: bounds.minX + bounds.width / 2,
@@ -293,7 +304,6 @@ export function formatTime(ms: number | null | undefined): string {
 
 export function nodeTitle(node: TreeNode): string {
   if (node.level === "material") return node.label || node.text || "素材";
-  if (node.level === "summary") return "素材摘要";
   if (node.level === "chapter" || node.level === "paragraph") return node.label || LEVEL_LABEL[node.level];
   return node.text || node.label || LEVEL_LABEL[node.level];
 }

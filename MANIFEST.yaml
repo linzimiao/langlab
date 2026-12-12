@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 826
-  total_bytes: 4960264143
+  total_files: 848
+  total_bytes: 4960451953
   missing_entries: 1
-  platform_files: 579
-  platform_bytes: 39823653
+  platform_files: 601
+  platform_bytes: 40011463
 counts:
   by_category:
     source: 2
@@ -42,30 +42,30 @@ counts:
     archived: 10
     deprecated: 0
   by_category_platform:
-    source: 179
+    source: 197
     intermediate: 1
     final: 19
     evidence: 113
     doc: 136
-    script: 131
+    script: 135
     temp: 0
     environment: 0
   by_category_all:
-    source: 181
+    source: 199
     intermediate: 6
     final: 24
     evidence: 247
     doc: 138
-    script: 143
+    script: 147
     temp: 49
     environment: 38
   by_status_platform:
-    active: 569
+    active: 601
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 618
+    active: 650
     temp: 53
     archived: 144
     deprecated: 1
@@ -5995,8 +5995,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 714291
-  checksum: md5:8f54b0faebb214d867be0ab5dc2f6f71
+  size_bytes: 720893
+  checksum: md5:69a2a65a83e8668bffd39374a422ad84
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -7692,7 +7692,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8508
-  checksum: md5:3a92351c3d2dd3960f510bb33d51cdaf
+  checksum: md5:8d0e9452ab6d7b1689d161413abd3f44
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -8010,7 +8010,7 @@ files:
   used_by:
   - healthcheck.py
   size_bytes: 4406
-  checksum: md5:348d102eb08511f98c12cc9246f1b406
+  checksum: md5:e4733f0ef7e9703d6895b3b8dc8b0036
 - path: /data/shared/langlab/tests/test_fault_injection.py
   category: script
   purpose: 故障注入测试：数据库/邮件/设置异常下的降级与不泄露内部细节。
@@ -16497,8 +16497,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 71308
-  checksum: md5:2ff9b1dda109c49b28a4759d54cd1332
+  size_bytes: 83767
+  checksum: md5:5e4a0ea1c617065bce9c7843c36657a9
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16543,8 +16543,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 36017
-  checksum: md5:4afce220626857bda9793dff50d57c2f
+  size_bytes: 43010
+  checksum: md5:8299be3d2bc0afb2433b36fef4eea1ef
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16609,8 +16609,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 21480
-  checksum: md5:661e440dfa8cf4b739ea6661dc9580a4
+  size_bytes: 30890
+  checksum: md5:6ba588876de84253748e9975f51ecbd7
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16632,8 +16632,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 7373
-  checksum: md5:524325175c8658e5588439c274393860
+  size_bytes: 8424
+  checksum: md5:f250bd29a1f9a910ff70ef435c752ff3
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16654,8 +16654,8 @@ files:
   - DOC-130
   used_by:
   - SRC-175
-  size_bytes: 9572
-  checksum: md5:a0459c7e9fe2c6c37fcbf29e5862d8fa
+  size_bytes: 9794
+  checksum: md5:4fa42b3fb312713ef2d646f18c94efca
 - path: /data/shared/langlab/web/src/features/workbench/workbench.css
   category: source
   purpose: 工作台样式：深色画布、双投影舞台、覆盖层、检查器、状态栏与 760px 移动响应式。
@@ -16676,8 +16676,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 44811
-  checksum: md5:0e57a5e8ab16f79fffe5e74187138117
+  size_bytes: 59510
+  checksum: md5:53b1a6d2494672ce7313579723e9ead1
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16702,8 +16702,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 101196
-  checksum: md5:b2d326f13063aa0c2a7e57c900e9c9d8
+  size_bytes: 136348
+  checksum: md5:2fc3a8fb5709bbb940587d368e7fefd4
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -16724,8 +16724,8 @@ files:
   - DOC-135
   used_by:
   - SRC-175
-  size_bytes: 1982
-  checksum: md5:91c8f96ccb6e0c1b39333c76b0aa2b0e
+  size_bytes: 4052
+  checksum: md5:e4adfa6be882457ff76cf0cd85575fc3
 - path: /data/shared/langlab/docs/product/workbench/LEARN_SLICE.md
   category: doc
   purpose: Learn 垂直切片实现规格：Preview 打磨八项、三轨精听、目标闭环、L-01–L-08 验收与完成定义。
@@ -16863,8 +16863,8 @@ files:
   derived_from:
   - SRC-177
   used_by: []
-  size_bytes: 2336
-  checksum: md5:da0926652bec173080227e41ea90341d
+  size_bytes: 5058
+  checksum: md5:37eb52bb2767b05fc7b8682b2e2f5844
 - path: /data/shared/langlab/api/workbench_versions.py
   category: script
   purpose: 工作台内容版本解析：ChangeSet→ContentVersion→PublishedPointer 链、stale 判定与版本化读取。
@@ -16954,8 +16954,8 @@ files:
   - DOC-136
   used_by:
   - SRC-175
-  size_bytes: 5523
-  checksum: md5:3b7aa976a5be97f8af7be7d59c838de9
+  size_bytes: 8777
+  checksum: md5:369cd82ac5725103710eb7476d2ab61a
 - path: /data/shared/langlab/deploy/README.md
   category: doc
   purpose: Ubuntu 24.04 单机部署手册：基础环境、建库、构建、systemd、Nginx/TLS、备份与更新回滚。
@@ -17376,6 +17376,468 @@ files:
   used_by: []
   size_bytes: 732121
   checksum: md5:55f5db1a0c1c0ecde66b53befdcc9968
+- path: /data/shared/langlab/migrations/versions/0020_workbench_cut_2.py
+  category: script
+  purpose: 第 2 刀（2.0）迁移：summary 结构行迁入 payload.summaries、八层/时间来源/L4、viewer state 新字段、事件类型与约束。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；langlab_test 与全新库均验证
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: migrations/versions/0020_workbench_cut_2.py
+  scope: platform
+  id: SCR-143
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 10830
+  checksum: md5:2e7624039f23a8dcc210affb49600343
+- path: /data/shared/langlab/scripts/check_wb_typography.py
+  category: script
+  purpose: 静态检查工作台字号变量与无硬编码正文 px，防止缩放/LOD 字号回退。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: python3 scripts/check_wb_typography.py
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: scripts/check_wb_typography.py
+  scope: platform
+  id: SCR-144
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2125
+  checksum: md5:ab0a3584123e6a97920ba8710eca6c20
+- path: /data/shared/langlab/scripts/check_workbench_verbatim.py
+  category: script
+  purpose: 静态检查工作台主文本不得自动展开缩写、不得回写 verbatim 文本。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: python3 scripts/check_workbench_verbatim.py
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: scripts/check_workbench_verbatim.py
+  scope: platform
+  id: SCR-145
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 1160
+  checksum: md5:c2fcec1ae5e6b90a1ac4cf29773f056a
+- path: /data/shared/langlab/tests/test_seed_verbatim.py
+  category: script
+  purpose: 种子 verbatim 与官方双语映射 pytest：句/词原文、缩写、字符区间、66 句官方中译。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: pytest tests/test_seed_verbatim.py
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: tests/test_seed_verbatim.py
+  scope: platform
+  id: SCR-146
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 4966
+  checksum: md5:d567b9d4661e8d0ab07c8d32eda57552
+- path: /data/shared/langlab/web/src/features/workbench/AudioTrack.tsx
+  category: source
+  purpose: 工作台音频波形轨：800 bucket 峰值、句/语块 span、点击 seek、playhead 与不可用降级。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npm run build；vitest waveform.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/AudioTrack.tsx
+  scope: platform
+  id: SRC-188
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 6737
+  checksum: md5:03891f78cb9ba6e443f9c5b0df0d9c1a
+- path: /data/shared/langlab/web/src/features/workbench/BurnedInMask.tsx
+  category: source
+  purpose: 烧录字幕遮罩：按视频内容矩形与 78/22 参数定位，原字幕模式关闭。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npm run build
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/BurnedInMask.tsx
+  scope: platform
+  id: SRC-189
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2899
+  checksum: md5:58ba1245cf1ffab43a6202f1004711ef
+- path: /data/shared/langlab/web/src/features/workbench/FlowLayer.tsx
+  category: source
+  purpose: 歌词流层：60% 阅读线、虚拟化、句/词选择、暂停局部结构、gap 占位与翻译。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npm run build；vitest flow.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/FlowLayer.tsx
+  scope: platform
+  id: SRC-190
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 18230
+  checksum: md5:0baa95c020aaf7d37260da3c0f168739
+- path: /data/shared/langlab/web/src/features/workbench/calibration.test.ts
+  category: source
+  purpose: 时间校准单测：offset/scale 归一化、内容/媒体时间互转与标签。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/calibration.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/calibration.test.ts
+  scope: platform
+  id: SRC-191
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2512
+  checksum: md5:e73c9169ea0c879862b1819f9a979d4c
+- path: /data/shared/langlab/web/src/features/workbench/calibration.ts
+  category: source
+  purpose: 时间校准：offset -500..500ms、scale 0.98..1.02、canonical 时间不变的内容/媒体时间换算。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/calibration.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/calibration.ts
+  scope: platform
+  id: SRC-192
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 1407
+  checksum: md5:15e768db2993fe7ff7ba38ef1bdc85cb
+- path: /data/shared/langlab/web/src/features/workbench/flow.test.ts
+  category: source
+  purpose: 歌词流单测：阅读线、虚拟窗口、gap 与跟随。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/flow.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/flow.test.ts
+  scope: platform
+  id: SRC-193
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 1838
+  checksum: md5:2d6480e3fcecec5b2736d45fad8074dc
+- path: /data/shared/langlab/web/src/features/workbench/flow.ts
+  category: source
+  purpose: 歌词流计算：60% 阅读线、可见窗口虚拟化、句索引与锚点。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/flow.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/flow.ts
+  scope: platform
+  id: SRC-194
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 3474
+  checksum: md5:0fc46521658801b5632265c034a6ac3a
+- path: /data/shared/langlab/web/src/features/workbench/language.test.ts
+  category: source
+  purpose: 语言层单测：句级译文、空译文不占位与原文保留。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/language.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/language.test.ts
+  scope: platform
+  id: SRC-195
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 1338
+  checksum: md5:63f7e7431f893b2d5a67b0437636b0ec
+- path: /data/shared/langlab/web/src/features/workbench/language.ts
+  category: source
+  purpose: 语言层：句级中文译文可见性与空值过滤。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/language.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/language.ts
+  scope: platform
+  id: SRC-196
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 797
+  checksum: md5:76e164548fe2df962c0e1670510131b0
+- path: /data/shared/langlab/web/src/features/workbench/layout.test.ts
+  category: source
+  purpose: 八层/无 summary/rank/投影/LOD 与 L4 两轴单测。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/layout.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/layout.test.ts
+  scope: platform
+  id: SRC-197
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 4000
+  checksum: md5:fa4d19ed19b1e1706d93d2c58d30103a
+- path: /data/shared/langlab/web/src/features/workbench/local-structure.test.ts
+  category: source
+  purpose: 暂停局部结构单测：chunk/word 展开与 40% 高度约束。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/local-structure.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/local-structure.test.ts
+  scope: platform
+  id: SRC-198
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2167
+  checksum: md5:08a2df6d65303f88ed829b9ece8eeece
+- path: /data/shared/langlab/web/src/features/workbench/playback.test.ts
+  category: source
+  purpose: 主时钟单测：video/audio attach、seek、loop、事件去重、content-time 校准与 40ms 循环回跳。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/playback.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/playback.test.ts
+  scope: platform
+  id: SRC-199
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 6607
+  checksum: md5:bdb0f0e1008745e9027c8125509a1598
+- path: /data/shared/langlab/web/src/features/workbench/selection.test.ts
+  category: source
+  purpose: 选择/循环单测：canLoop、inherited/none 不循环与重复选择。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/selection.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/selection.test.ts
+  scope: platform
+  id: SRC-200
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 3013
+  checksum: md5:710dcf1153c678a42dc1aa1dfd2c4cbe
+- path: /data/shared/langlab/web/src/features/workbench/selection.ts
+  category: source
+  purpose: 选择与循环能力：own/inherited/none 时间来源判定，派生节点不可循环。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/selection.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/selection.ts
+  scope: platform
+  id: SRC-201
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2157
+  checksum: md5:701d6825083e6ea607a9ac3c30528982
+- path: /data/shared/langlab/web/src/features/workbench/waveform.test.ts
+  category: source
+  purpose: 波形单测：峰值计算、缓存键、IndexedDB 缓存与超时。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/waveform.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/waveform.test.ts
+  scope: platform
+  id: SRC-202
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 4746
+  checksum: md5:05120c9fc8d52e60f321f0e85a57bf1d
+- path: /data/shared/langlab/web/src/features/workbench/waveform.ts
+  category: source
+  purpose: 客户端波形：800 bucket 峰值、8s 超时、IndexedDB 缓存与可注入解码依赖。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/waveform.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/waveform.ts
+  scope: platform
+  id: SRC-203
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 6276
+  checksum: md5:6b31ffdfadd3ea4321d2177712f5d6c2
+- path: /data/shared/langlab/web/src/features/workbench/zoom.test.ts
+  category: source
+  purpose: 滚轮缩放单测：deltaMode 归一化、单帧合并、clamp 与指针锚点。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/zoom.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/zoom.test.ts
+  scope: platform
+  id: SRC-204
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 3469
+  checksum: md5:bcd2dd3797bb90fe8cd2d3983cc8ee87
+- path: /data/shared/langlab/web/src/features/workbench/zoom.ts
+  category: source
+  purpose: 画布缩放：deltaMode 归一化、每帧一次、0.18–4 clamp 与指针锚点。
+  owner: langlab
+  source: 人工编写（实现任务）
+  format: TypeScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: npx vitest run src/features/workbench/zoom.test.ts
+  notes: CUT_2 2.0（2026-12-12）实现文件；C2/D2 验收通过。
+  future_path: web/src/features/workbench/zoom.ts
+  scope: platform
+  id: SRC-205
+  derived_from:
+  - DOC-138
+  used_by: []
+  size_bytes: 2428
+  checksum: md5:859100df0914658db58d626daa741733
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s

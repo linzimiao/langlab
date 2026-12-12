@@ -887,6 +887,159 @@
         }
       }
     },
+    "/api/workbench/materials/{material_id}/display-cues": {
+      "get": {
+        "tags": [
+          "workbench"
+        ],
+        "summary": "Get Display Cues",
+        "description": "Minimal read-only display cues: one cue per sentence, at most two lines.\n\nCues are derived from existing sentence/token character ranges.  No table,\nno edits and no persistence: the endpoint exists so the stage and flow can\nshare the same stable line breaks.",
+        "operationId": "get_display_cues_api_workbench_materials__material_id__display_cues_get",
+        "parameters": [
+          {
+            "name": "material_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Material Id"
+            }
+          },
+          {
+            "name": "viewerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Viewerid"
+            }
+          },
+          {
+            "name": "versionId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Versionid"
+            }
+          },
+          {
+            "name": "content_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Content Version"
+            }
+          },
+          {
+            "name": "selection_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Selection Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Display Cues Api Workbench Materials  Material Id  Display Cues Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the 1 MiB limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled server error (details are not exposed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/workbench/materials/{material_id}/l4": {
       "get": {
         "tags": [
@@ -19168,6 +19321,19 @@
         ],
         "title": "LayerInfoOut"
       },
+      "LayoutIn": {
+        "properties": {
+          "splitPct": {
+            "type": "number",
+            "maximum": 70.0,
+            "minimum": 30.0,
+            "title": "Splitpct",
+            "default": 45
+          }
+        },
+        "type": "object",
+        "title": "LayoutIn"
+      },
       "LearnedItemListOut": {
         "properties": {
           "total": {
@@ -19903,6 +20069,11 @@
           "demo_audio": {
             "type": "boolean",
             "title": "Demo Audio"
+          },
+          "captions_burned_in": {
+            "type": "boolean",
+            "title": "Captions Burned In",
+            "default": false
           }
         },
         "type": "object",
@@ -25122,6 +25293,26 @@
         ],
         "title": "TargetProgressOut"
       },
+      "TimingCalibrationIn": {
+        "properties": {
+          "offsetMs": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": -500.0,
+            "title": "Offsetms",
+            "default": 0
+          },
+          "scale": {
+            "type": "number",
+            "maximum": 1.02,
+            "minimum": 0.98,
+            "title": "Scale",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "TimingCalibrationIn"
+      },
       "TokenAnchor": {
         "properties": {
           "segment_id": {
@@ -25996,6 +26187,45 @@
             "type": "boolean",
             "title": "Follow",
             "default": true
+          },
+          "layout": {
+            "$ref": "#/components/schemas/LayoutIn"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "app",
+              "original",
+              "off"
+            ],
+            "title": "Subtitlemode",
+            "default": "app"
+          },
+          "showTranslation": {
+            "type": "boolean",
+            "title": "Showtranslation",
+            "default": false
+          },
+          "captionPlacement": {
+            "type": "string",
+            "enum": [
+              "overlay",
+              "below"
+            ],
+            "title": "Captionplacement",
+            "default": "overlay"
+          },
+          "timingCalibration": {
+            "$ref": "#/components/schemas/TimingCalibrationIn"
+          },
+          "mediaSource": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio"
+            ],
+            "title": "Mediasource",
+            "default": "video"
           }
         },
         "type": "object",
@@ -27023,6 +27253,17 @@
           "spoken_text": {
             "type": "string",
             "title": "Spoken Text"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
           },
           "words": {
             "items": {

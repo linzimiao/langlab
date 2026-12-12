@@ -25,7 +25,7 @@ from uuid import UUID, uuid5
 import psycopg
 from psycopg.types.json import Jsonb
 
-ROOT = Path("/data/shared/langlab")
+ROOT = Path(__file__).resolve().parent.parent
 DSN = os.environ.get("DATABASE_URL", "postgresql:///langlab")
 NAMESPACE = UUID("9a7c3d2e-5b1f-4a6c-8d0e-2f4b6a8c0d1e")
 DEMO = True
@@ -271,10 +271,17 @@ def main() -> None:
         utterances = cur.fetchall()
         if len(utterances) != 66:
             raise SystemExit(f"expected 66 utterances, got {len(utterances)}")
+        translations_by_idx = load_official_translations(utterances)
+        if translations_by_idx:
+            missing = sorted(
+                set(range(1, len(utterances) + 1)) - set(translations_by_idx)
+            )
+            if missing:
+                raise SystemExit(f"official translations missing for sentences: {missing}")
 
         cur.execute(
             """
-            SELECT id, utterance_id, idx, start_seconds, end_seconds, surface
+            SELECT id, utterance_id, idx, start_seconds, end_seconds, surface, is_uncertain
             FROM public.word_occurrences
             WHERE segment_id = %s
             ORDER BY idx
@@ -331,7 +338,7 @@ def main() -> None:
             definition_refs[key] = version_id
 
         # -- one stable Cut 0+1 structure version --------------------------
-        version_id = uid("structure-version", str(material_id), "cut-0-1")
+        version_id = uid("structure-version", str(material_id), "cut-2")
         cur.execute(
             "SELECT version_no FROM core.content_versions WHERE id = %s",
             (version_id,),
@@ -360,8 +367,8 @@ def main() -> None:
                 version_id,
                 material_id,
                 version_no,
-                Jsonb({"schema_version": "workbench-cut-0-1-v1", "demo_structure": DEMO}),
-                sha256_text("workbench-cut-0-1-v1"),
+                Jsonb({"schema_version": "workbench-cut-2-v1", "demo_structure": DEMO}),
+                sha256_text("workbench-cut-2-v1"),
             ),
         )
         cur.execute(
@@ -404,6 +411,7 @@ def main() -> None:
             speaker: dict | None = None,
             overlap: bool = False,
             metadata: dict | None = None,
+            timing_source: str | None = None,
         ) -> dict:
             if parent is None:
                 stable_key = key
@@ -434,6 +442,14 @@ def main() -> None:
                 "speaker_label": speaker["label"] if speaker else None,
                 "speaker_color_token": speaker["color"] if speaker else None,
                 "overlap": overlap,
+                "timing_source": timing_source
+                or (
+                    "inherited"
+                    if level in {"morpheme", "letter_cluster"}
+                    else "own"
+                    if start_ms is not None
+                    else "unknown"
+                ),
                 "metadata": metadata or {},
             }
             rows.append(node)
@@ -579,6 +595,7 @@ def main() -> None:
                                 primary_token_id=word[0],
                                 speaker=speaker,
                                 metadata={"demo": True, "surface": word[5]},
+                                timing_source="seed_interpolated" if word[6] else "own",
                             )
                             bare = clean_word(word[5])
                             if bare in MORPHEME_WORDS and bare not in l4_words_done and word_start is not None:
@@ -624,6 +641,7 @@ def main() -> None:
                         chunk_no += 1
 
         validate_structure(rows)
+        validate_verbatim(rows, utterances)
 
         counts = defaultdict(int)
         for node in rows:
@@ -694,12 +712,37 @@ def main() -> None:
         ]
 
         payload = {
-            "schema_version": "workbench-cut-0-1-v1",
+            "schema_version": "workbench-cut-2-v1",
             "demo_structure": DEMO,
             "demo_material": DEMO,
             "node_count": len(rows),
             "counts": dict(sorted(counts.items())),
-            "summary": SUMMARY,
+            "media": {
+                "captionsBurnedIn": True,
+                "burnedInMask": {"topPct": 78, "heightPct": 22},
+                "captionPlacementDefault": "overlay",
+            },
+            "translations": {
+                str(sentence_nodes[idx]["segment_uid"]): text
+                for idx, text in sorted(translations_by_idx.items())
+                if idx in sentence_nodes
+            },
+            "summaries": [
+                {
+                    "scope": "material",
+                    "scopeUid": str(root["segment_uid"]),
+                    "title": SUMMARY["topic"],
+                    "body": "\n".join(
+                        [
+                            f"谁：{SUMMARY['who']}",
+                            f"主题：{SUMMARY['topic']}",
+                            *(f"· {point}" for point in SUMMARY["key_points"]),
+                            f"为什么值得学：{SUMMARY['why']}",
+                        ]
+                    ),
+                    "source": "seed",
+                }
+            ],
             "questions": questions,
             "speakers": speakers,
             "source": "seg01_verbatim",
@@ -739,13 +782,13 @@ def main() -> None:
                     start_ms, end_ms, start_token_ordinal, end_token_ordinal,
                     char_start, char_end, text_surface, text_normalized, label, language,
                     anchor_status, primary_token_id, definition_ref, source, confidence,
-                    review_status, flags, metadata,
+                    review_status, flags, metadata, timing_source,
                     speaker_id, speaker_label, speaker_color_token, overlap
                 ) VALUES (
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                     %s, %s, %s, %s, %s, %s, %s, %s, %s, 'en',
                     %s, %s, %s, 'import', %s, 'approved', %s, %s,
-                    %s, %s, %s, %s
+                    %s, %s, %s, %s, %s
                 )
                 ON CONFLICT (content_version_id, segment_uid) DO UPDATE SET
                     parent_id = EXCLUDED.parent_id, ordinal = EXCLUDED.ordinal,
@@ -780,6 +823,7 @@ def main() -> None:
                     0.85 if DEMO else 0.95,
                     Jsonb({"demo": DEMO}),
                     Jsonb(node["metadata"]),
+                    node["timing_source"],
                     node["speaker_id"],
                     node["speaker_label"],
                     node["speaker_color_token"],
@@ -792,7 +836,121 @@ def main() -> None:
         print("counts:", dict(sorted(counts.items())))
         print("material:", material_id)
         print("summary/questions/speakers: demo payload", len(questions), len(speakers))
+        print("translations:", len(translations_by_idx), "sentences (official bilingual srt)")
 
+
+CUE_TIME_RE = re.compile(
+    r"(\d+):(\d+):(\d+),(\d+) --> (\d+):(\d+):(\d+),(\d+)"
+)
+CJK_RE = re.compile(r"[\u3400-\u9fff]")
+
+
+def join_zh(parts: list[str]) -> str:
+    out = ""
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        if out and out[-1].isascii() and out[-1].isalnum() and part[0].isascii() and part[0].isalnum():
+            out += " "
+        out += part
+    return out
+
+
+def load_official_translations(utterances: list[tuple]) -> dict[int, str]:
+    """Map real official Chinese cues onto the demo sentence windows.
+
+    The demo is the first 3:44 of the official bilingual interview. Cues are
+    assigned to the sentence with the largest time overlap; nothing is
+    generated when the official source has no cue for a window.
+    """
+    path = ROOT / "data" / "seed" / "official_bilingual.srt"
+    if not path.exists():
+        return {}
+    blocks = re.split(r"\r?\n\r?\n", path.read_text(encoding="utf-8-sig").strip())
+    windows = [
+        (int(row[1]), int(float(row[2]) * 1000), int(float(row[3]) * 1000))
+        for row in utterances
+    ]
+    buckets: dict[int, list[tuple[int, str]]] = defaultdict(list)
+    for block in blocks:
+        lines = block.splitlines()
+        if len(lines) < 3:
+            continue
+        match = CUE_TIME_RE.fullmatch(lines[1].strip())
+        if match is None:
+            continue
+        text = " ".join(line.strip() for line in lines[2:] if line.strip())
+        if not CJK_RE.search(text):
+            continue
+        parts = [int(value) for value in match.groups()]
+        start = parts[0] * 3_600_000 + parts[1] * 60_000 + parts[2] * 1000 + parts[3]
+        end = parts[4] * 3_600_000 + parts[5] * 60_000 + parts[6] * 1000 + parts[7]
+        best_idx = None
+        best_overlap = 0
+        for idx, window_start, window_end in windows:
+            overlap = min(end, window_end) - max(start, window_start)
+            if overlap > best_overlap:
+                best_idx = idx
+                best_overlap = overlap
+        if best_idx is not None:
+            buckets[best_idx].append((start, text))
+    return {
+        idx: join_zh([text for _, text in sorted(parts)])
+        for idx, parts in buckets.items()
+    }
+
+
+def validate_verbatim(nodes: list[dict], utterances: list[tuple]) -> None:
+    """Lock the Workbench surface to the verbatim utterance/word occurrences."""
+    by_uid = {node["segment_uid"]: node for node in nodes}
+    source = {int(row[1]): str(row[4]) for row in utterances}
+
+    def sentence_of(node: dict) -> dict | None:
+        cursor: dict | None = node
+        while cursor is not None and cursor["level"] not in {"sentence", "material"}:
+            cursor = by_uid.get(cursor["parent_uid"]) if cursor["parent_uid"] else None
+        return cursor if cursor and cursor["level"] == "sentence" else None
+
+    for node in nodes:
+        if node["level"] == "sentence":
+            idx = int(node["metadata"].get("utterance_idx", -1))
+            expected = source.get(idx)
+            if expected is None:
+                raise SystemExit(f"sentence {node['stable_key']} has no source utterance")
+            if node["text_surface"] != expected:
+                raise SystemExit(
+                    f"verbatim drift at {node['stable_key']}: {node['text_surface']!r} != {expected!r}"
+                )
+            continue
+        if node["level"] not in {"chunk", "word"}:
+            continue
+        sentence = sentence_of(node)
+        if sentence is None:
+            raise SystemExit(f"{node['level']} {node['stable_key']} has no sentence ancestor")
+        if node["char_start"] is not None and node["char_end"] is not None:
+            sliced = sentence["text_surface"][node["char_start"]:node["char_end"]]
+            if node["text_surface"] != sliced:
+                raise SystemExit(
+                    f"{node['level']} {node['stable_key']} is not a verbatim slice: "
+                    f"{node['text_surface']!r} != {sliced!r}"
+                )
+        if node["level"] == "word":
+            surface = node["metadata"].get("surface")
+            if surface and clean_word(node["text_surface"]) != clean_word(str(surface)):
+                raise SystemExit(
+                    f"word {node['stable_key']} lost its surface: {node['text_surface']!r} vs {surface!r}"
+                )
+
+    sentences = [node["text_surface"] for node in nodes if node["level"] == "sentence"]
+    joined = "\n".join(sentences)
+    for sample in ("I'm", "don't", "gonna"):
+        if sample in " ".join(source.values()) and sample not in joined:
+            raise SystemExit(f"verbatim sample {sample!r} missing from seeded sentences")
+    if "I am " in joined and "I am " not in " ".join(source.values()):
+        raise SystemExit("expanded 'I am' leaked into the seeded sentences")
+    if "do not " in joined and "do not " not in " ".join(source.values()):
+        raise SystemExit("expanded 'do not' leaked into the seeded sentences")
 
 if __name__ == "__main__":
     main()

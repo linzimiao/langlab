@@ -24,7 +24,18 @@ from .workbench_versions import resolve_version
 router = APIRouter(prefix="/api/workbench", tags=["workbench"])
 
 LENSES = {"preview", "learn", "review", "recite", "create"}
-LEVELS = {"material", "chapter", "paragraph", "sentence", "chunk", "word", "morpheme", "letter_cluster", "summary"}
+STRUCTURAL_LEVELS = {
+    "material",
+    "chapter",
+    "paragraph",
+    "sentence",
+    "chunk",
+    "word",
+    "morpheme",
+    "letter_cluster",
+}
+LEVELS = STRUCTURAL_LEVELS
+SUMMARY_SCOPES = {"material", "chapter", "paragraph"}
 EVENT_TYPES = {
     "workbench_open",
     "workbench_close",
@@ -55,11 +66,16 @@ EVENT_TYPES = {
     "viewer_state_saved",
     "loop_change",
     "rate_change",
+    "subtitle_mode_change",
+    "translation_toggle",
+    "zoom_change",
+    "timing_calibration_change",
+    "media_source_change",
+    "caption_placement_change",
 }
 
 LEVEL_DEPTH = {
     "material": 0,
-    "summary": 1,
     "chapter": 1,
     "paragraph": 2,
     "sentence": 3,
@@ -91,13 +107,35 @@ def _viewer(request: Request, viewer_id: UUID | None = None) -> str:
     return str(parsed)
 
 
-def _material_media(metadata: dict | None) -> dict:
-    media = (metadata or {}).get("media") or {}
+def _normalized_mask(media: dict) -> dict:
+    raw = media.get("burned_in_mask") or media.get("burnedInMask") or {}
+    try:
+        top = float(raw.get("topPct", raw.get("top_pct", 78)))
+        height = float(raw.get("heightPct", raw.get("height_pct", 22)))
+    except (TypeError, ValueError):
+        top, height = 78.0, 22.0
+    if not (0 <= top <= 100 and 0 < height <= 100 and top + height <= 100):
+        top, height = 78.0, 22.0
+    return {"topPct": top, "heightPct": height}
+
+
+def _material_media(metadata: dict | None, version_payload: dict | None = None) -> dict:
+    media = {
+        **((metadata or {}).get("media") or {}),
+        **((version_payload or {}).get("media") or {}),
+    }
+    placement = media.get("caption_placement_default") or media.get("captionPlacementDefault")
+    if placement not in {"overlay", "below"}:
+        placement = "overlay"
     return {
         "video": media.get("video") or "/media/demo/seg01/proto_media.mp4",
         "audio": media.get("audio") or "/media/demo/seg01/seg01_16k_mono.wav",
         "poster": media.get("poster") or "/media/demo/seg01/poster.jpg",
-        "captionsBurnedIn": bool(media.get("captions_burned_in")),
+        "captionsBurnedIn": bool(
+            media.get("captions_burned_in") or media.get("captionsBurnedIn")
+        ),
+        "burnedInMask": _normalized_mask(media),
+        "captionPlacementDefault": placement,
         "revision": (metadata or {}).get("revision"),
     }
 
@@ -499,6 +537,22 @@ def _apply_structure_edits(
     return nodes + virtual_nodes, applied, warnings
 
 
+def _timing_source(row: dict) -> str:
+    raw = row.get("timing_source")
+    if not raw:
+        metadata = row.get("metadata") or {}
+        raw = metadata.get("timing_source") or metadata.get("timingSource")
+    if raw == "cue_interpolated":
+        raw = "seed_interpolated"
+    if raw in {"own", "asr", "forced_alignment", "seed_interpolated", "inherited", "unknown"}:
+        return raw
+    if row.get("level") in {"morpheme", "letter_cluster"}:
+        return "inherited"
+    if row.get("start_ms") is not None and row.get("end_ms") is not None:
+        return "own"
+    return "unknown"
+
+
 def _node_payload(row: dict, definitions: dict[str, dict]) -> dict:
     definition = definitions.get(str(row["definition_ref"])) if row["definition_ref"] else None
     return {
@@ -509,6 +563,7 @@ def _node_payload(row: dict, definitions: dict[str, dict]) -> dict:
         "stableKey": row["stable_key"],
         "startMs": row["start_ms"],
         "endMs": row["end_ms"],
+        "timingSource": _timing_source(row),
         "startTokenOrdinal": row["start_token_ordinal"],
         "endTokenOrdinal": row["end_token_ordinal"],
         "charStart": row["char_start"],
@@ -589,6 +644,15 @@ class EventIn(BaseModel):
     clientEventId: str | None = None
 
 
+class LayoutIn(BaseModel):
+    splitPct: float = Field(default=45, ge=30, le=70)
+
+
+class TimingCalibrationIn(BaseModel):
+    offsetMs: int = Field(default=0, ge=-500, le=500)
+    scale: float = Field(default=1, ge=0.98, le=1.02)
+
+
 class ViewerStateIn(BaseModel):
     viewerId: UUID
     lens: Literal["preview", "learn", "review", "recite", "create"] = "preview"
@@ -604,6 +668,12 @@ class ViewerStateIn(BaseModel):
     selection: dict[str, Any] | None = None
     playheadMs: int = Field(default=0, ge=0, le=86_400_000)
     follow: bool = True
+    layout: LayoutIn = Field(default_factory=LayoutIn)
+    subtitleMode: Literal["app", "original", "off"] = "app"
+    showTranslation: bool = False
+    captionPlacement: Literal["overlay", "below"] = "overlay"
+    timingCalibration: TimingCalibrationIn = Field(default_factory=TimingCalibrationIn)
+    mediaSource: Literal["video", "audio"] = "video"
 
 
 # ---------------------------------------------------------------------------
@@ -673,7 +743,7 @@ def _load_nodes(
         conn,
         """
         SELECT segment_uid, parent_uid, level, ordinal, stable_key, start_ms, end_ms,
-               start_token_ordinal, end_token_ordinal,
+               start_token_ordinal, end_token_ordinal, timing_source,
                char_start, char_end, text_surface, label, definition_ref,
                speaker_id, speaker_label, speaker_color_token, overlap, metadata
         FROM core.structure_segments
@@ -683,7 +753,11 @@ def _load_nodes(
         {"vid": version["id"]},
     )
     definitions = _definitions(conn, {row["definition_ref"] for row in rows if row["definition_ref"]})
-    nodes = [_node_payload(row, definitions) for row in rows]
+    nodes = [
+        node
+        for node in (_node_payload(row, definitions) for row in rows)
+        if node["level"] in STRUCTURAL_LEVELS
+    ]
     overlays = _overlays(conn, material_id, viewer, version["id"])
     nodes, applied, warnings = _apply_structure_edits(nodes, overlays)
     annotations = _annotations(conn, material_id, viewer, version["id"])
@@ -708,9 +782,11 @@ def _transcript_rows(conn: Connection, version_id: UUID) -> list[dict]:
              AND cur.level <> 'sentence'
         )
         SELECT w.segment_uid, w.text_surface, w.start_ms, w.end_ms, w.char_start,
-               w.char_end, w.ordinal, w.parent_uid, s.segment_uid AS sentence_uid,
+               w.char_end, w.ordinal, w.parent_uid, w.timing_source, w.metadata AS word_metadata,
+               s.segment_uid AS sentence_uid,
                s.ordinal AS sentence_ordinal, s.start_ms AS sentence_start,
                s.end_ms AS sentence_end, s.text_surface AS sentence_text,
+               s.metadata AS sentence_metadata,
                s.speaker_id, s.speaker_label, s.speaker_color_token, s.overlap,
                s.char_start AS sentence_char_start, s.char_end AS sentence_char_end
         FROM core.structure_segments w
@@ -732,8 +808,17 @@ def _transcript(
     from_ms: int | None = None,
     to_ms: int | None = None,
     include_sentence_tokens: bool = True,
+    version_payload: dict | None = None,
 ) -> dict:
     rows = _transcript_rows(conn, version_id)
+    if version_payload is None:
+        payload_row = _one(
+            conn,
+            "SELECT payload FROM core.content_versions WHERE id = :vid",
+            {"vid": version_id},
+        )
+        version_payload = (payload_row or {}).get("payload") or {}
+    translations = version_payload.get("translations") or {}
     tokens: list[dict] = []
     sentences: dict[str, dict] = {}
     for row in rows:
@@ -743,6 +828,16 @@ def _transcript(
             continue
         if to_ms is not None and start is not None and start > to_ms:
             continue
+        timing_source = _timing_source(
+            {
+                "level": "word",
+                "start_ms": start,
+                "end_ms": end,
+                "timing_source": row["timing_source"],
+                "metadata": row["word_metadata"] or {},
+            }
+        )
+        interpolated = timing_source == "seed_interpolated"
         token = {
             "uid": str(row["segment_uid"]),
             "sentenceUid": str(row["sentence_uid"]),
@@ -753,6 +848,8 @@ def _transcript(
             "endMs": end,
             "start_ms": start,
             "end_ms": end,
+            "timingSource": timing_source,
+            "interpolated": interpolated,
             "charStart": row["char_start"],
             "charEnd": row["char_end"],
             "char_start": row["char_start"],
@@ -764,6 +861,10 @@ def _transcript(
         if sentence is None:
             sentence_start = row["sentence_start"]
             sentence_end = row["sentence_end"]
+            metadata = row["sentence_metadata"] or {}
+            translation = metadata.get("translation_zh") or translations.get(
+                token["sentenceUid"]
+            )
             sentence = {
                 "uid": token["sentenceUid"],
                 "ordinal": row["sentence_ordinal"],
@@ -781,6 +882,7 @@ def _transcript(
                 "char_start": row["sentence_char_start"],
                 "char_end": row["sentence_char_end"],
                 "text": row["sentence_text"],
+                "translationZh": translation if isinstance(translation, str) else None,
                 "tokens": [],
             }
             sentences[token["sentenceUid"]] = sentence
@@ -806,6 +908,79 @@ def _speakers(version: dict) -> list[dict]:
     ]
 
 
+def _summary_body(item: dict) -> str:
+    body = item.get("body")
+    if isinstance(body, str) and body.strip():
+        return body.strip()
+    parts: list[str] = []
+    topic = item.get("topic")
+    who = item.get("who")
+    if isinstance(who, str) and who.strip():
+        parts.append(f"谁：{who.strip()}")
+    if isinstance(topic, str) and topic.strip():
+        parts.append(f"主题：{topic.strip()}")
+    points = item.get("key_points")
+    if isinstance(points, list):
+        parts.extend(f"· {str(point).strip()}" for point in points if str(point).strip())
+    why = item.get("why")
+    if isinstance(why, str) and why.strip():
+        parts.append(f"为什么值得学：{why.strip()}")
+    return "\n".join(parts)
+
+
+def _summaries(version: dict, nodes: list[dict]) -> list[dict]:
+    payload = version.get("payload") or {}
+    by_uid = {node["uid"]: node for node in nodes}
+    material = next((node for node in nodes if node["level"] == "material"), None)
+    result: list[dict] = []
+    seen: set[str] = set()
+    items = payload.get("summaries")
+    if isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            scope = item.get("scope")
+            scope_uid = str(item.get("scopeUid") or item.get("scope_uid") or "")
+            node = by_uid.get(scope_uid)
+            if scope not in SUMMARY_SCOPES or node is None or node["level"] != scope:
+                continue
+            if not scope_uid or scope_uid in seen:
+                continue
+            body = _summary_body(item)
+            if not body:
+                continue
+            seen.add(scope_uid)
+            result.append(
+                {
+                    "scope": scope,
+                    "scopeUid": scope_uid,
+                    "contentVersionId": str(version["id"]),
+                    "title": item.get("title"),
+                    "body": body,
+                    "source": item.get("source")
+                    if item.get("source") in {"seed", "human", "ai"}
+                    else "seed",
+                    "derived": True,
+                }
+            )
+    legacy = payload.get("summary")
+    if not result and material and isinstance(legacy, dict):
+        body = _summary_body(legacy)
+        if body:
+            result.append(
+                {
+                    "scope": "material",
+                    "scopeUid": material["uid"],
+                    "contentVersionId": str(version["id"]),
+                    "title": legacy.get("topic") or "素材摘要",
+                    "body": body,
+                    "source": "seed",
+                    "derived": True,
+                }
+            )
+    return result
+
+
 @router.get("/materials/{material_id}/transcript")
 def get_transcript(
     material_id: UUID,
@@ -820,13 +995,101 @@ def get_transcript(
     conn: Connection = Depends(get_conn),
 ) -> dict:
     version, stale = _version(conn, material_id, version_id, content_version)
-    transcript = _transcript(conn, version["id"], from_ms, to_ms, include_sentence_tokens)
+    transcript = _transcript(
+        conn,
+        version["id"],
+        from_ms,
+        to_ms,
+        include_sentence_tokens,
+        version_payload=version.get("payload") or {},
+    )
     return {
         **_response_meta(version, stale, selection_token),
         **transcript,
         "speakers": _speakers(version),
         "from_ms": from_ms,
         "to_ms": to_ms,
+    }
+
+
+@router.get("/materials/{material_id}/display-cues")
+def get_display_cues(
+    material_id: UUID,
+    request: Request,
+    viewer_id: UUID | None = Query(default=None, alias="viewerId"),
+    version_id: UUID | None = Query(default=None, alias="versionId"),
+    content_version: UUID | None = Query(default=None, alias="content_version"),
+    selection_token: int | None = Query(default=None, alias="selection_token"),
+    conn: Connection = Depends(get_conn),
+) -> dict:
+    """Minimal read-only display cues: one cue per sentence, at most two lines.
+
+    Cues are derived from existing sentence/token character ranges.  No table,
+    no edits and no persistence: the endpoint exists so the stage and flow can
+    share the same stable line breaks.
+    """
+    version, stale = _version(conn, material_id, version_id, content_version)
+    transcript = _transcript(
+        conn,
+        version["id"],
+        include_sentence_tokens=True,
+        version_payload=version.get("payload") or {},
+    )
+    cues: list[dict] = []
+    for sentence in transcript["sentences"]:
+        text = sentence.get("text") or ""
+        if not text.strip():
+            continue
+        tokens = sentence.get("tokens") or []
+        start = sentence.get("startMs")
+        end = sentence.get("endMs")
+        if start is None and tokens:
+            start = min((token["startMs"] for token in tokens if token["startMs"] is not None), default=None)
+        if end is None and tokens:
+            end = max((token["endMs"] for token in tokens if token["endMs"] is not None), default=None)
+        if start is None or end is None:
+            continue
+        if len(text) <= 48:
+            lines = [text]
+            char_ranges = [{"start": 0, "end": len(text)}]
+        else:
+            candidates = sorted(
+                {
+                    int(token["charStart"])
+                    for token in tokens
+                    if token.get("charStart") is not None and 8 <= int(token["charStart"]) < len(text) - 8
+                }
+            )
+            half = len(text) / 2
+            split = min(candidates, key=lambda value: abs(value - half)) if candidates else int(half)
+            split = max(1, min(len(text) - 1, split))
+            left = text[:split]
+            right = text[split:]
+            left_trimmed = left.rstrip()
+            right_trimmed = right.lstrip()
+            if not left_trimmed or not right_trimmed:
+                lines = [text]
+                char_ranges = [{"start": 0, "end": len(text)}]
+            else:
+                lines = [left_trimmed, right_trimmed]
+                right_start = split + (len(right) - len(right_trimmed))
+                char_ranges = [
+                    {"start": 0, "end": len(left_trimmed)},
+                    {"start": right_start, "end": right_start + len(right_trimmed)},
+                ]
+        cues.append(
+            {
+                "cueId": f"{sentence['uid']}:{start}",
+                "sentenceUid": sentence["uid"],
+                "startMs": start,
+                "endMs": end,
+                "lines": lines,
+                "charRanges": char_ranges,
+            }
+        )
+    return {
+        **_response_meta(version, stale, selection_token),
+        "cues": cues,
     }
 
 
@@ -897,6 +1160,7 @@ def get_l4(
                 "ordinal": row["ordinal"],
                 "startMs": row["start_ms"],
                 "endMs": row["end_ms"],
+                "timingSource": "inherited",
                 "charStart": row["char_start"],
                 "charEnd": row["char_end"],
                 "definitionRef": str(row["definition_ref"]) if row["definition_ref"] else None,
@@ -924,7 +1188,9 @@ def get_viewer_state(
         conn,
         """
         SELECT overlay_mode, panel, viewport_by_lens, zoom_level, expanded_node_ids,
-               focus_node_id, selection, playhead_ms, follow, updated_at
+               focus_node_id, selection, playhead_ms, follow, layout, subtitle_mode,
+               show_translation, caption_placement, timing_calibration, media_source,
+               updated_at
         FROM core.viewer_states
         WHERE owner_key = :owner AND material_content_item_uuid = :mid AND active_lens = :lens
         """,
@@ -944,6 +1210,12 @@ def get_viewer_state(
                 "selection": None,
                 "playheadMs": 0,
                 "follow": True,
+                "layout": {"splitPct": 45},
+                "subtitleMode": "app",
+                "showTranslation": False,
+                "captionPlacement": "overlay",
+                "timingCalibration": {"offsetMs": 0, "scale": 1},
+                "mediaSource": "video",
             },
             "saved": False,
             "updatedAt": None,
@@ -964,6 +1236,13 @@ def get_viewer_state(
             "selection": row["selection"],
             "playheadMs": row["playhead_ms"],
             "follow": row["follow"],
+            "layout": row["layout"] or {"splitPct": 45},
+            "subtitleMode": row["subtitle_mode"],
+            "showTranslation": row["show_translation"],
+            "captionPlacement": row["caption_placement"],
+            "timingCalibration": row["timing_calibration"]
+            or {"offsetMs": 0, "scale": 1},
+            "mediaSource": row["media_source"],
         },
         "saved": True,
         "updatedAt": row["updated_at"].isoformat(),
@@ -976,6 +1255,13 @@ def put_viewer_state(
     payload: ViewerStateIn,
     conn: Connection = Depends(get_conn),
 ) -> dict:
+    material = _material(conn, material_id)
+    version, _stale = _version(conn, material_id, None, None)
+    media = _material_media(material["metadata"], version["payload"])
+    if payload.subtitleMode == "original" and not media["captionsBurnedIn"]:
+        raise HTTPException(status_code=422, detail="original_subtitles_unavailable")
+    if payload.mediaSource == "audio" and not media["audio"]:
+        raise HTTPException(status_code=422, detail="audio_unavailable")
     existing = _one(
         conn,
         """
@@ -992,10 +1278,14 @@ def put_viewer_state(
             INSERT INTO core.viewer_states
                 (owner_key, material_content_item_uuid, active_lens, viewport_by_lens,
                  selection, playhead_ms, overlay_mode, panel, zoom_level,
-                 expanded_node_ids, focus_node_id, follow, updated_at)
+                 expanded_node_ids, focus_node_id, follow, layout, subtitle_mode,
+                 show_translation, caption_placement, timing_calibration, media_source,
+                 updated_at)
             VALUES (:owner, :mid, :lens, CAST(:viewports AS jsonb), CAST(:selection AS jsonb),
                     :playhead, :overlay_mode, CAST(:panel AS jsonb), :zoom_level,
-                    CAST(:expanded AS jsonb), :focus, :follow, now())
+                    CAST(:expanded AS jsonb), :focus, :follow, CAST(:layout AS jsonb),
+                    :subtitle_mode, :show_translation, :caption_placement,
+                    CAST(:calibration AS jsonb), :media_source, now())
             ON CONFLICT (owner_key, material_content_item_uuid, active_lens) DO UPDATE SET
                 viewport_by_lens = EXCLUDED.viewport_by_lens,
                 selection = EXCLUDED.selection,
@@ -1006,6 +1296,12 @@ def put_viewer_state(
                 expanded_node_ids = EXCLUDED.expanded_node_ids,
                 focus_node_id = EXCLUDED.focus_node_id,
                 follow = EXCLUDED.follow,
+                layout = EXCLUDED.layout,
+                subtitle_mode = EXCLUDED.subtitle_mode,
+                show_translation = EXCLUDED.show_translation,
+                caption_placement = EXCLUDED.caption_placement,
+                timing_calibration = EXCLUDED.timing_calibration,
+                media_source = EXCLUDED.media_source,
                 updated_at = now()
             """
         ),
@@ -1022,6 +1318,12 @@ def put_viewer_state(
             "expanded": json.dumps(payload.expandedNodeIds),
             "focus": payload.focusNodeId,
             "follow": payload.follow,
+            "layout": json.dumps(payload.layout.model_dump()),
+            "subtitle_mode": payload.subtitleMode,
+            "show_translation": payload.showTranslation,
+            "caption_placement": payload.captionPlacement,
+            "calibration": json.dumps(payload.timingCalibration.model_dump()),
+            "media_source": payload.mediaSource,
         },
     )
     conn.commit()
@@ -1041,6 +1343,12 @@ def put_viewer_state(
             "selection": payload.selection,
             "playheadMs": payload.playheadMs,
             "follow": payload.follow,
+            "layout": payload.layout.model_dump(),
+            "subtitleMode": payload.subtitleMode,
+            "showTranslation": payload.showTranslation,
+            "captionPlacement": payload.captionPlacement,
+            "timingCalibration": payload.timingCalibration.model_dump(),
+            "mediaSource": payload.mediaSource,
         },
         "saved": True,
         "updatedAt": datetime.now(UTC).isoformat(),
@@ -1083,7 +1391,7 @@ def get_tree(
             "title": material["title"],
             "summary": material["summary"],
             "durationMs": int(float(material["end_seconds"]) * 1000),
-            "media": _material_media(material["metadata"]),
+            "media": _material_media(material["metadata"], payload),
             **_material_flags(material["metadata"]),
         },
         "version": {
@@ -1097,7 +1405,7 @@ def get_tree(
         "currentVersionId": str(current["id"]),
         "currentVersionNo": current["version_no"],
         "isHistorical": version["id"] != current["id"],
-        "summary": payload.get("summary"),
+        "summaries": _summaries(version, nodes),
         "questions": payload.get("questions") or [],
         "speakers": _speakers(version),
         "demo": bool(payload.get("demo_structure") or payload.get("demo_material")),
@@ -1112,7 +1420,9 @@ def get_tree(
         "depth": depth,
     }
     if include_transcript:
-        result["transcript"] = _transcript(conn, version["id"])
+        result["transcript"] = _transcript(
+            conn, version["id"], version_payload=payload
+        )
     return result
 
 

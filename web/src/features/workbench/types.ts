@@ -1,8 +1,7 @@
 export type Lens = "preview" | "learn" | "review" | "recite" | "create";
 
-export type Level =
+export type StructuralLevel =
   | "material"
-  | "summary"
   | "chapter"
   | "paragraph"
   | "sentence"
@@ -10,6 +9,39 @@ export type Level =
   | "word"
   | "morpheme"
   | "letter_cluster";
+
+export type Level = StructuralLevel;
+
+export type TimingSource =
+  | "own"
+  | "asr"
+  | "forced_alignment"
+  | "seed_interpolated"
+  | "inherited"
+  | "unknown";
+
+export type SubtitleMode = "app" | "original" | "off";
+export type CaptionPlacement = "overlay" | "below";
+export type MediaSource = "video" | "audio";
+
+export interface SummaryAttachment {
+  scope: "material" | "chapter" | "paragraph";
+  scopeUid: string;
+  contentVersionId: string;
+  title: string | null;
+  body: string;
+  source: "seed" | "human" | "ai";
+  derived: true;
+}
+
+export interface DisplayCue {
+  cueId: string;
+  sentenceUid: string;
+  startMs: number;
+  endMs: number;
+  lines: string[];
+  charRanges: { start: number; end: number }[];
+}
 
 export type OverlayMode = "hidden" | "peek" | "pinned";
 export type ZoomLevel = "L0" | "L1" | "L2" | "L3" | "L4";
@@ -37,6 +69,7 @@ export interface TreeNode {
   stableKey: string;
   startMs: number | null;
   endMs: number | null;
+  timingSource?: TimingSource;
   charStart: number | null;
   charEnd: number | null;
   text: string | null;
@@ -64,6 +97,8 @@ export interface MediaInfo {
   audio: string;
   poster: string;
   captionsBurnedIn?: boolean;
+  burnedInMask?: { topPct: number; heightPct: number };
+  captionPlacementDefault?: CaptionPlacement;
   revision?: string | null;
 }
 
@@ -160,13 +195,6 @@ export interface StructureWarning {
   toMs: number;
 }
 
-export interface DemoSummary {
-  who: string;
-  topic: string;
-  key_points: string[];
-  why: string;
-}
-
 export interface DemoQuestion {
   id: string;
   question: string;
@@ -202,7 +230,7 @@ export interface TreeResponse {
   overlays: Overlay[];
   appliedEdits: AppliedEdit[];
   warnings?: StructureWarning[];
-  summary?: DemoSummary | null;
+  summaries?: SummaryAttachment[];
   questions?: DemoQuestion[];
   speakers?: Speaker[];
   demo?: boolean;
@@ -228,6 +256,8 @@ export interface TranscriptToken {
   char_start?: number | null;
   char_end?: number | null;
   ordinal?: number;
+  timingSource?: TimingSource;
+  interpolated?: boolean;
 }
 
 export interface TimedToken extends TranscriptToken {
@@ -251,6 +281,7 @@ export interface TranscriptSentence {
   startMs: number | null;
   endMs: number | null;
   text: string;
+  translationZh?: string | null;
   tokens: TranscriptToken[];
 }
 
@@ -306,6 +337,12 @@ export interface ViewState {
   selection: SelectionState | null;
   playheadMs: number;
   follow: boolean;
+  layout: { splitPct: number };
+  subtitleMode: SubtitleMode;
+  showTranslation: boolean;
+  captionPlacement: CaptionPlacement;
+  timingCalibration: { offsetMs: number; scale: number };
+  mediaSource: MediaSource;
   updatedAt?: string;
 }
 

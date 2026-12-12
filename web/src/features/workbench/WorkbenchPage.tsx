@@ -7,6 +7,8 @@ import {
   LOD_BANDS,
   LEVEL_LABEL,
   LEVEL_RANK,
+  MAX_ZOOM,
+  MIN_ZOOM,
   ZOOM_LEVELS,
   buildWorld,
   boundsOf,
@@ -18,11 +20,31 @@ import {
   type LayoutNode,
 } from "./layout";
 import { PlaybackController, usePlayback } from "./playback";
-import { buildTimedTokens } from "./timing";
+import { FlowLayer } from "./FlowLayer";
+import { AudioTrack } from "./AudioTrack";
+import { BurnedInMask } from "./BurnedInMask";
+import {
+  DEFAULT_CALIBRATION,
+  calibrationLabel,
+  normalizeCalibration,
+  OFFSET_MAX_MS,
+  OFFSET_MIN_MS,
+  type TimingCalibration,
+} from "./calibration";
+import { toggleTranslation, translationFlag, visibleTranslation } from "./language";
+import { canLoop, canSeek, nodeTiming, resolveSelectionLoop } from "./selection";
+import { buildTimedTokens, activeSentence, activeToken } from "./timing";
+import {
+  centerViewportOn,
+  clampFrameFactor,
+  isLayoutVisible,
+  normalizeWheelDelta,
+  zoomAt,
+  zoomFactor,
+} from "./zoom";
 import type {
   Annotation,
   DemoQuestion,
-  DemoSummary,
   Lens,
   LoopState,
   Material,
@@ -34,6 +56,10 @@ import type {
   SelectionState,
   Speaker,
   StructureWarning,
+  SummaryAttachment,
+  SubtitleMode,
+  CaptionPlacement,
+  MediaSource,
   TranscriptPayload,
   TranscriptSentence,
   TranscriptToken,
@@ -181,6 +207,29 @@ function sentenceEnd(sentence: TranscriptSentence): number {
   return sentence.endMs ?? sentence.end_ms ?? sentenceStart(sentence);
 }
 
+const DEFAULT_BURNED_IN_MASK = { topPct: 78, heightPct: 22 };
+
+function normalizeBurnedInMask(
+  raw: { topPct: number; heightPct: number } | undefined,
+): { topPct: number; heightPct: number } {
+  if (!raw) return DEFAULT_BURNED_IN_MASK;
+  const top = Number(raw.topPct);
+  const height = Number(raw.heightPct);
+  if (
+    !Number.isFinite(top) ||
+    !Number.isFinite(height) ||
+    top < 0 ||
+    top > 100 ||
+    height <= 0 ||
+    height > 100 ||
+    top + height > 100
+  ) {
+    console.warn("workbench: invalid burnedInMask, falling back to 78/22", raw);
+    return DEFAULT_BURNED_IN_MASK;
+  }
+  return { topPct: top, heightPct: height };
+}
+
 function normalizeSelection(raw: unknown): SelectionState | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
@@ -317,21 +366,45 @@ export function WorkbenchPage() {
   const [noteBusy, setNoteBusy] = useState(false);
   const [l4WordUid, setL4WordUid] = useState<string | null>(null);
 
-  const [subtitleOn, setSubtitleOn] = useState(true);
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>("app");
   const [subtitleSize, setSubtitleSize] = useState<SubtitleSize>(() => readSubtitleSize());
-  const [videoVisible, setVideoVisible] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(false);
+  const [captionPlacement, setCaptionPlacement] = useState<CaptionPlacement>("overlay");
+  const [calibration, setCalibration] = useState<TimingCalibration>(DEFAULT_CALIBRATION);
+  const [mediaSource, setMediaSource] = useState<MediaSource>("video");
+  const classicMode = useMemo(
+    () => new URLSearchParams(window.location.search).get("classic") === "1",
+    [],
+  );
+  const devMode = useMemo(
+    () => new URLSearchParams(window.location.search).get("dev") === "1",
+    [],
+  );
   const [helpOpen, setHelpOpen] = useState(false);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [splitPct, setSplitPct] = useState(45);
   const [sheetPct, setSheetPct] = useState<number | null>(null);
+  const [summaryFocusUid, setSummaryFocusUid] = useState<string | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [captionHeight, setCaptionHeight] = useState(0);
 
-  useEffect(() => {
-    if (tree?.material.media.captionsBurnedIn) setSubtitleOn(false);
-  }, [tree?.material.media.captionsBurnedIn]);
+  const media = tree?.material.media;
+  const hasAudio = Boolean(media?.audio);
+  const burnedIn = Boolean(media?.captionsBurnedIn);
+  const captionVisible = subtitleMode === "app" && (classicMode || burnedIn);
+  const captionStack = captionVisible ? captionHeight + 8 : 0;
+  const waveVisible = hasAudio && subtitleMode !== "original";
+  const waveStack = waveVisible ? 56 : 0;
+  const burnedInMask = useMemo(
+    () => normalizeBurnedInMask(media?.burnedInMask),
+    [media?.burnedInMask],
+  );
+  const offsetLabel = calibrationLabel(calibration);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const captionRef = useRef<HTMLDivElement | null>(null);
   const playButtonRef = useRef<HTMLButtonElement | null>(null);
   const canvasElRef = useRef<HTMLDivElement | null>(null);
   const loopTimerRef = useRef<number | null>(null);
@@ -341,6 +414,8 @@ export function WorkbenchPage() {
   const restoredViewportRef = useRef(false);
   const followRef = useRef(follow);
   followRef.current = follow;
+  const showTranslationRef = useRef(showTranslation);
+  showTranslationRef.current = showTranslation;
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
   const focusRef = useRef(focusNodeId);
@@ -369,6 +444,14 @@ export function WorkbenchPage() {
   const suppressBlankClickRef = useRef(false);
   const sheetDragRef = useRef<{ startY: number; startPct: number } | null>(null);
   const splitDragRef = useRef(false);
+  const zoomFrameRef = useRef<number | null>(null);
+  const pendingZoomRef = useRef<{ x: number; y: number; factor: number } | null>(null);
+  const activePointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; midX: number; midY: number } | null>(null);
+  const ghostTimerRef = useRef<number | null>(null);
+  const previousVisibleRef = useRef<LayoutNode[]>([]);
+  const lastZoomRef = useRef<ZoomLevel>(zoomLevel);
+  const [ghostLayouts, setGhostLayouts] = useState<LayoutNode[]>([]);
   const saveRef = useRef<() => void>(() => undefined);
   const wheelHandlerRef = useRef<(event: WheelEvent) => void>(() => undefined);
   const keyHandlerRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -398,12 +481,36 @@ export function WorkbenchPage() {
         setViewport({
           cx: Number(previous.viewport.cx) || 0,
           cy: Number(previous.viewport.cy) || 0,
-          zoom: clamp(Number(previous.viewport.zoom), 0.18, 8),
+          zoom: clamp(Number(previous.viewport.zoom), MIN_ZOOM, MAX_ZOOM),
         });
       }
       setZoomLevel(previous.zoomLevel ?? "L0");
       setExpandedNodeIds(previous.expandedNodeIds ?? []);
+      if (
+        saved.saved &&
+        previous.layout &&
+        Number.isFinite(previous.layout.splitPct) &&
+        previous.layout.splitPct >= 30 &&
+        previous.layout.splitPct <= 70
+      ) {
+        setSplitPct(previous.layout.splitPct);
+      }
       setFollow(previous.follow ?? true);
+      setShowTranslation(translationFlag(previous.showTranslation));
+      const burnedIn = Boolean(loadedTree.material.media.captionsBurnedIn);
+      const restoredMode = previous.subtitleMode ?? "app";
+      setSubtitleMode(
+        restoredMode === "original" && !burnedIn ? "app" : restoredMode,
+      );
+      const restoredPlacement =
+        (saved.saved && previous.captionPlacement) ||
+        loadedTree.material.media.captionPlacementDefault;
+      setCaptionPlacement(restoredPlacement === "below" ? "below" : "overlay");
+      const restoredCalibration = normalizeCalibration(previous.timingCalibration);
+      setCalibration(restoredCalibration);
+      controller.setCalibration(restoredCalibration);
+      const hasAudio = Boolean(loadedTree.material.media.audio);
+      setMediaSource(previous.mediaSource === "audio" && hasAudio ? "audio" : "video");
       controller.setFollow(previous.follow ?? true);
       controller.bindRemote(previous.playheadMs ?? 0, previous.follow ?? true, 1);
 
@@ -547,15 +654,33 @@ export function WorkbenchPage() {
   }, [ready]);
 
   useEffect(() => {
-    controller.attach(videoRef.current);
-    return () => controller.detach();
-  }, [controller, tree?.material.media.video]);
+    const active = mediaSource === "audio" ? audioRef.current : videoRef.current;
+    controller.attach(active);
+  }, [controller, tree?.material.media.video, tree?.material.media.audio, mediaSource]);
+
+  useEffect(() => () => controller.detach(), [controller]);
+
+  useEffect(() => {
+    controller.setCalibration(calibration);
+  }, [controller, calibration]);
+
+  useEffect(() => {
+    if (!hasAudio && mediaSource === "audio") setMediaSource("video");
+  }, [hasAudio, mediaSource]);
 
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    if (!summaryFocusUid) return;
+    const target = document.querySelector(`[data-summary-uid="${summaryFocusUid}"]`);
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "nearest" });
+    }
+  }, [summaryFocusUid]);
 
   useEffect(() => {
     window.localStorage.setItem(SUBTITLE_SIZE_KEY, String(subtitleSize));
@@ -570,6 +695,16 @@ export function WorkbenchPage() {
 
   const nodes = tree?.nodes ?? [];
   const nodeByUid = useMemo(() => new Map(nodes.map((node) => [node.uid, node])), [nodes]);
+  const childrenByParent = useMemo(() => {
+    const map = new Map<string, TreeNode[]>();
+    for (const node of nodes) {
+      if (!node.parentUid) continue;
+      const list = map.get(node.parentUid) ?? [];
+      list.push(node);
+      map.set(node.parentUid, list);
+    }
+    return map;
+  }, [nodes]);
 
   useEffect(() => {
     if (!tree || !selection) return;
@@ -666,24 +801,42 @@ export function WorkbenchPage() {
     () => new Map(sentences.map((sentence) => [sentence.uid, sentence])),
     [sentences],
   );
+  const waveSentences = useMemo(
+    () =>
+      sentenceOrder.map((sentence) => ({
+        uid: sentence.uid,
+        startMs: sentence.startMs ?? sentence.start_ms ?? null,
+        endMs: sentence.endMs ?? sentence.end_ms ?? null,
+      })),
+    [sentenceOrder],
+  );
+  const waveChunks = useMemo(
+    () =>
+      nodes
+        .filter((node) => node.level === "chunk" && node.startMs !== null && node.endMs !== null)
+        .map((node) => ({ uid: node.uid, startMs: node.startMs, endMs: node.endMs })),
+    [nodes],
+  );
 
   const current = useMemo(() => {
-    if (sentenceOrder.length === 0) return { sentenceUid: null as string | null, tokenUid: null as string | null };
-    const playhead = playback.playheadMs;
-    let sentence = sentenceOrder[sentenceOrder.length - 1];
-    for (const candidate of sentenceOrder) {
-      if (sentenceStart(candidate) <= playhead) sentence = candidate;
-      else break;
+    if (sentenceOrder.length === 0) {
+      return {
+        state: { sentence: null, status: "gap" as const },
+        sentenceUid: null as string | null,
+        tokenUid: null as string | null,
+      };
     }
-    if (playhead < sentenceStart(sentenceOrder[0])) sentence = sentenceOrder[0];
-    const list = tokensBySentence.get(sentence.uid) ?? [];
-    let token = list[0] ?? null;
-    for (const candidate of list) {
-      if (candidate.fromMs <= playhead) token = candidate;
-      else break;
+    const state = activeSentence(sentenceOrder, playback.playheadMs);
+    if (state.status === "gap" || !state.sentence) {
+      return { state, sentenceUid: null as string | null, tokenUid: null as string | null };
     }
-    return { sentenceUid: sentence.uid, tokenUid: token?.uid ?? null };
+    const token =
+      state.status === "active"
+        ? activeToken(tokensBySentence.get(state.sentence.uid) ?? [], playback.playheadMs)
+        : null;
+    return { state, sentenceUid: state.sentence.uid, tokenUid: token?.uid ?? null };
   }, [playback.playheadMs, sentenceOrder, tokensBySentence]);
+  const sentenceStatus = current.state.status;
   const currentSentenceUid = current.sentenceUid;
   const currentTokenUid = current.tokenUid;
   currentSentenceRef.current = currentSentenceUid;
@@ -697,6 +850,23 @@ export function WorkbenchPage() {
   const selectedNode = selectionTargetUid ? nodeByUid.get(selectionTargetUid) ?? null : null;
   const selectedRange = selectionTargetUid ? selection?.ranges[selectionTargetUid] : undefined;
   const selectionMissing = Boolean(selection && !selectedNode);
+  const selectedSentenceUid = selectedNode?.level === "sentence" ? selectedNode.uid : null;
+  const selectedTokenUid = selectedNode?.level === "word" ? selectedNode.uid : null;
+
+  useEffect(() => {
+    const node = captionRef.current;
+    if (!node || !captionVisible || typeof ResizeObserver === "undefined") {
+      setCaptionHeight(0);
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const height = entries[0]?.contentRect.height;
+      if (typeof height === "number") setCaptionHeight(height);
+    });
+    observer.observe(node);
+    setCaptionHeight(node.getBoundingClientRect().height);
+    return () => observer.disconnect();
+  }, [captionVisible, currentSentence?.uid, showTranslation, subtitleSize]);
 
   const world = useMemo(() => (tree ? buildWorld(tree.nodes) : null), [tree]);
   const expandedSet = useMemo(() => new Set(expandedNodeIds), [expandedNodeIds]);
@@ -743,6 +913,50 @@ export function WorkbenchPage() {
     () => new Set(renderedLayouts.map((layout) => layout.node.uid)),
     [renderedLayouts],
   );
+  const anchorUid = selectionTargetUid ?? focusNodeId ?? currentSentenceUid;
+  const anchorLayout = anchorUid && world ? world.byUid.get(anchorUid) ?? null : null;
+  const anchorOnScreen = Boolean(
+    anchorLayout &&
+      visibleLayouts.some((layout) => layout.node.uid === anchorLayout.node.uid) &&
+      isLayoutVisible(anchorLayout, viewport, canvasSize.width, canvasSize.height),
+  );
+  const showLocateAnchor = Boolean(
+    anchorLayout && !anchorOnScreen && overlayMode !== "hidden" && canvasSize.width > 0,
+  );
+
+  useEffect(() => {
+    const next = visibleLayouts;
+    const nextSet = new Set(next.map((layout) => layout.node.uid));
+    const zoomChanged = lastZoomRef.current !== zoomLevel;
+    lastZoomRef.current = zoomLevel;
+    const removed = zoomChanged
+      ? previousVisibleRef.current.filter((layout) => !nextSet.has(layout.node.uid))
+      : [];
+    previousVisibleRef.current = next;
+    if (!removed.length) {
+      setGhostLayouts((value) => (value.length ? [] : value));
+      return;
+    }
+    if (ghostTimerRef.current !== null) window.clearTimeout(ghostTimerRef.current);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (reduceMotion) {
+      setGhostLayouts([]);
+      return;
+    }
+    setGhostLayouts(removed);
+    ghostTimerRef.current = window.setTimeout(() => {
+      ghostTimerRef.current = null;
+      setGhostLayouts([]);
+    }, 120);
+  }, [visibleLayouts, zoomLevel]);
+
+  useEffect(
+    () => () => {
+      if (ghostTimerRef.current !== null) window.clearTimeout(ghostTimerRef.current);
+      if (zoomFrameRef.current !== null) window.cancelAnimationFrame(zoomFrameRef.current);
+    },
+    [],
+  );
   const focusPath = useMemo(() => {
     if (!world || !focusNodeId) return [] as TreeNode[];
     const path: TreeNode[] = [];
@@ -755,7 +969,9 @@ export function WorkbenchPage() {
   }, [world, focusNodeId]);
 
   const materialNode = useMemo(() => nodes.find((node) => node.level === "material") ?? null, [nodes]);
-  const summary: DemoSummary | null = tree?.summary ?? null;
+  const summaries: SummaryAttachment[] = tree?.summaries ?? [];
+  const headerSummary =
+    summaries.find((item) => item.scope === "material") ?? summaries[0] ?? null;
   const questions: DemoQuestion[] = tree?.questions ?? [];
   const warnings: StructureWarning[] = tree?.warnings ?? [];
   const l4ExampleWords = useMemo(() => {
@@ -893,9 +1109,9 @@ export function WorkbenchPage() {
 
   const selectNode = (node: TreeNode, source: SelectionSource, play: boolean) => {
     if (!tree) return;
+    const timing = nodeTiming(node);
     const startMs = node.startMs ?? 0;
     const endMs = node.endMs ?? startMs;
-    const hasTime = node.startMs !== null && node.endMs !== null && endMs > startMs;
     const range: RangeSnapshot = {
       startMs,
       endMs,
@@ -919,31 +1135,76 @@ export function WorkbenchPage() {
       level: node.level,
       startMs,
       endMs,
+      timingKind: timing.kind,
       source,
       play,
     });
 
     if (!play) return;
-    if (!hasTime) {
+    if (!canSeek(timing)) {
       setToast("派生节点无独立时间，无法循环。");
+      return;
+    }
+    const parentWord = timing.parentWordUid ? nodeByUid.get(timing.parentWordUid) : undefined;
+    const seekMs =
+      timing.kind === "inherited"
+        ? parentWord?.startMs ?? timing.startMs
+        : timing.startMs ?? startMs;
+    if (seekMs === null) {
+      setToast("该节点没有可用时间，无法定位。");
       return;
     }
     if (loopTimerRef.current !== null) window.clearTimeout(loopTimerRef.current);
     // Drop the previous range before seeking: otherwise the old loop snaps the
     // playhead back as soon as the new target sits outside it.
     controller.setLoop(null);
-    controller.seek(startMs);
+    controller.seek(seekMs);
     void controller.play();
-    const nextLoop: LoopState = { startMs, endMs };
+    if (!canLoop(timing)) {
+      setToast(
+        timing.kind === "inherited"
+          ? "词素/字母组合继承词时间，不单独循环。"
+          : "派生节点无独立时间，无法循环。",
+      );
+      return;
+    }
+    const nextLoop: LoopState = { startMs: timing.startMs as number, endMs: timing.endMs as number };
     loopTimerRef.current = window.setTimeout(() => {
       controller.setLoop(nextLoop);
       emitEvent("loop_change", {
         targetUid: node.uid,
         level: node.level,
-        startMs,
-        endMs,
+        startMs: nextLoop.startMs,
+        endMs: nextLoop.endMs,
       });
     }, 200);
+  };
+
+  const flowSentencePress = (uid: string, shiftKey: boolean) => {
+    const node = nodeByUid.get(uid);
+    if (!node) return;
+    selectNode(node, "stage", false);
+    if (shiftKey) return;
+    if (loopTimerRef.current !== null) window.clearTimeout(loopTimerRef.current);
+    controller.setLoop(null);
+    if (node.startMs === null) return;
+    controller.seek(node.startMs);
+    emitEvent("playback_seek", { source: "lyrics", playheadMs: node.startMs });
+  };
+
+  const flowSentenceLoop = (uid: string) => {
+    const node = nodeByUid.get(uid);
+    if (node) selectNode(node, "stage", true);
+  };
+
+  const flowTokenPress = (uid: string) => {
+    const node = nodeByUid.get(uid);
+    if (node) selectNode(node, "stage", true);
+  };
+
+  const flowNodePress = (uid: string) => {
+    const node = nodeByUid.get(uid);
+    if (node) selectNode(node, "stage", true);
   };
 
   const clearSelection = () => {
@@ -965,21 +1226,26 @@ export function WorkbenchPage() {
       setToast("已退出循环。");
       return;
     }
-    const currentSelection = selectionRef.current;
-    if (!currentSelection) {
-      setToast("先选择一个句子、语块、词或段落。");
+    const resolution = resolveSelectionLoop(selectionRef.current, nodeByUid);
+    if (!resolution.ok) {
+      if (resolution.reason === "empty") {
+        setToast("先选择一个句子、语块、词或段落。");
+      } else if (resolution.reason === "missing") {
+        setToast("当前选择不在当前内容版本中，无法循环。");
+      } else if (resolution.reason === "inherited") {
+        setToast("词素/字母组合继承词时间，不单独循环。");
+      } else {
+        setToast("派生节点无独立时间，无法循环。");
+      }
       return;
     }
-    const uid = currentSelection.targetIds[0];
-    const range = currentSelection.ranges[uid];
-    if (!range) return;
-    controller.setLoop({ startMs: range.startMs, endMs: range.endMs });
-    controller.seek(range.startMs);
+    controller.setLoop({ startMs: resolution.startMs, endMs: resolution.endMs });
+    controller.seek(resolution.startMs);
     void controller.play();
     emitEvent("loop_change", {
-      targetUid: uid,
-      startMs: range.startMs,
-      endMs: range.endMs,
+      targetUid: resolution.uid,
+      startMs: resolution.startMs,
+      endMs: resolution.endMs,
       keyboard: true,
     });
   };
@@ -987,9 +1253,6 @@ export function WorkbenchPage() {
   const changeOverlay = (next: OverlayMode) => {
     if (next === overlayMode) return;
     if (next !== "hidden") {
-      const anchor = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
-      if (!focusRef.current && anchor) setFocusNodeId(anchor);
-      if (zoomLevel === "L0") setZoomLevel("L1");
       window.requestAnimationFrame(() => canvasElRef.current?.focus());
     } else {
       window.requestAnimationFrame(() => playButtonRef.current?.focus());
@@ -1001,6 +1264,13 @@ export function WorkbenchPage() {
     emitEvent("overlay_change", { overlayMode: next });
   };
 
+  const openSummary = (scopeUid: string) => {
+    if (overlayMode === "hidden") changeOverlay("peek");
+    setPanel((value) => ({ ...value, inspectorOpen: true, activeTab: "object" }));
+    setSummaryFocusUid(scopeUid);
+    emitEvent("panel_change", { panel: "object", summaryScopeUid: scopeUid });
+  };
+
   const togglePin = () => {
     if (overlayMode === "hidden") changeOverlay("pinned");
     else changeOverlay(overlayMode === "pinned" ? "peek" : "pinned");
@@ -1008,24 +1278,57 @@ export function WorkbenchPage() {
 
   const applyZoomLevel = (level: ZoomLevel) => {
     setZoomLevel(level);
-    const anchor = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
-    if (!anchor) return;
-    setFocusNodeId(anchor);
-    const layout = world?.byUid.get(anchor);
-    if (layout && canvasSizeRef.current.width > 0) {
-      setViewport((value) => ({
-        ...value,
-        cx: layout.x + layout.w / 2,
-        cy: layout.y,
-      }));
-    }
+  };
+
+  const queueZoom = (x: number, y: number, factor: number) => {
+    const pending = pendingZoomRef.current;
+    pendingZoomRef.current = { x, y, factor: (pending?.factor ?? 1) * factor };
+    if (zoomFrameRef.current !== null) return;
+    zoomFrameRef.current = window.requestAnimationFrame(() => {
+      zoomFrameRef.current = null;
+      const current = pendingZoomRef.current;
+      pendingZoomRef.current = null;
+      if (!current) return;
+      const { width, height } = canvasSizeRef.current;
+      if (width === 0 || height === 0) return;
+      const frameFactor = clampFrameFactor(current.factor);
+      setViewport((value) => zoomAt(value, current.x, current.y, width, height, frameFactor));
+    });
   };
 
   const zoomBy = (factor: number) => {
-    setViewport((value) => ({
-      ...value,
-      zoom: clamp(value.zoom * factor, 0.18, 8),
-    }));
+    const { width, height } = canvasSizeRef.current;
+    if (width === 0 || height === 0) {
+      setViewport((value) => ({
+        ...value,
+        zoom: clamp(value.zoom * factor, MIN_ZOOM, MAX_ZOOM),
+      }));
+      return;
+    }
+    queueZoom(width / 2, height / 2, factor);
+  };
+
+  const applyDockZoom = (zoom: number) => {
+    const { width, height } = canvasSizeRef.current;
+    const current = viewportRef.current;
+    if (!anchorLayout || width === 0 || height === 0) {
+      setViewport({ ...current, zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) });
+      return;
+    }
+    if (zoom === 1 && isLayoutVisible(anchorLayout, current, width, height)) {
+      setViewport({ ...current, zoom: 1 });
+      return;
+    }
+    setViewport(centerViewportOn(anchorLayout, zoom));
+  };
+
+  const resetZoom = () => {
+    const { width, height } = canvasSizeRef.current;
+    if (!anchorLayout || width === 0 || height === 0) {
+      setViewport((value) => ({ ...value, zoom: 1 }));
+      return;
+    }
+    setViewport(centerViewportOn(anchorLayout, 1));
   };
 
   const fitMaterial = () => {
@@ -1042,27 +1345,47 @@ export function WorkbenchPage() {
     );
   };
 
+  const fitSelection = () => {
+    if (!world || canvasSizeRef.current.width === 0) return;
+    const uid = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+    const layout = uid ? world.byUid.get(uid) : null;
+    if (!layout) return;
+    const children = (world.children.get(layout.node.uid) ?? [])
+      .map((child) => world.byUid.get(child.uid))
+      .filter((child): child is LayoutNode => Boolean(child));
+    const targets = children.length > 0 && children.length <= 8 ? [layout, ...children] : [layout];
+    setViewport(
+      fitViewport(
+        boundsOf(targets),
+        canvasSizeRef.current.width,
+        canvasSizeRef.current.height,
+        40,
+        2,
+      ),
+    );
+  };
+
+  const locateAnchor = () => {
+    if (!anchorLayout || canvasSizeRef.current.width === 0) return;
+    const rendered = visibleLayouts.some((layout) => layout.node.uid === anchorLayout.node.uid);
+    if (!rendered) {
+      focusToNode(anchorLayout.node.uid, zoomLevel);
+      return;
+    }
+    setViewport(centerViewportOn(anchorLayout, viewportRef.current.zoom));
+  };
+
   const wheelHandler = (event: WheelEvent) => {
-    event.preventDefault();
-    markFollowOff();
+    if (event.ctrlKey || event.metaKey) return;
     const element = canvasElRef.current;
     if (!element) return;
+    const { width, height } = canvasSizeRef.current;
+    if (width === 0 || height === 0) return;
+    const deltaY = normalizeWheelDelta(event.deltaY, event.deltaMode, height);
+    if (deltaY === 0) return;
+    event.preventDefault();
     const rect = element.getBoundingClientRect();
-    const mouseX = event.clientX - rect.left;
-    const mouseY = event.clientY - rect.top;
-    const width = canvasSizeRef.current.width;
-    const height = canvasSizeRef.current.height;
-    const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-    setViewport((value) => {
-      const zoom = clamp(value.zoom * factor, 0.18, 8);
-      const worldX = value.cx + (mouseX - width / 2) / value.zoom;
-      const worldY = value.cy + (mouseY - height / 2) / value.zoom;
-      return {
-        zoom,
-        cx: worldX - (mouseX - width / 2) / zoom,
-        cy: worldY - (mouseY - height / 2) / zoom,
-      };
-    });
+    queueZoom(event.clientX - rect.left, event.clientY - rect.top, zoomFactor(deltaY));
   };
   wheelHandlerRef.current = wheelHandler;
 
@@ -1150,6 +1473,12 @@ export function WorkbenchPage() {
       selection,
       playheadMs: Math.max(0, Math.round(snapshot.playheadMs)),
       follow,
+      showTranslation,
+      layout: { splitPct: Math.round(splitPct * 100) / 100 },
+      subtitleMode,
+      captionPlacement,
+      timingCalibration: calibration,
+      mediaSource,
     };
     void fetch(`/api/workbench/materials/${loadedTree.material.id}/viewer-state`, {
       method: "PUT",
@@ -1175,7 +1504,7 @@ export function WorkbenchPage() {
     dirtyRef.current = true;
     const timer = window.setTimeout(() => saveRef.current(), 2400);
     return () => window.clearTimeout(timer);
-  }, [overlayMode, panel, viewport, zoomLevel, expandedNodeIds, focusNodeId, selection, follow]);
+  }, [overlayMode, panel, viewport, zoomLevel, expandedNodeIds, focusNodeId, selection, follow, showTranslation, splitPct, subtitleMode, captionPlacement, calibration, mediaSource]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -1306,7 +1635,13 @@ export function WorkbenchPage() {
     }
     if (key.toLowerCase() === "v") {
       event.preventDefault();
-      setVideoVisible((value) => !value);
+      if (!hasAudio) {
+        setToast("该素材没有独立音频轨。");
+        return;
+      }
+      const next: MediaSource = mediaSource === "audio" ? "video" : "audio";
+      setMediaSource(next);
+      emitEvent("media_source_change", { mediaSource: next });
       return;
     }
     if (key.toLowerCase() === "r") {
@@ -1316,13 +1651,39 @@ export function WorkbenchPage() {
     }
     if (key.toLowerCase() === "f") {
       event.preventDefault();
-      const uid = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
-      if (uid) focusToNode(uid, mainZoomForLevel(nodeByUid.get(uid)?.level ?? "sentence"));
+      if (event.shiftKey) {
+        const uid = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+        if (uid) focusToNode(uid, mainZoomForLevel(nodeByUid.get(uid)?.level ?? "sentence"));
+      } else {
+        setFollowMode(!followRef.current);
+      }
       return;
     }
-    if (key === "0") {
+    if (key.toLowerCase() === "t" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      const next = toggleTranslation(showTranslationRef.current);
+      setShowTranslation(next);
+      emitEvent("translation_toggle", { showTranslation: next });
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && key === "0") {
+      event.preventDefault();
+      resetZoom();
+      return;
+    }
+    if (!event.ctrlKey && !event.metaKey && key === "0") {
       event.preventDefault();
       fitMaterial();
+      return;
+    }
+    if (!event.ctrlKey && !event.metaKey && (key === "+" || key === "=")) {
+      event.preventDefault();
+      zoomBy(1.2);
+      return;
+    }
+    if (!event.ctrlKey && !event.metaKey && key === "-") {
+      event.preventDefault();
+      zoomBy(1 / 1.2);
       return;
     }
     if (key === "ArrowLeft" || key === "ArrowRight") {
@@ -1382,21 +1743,28 @@ export function WorkbenchPage() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
+  const applySplit = (nextPct: number) => {
+    const bounded = clamp(nextPct, 30, 70);
+    const canvasPx = (window.innerWidth * bounded) / 100;
+    const stagePx = window.innerWidth - canvasPx;
+    if (canvasPx < 320 || stagePx < 280) {
+      changeOverlay("peek");
+      return;
+    }
+    setSplitPct(bounded);
+  };
+
+  const nudgeSplit = (delta: number) => {
+    applySplit(splitPct + delta);
+  };
+
   const beginSplitDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     splitDragRef.current = true;
     const onMove = (moveEvent: PointerEvent) => {
       if (!splitDragRef.current) return;
       const pct = (moveEvent.clientX / window.innerWidth) * 100;
-      const canvasPx = (window.innerWidth * pct) / 100;
-      const stagePx = window.innerWidth - canvasPx;
-      if (canvasPx < 320 || stagePx < 280) {
-        setOverlayMode("peek");
-        splitDragRef.current = false;
-        cleanup();
-        return;
-      }
-      setSplitPct(clamp(pct, 24, 66));
+      applySplit(pct);
     };
     const cleanup = () => {
       splitDragRef.current = false;
@@ -1435,6 +1803,20 @@ export function WorkbenchPage() {
   };
 
   const handleCanvasPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch") {
+      activePointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointersRef.current.size === 2) {
+        dragRef.current = null;
+        const [first, second] = [...activePointersRef.current.values()];
+        pinchRef.current = {
+          distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)),
+          midX: (first.x + second.x) / 2,
+          midY: (first.y + second.y) / 2,
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        return;
+      }
+    }
     if (event.button !== 0) return;
     if ((event.target as Element).closest("[data-wb='node']")) return;
     dragRef.current = {
@@ -1448,6 +1830,25 @@ export function WorkbenchPage() {
   };
 
   const handleCanvasPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "touch" && activePointersRef.current.has(event.pointerId)) {
+      activePointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const pinch = pinchRef.current;
+      if (pinch && activePointersRef.current.size >= 2) {
+        const [first, second] = [...activePointersRef.current.values()];
+        const distance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+        const midX = (first.x + second.x) / 2;
+        const midY = (first.y + second.y) / 2;
+        const element = canvasElRef.current;
+        if (element && distance !== pinch.distance) {
+          const rect = element.getBoundingClientRect();
+          queueZoom(midX - rect.left, midY - rect.top, distance / pinch.distance);
+        }
+        pinch.distance = distance;
+        pinch.midX = midX;
+        pinch.midY = midY;
+        return;
+      }
+    }
     const drag = dragRef.current;
     if (!drag) return;
     const dx = event.clientX - drag.x;
@@ -1464,6 +1865,12 @@ export function WorkbenchPage() {
   };
 
   const handleCanvasPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(event.pointerId);
+    if (activePointersRef.current.size < 2) {
+      if (pinchRef.current) suppressBlankClickRef.current = true;
+      pinchRef.current = null;
+    }
+    if (pinchRef.current) return;
     const drag = dragRef.current;
     dragRef.current = null;
     if (drag?.moved) suppressBlankClickRef.current = true;
@@ -1515,6 +1922,7 @@ export function WorkbenchPage() {
           "wb-token",
           isTokenCurrent(token) ? "is-current-token" : "",
           isTokenSelected(token) ? "is-selected-token" : "",
+          token.interpolated ? "is-interpolated" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -1522,6 +1930,8 @@ export function WorkbenchPage() {
         data-token-uid={token.uid}
         data-node-uid={token.uid}
         data-current={isTokenCurrent(token) ? "true" : undefined}
+        data-interpolated={token.interpolated ? "true" : undefined}
+        title={token.interpolated ? "按句内比例估算" : undefined}
         onClick={(event) => {
           event.stopPropagation();
           const word = nodeByUid.get(token.uid);
@@ -1552,6 +1962,7 @@ export function WorkbenchPage() {
               "wb-token",
               isTokenCurrent(token) ? "is-current-token" : "",
               isTokenSelected(token) ? "is-selected-token" : "",
+              token.interpolated ? "is-interpolated" : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -1559,6 +1970,8 @@ export function WorkbenchPage() {
             data-token-uid={token.uid}
             data-node-uid={token.uid}
             data-current={isTokenCurrent(token) ? "true" : undefined}
+            data-interpolated={token.interpolated ? "true" : undefined}
+            title={token.interpolated ? "按句内比例估算" : undefined}
             onClick={(event) => {
               event.stopPropagation();
               const word = nodeByUid.get(token.uid);
@@ -1668,46 +2081,106 @@ export function WorkbenchPage() {
     );
   };
 
-  const renderSummary = () => (
-    <section className="wb-summary" data-wb="summary" aria-labelledby="wb-summary-title">
-      <header className="wb-section-head">
-        <h3 id="wb-summary-title">素材摘要</h3>
-        <span className="wb-badge">派生</span>
-        <span className="wb-time">
-          {formatTime(0)}–{formatTime(tree?.material.durationMs ?? null)}
-        </span>
-      </header>
-      {summary ? (
-        <dl className="wb-summary-list">
-          <div>
-            <dt>谁</dt>
-            <dd>{summary.who}</dd>
+  const renderGhostNode = (layout: LayoutNode) => {
+    const node = layout.node;
+    return (
+      <div
+        key={`layer-ghost-${node.uid}`}
+        className={`wb-node wb-node-${node.level} is-layer-ghost`}
+        data-wb="node-ghost"
+        data-node-uid={node.uid}
+        data-level={node.level}
+        aria-hidden="true"
+        style={{
+          left: layout.x,
+          top: layout.y - layout.h / 2,
+          width: layout.w,
+          height: layout.h,
+        }}
+      >
+        <div className="wb-node-head">
+          <span className="wb-node-level">{LEVEL_LABEL[node.level]}</span>
+        </div>
+        <div className="wb-node-title">{nodeTitle(node)}</div>
+      </div>
+    );
+  };
+
+  const renderSummary = () => {
+    const scopeLabel: Record<SummaryAttachment["scope"], string> = {
+      material: "素材",
+      chapter: "章",
+      paragraph: "段",
+    };
+    return (
+      <section className="wb-summary" data-wb="summary" aria-labelledby="wb-summary-title">
+        <header className="wb-section-head">
+          <h3 id="wb-summary-title">摘要</h3>
+          <span className="wb-badge">派生</span>
+          <span className="wb-badge">{summaries.length}</span>
+        </header>
+        {summaries.length === 0 ? (
+          <p className="wb-empty">当前版本未提供摘要。</p>
+        ) : (
+          <div className="wb-summary-list">
+            {summaries.map((item) => {
+              const scopeNode = nodeByUid.get(item.scopeUid) ?? null;
+              const focused = summaryFocusUid === item.scopeUid;
+              return (
+                <article
+                  className={`wb-summary-card${focused ? " is-focused" : ""}`}
+                  data-wb="summary-attachment"
+                  data-summary-uid={item.scopeUid}
+                  data-summary-scope={item.scope}
+                  key={`${item.scope}:${item.scopeUid}`}
+                >
+                  <button
+                    type="button"
+                    className="wb-summary-open"
+                    data-wb="summary-open"
+                    aria-pressed={focused}
+                    onClick={() => openSummary(item.scopeUid)}
+                  >
+                    <span className="wb-badge">摘要</span>
+                    <span className="wb-badge">派生</span>
+                    <span className="wb-summary-scope">{scopeLabel[item.scope]}</span>
+                    <span className="wb-time">
+                      {scopeNode
+                        ? `${formatTime(scopeNode.startMs)}–${formatTime(scopeNode.endMs)}`
+                        : "—"}
+                    </span>
+                  </button>
+                  {item.title && <h4 className="wb-summary-title">{item.title}</h4>}
+                  <div className="wb-summary-body">
+                    {item.body
+                      .split(/\n+/)
+                      .filter((line) => line.trim())
+                      .map((line, index) => (
+                        <p className="wb-copy" key={`${item.scopeUid}-${index}`}>
+                          {line}
+                        </p>
+                      ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="wb-secondary-action"
+                    data-wb="summary-locate"
+                    disabled={!scopeNode}
+                    onClick={() => {
+                      if (scopeNode) selectNode(scopeNode, "keyboard", false);
+                    }}
+                  >
+                    定位作用域
+                  </button>
+                </article>
+              );
+            })}
           </div>
-          <div>
-            <dt>主题</dt>
-            <dd>{summary.topic}</dd>
-          </div>
-          <div>
-            <dt>关键点</dt>
-            <dd>
-              <ul>
-                {summary.key_points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-          <div>
-            <dt>为什么值得学</dt>
-            <dd>{summary.why}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p className="wb-copy">{tree?.material.summary}</p>
-      )}
-      <p className="wb-derivation-note">派生节点无独立时间，不启用循环。</p>
-    </section>
-  );
+        )}
+        <p className="wb-derivation-note">摘要为派生对象，无独立时间，不进入选择、不启用循环。</p>
+      </section>
+    );
+  };
 
   const renderQuestions = () =>
     questions.length > 0 && (
@@ -2064,6 +2537,11 @@ export function WorkbenchPage() {
     follow,
     playing: controller.getSnapshot().playing,
     playheadMs: controller.getSnapshot().playheadMs,
+    subtitleMode,
+    captionPlacement,
+    calibration,
+    mediaSource,
+    showTranslation,
     panel,
     viewport,
     warnings,
@@ -2190,18 +2668,94 @@ export function WorkbenchPage() {
 
       {tree && (
         <>
-          <section className="wb-stage" data-wb="stage" aria-label="舞台">
+          <section
+            className="wb-stage"
+            data-wb="stage"
+            aria-label="舞台"
+            data-captions={captionVisible ? "app" : "off"}
+            data-subtitle-mode={subtitleMode}
+            data-caption-placement={captionPlacement}
+            data-media-source={mediaSource}
+            style={
+              {
+                "--wb-wave-h": `${waveStack}px`,
+                "--wb-caption-h": `${captionHeight}px`,
+                "--wb-caption-stack": `${captionStack}px`,
+              } as CSSProperties
+            }
+          >
             <video
               ref={videoRef}
               className="wb-video"
               data-wb="media"
-              data-visible={videoVisible ? "true" : "false"}
+              data-visible={mediaSource === "video" ? "true" : "false"}
+              data-active={mediaSource === "video" ? "true" : "false"}
               src={tree.material.media.video}
               poster={tree.material.media.poster || undefined}
               playsInline
+              muted={mediaSource !== "video"}
               preload="metadata"
               onClick={() => controller.toggle()}
             />
+            {hasAudio && (
+              <audio
+                ref={audioRef}
+                className="wb-audio-engine"
+                data-wb="audio"
+                data-active={mediaSource === "audio" ? "true" : "false"}
+                src={tree.material.media.audio}
+                muted={mediaSource !== "audio"}
+                preload="metadata"
+                aria-hidden="true"
+              />
+            )}
+            {burnedIn && mediaSource === "video" && (
+              <BurnedInMask
+                videoRef={videoRef}
+                mask={burnedInMask}
+                enabled={subtitleMode !== "original"}
+              />
+            )}
+
+            {!classicMode && (
+              <FlowLayer
+                sentences={sentences}
+                tokensBySentence={tokensBySentence}
+                childrenByParent={childrenByParent}
+                currentSentenceUid={currentSentenceUid}
+                status={sentenceStatus}
+                playheadMs={playback.playheadMs}
+                durationMs={tree.material.durationMs}
+                follow={follow}
+                paused={!playback.playing && playback.playheadMs > 0}
+                selectedSentenceUid={selectedSentenceUid}
+                selectedTokenUid={selectedTokenUid}
+                showTranslation={showTranslation}
+                onSentencePress={flowSentencePress}
+                onSentenceLoop={flowSentenceLoop}
+                onTokenPress={flowTokenPress}
+                onNodePress={flowNodePress}
+                onManualScroll={markFollowOff}
+                onResumeFollow={() => setFollowMode(true)}
+                onClearSelection={clearSelection}
+              />
+            )}
+
+            {waveVisible && (
+              <AudioTrack
+                url={tree.material.media.audio}
+                revision={media?.revision ?? tree.material.versionId}
+                durationMs={tree.material.durationMs}
+                playheadMs={playback.playheadMs}
+                sentences={waveSentences}
+                chunks={waveChunks}
+                currentSentenceUid={currentSentenceUid}
+                onSeek={(ms) => {
+                  controller.seek(ms);
+                  markFollowOff();
+                }}
+              />
+            )}
 
             <header className="wb-topbar">
               <div className="wb-title-block">
@@ -2229,11 +2783,35 @@ export function WorkbenchPage() {
                       {tree.material.draftNote}
                     </span>
                   ) : null}
-                  {tree.material.media.captionsBurnedIn ? (
-                    <span className="wb-draft-note" data-wb="burned-in-note">
-                      画面已烧录中英字幕 · App 字幕默认关闭
+                  {media?.captionsBurnedIn ? (
+                    <span
+                      className="wb-draft-note"
+                      data-wb="burned-in-note"
+                      data-state={subtitleMode}
+                    >
+                      {subtitleMode === "app"
+                        ? "画面已烧录中英字幕 · App 字幕已开启（遮罩）"
+                        : subtitleMode === "original"
+                          ? "正在显示原字幕"
+                          : "App 字幕已关闭 · 原字幕已遮罩"}
                     </span>
                   ) : null}
+                  {headerSummary && (
+                    <button
+                      type="button"
+                      className="wb-summary-chip"
+                      data-wb="summary-chip"
+                      data-summary-scope={headerSummary.scope}
+                      onClick={() => openSummary(headerSummary.scopeUid)}
+                    >
+                      摘要 · 派生 ·{" "}
+                      {headerSummary.scope === "material"
+                        ? "素材"
+                        : headerSummary.scope === "chapter"
+                          ? "章"
+                          : "段"}
+                    </button>
+                  )}
                 </div>
                 <h1>{tree.material.title}</h1>
                 <p className="wb-subtitle-line">
@@ -2241,6 +2819,90 @@ export function WorkbenchPage() {
                   {tree.material.videoTitle ?? "访谈片段"} ·{" "}
                   <span className="wb-time">{formatTime(tree.material.durationMs)}</span>
                 </p>
+                <div className="wb-status-row" data-wb="topbar-status" aria-label="工作台状态">
+                  <button
+                    type="button"
+                    className="wb-status-chip"
+                    data-wb="subtitle-status"
+                    data-state={subtitleMode}
+                    aria-pressed={subtitleMode !== "off"}
+                    onClick={() => {
+                      const next: SubtitleMode = subtitleMode === "off" ? "app" : "off";
+                      setSubtitleMode(next);
+                      emitEvent("subtitle_mode_change", { subtitleMode: next });
+                    }}
+                  >
+                    字幕 {subtitleMode === "app" ? "App" : subtitleMode === "original" ? "原字幕" : "关"}
+                  </button>
+                  {burnedIn && (
+                    <button
+                      type="button"
+                      className="wb-status-chip"
+                      data-wb="subtitle-original"
+                      data-state={subtitleMode}
+                      aria-pressed={subtitleMode === "original"}
+                      onClick={() => {
+                        const next: SubtitleMode =
+                          subtitleMode === "original" ? "app" : "original";
+                        setSubtitleMode(next);
+                        emitEvent("subtitle_mode_change", { subtitleMode: next });
+                      }}
+                    >
+                      {subtitleMode === "original" ? "回到 App 字幕" : "原字幕"}
+                    </button>
+                  )}
+                  {burnedIn && captionVisible && (
+                    <button
+                      type="button"
+                      className="wb-status-chip"
+                      data-wb="caption-placement"
+                      data-state={captionPlacement}
+                      aria-pressed={captionPlacement === "below"}
+                      onClick={() => {
+                        const next: CaptionPlacement =
+                          captionPlacement === "below" ? "overlay" : "below";
+                        setCaptionPlacement(next);
+                        emitEvent("caption_placement_change", {
+                          captionPlacement: next,
+                        });
+                      }}
+                    >
+                      {captionPlacement === "below" ? "字幕放回画面" : "字幕挡住脸？移到下方"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="wb-status-chip"
+                    data-wb="translation-status"
+                    data-state={showTranslation ? "on" : "off"}
+                    aria-pressed={showTranslation}
+                    onClick={() => {
+                      const next = toggleTranslation(showTranslationRef.current);
+                      setShowTranslation(next);
+                      emitEvent("translation_toggle", { showTranslation: next });
+                    }}
+                  >
+                    译文 {showTranslation ? "开" : "关"}
+                  </button>
+                  <button
+                    type="button"
+                    className="wb-status-chip"
+                    data-wb="follow-status"
+                    data-state={follow ? "on" : "off"}
+                    aria-pressed={follow}
+                    onClick={() => setFollowMode(!followRef.current)}
+                  >
+                    {follow ? "跟随中" : "跟随关闭"}
+                  </button>
+                  <span className="wb-status-chip" data-wb="lens-status" data-state={overlayMode}>
+                    镜头{" "}
+                    {overlayMode === "hidden"
+                      ? "关闭"
+                      : overlayMode === "pinned"
+                        ? "pinned"
+                        : "peek"}
+                  </span>
+                </div>
               </div>
               <div className="wb-top-actions">
                 <span className={`wb-follow-pill ${follow ? "is-on" : "is-off"}`} aria-live="polite">
@@ -2269,23 +2931,49 @@ export function WorkbenchPage() {
               </div>
             </header>
 
-            {subtitleOn && (
+            {captionVisible && (
               <div
+                ref={captionRef}
                 className="wb-caption-wrap"
                 data-wb="stage-captions"
+                data-subtitle-mode={subtitleMode}
+                data-caption-placement={captionPlacement}
                 data-sentence-uid={currentSentenceUid ?? undefined}
+                data-status={sentenceStatus}
               >
-                <div className="wb-caption" data-wb="caption-sentence">
+                <div className="wb-caption" data-wb="caption-sentence" data-status={sentenceStatus}>
                   <div className="wb-caption-meta">
                     {renderSpeakerBadge(currentSentence)}
+                    {sentenceStatus === "upcoming" && (
+                      <span className="wb-caption-pending" data-wb="caption-pending">
+                        待开始
+                      </span>
+                    )}
                     <span className="wb-time wb-caption-time">
                       {formatTime(currentSentence ? sentenceStart(currentSentence) : null)}–
                       {formatTime(currentSentence ? sentenceEnd(currentSentence) : null)}
                     </span>
                   </div>
-                  <p className="wb-caption-text" aria-live="polite">
-                    {renderStageTokens()}
-                  </p>
+                  {sentenceStatus === "gap" ? (
+                    <p
+                      className="wb-caption-text wb-caption-gap"
+                      data-wb="caption-gap"
+                      aria-live="polite"
+                    >
+                      …
+                    </p>
+                  ) : (
+                    <p className="wb-caption-text" aria-live="polite">
+                      {renderStageTokens()}
+                    </p>
+                  )}
+                  {sentenceStatus !== "gap" &&
+                    currentSentence &&
+                    visibleTranslation(showTranslation, currentSentence) && (
+                      <p className="wb-caption-translation" data-wb="caption-translation">
+                        {visibleTranslation(showTranslation, currentSentence)}
+                      </p>
+                    )}
                 </div>
               </div>
             )}
@@ -2335,13 +3023,69 @@ export function WorkbenchPage() {
                   </option>
                 ))}
               </select>
+              <div className="wb-sync" data-wb="timing-calibration" title="正值让字幕与结构提前">
+                <span className="wb-sync-label">同步</span>
+                <input
+                  className="wb-offset-slider"
+                  data-wb="offset-slider"
+                  type="range"
+                  min={OFFSET_MIN_MS}
+                  max={OFFSET_MAX_MS}
+                  step={10}
+                  value={calibration.offsetMs}
+                  aria-label="字幕同步偏移"
+                  onChange={(event) => {
+                    const next = normalizeCalibration({
+                      ...calibration,
+                      offsetMs: Number(event.target.value),
+                    });
+                    setCalibration(next);
+                    emitEvent("timing_calibration_change", {
+                      offsetMs: next.offsetMs,
+                      scale: next.scale,
+                    });
+                  }}
+                />
+                <span
+                  className="wb-offset-value"
+                  data-wb="offset-value"
+                  data-offset-ms={calibration.offsetMs}
+                >
+                  {offsetLabel}
+                </span>
+                <button
+                  type="button"
+                  className="wb-offset-reset"
+                  data-wb="offset-reset"
+                  aria-label="重置同步偏移"
+                  disabled={calibration.offsetMs === 0}
+                  onClick={() => {
+                    const next = normalizeCalibration({
+                      ...calibration,
+                      offsetMs: 0,
+                    });
+                    setCalibration(next);
+                    emitEvent("timing_calibration_change", {
+                      offsetMs: next.offsetMs,
+                      scale: next.scale,
+                    });
+                  }}
+                >
+                  归零
+                </button>
+              </div>
               <button
                 type="button"
-                className={`wb-control-button ${subtitleOn ? "is-active" : ""}`}
+                className={`wb-control-button ${subtitleMode !== "off" ? "is-active" : ""}`}
                 data-wb="subtitles"
-                aria-pressed={subtitleOn}
+                data-state={subtitleMode}
+                aria-pressed={subtitleMode !== "off"}
                 aria-label="字幕开关"
-                onClick={() => setSubtitleOn((value) => !value)}
+                onClick={() => {
+                  const next: SubtitleMode = subtitleMode === "off" ? "app" : "off";
+                  setSubtitleMode(next);
+                  emitEvent("subtitle_mode_change", { subtitleMode: next });
+                }}
               >
                 字幕
               </button>
@@ -2361,16 +3105,23 @@ export function WorkbenchPage() {
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                className={`wb-control-button ${videoVisible ? "is-active" : ""}`}
-                data-wb="video-toggle"
-                aria-pressed={videoVisible}
-                aria-label="视频轨开关"
-                onClick={() => setVideoVisible((value) => !value)}
-              >
-                视频
-              </button>
+              {hasAudio && (
+                <button
+                  type="button"
+                  className={`wb-control-button ${mediaSource === "audio" ? "is-active" : ""}`}
+                  data-wb="media-source"
+                  data-state={mediaSource}
+                  aria-pressed={mediaSource === "audio"}
+                  aria-label="切换视频 / 音频"
+                  onClick={() => {
+                    const next: MediaSource = mediaSource === "audio" ? "video" : "audio";
+                    setMediaSource(next);
+                    emitEvent("media_source_change", { mediaSource: next });
+                  }}
+                >
+                  {mediaSource === "audio" ? "音频" : "视频"}
+                </button>
+              )}
               {playback.loop && (
                 <div className="wb-loop-chip" data-wb="loop" data-loop-start={playback.loop.startMs} data-loop-end={playback.loop.endMs}>
                   <span>
@@ -2455,7 +3206,27 @@ export function WorkbenchPage() {
                   role="separator"
                   aria-orientation="vertical"
                   aria-label="拖拽调整画布与舞台宽度"
+                  aria-valuemin={30}
+                  aria-valuemax={70}
+                  aria-valuenow={Math.round(splitPct * 10) / 10}
+                  tabIndex={0}
                   onPointerDown={beginSplitDrag}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      nudgeSplit(event.key === "ArrowLeft" ? -2 : 2);
+                    } else if (event.key === "Home") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      applySplit(30);
+                    } else if (event.key === "End") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      applySplit(70);
+                    }
+                  }}
+                  onDoubleClick={() => applySplit(45)}
                 />
               )}
               <section className="wb-canvas-panel" data-wb="canvas-panel" aria-label="结构画布">
@@ -2522,6 +3293,40 @@ export function WorkbenchPage() {
                     ))}
                   </div>
                   <span className="wb-zoom-readout">{Math.round(viewport.zoom * 100)}%</span>
+                  <span className="wb-zoom-docks" role="group" aria-label="缩放停靠点">
+                    <button
+                      type="button"
+                      data-wb="zoom-dock"
+                      data-zoom="1"
+                      onClick={() => applyDockZoom(1)}
+                    >
+                      100%
+                    </button>
+                    <button
+                      type="button"
+                      data-wb="zoom-dock"
+                      data-zoom="fit"
+                      onClick={fitSelection}
+                    >
+                      适配选择
+                    </button>
+                    <button
+                      type="button"
+                      data-wb="zoom-dock"
+                      data-zoom="1.5"
+                      onClick={() => applyDockZoom(1.5)}
+                    >
+                      150%
+                    </button>
+                    <button
+                      type="button"
+                      data-wb="zoom-dock"
+                      data-zoom="2"
+                      onClick={() => applyDockZoom(2)}
+                    >
+                      200%
+                    </button>
+                  </span>
                   {!detailLoaded && (
                     <span className="wb-detail-chip" data-wb="detail-loading" role="status">
                       词汇层载入中…
@@ -2550,10 +3355,10 @@ export function WorkbenchPage() {
                     className={`wb-control-button ${outlineOpen ? "is-active" : ""}`}
                     data-wb="outline-toggle"
                     aria-pressed={outlineOpen}
-                    title={`句子大纲（共 ${sentenceNodes.length} 句）`}
+                    title={`句子索引（共 ${sentenceNodes.length} 句）`}
                     onClick={() => setOutlineOpen((value) => !value)}
                   >
-                    大纲 · {sentenceNodes.length}
+                    句子索引 · {sentenceNodes.length}
                   </button>
                   <button
                     type="button"
@@ -2593,10 +3398,10 @@ export function WorkbenchPage() {
                 </div>
                 <div className="wb-canvas-body">
                   {outlineOpen && (
-                    <aside className="wb-outline" data-wb="outline" aria-label="句子大纲">
+                    <aside className="wb-outline" data-wb="outline" aria-label="句子索引">
                       <header className="wb-outline-head">
                         <div>
-                          <strong>句子大纲</strong>
+                          <strong>句子索引</strong>
                           <span>
                             {sentenceNodes.length} 句 · {formatTime(tree?.material.durationMs ?? null)}
                           </span>
@@ -2604,7 +3409,7 @@ export function WorkbenchPage() {
                         <button
                           type="button"
                           className="wb-icon-button"
-                          aria-label="关闭大纲"
+                          aria-label="关闭句子索引"
                           data-wb="outline-close"
                           onClick={() => setOutlineOpen(false)}
                         >
@@ -2653,6 +3458,7 @@ export function WorkbenchPage() {
                     onPointerDown={handleCanvasPointerDown}
                     onPointerMove={handleCanvasPointerMove}
                     onPointerUp={handleCanvasPointerUp}
+                    onPointerCancel={handleCanvasPointerUp}
                     onClick={handleCanvasClick}
                   >
                     <div
@@ -2683,7 +3489,23 @@ export function WorkbenchPage() {
                         })}
                       </svg>
                       {renderedLayouts.map(renderNode)}
+                      {ghostLayouts.map(renderGhostNode)}
                     </div>
+                    {showLocateAnchor && (
+                      <button
+                        type="button"
+                        className="wb-locate-anchor"
+                        data-wb="locate-anchor"
+                        data-target-uid={anchorLayout?.node.uid}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          locateAnchor();
+                        }}
+                      >
+                        定位{selectionTargetUid ? "选择" : currentSentenceUid ? "当前句" : "对象"}
+                      </button>
+                    )}
                   </div>
                   {inspectorVisible && renderInspector()}
                 </div>
@@ -2696,6 +3518,53 @@ export function WorkbenchPage() {
       <p className="wb-live-region" aria-live="polite">
         {currentSentence ? `${currentSpeaker?.name ?? currentSentence.speakerLabel ?? ""}：${currentSentence.text}` : ""}
       </p>
+
+      {devMode && (
+        <details className="wb-dev-panel" data-wb="dev-panel">
+          <summary>开发</summary>
+          <div className="wb-dev-body">
+            <p>
+              viewer {viewer.slice(0, 8)}… · lens {lens} · nodes {nodes.length} · tokens{" "}
+              {tokens.length}
+            </p>
+            <p>
+              选中 uid：{selectionTargetUid ?? "—"}{" "}
+              <button
+                type="button"
+                data-wb="dev-copy-uid"
+                disabled={!selectionTargetUid}
+                onClick={() => {
+                  if (selectionTargetUid) {
+                    void navigator.clipboard?.writeText(selectionTargetUid).catch(() => undefined);
+                  }
+                }}
+              >
+                复制 uid
+              </button>
+            </p>
+            <p>性能读数：{Math.round(performance.now())} ms since navigation</p>
+            <pre data-wb="dev-viewer-state">
+              {JSON.stringify(
+                {
+                  overlayMode,
+                  zoomLevel,
+                  focusNodeId,
+                  selection,
+                  playheadMs: playback.playheadMs,
+                  follow,
+                  showTranslation,
+                  splitPct,
+                },
+                null,
+                2,
+              )}
+            </pre>
+            <pre data-wb="dev-events">
+              {JSON.stringify(eventsRef.current.slice(-20), null, 2)}
+            </pre>
+          </div>
+        </details>
+      )}
 
       {helpOpen && (
         <div className="wb-modal-backdrop" onClick={() => setHelpOpen(false)}>
@@ -2727,10 +3596,14 @@ export function WorkbenchPage() {
               <div><dt>画布 ↑ / ↓</dt><dd>上一 / 下一兄弟</dd></div>
               <div><dt>画布 ← / →</dt><dd>父 / 第一个子节点</dd></div>
               <div><dt>E</dt><dd>展开 / 折叠焦点子树</dd></div>
-              <div><dt>F</dt><dd>聚焦选中对象</dd></div>
+              <div><dt>F</dt><dd>跟随开 / 关</dd></div>
+              <div><dt>Shift + F</dt><dd>聚焦选中对象</dd></div>
+              <div><dt>T</dt><dd>中文译文开 / 关</dd></div>
               <div><dt>0</dt><dd>适配素材</dd></div>
+              <div><dt>+ / −</dt><dd>以画布中心缩放</dd></div>
+              <div><dt>Ctrl / ⌘ + 0</dt><dd>重置 100% 并居中当前对象</dd></div>
               <div><dt>R</dt><dd>循环当前选择 / 再按退出循环</dd></div>
-              <div><dt>V</dt><dd>显示 / 隐藏视频轨</dd></div>
+              <div><dt>V</dt><dd>切换视频 / 音频</dd></div>
               <div><dt>?</dt><dd>打开本帮助</dd></div>
             </dl>
             <p className="wb-modal-note">
