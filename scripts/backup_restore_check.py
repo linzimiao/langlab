@@ -57,6 +57,30 @@ def database_dsn(dbname: str) -> str:
     return make_conninfo(RAW_URL, dbname=dbname)
 
 
+def restore_archive(dump: Path, target: str) -> str:
+    try:
+        run(["pg_restore", "--dbname", database_dsn(target), "--no-owner", "--no-privileges", str(dump)])
+        return "pg_restore"
+    except RuntimeError as exc:
+        if "transaction_timeout" not in str(exc):
+            raise
+        # Newer pg_dump clients emit SET transaction_timeout, which PostgreSQL 16 rejects.
+        run(["dropdb", "--if-exists", "--force", "--maintenance-db", database_dsn("postgres"), target])
+        run(["createdb", "--maintenance-db", database_dsn("postgres"), target])
+        with tempfile.TemporaryDirectory(prefix="langlab-restore-") as tmp:
+            sql = Path(tmp) / "dump.sql"
+            filtered = Path(tmp) / "dump-filtered.sql"
+            run(["pg_restore", "--no-owner", "--no-privileges", "--file", str(sql), str(dump)])
+            lines = [
+                line
+                for line in sql.read_text(encoding="utf-8").splitlines(keepends=True)
+                if line.strip() != "SET transaction_timeout = 0;"
+            ]
+            filtered.write_text("".join(lines), encoding="utf-8")
+            run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(filtered)])
+        return "pg_restore_sql_filtered"
+
+
 def _ident(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
@@ -125,11 +149,12 @@ def verify_restore(dump: Path, started: float) -> dict:
         "target": target,
     }
     created = False
+    restore_mode = "pg_restore"
     try:
         source_stats, source_views, source_alembic = database_stats(RAW_URL)
         run(["createdb", "--maintenance-db", database_dsn("postgres"), target])
         created = True
-        run(["pg_restore", "--dbname", database_dsn(target), "--no-owner", "--no-privileges", str(dump)])
+        restore_mode = restore_archive(dump, target)
         restored_stats, restored_views, restored_alembic = database_stats(database_dsn(target))
         verify = run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
         verify_ok = "ALL CHECKS PASSED" in verify.stdout
@@ -191,6 +216,7 @@ def verify_restore(dump: Path, started: float) -> dict:
                 "verify_sql_passed": verify_ok,
                 "alembic_source": source_alembic,
                 "alembic_restored": restored_alembic,
+                "restore_mode": restore_mode,
                 "rto_seconds": rto,
             }
         )

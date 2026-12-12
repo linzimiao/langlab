@@ -106,11 +106,6 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
-      - name: Install PostgreSQL 16 client matching the service
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends postgresql-client-16
-          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
       - name: Create isolated test database
         env:
           PGPASSWORD: postgres
