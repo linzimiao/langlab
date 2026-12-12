@@ -6351,8 +6351,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 4778
-  checksum: md5:e6e6f96a3d4d7b2c7ba80f05cd7f00f2
+  size_bytes: 4782
+  checksum: md5:0cb425cd2b19f245c399aae04403ca8d
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
