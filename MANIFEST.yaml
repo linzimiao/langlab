@@ -7531,8 +7531,8 @@ files:
   id: SCR-037
   derived_from: []
   used_by: []
-  size_bytes: 215
-  checksum: md5:44fcc534324c705a55b94b95bf1e9670
+  size_bytes: 229
+  checksum: md5:a84b4766fcff9864c50747d6bca1393e
 - path: /data/shared/langlab/requirements.txt
   category: script
   purpose: 运行时依赖锁定（FastAPI / SQLAlchemy / psycopg / uvicorn）。
