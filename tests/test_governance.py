@@ -169,12 +169,30 @@ def test_manifest_paths_follow_active_worktree(monkeypatch, tmp_path):
 
     monkeypatch.setattr(healthcheck, "ROOT", worktree)
     monkeypatch.setattr(healthcheck, "CANONICAL_ROOT", canonical)
+    roots = [canonical, worktree]
     entry = {"path": str(canonical / "web" / "new.ts")}
-    assert healthcheck._manifest_entry_path(entry) == worktree / "web" / "new.ts"
-    assert str((worktree / "web" / "new.ts").resolve()) in healthcheck._manifest_paths({"files": [entry]})
+    assert healthcheck._manifest_entry_path(entry, roots) == worktree / "web" / "new.ts"
+    assert str((worktree / "web" / "new.ts").resolve()) in healthcheck._manifest_paths({"files": [entry]}, roots)
 
     missing = {"path": str(canonical / "web" / "absent.ts")}
-    assert healthcheck._manifest_entry_path(missing) == Path(missing["path"])
+    assert healthcheck._manifest_entry_path(missing, roots) == Path(missing["path"])
+
+
+def test_manifest_paths_resolve_recorded_canonical_root(monkeypatch, tmp_path):
+    recorded = (tmp_path / "recorded").resolve()
+    checkout = (tmp_path / "checkout").resolve()
+    (checkout / "web").mkdir(parents=True)
+    (checkout / "web" / "app.ts").write_text("ci", encoding="utf-8")
+
+    monkeypatch.setattr(healthcheck, "ROOT", checkout)
+    monkeypatch.setattr(healthcheck, "CANONICAL_ROOT", checkout)
+    manifest = {
+        "roots": {"governance": str(recorded), "platform": str(recorded)},
+        "files": [{"path": str(recorded / "web" / "app.ts")}],
+    }
+    roots = healthcheck._manifest_roots(manifest)
+    assert healthcheck._manifest_entry_path(manifest["files"][0], roots) == checkout / "web" / "app.ts"
+    assert str((checkout / "web" / "app.ts").resolve()) in healthcheck._manifest_paths(manifest, roots)
 
 
 def test_checker_fixture_rewrites_canonical_manifest(monkeypatch, tmp_path):
