@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 825
-  total_bytes: 4960179828
+  total_files: 826
+  total_bytes: 4960264143
   missing_entries: 1
-  platform_files: 578
-  platform_bytes: 39739338
+  platform_files: 579
+  platform_bytes: 39823653
 counts:
   by_category:
     source: 2
@@ -46,7 +46,7 @@ counts:
     intermediate: 1
     final: 19
     evidence: 113
-    doc: 135
+    doc: 136
     script: 131
     temp: 0
     environment: 0
@@ -55,17 +55,17 @@ counts:
     intermediate: 6
     final: 24
     evidence: 247
-    doc: 137
+    doc: 138
     script: 143
     temp: 49
     environment: 38
   by_status_platform:
-    active: 568
+    active: 569
     temp: 0
     archived: 0
     deprecated: 0
   by_status_all:
-    active: 617
+    active: 618
     temp: 53
     archived: 144
     deprecated: 1
@@ -16775,6 +16775,33 @@ files:
   used_by: []
   size_bytes: 48829
   checksum: md5:9447892be7e2c753510edaf5837e8765
+- path: /data/shared/langlab/docs/product/workbench/CUT_2.md
+  category: doc
+  purpose: 第 2 刀（2.0）开工前契约：结构纠偏、缩放字号、歌词流/结构镜头、语言层/UI 清理、同步/音频轨/烧录字幕，含 In/Out、数据/API、C2/D2 验收、部署与回滚。
+  owner: langlab
+  source: 人工编写（产品契约，待用户确认）
+  format: Markdown
+  version: v0.1
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的开工前契约，用户确认后作为 2.0 实现依据
+  notes: 仅文档；未改产品代码、迁移、前后端。实现须待用户确认后开始；CUT_0_1 §11.1 的第 2 刀=Edit 口径已被本文 supersede。
+  future_path: docs/product/workbench/CUT_2.md
+  scope: platform
+  id: DOC-138
+  derived_from:
+  - DOC-128
+  - DOC-129
+  - DOC-130
+  - DOC-131
+  - DOC-132
+  - DOC-133
+  - DOC-136
+  used_by: []
+  size_bytes: 84315
+  checksum: md5:bcb8355b19ab72a3f269cc04c4a28ba5
 - path: /data/shared/langlab/migrations/versions/0018_learn_slice.py
   category: source
   purpose: 迁移 0018：additive 为 viewer_states 增加 start_intent/learning_state/rate，并扩展 activity_events 事件类型。
