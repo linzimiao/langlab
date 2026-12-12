@@ -4,7 +4,7 @@ import { anonymousId } from "../../core/anonymous";
 import { api, ApiError } from "../../core/api";
 import { envSpeakingReverse, useFeatureFlag } from "../../core/featureFlags";
 import { useLanguage } from "../../core/i18n";
-import { formatTime } from "../../core/lib";
+import { formatTime, uuid } from "../../core/lib";
 import { GuidanceAnchorButton } from "../../features/guidance/GuidanceAnchorButton";
 import { useGuidance } from "../../features/guidance/GuidanceProvider";
 import { OnboardingCard } from "../../features/onboarding/OnboardingCard";
@@ -259,7 +259,7 @@ export function SpeakingPage({ capability }: Props) {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [eventError, setEventError] = useState<string | null>(null);
 
-  const [sessionId] = useState(() => crypto.randomUUID());
+  const [sessionId] = useState(() => uuid());
   const [anonymous] = useState(() => anonymousId());
   const scoreRef = useRef<HTMLElement | null>(null);
   const exposureRecorded = useRef(false);
@@ -285,7 +285,7 @@ export function SpeakingPage({ capability }: Props) {
           anonymous_id: anonymous,
           events: [
             {
-              client_event_id: crypto.randomUUID(),
+              client_event_id: uuid(),
               event_type: eventType,
               experiment_id: "exp-speaking-shadow",
               variant: direction,
@@ -489,7 +489,7 @@ export function SpeakingPage({ capability }: Props) {
     try {
       const created = await api.speakingAttempt({
         session_id: sessionId,
-        client_attempt_id: crypto.randomUUID(),
+        client_attempt_id: uuid(),
         anonymous_id: anonymous,
         target_unit_id: practice.target.unit_id,
         direction,
@@ -538,7 +538,7 @@ export function SpeakingPage({ capability }: Props) {
     if (!attempt) return;
     try {
       await api.speakingAction(attempt.id, anonymous, {
-        client_action_id: crypto.randomUUID(),
+        client_action_id: uuid(),
         action,
         feedback_id: options.feedbackId,
         self_rating: options.rating,

@@ -1,0 +1,18 @@
+[Unit]
+Description=LangLab PostgreSQL backup
+Documentation=file:/opt/langlab/docs/operations/backup-restore.md
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=langlab
+Group=langlab
+WorkingDirectory=/opt/langlab
+EnvironmentFile=/etc/langlab/langlab.env
+Environment=BACKUP_RETENTION_DAYS=7
+ExecStartPre=/usr/bin/mkdir -p /opt/langlab/logs
+ExecStart=/usr/bin/bash /opt/langlab/scripts/backup_db.sh
+StandardOutput=append:/opt/langlab/logs/backup.log
+StandardError=append:/opt/langlab/logs/backup.log
+Nice=10
+NoNewPrivileges=true

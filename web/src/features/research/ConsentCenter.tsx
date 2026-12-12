@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { anonymousId } from "../../core/anonymous";
 import { api, ApiError } from "../../core/api";
 import type { ResearchConsent, ResearchMetric } from "../../core/types";
+import { uuid } from "../../core/lib";
 
 const DATA_USES = [
   {
@@ -92,7 +93,7 @@ export function ConsentCenter() {
     let payload: Parameters<typeof api.researchConsentUpdate>[0] = {
       action,
       anonymous_id: anonymous,
-      client_event_id: crypto.randomUUID(),
+      client_event_id: uuid(),
       source: "consent_center",
     };
     if (action === "opt_in") {

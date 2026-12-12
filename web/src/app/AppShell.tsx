@@ -2,12 +2,34 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../core/api";
 import { useLanguage } from "../core/i18n";
 import { ModuleHost } from "../core/modules/ModuleHost";
-import { getModules } from "../core/modules/registry";
+import { getModules, registerModules } from "../core/modules/registry";
 import type { ModuleId, ModuleManifestItem, ModuleStatus } from "../core/modules/types";
 import type { Capability, Domain } from "../core/types";
 import { useModuleRoute } from "../core/useModuleRoute";
 import { GuidanceProvider } from "../features/guidance/GuidanceProvider";
 import { GuidanceSidebar } from "../features/guidance/GuidanceSidebar";
+import { guidanceModule } from "../modules/guidance";
+import { languageModule } from "../modules/language";
+import { listeningModule } from "../modules/listening";
+import { readingModule } from "../modules/reading";
+import { researchModule } from "../modules/research";
+import { speakingModule } from "../modules/speaking";
+import { subtitlesModule } from "../modules/subtitles";
+import { writingModule } from "../modules/writing";
+import "../features/guidance/guidance.css";
+import "../features/writing/writing.css";
+import "../features/language/language.css";
+
+registerModules([
+  listeningModule,
+  speakingModule,
+  readingModule,
+  writingModule,
+  subtitlesModule,
+  guidanceModule,
+  researchModule,
+  languageModule,
+]);
 
 const LEARNING_MODULES: ModuleId[] = ["listening", "speaking", "reading", "writing"];
 const GUIDANCE_ROUTES: ModuleId[] = ["listening", "speaking", "reading", "writing"];

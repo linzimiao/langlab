@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { uuid } from "../../core/lib";
 
 export type SubtitleEventType =
   | "subtitle_fold"
@@ -25,13 +26,11 @@ export interface SubtitleEvent extends EventResearchFields {
 const BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
 
 export function makeEventId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return `sub-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return uuid();
 }
 
 export function makeSessionId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return "00000000-0000-4000-8000-000000000000";
+  return uuid();
 }
 
 async function postEvents(

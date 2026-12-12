@@ -6,6 +6,7 @@ import uuid
 
 import pytest
 from api.domains.writing import metrics
+from db.seed_media_manifest import asset_present
 from sqlalchemy import text
 
 pytestmark = pytest.mark.api
@@ -142,6 +143,13 @@ def test_generate_prompt_from_goal_interests_and_learned_content(client, cleanup
     assert prompt["id"] in {item["id"] for item in listed}
 
 
+@pytest.mark.skipif(
+    not asset_present("wav"),
+    reason=(
+        "external media-lab wav asset absent; db/seed_seg01.py skipped the audio "
+        "asset, so the speaking practice payload used here is unavailable"
+    ),
+)
 def test_learned_item_workbench_covers_three_modules(client):
     segment_id = client.get("/api/v1/listening/segments").json()[0]["id"]
     practice = client.get(

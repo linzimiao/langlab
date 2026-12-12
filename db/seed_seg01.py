@@ -31,12 +31,11 @@ from seed_core import display, normalize, png_size, sha256_file, uid
 from seed_lexicon import ensure_word
 from seed_versioning import ensure_subtitle_version
 
-ROOT = Path("/data/shared/langlab")
+ROOT = Path(__file__).resolve().parents[1]
 MEDIA = Path(os.environ.get("LANG_LAB_MEDIA_ROOT", "/data/shared/media-lab"))
 OUT = MEDIA / "out"
 DATA = Path(os.environ.get("LANG_LAB_SEED_DATA", ROOT / "data" / "seed"))
 DSN = os.environ.get("DATABASE_URL", "postgresql:///langlab")
-ASSET_FIXTURE: dict[str, dict] = {}
 
 
 def seed_input(name: str) -> Path:
@@ -68,7 +67,6 @@ def upsert(cur, table: str, row_id: UUID, cols: dict, *, update_cols=None) -> No
 
 def main() -> None:
     source = json.loads(seed_input("seg01_verbatim_words.json").read_text(encoding="utf-8"))
-    ASSET_FIXTURE.update(json.loads((DATA / "media_assets.json").read_text(encoding="utf-8")))
     words = source["words"]
     cues = source["cues"]
     pauses = source["pauses"]
@@ -544,21 +542,21 @@ def main() -> None:
                 )
 
             # ---- object metadata ---------------------------------------
+            available_assets: set[UUID] = set()
+            skipped_assets: list[str] = []
+
             def add_asset(asset_id, path, asset_type, mime, *, segment=True, extra=None):
-                fixture = None
-                if path.exists():
-                    digest = sha256_file(path)
-                    size = path.stat().st_size
-                else:
-                    fixture = ASSET_FIXTURE.get(str(path.relative_to(MEDIA)))
-                    if fixture is None:
-                        raise FileNotFoundError(f"asset missing and not in fixture: {path}")
-                    digest = fixture["sha256"]
-                    size = fixture["bytes"]
+                source = path if path.exists() else DATA / path.name
+                if not source.exists():
+                    skipped_assets.append(str(path))
+                    print(f"[seed_seg01] skip media asset (file not present): {path}", flush=True)
+                    return
+                digest = sha256_file(source)
+                size = source.stat().st_size
                 key = str(Path("media-lab") / path.relative_to(MEDIA))
                 meta = {"original_path": str(path), "role": asset_type}
-                if fixture is not None:
-                    meta["metadata_source"] = "data/seed/media_assets.json (fixture)"
+                if source != path:
+                    meta["metadata_source"] = f"committed seed copy {source}"
                 if extra:
                     meta.update(extra)
                 upsert(
@@ -583,6 +581,7 @@ def main() -> None:
                         "deleted_at": None,
                     },
                 )
+                available_assets.add(asset_id)
 
             add_asset(
                 raw_audio_id,
@@ -630,27 +629,29 @@ def main() -> None:
             desktop = OUT / "prototype_desktop.png"
             if desktop.exists():
                 w, h = png_size(desktop)
+                add_asset(
+                    desktop_png_id,
+                    desktop,
+                    "image",
+                    "image/png",
+                    extra={"width": w, "height": h, "viewport": "desktop"},
+                )
             else:
-                w, h = ASSET_FIXTURE["out/prototype_desktop.png"]["width"], ASSET_FIXTURE["out/prototype_desktop.png"]["height"]
-            add_asset(
-                desktop_png_id,
-                desktop,
-                "image",
-                "image/png",
-                extra={"width": w, "height": h, "viewport": "desktop"},
-            )
+                skipped_assets.append(str(desktop))
+                print(f"[seed_seg01] skip media asset (file not present): {desktop}", flush=True)
             mobile = OUT / "prototype_mobile.png"
             if mobile.exists():
                 w, h = png_size(mobile)
+                add_asset(
+                    mobile_png_id,
+                    mobile,
+                    "image",
+                    "image/png",
+                    extra={"width": w, "height": h, "viewport": "mobile"},
+                )
             else:
-                w, h = ASSET_FIXTURE["out/prototype_mobile.png"]["width"], ASSET_FIXTURE["out/prototype_mobile.png"]["height"]
-            add_asset(
-                mobile_png_id,
-                mobile,
-                "image",
-                "image/png",
-                extra={"width": w, "height": h, "viewport": "mobile"},
-            )
+                skipped_assets.append(str(mobile))
+                print(f"[seed_seg01] skip media asset (file not present): {mobile}", flush=True)
 
             # ---- processing jobs ---------------------------------------
             jobs = [
@@ -710,6 +711,9 @@ def main() -> None:
                 ),
             ]
             for key, job_type, input_id, output_id, params in jobs:
+                if (input_id is not None and input_id not in available_assets) or output_id not in available_assets:
+                    print(f"[seed_seg01] skip processing job (assets absent): {key}", flush=True)
+                    continue
                 upsert(
                     cur,
                     "processing_jobs",

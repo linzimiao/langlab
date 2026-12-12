@@ -6,7 +6,30 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ### Added
 
-- 暂无。
+- **Preview 垂直切片（镜头工作台）**：新增 `/workbench` 画布优先工作台，结构树/思维导图、L0–L4 语义缩放、视口记忆、缩略图、三轨舞台（视频/波形/文本）、选择总线三处同步、检查器任意对象笔记/掩码、底部状态栏与窄屏布局。
+- **工作台 API**：`GET /api/workbench/materials/{id}/structure`（树 + 转写 + token/occurrence 锚点 + 版本）、viewer state 读写、任意层级 annotations CRUD、个人切分/合并/导出/删除、`simulate-version` 与 `activity_events` 双写。
+- **个人覆盖层**：`core.personal_overlays` 四字段（base_version_id/origin/status/proposed_change）只引用 canonical；虚拟拆分段/合并段读取时生成不落库；canonical 升级后标“基于旧版本”。
+- **Learn 垂直切片（精听）**：`/workbench` 新增 Learn 镜头，沿用同一画布/选择/视口记忆；句循环、拖选 A–B 区间循环、语块整体播放、0.5–2.0x 倍速与三轨显隐；句/语块/词级笔记与掩码带徽标并在刷新后还原；默认目标“精听 3 遍 / 标记 5 个词”含进度、完成与持久化；个人起点“从这句开始”跨刷新/重开保留。
+- **AI 与轻反馈**：Ask AI 面板展示对象/时间/历史上下文，明确“AI 未接入”且不伪造回答，问题与上下文以事件和标注留痕；太难/太简单/不感兴趣写入 `feedback_light` 事件。
+- **Preview 打磨**：词级字幕高亮与自动滚动（缺失词时间按句内字符比例插值，已有锚点不变）；首屏懒加载 L0–L2、词/字母组合按需加载（首屏负载下降约 70%）；空/加载/错误/离线状态、缩略图、键盘 1–5/Space 与双指缩放；窄屏 <768px 三面板标签、44px 触控目标、零横向溢出。
+- **懒加载 API**：`/tree?depth=4`、`/children`、`/nodes`、`/node` 与 `/transcript` token 流；Segment 01 生成 1,010 节点结构树（4 章/12 段/66 句/210 语块/701 词/15 字母组合）与 5 条知识条目版本。
+
+### Changed
+
+- `/health`、`/api/v1/stats`、`verify.sql`、healthcheck 与备份校验统一为 9 schema、113 基表/12 视图与 Alembic head `0018_learn_slice`；OpenAPI 扩展至 123 paths。
+- 工作台文档 `SCREENS.md`、`ACCEPTANCE.md`、`PRODUCT.md`、`DOMAIN.md`、`INTERACTION.md` 与 ADR 0027 更新为 Preview/Learn 已实现口径；两镜头均只交付切片范围。
+
+### Data & migration
+
+- 新增 Alembic `0017_workbench_slice`：加法式新增 `core.content_versions`、`core.structure_segments`、`core.annotations`、`core.annotation_targets`、`core.personal_overlays`、`core.viewer_states`，并扩展 `core.activity_events` 的工作台事件列与索引；迁移前全量备份 `.backups/langlab-20261209T135150Z.dump`。
+- 新增 Alembic `0018_learn_slice`：加法式新增 `core.viewer_states.start_intent`、`learning_state`、`rate`（0.5–2.0），并扩展 `core.activity_events` 事件白名单（7 个 Learn 事件）；迁移前全量备份 `.backups/langlab-learn-20261209T214724Z.dump`。
+- 回滚：`alembic downgrade 0017_workbench_slice` 仅删除 0018 新列并恢复旧事件 CHECK；`downgrade 0016_envelope_lexicon` 仅删除 0017 新表/列；既有数据不受影响。
+
+### Verification
+
+- 全量 Health Gate 16/16：269 tests、coverage 86.1%、mutation 67.5%（293 killed / 141 survived）、备份恢复 113 表/12 视图/RTO 1.79s、checker 7/7。
+- `tests/test_workbench_api.py` 10/10（含懒加载、transcript token、Learn 状态往返与事件审计）；Playwright L-01–L-08 与 P-01–P-08 全部通过，零 console/page error。
+- 公开隧道 1280×800 与 390×844 截图零 console error、无横向溢出；首屏懒加载请求 118,805 B，较全量 395,252 B 下降约 70%。
 
 ## [0.11.0] - 2026-12-07
 

@@ -361,9 +361,21 @@ def _schema_counts() -> tuple[int, int, int]:
 
 
 def _run_verify_sql() -> None:
+    from db.seed_media_manifest import expected_media_counts
+
+    expected_assets, expected_jobs = expected_media_counts()
     psql = shutil.which("psql")
     if psql:
-        proc = run([psql, PLAIN_DATABASE_URL, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")], timeout=120)
+        proc = run(
+            [psql, PLAIN_DATABASE_URL, "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")],
+            timeout=120,
+            env={
+                "PGOPTIONS": (
+                    f"-c langlab.expected_assets={expected_assets} "
+                    f"-c langlab.expected_jobs={expected_jobs}"
+                )
+            },
+        )
         if proc.returncode != 0:
             raise RuntimeError(f"verify.sql failed: {first_line(proc.stderr)}")
         if "ALL CHECKS PASSED" not in proc.stdout:
@@ -376,6 +388,8 @@ def _run_verify_sql() -> None:
         if not line.lstrip().startswith("\\")
     )
     with psycopg.connect(PLAIN_DATABASE_URL, connect_timeout=5) as conn:
+        conn.execute(f"SET langlab.expected_assets = {expected_assets}")
+        conn.execute(f"SET langlab.expected_jobs = {expected_jobs}")
         conn.execute(sql)
 
 
@@ -388,8 +402,8 @@ def check_database() -> tuple[str, str]:
         return result("fail", "MANIFEST.yaml missing")
     _run_verify_sql()
     tables, views, schemas = _schema_counts()
-    if (tables, views, schemas) != (107, 12, 9):
-        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (107, 12, 9)")
+    if (tables, views, schemas) != (114, 12, 9):
+        return result("fail", f"schema inventory is {(tables, views, schemas)}, expected (114, 12, 9)")
     current = run([PYTHON, "-m", "alembic", "current"], timeout=60, env={"DATABASE_URL": DATABASE_URL})
     if current.returncode != 0:
         return result("fail", f"alembic current failed: {first_line(current.stderr)}")
@@ -429,7 +443,7 @@ def check_api() -> tuple[str, str]:
         health_body = health.json() if health.status_code == 200 else {}
         if (
             health.status_code != 200
-            or health_body.get("tables") != 107
+            or health_body.get("tables") != 114
             or health_body.get("views") != 12
             or health_body.get("schemas") != 9
             or not re.fullmatch(r"\d{4}_[a-z0-9_]+", str(health_body.get("schema_version", "")))
@@ -544,29 +558,46 @@ def check_dependencies() -> tuple[str, str]:
     return result("warn", f"pip-audit unavailable: {first_line(proc.stderr or proc.stdout)}")
 
 
-def _manifest_entry_path(entry: dict) -> Path:
+def _manifest_roots(manifest: dict) -> list[Path]:
+    """Roots that manifest paths may be recorded against (local checkout or CI)."""
+    candidates = [ROOT.resolve(), CANONICAL_ROOT.resolve()]
+    for key in ("governance", "platform"):
+        value = (manifest.get("roots") or {}).get(key)
+        if value:
+            candidates.append(Path(value).resolve())
+    unique: list[Path] = []
+    for candidate in candidates:
+        if candidate not in unique:
+            unique.append(candidate)
+    return unique
+
+
+def _manifest_entry_path(entry: dict, roots: list[Path]) -> Path:
     """Resolve a manifest path inside the active checkout.
 
     Manifest paths are recorded against the canonical repository root. When the
-    gate runs from a git worktree, the same relative path must be checked in the
-    worktree so modified files and new branch files are verified rather than the
-    main checkout's copies.
+    gate runs from a git worktree or a CI checkout at another location, map the
+    recorded path onto the current ROOT by relative suffix.
     """
     path = Path(entry["path"])
-    if CANONICAL_ROOT == ROOT:
-        return path
-    try:
-        mapped = ROOT / path.relative_to(CANONICAL_ROOT)
-    except ValueError:
-        return path
-    return mapped if mapped.exists() else path
+    if not path.is_absolute():
+        return ROOT / path
+    for base in roots:
+        try:
+            relative = path.relative_to(base)
+        except ValueError:
+            continue
+        mapped = ROOT / relative
+        if mapped.exists():
+            return mapped
+    return path
 
 
-def _manifest_paths(manifest: dict) -> set[str]:
+def _manifest_paths(manifest: dict, roots: list[Path]) -> set[str]:
     paths: set[str] = set()
     for entry in manifest["files"]:
         paths.add(str(Path(entry["path"]).resolve()))
-        paths.add(str(_manifest_entry_path(entry).resolve()))
+        paths.add(str(_manifest_entry_path(entry, roots).resolve()))
     return paths
 
 
@@ -574,6 +605,7 @@ def check_manifest() -> tuple[str, str]:
     manifest = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))
     if manifest.get("schema") != "langlab-file-governance/v0.1":
         return result("fail", "unexpected MANIFEST schema")
+    roots = _manifest_roots(manifest)
     files = manifest["files"]
     totals = manifest["totals"]
     scopes = {"project": 0, "environment": 0, "platform": 0}
@@ -599,7 +631,7 @@ def check_manifest() -> tuple[str, str]:
     for entry in files:
         if entry.get("scope") not in ("project", "platform"):
             continue
-        path = _manifest_entry_path(entry)
+        path = _manifest_entry_path(entry, roots)
         relative = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else ""
         if relative in GENERATED_SKIP or relative.startswith("docs/health/"):
             continue
@@ -622,7 +654,7 @@ def check_manifest() -> tuple[str, str]:
     unregistered = []
     git = run(["git", "ls-files"], timeout=30)
     if git.returncode == 0:
-        known = _manifest_paths(manifest)
+        known = _manifest_paths(manifest, roots)
         for relative in git.stdout.splitlines():
             if relative in GENERATED_SKIP or relative.startswith("docs/health/"):
                 continue
@@ -746,6 +778,7 @@ def check_security() -> tuple[str, str]:
 
 def check_data() -> tuple[str, str]:
     import psycopg
+    from db.seed_media_manifest import expected_media_counts
 
     with psycopg.connect(PLAIN_DATABASE_URL, connect_timeout=5) as conn:
         counts = conn.execute(
@@ -772,7 +805,18 @@ def check_data() -> tuple[str, str]:
                                        'writing','guidance','language','research'))
             """
         ).fetchone()
-        expected = (66, 701, 275, 2, 13, 8, 6, 3, 107, 12, 9)
+        expected = (
+            66,
+            701,
+            275,
+            2,
+            13,
+            *expected_media_counts(),
+            3,
+            114,
+            12,
+            9,
+        )
         if tuple(counts) != expected:
             return result("fail", f"baseline counts {tuple(counts)} != {expected}")
         duration = float(conn.execute("SELECT duration_seconds FROM segments").fetchone()[0])
@@ -907,7 +951,7 @@ def check_backup() -> tuple[str, str]:
         and not data.get("missing_tables")
         and not data.get("missing_views")
         and not data.get("view_mismatches")
-        and data.get("tables") == 107
+        and data.get("tables") == 114
         and data.get("views") == 12
         and data.get("schemas") == 9
     )
@@ -923,6 +967,9 @@ def check_backup() -> tuple[str, str]:
         "view_mismatches": data.get("view_mismatches", []),
         "verify_sql_passed": data.get("verify_sql_passed"),
         "alembic": data.get("alembic_restored"),
+        "restore_mode": data.get("restore_mode"),
+        "expected_assets": data.get("expected_assets"),
+        "expected_jobs": data.get("expected_jobs"),
     }
     if not ok:
         return result("fail", f"restore mismatch: {data.get('error') or 'see backup-restore.json'}")

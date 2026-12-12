@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from api import main as api_main
 from api.security import RateLimiter
+from db.seed_media_manifest import expected_media_counts
 from fastapi import HTTPException
 from sqlalchemy import text
 
@@ -17,10 +18,10 @@ def test_health(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["database"] == "langlab_test" or body["database"].startswith("langlab")
-    assert body["tables"] == 107
+    assert body["tables"] == 114
     assert body["views"] == 12
     assert body["schemas"] == 9
-    assert body["schema_version"].startswith("001")
+    assert body["schema_version"].startswith("002")
     assert "vector" in body["extensions"]
     assert body["latency_ms"] >= 0
 
@@ -99,7 +100,8 @@ def test_videos_and_detail(client):
     assert video["platform"] == "bilibili"
     assert video["external_id"] == "BV136HQ6WEY8"
     assert video["segment_count"] == 1
-    assert video["asset_count"] == 8
+    expected_assets, _ = expected_media_counts()
+    assert video["asset_count"] == expected_assets
 
     detail = client.get(f"/api/v1/videos/{video['id']}")
     assert detail.status_code == 200
@@ -108,7 +110,7 @@ def test_videos_and_detail(client):
     assert len(body["segments"]) == 1
     assert body["selection"]["reason"]
     assert body["discovery"]["query_type"] == "manual_url"
-    assert len(body["assets"]) == 8
+    assert len(body["assets"]) == expected_assets
 
 
 def test_segment_cues_and_words(client, seed_ids):
@@ -154,10 +156,10 @@ def test_stats(client):
     response = client.get("/api/v1/stats")
     assert response.status_code == 200
     body = response.json()
-    assert body["tables"] == 107
+    assert body["tables"] == 114
     assert body["views"] == 12
     assert body["schemas"] == 9
-    assert body["schema_version"].startswith("001")
+    assert body["schema_version"].startswith("002")
     assert body["videos"] == 1
     assert body["segments"] == 1
     assert body["utterances"] == 66
@@ -165,7 +167,8 @@ def test_stats(client):
     assert body["word_occurrences"] == 701
     assert body["speakers"] == 2
     assert body["pauses"] == 13
-    assert body["media_assets"] == 8
+    expected_assets, _ = expected_media_counts()
+    assert body["media_assets"] == expected_assets
     assert body["subtitle_versions"] == 3
     assert body["practice_sessions"] == 0
 
@@ -232,7 +235,7 @@ def test_openapi_contract(client):
     assert response.status_code == 200
     document = response.json()
     assert document["openapi"].startswith("3.1")
-    assert len(document["paths"]) == 106
+    assert len(document["paths"]) == 128
     assert "/api/v1/segments/{segment_id}/cues" in document["paths"]
     assert "/api/v1/listening/segments/{segment_id}/player" in document["paths"]
     assert "HealthOut" in document["components"]["schemas"]

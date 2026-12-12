@@ -154,6 +154,7 @@ def list_segments(conn: Connection, language: str | None = None) -> list[Segment
         """
         SELECT m.id, m.idx, m.title, m.summary, m.duration_seconds,
                m.source_title, m.license_status, m.retention_policy,
+               ci.metadata,
                EXISTS (
                    SELECT 1 FROM listening.previews p
                    WHERE p.segment_id = m.id AND p.status = 'published'
@@ -175,14 +176,26 @@ def list_segments(conn: Connection, language: str | None = None) -> list[Segment
                (SELECT count(*) FROM listening.sessions s
                  WHERE s.segment_id = m.id) AS session_count
         FROM core.materials m
+        LEFT JOIN core.content_items ci
+          ON ci.module = 'listening' AND ci.kind = 'segment' AND ci.source_id = m.id::text
         """
         + clause
         + """
-        ORDER BY m.idx
+        ORDER BY coalesce((ci.metadata->>'is_default')::boolean, false) DESC, m.idx
         """,
         params,
     )
-    return [SegmentListItemOut(**row) for row in rows]
+    items = []
+    for row in rows:
+        metadata = row.pop("metadata", None) or {}
+        row.update(
+            draft=bool(metadata.get("draft")),
+            draft_note=metadata.get("draft_note"),
+            segment_label=metadata.get("segment_label"),
+            is_default=bool(metadata.get("is_default")),
+        )
+        items.append(SegmentListItemOut(**row))
+    return items
 
 
 def _material(conn: Connection, segment_id: UUID) -> dict:
@@ -192,6 +205,7 @@ def _material(conn: Connection, segment_id: UUID) -> dict:
         SELECT m.id, m.idx, m.title, m.summary, m.start_seconds, m.end_seconds,
                m.duration_seconds, m.source_title, m.source_url, m.channel_name,
                m.license_status, m.license_note, m.retention_policy,
+               ci.metadata,
                (SELECT count(*) FROM core.alignment_units a
                  WHERE a.segment_id = m.id AND a.level = 'word'
                    AND a.alignment_version_id = (
@@ -217,6 +231,8 @@ def _material(conn: Connection, segment_id: UUID) -> dict:
                        WHERE av.segment_id = m.id
                        ORDER BY av.created_at DESC, av.version DESC LIMIT 1)) AS phenomenon_count
         FROM core.materials m
+        LEFT JOIN core.content_items ci
+          ON ci.module = 'listening' AND ci.kind = 'segment' AND ci.source_id = m.id::text
         WHERE m.id = :sid
         """,
         {"sid": segment_id},
@@ -236,11 +252,18 @@ def _media(conn: Connection, segment_id: UUID, material: dict) -> MediaOut:
         """,
         {"sid": segment_id},
     )
+    metadata = material.get("metadata") or {}
+    media = metadata.get("media") or {}
     prefix = os.environ.get("LISTENING_MEDIA_PREFIX", "/media/demo/seg01")
-    demo_video = os.environ.get("LISTENING_DEMO_VIDEO", "1").lower() not in {"0", "false", "no"}
-    video_url = f"{prefix}/proto_media.mp4" if demo_video else None
-    audio_url = media_url(audio["uri"], audio["object_key"], prefix) if audio else None
-    poster_url = f"{prefix}/poster.jpg"
+    audio_only = bool(media.get("audio_only"))
+    video_url = None if audio_only else media.get("video")
+    if not metadata:
+        demo_video = os.environ.get("LISTENING_DEMO_VIDEO", "1").lower() not in {"0", "false", "no"}
+        video_url = f"{prefix}/proto_media.mp4" if demo_video else None
+    audio_url = media.get("audio") or (
+        media_url(audio["uri"], audio["object_key"], prefix) if audio else None
+    )
+    poster_url = media.get("poster") or f"{prefix}/poster.jpg"
     return MediaOut(
         kind="video" if video_url else "audio",
         video_url=video_url,
@@ -250,8 +273,9 @@ def _media(conn: Connection, segment_id: UUID, material: dict) -> MediaOut:
         license_status=material["license_status"],
         retention_policy=material["retention_policy"],
         license_note=material["license_note"],
-        demo_video=demo_video,
-        demo_audio=audio is not None,
+        demo_video=bool(video_url) and bool(metadata.get("demo")),
+        demo_audio=audio is not None or bool(audio_url),
+        captions_burned_in=bool(media.get("captions_burned_in")),
     )
 
 
@@ -279,7 +303,8 @@ def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[Alignm
         SELECT a.id, a.utterance_id, a.level, a.parent_id, a.ordinal, a.start_ms, a.end_ms,
                a.text, a.spoken_text, a.phenomenon_kind, a.source, a.confidence,
                a.is_verified, a.metadata, a.alignment_version_id,
-               s.idx AS cue_idx, s.speaker, s.speaker_color
+               s.idx AS cue_idx, s.speaker, s.speaker_color,
+               s.metadata AS sentence_metadata
         FROM core.alignment_units a
         JOIN core.sentences s ON s.id = a.utterance_id
         WHERE a.segment_id = :sid AND a.level = 'sentence'
@@ -353,6 +378,7 @@ def _cues(conn: Connection, segment_id: UUID) -> tuple[list[CueOut], list[Alignm
                 end=round(sentence["end_ms"] / 1000, 3),
                 text=sentence["text"],
                 spoken_text=sentence["spoken_text"] or sentence["text"],
+                translation=(sentence["sentence_metadata"] or {}).get("translation_zh"),
                 words=word_anchors,
                 phenomena=[
                     _unit_out(row, links)
@@ -406,6 +432,10 @@ def get_player(conn: Connection, segment_id: UUID) -> PlayerOut:
         source_url=material["source_url"],
         channel_name=material["channel_name"],
         speaker_names=[row["speaker"] for row in speakers],
+        draft=bool((material.get("metadata") or {}).get("draft")),
+        draft_note=(material.get("metadata") or {}).get("draft_note"),
+        segment_label=(material.get("metadata") or {}).get("segment_label"),
+        is_default=bool((material.get("metadata") or {}).get("is_default")),
     )
     return PlayerOut(
         segment=segment,

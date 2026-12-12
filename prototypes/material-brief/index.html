@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c10" />
+    <title>Material Brief · LangLab 交互原型</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="brief.css" />
+  </head>
+  <body>
+    <div class="proto-strip" role="note">
+      <span class="proto-badge">交互原型</span>
+      <span class="proto-copy">不是正式页面 · seg01 真实语料 + 原型标注</span>
+      <div class="proto-tools">
+        <label class="state-select">
+          <span>演示状态</span>
+          <select id="stateSwitch" aria-label="演示状态">
+            <option value="full">首次进入</option>
+            <option value="seen">已看过</option>
+            <option value="loading">生成中</option>
+            <option value="error">加载失败</option>
+            <option value="empty">无导览</option>
+          </select>
+        </label>
+        <button class="proto-btn" id="simulateReturn" type="button">模拟下次进入</button>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="LangLab Material Brief">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-copy"><b>LangLab</b><small>Material Brief</small></span>
+      </a>
+      <div class="crumb" aria-hidden="true">
+        <span>听力</span><b>/</b><span class="crumb-current">素材导览</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="母语支持语言">
+          <button type="button" data-lang="zh" data-act="lang" class="active">中文</button>
+          <button type="button" data-lang="en" data-act="lang">EN</button>
+        </div>
+        <a class="topbar-link" href="#" id="topBack">返回听力</a>
+      </div>
+    </header>
+
+    <main id="app" class="app" aria-live="polite"></main>
+    <div id="overlayRoot"></div>
+    <audio id="previewAudio" preload="metadata" src="assets/brief-preview.mp3"></audio>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="data.js"></script>
+    <script src="brief.js"></script>
+  </body>
+</html>

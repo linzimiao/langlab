@@ -31,6 +31,7 @@ export interface MediaInfo {
   license_note: string | null;
   demo_video: boolean;
   demo_audio: boolean;
+  captions_burned_in?: boolean;
 }
 
 export interface Segment {
@@ -45,6 +46,10 @@ export interface Segment {
   source_url: string;
   channel_name: string | null;
   speaker_names: string[];
+  draft?: boolean;
+  draft_note?: string | null;
+  segment_label?: string | null;
+  is_default?: boolean;
 }
 
 export interface WordAnchor {
@@ -85,6 +90,7 @@ export interface Cue {
   end: number;
   text: string;
   spoken_text: string;
+  translation?: string | null;
   words: WordAnchor[];
   phenomena: AlignmentUnit[];
 }
@@ -179,6 +185,10 @@ export interface SegmentListItem {
   alignment_ready: boolean;
   sentence_count: number;
   session_count: number;
+  draft?: boolean;
+  draft_note?: string | null;
+  segment_label?: string | null;
+  is_default?: boolean;
 }
 
 export interface ListeningSession {

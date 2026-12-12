@@ -25,7 +25,7 @@ DATABASE_URL='postgresql+psycopg://user:pass@127.0.0.1:5432/langlab' \
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/health` | 数据库、9 schema/107 基表/12 视图、实际迁移号、扩展版本、延迟 |
+| GET | `/health` | 数据库、9 schema/113 基表/12 视图、实际迁移号、扩展版本、延迟 |
 | GET | `/api/v1/videos` | 视频目录；筛选 `platform`、`topic`、`selection_reason`、`retention` |
 | GET | `/api/v1/videos/{id}` | 视频详情：话题、发现查询、选择理由、片段、资产 |
 | GET | `/api/v1/segments/{id}` | 片段详情：统计、说话人、字幕版本、资产 |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 import pytest
+from db.seed_media_manifest import asset_present
 from sqlalchemy import text
 
 pytestmark = pytest.mark.api
@@ -75,9 +76,14 @@ def test_segment_list_and_player_payload(client, seed_ids):
     assert len(body["cues"]) == 66
     assert body["playback"]["speeds"] == [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0, 4.0]
     assert body["playback"]["speed_step"] == 0.25
-    assert body["media"]["audio_url"].startswith("/media/demo/seg01/")
-    assert body["media"]["video_url"].endswith("/proto_media.mp4")
-    assert body["media"]["license_status"] == "unknown_public"
+    if asset_present("wav"):
+        assert body["media"]["audio_url"].startswith("/media/demo/seg01/")
+        assert body["media"]["video_url"].endswith("/proto_media.mp4")
+        assert body["media"]["license_status"] == "unknown_public"
+    else:
+        assert body["media"] is not None
+        assert body["media"]["audio_url"] is None
+        assert body["media"]["video_url"] is None
     assert body["preview"]["quiz"]
 
     first = body["cues"][0]

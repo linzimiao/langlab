@@ -3,6 +3,7 @@ import { CapabilityCard } from "../../core/CapabilityCard";
 import { anonymousId } from "../../core/anonymous";
 import { api } from "../../core/api";
 import { useLanguage } from "../../core/i18n";
+import { uuid } from "../../core/lib";
 import type {
   Capability,
   WritingDifficulty,
@@ -412,7 +413,7 @@ export function WritingPage({ capability }: Props) {
         const next = await api.writingCreateSession({
           prompt_id: promptId,
           anonymous_id: anon,
-          client_session_id: `writing-${promptId}-${crypto.randomUUID()}`,
+          client_session_id: `writing-${promptId}-${uuid()}`,
         });
         setPanel(next);
         setContent(next.draft.content);

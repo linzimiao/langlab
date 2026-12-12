@@ -1,0 +1,5256 @@
+1
+00:00:00,100 --> 00:00:01,500
+welcome back to the c down
+
+2
+00:00:01,500 --> 00:00:02,866
+powered by hqts
+
+3
+00:00:02,866 --> 00:00:05,566
+i'm senya and i'm joined today by Nick white
+
+4
+00:00:05,866 --> 00:00:07,900
+Nick is a B2B sales coach with
+
+5
+00:00:07,900 --> 00:00:09,366
+over thirty years of experience
+
+6
+00:00:09,766 --> 00:00:11,100
+he's been working with
+
+7
+00:00:11,800 --> 00:00:13,266
+fortune five hundred companies
+
+8
+00:00:13,266 --> 00:00:15,700
+and as well he's been helping Chinese
+
+9
+00:00:15,700 --> 00:00:17,733
+companies to improve their sales process
+
+10
+00:00:17,766 --> 00:00:19,733
+nick thank you for joining me today
+
+11
+00:00:19,733 --> 00:00:20,966
+it's my pleasure to be here
+
+12
+00:00:21,300 --> 00:00:24,333
+let's start with a good hita
+
+13
+00:00:24,400 --> 00:00:26,366
+what makes a good salesman
+
+14
+00:00:26,733 --> 00:00:27,533
+hmm well
+
+15
+00:00:27,533 --> 00:00:28,866
+first thing would be commitment
+
+16
+00:00:29,166 --> 00:00:31,266
+if somebody's gonna be good at sales
+
+17
+00:00:31,266 --> 00:00:34,000
+they've got to commit to the task to be the best
+
+18
+00:00:34,733 --> 00:00:36,800
+if they don't have commitment and that's missing
+
+19
+00:00:36,800 --> 00:00:38,866
+they're gonna try a career in sales
+
+20
+00:00:39,100 --> 00:00:41,000
+i can predict already that they're gonna fail
+
+21
+00:00:41,733 --> 00:00:43,066
+so commitment is number one
+
+22
+00:00:43,066 --> 00:00:44,200
+courage is number two
+
+23
+00:00:44,566 --> 00:00:47,700
+uh they have to be brave enough to try
+
+24
+00:00:47,700 --> 00:00:49,666
+new strategies and new tactics
+
+25
+00:00:49,866 --> 00:00:51,266
+they don't want to sound like every
+
+26
+00:00:51,266 --> 00:00:53,000
+other salesperson that's out there
+
+27
+00:00:53,100 --> 00:00:54,000
+they want to be different
+
+28
+00:00:54,000 --> 00:00:54,966
+they want to be unique
+
+29
+00:00:55,000 --> 00:00:57,766
+they want to be valuable at their craft and at their skill
+
+30
+00:00:58,200 --> 00:01:00,900
+and i would say the last part of that what makes them a
+
+31
+00:01:00,900 --> 00:01:03,900
+good salesperson is their ability to work through pain
+
+32
+00:01:04,800 --> 00:01:06,666
+sales is one of the most painful careers that
+
+33
+00:01:06,666 --> 00:01:08,666
+you could be in and it's not an easy career
+
+34
+00:01:09,200 --> 00:01:11,533
+in fact you've never heard a ceo say to someone
+
+35
+00:01:11,933 --> 00:01:14,500
+i want my children to grow up and be salespeople right
+
+36
+00:01:14,700 --> 00:01:15,966
+it's a tough career
+
+37
+00:01:16,866 --> 00:01:19,866
+if if someone told told me hey i want to get stronger
+
+38
+00:01:19,866 --> 00:01:20,700
+i want to go to the gym
+
+39
+00:01:20,700 --> 00:01:21,666
+i want to get in better shape
+
+40
+00:01:21,666 --> 00:01:23,200
+all right show up at the gym with me
+
+41
+00:01:23,300 --> 00:01:24,900
+and what's the first thing i'm gonna do
+
+42
+00:01:24,900 --> 00:01:26,333
+i'm gonna put you through pain
+
+43
+00:01:26,900 --> 00:01:28,266
+i'm Gonna make you uncomfortable
+
+44
+00:01:28,733 --> 00:01:31,000
+temporarily to make you stronger
+
+45
+00:01:31,000 --> 00:01:32,966
+so you're gonna hate me right now as a coach
+
+46
+00:01:33,566 --> 00:01:34,733
+later you're Gonna love me once
+
+47
+00:01:34,733 --> 00:01:36,166
+you start to see the results
+
+48
+00:01:36,200 --> 00:01:38,300
+and you've got to be able to have the courage to work
+
+49
+00:01:38,300 --> 00:01:42,566
+through that painful process and be able to talk to your
+
+50
+00:01:42,566 --> 00:01:45,800
+prospective customers about their pain as well
+
+51
+00:01:46,566 --> 00:01:49,366
+that sounds like a very interesting process actually
+
+52
+00:01:49,900 --> 00:01:51,133
+after you mention that
+
+53
+00:01:51,166 --> 00:01:54,400
+do you think that being a good salesman has
+
+54
+00:01:54,466 --> 00:01:56,566
+something to do with the personality
+
+55
+00:01:56,700 --> 00:01:58,933
+because we sometimes hear people say
+
+56
+00:01:59,200 --> 00:02:00,700
+i'm an introvert
+
+57
+00:02:00,766 --> 00:02:02,066
+i don't like pursuing
+
+58
+00:02:02,066 --> 00:02:03,400
+i think i'm acting
+
+59
+00:02:03,933 --> 00:02:04,733
+i'm not really
+
+60
+00:02:05,200 --> 00:02:06,166
+made for sales
+
+61
+00:02:06,500 --> 00:02:08,900
+do you think that is true or not
+
+62
+00:02:08,966 --> 00:02:11,133
+so we need to have a certain like personality
+
+63
+00:02:11,200 --> 00:02:12,600
+traits that for some people is easier
+
+64
+00:02:12,600 --> 00:02:13,533
+for some people is harder
+
+65
+00:02:13,533 --> 00:02:14,200
+uh yeah
+
+66
+00:02:14,200 --> 00:02:15,300
+it's a great question
+
+67
+00:02:15,400 --> 00:02:18,000
+and it definitely is easier for some people
+
+68
+00:02:18,000 --> 00:02:19,166
+harder for other people
+
+69
+00:02:19,466 --> 00:02:21,900
+but first we have to define what is sales
+
+70
+00:02:22,400 --> 00:02:24,500
+uh salespeople in China
+
+71
+00:02:24,733 --> 00:02:27,266
+most of them are not true salespeople
+
+72
+00:02:27,266 --> 00:02:28,766
+like we would call in the west
+
+73
+00:02:29,133 --> 00:02:29,400
+OK
+
+74
+00:02:29,400 --> 00:02:30,900
+they're more order takers
+
+75
+00:02:31,533 --> 00:02:33,533
+meaning that they're in a position where
+
+76
+00:02:33,533 --> 00:02:35,400
+leads are constantly coming into them
+
+77
+00:02:35,400 --> 00:02:37,066
+let's say through a company's website
+
+78
+00:02:37,066 --> 00:02:39,266
+their about page or something like that
+
+79
+00:02:39,466 --> 00:02:42,966
+and um they're just handling those leads of people who
+
+80
+00:02:42,966 --> 00:02:45,400
+have already said i'm interested to work with you
+
+81
+00:02:45,400 --> 00:02:46,500
+to learn more information
+
+82
+00:02:47,100 --> 00:02:50,100
+but when it comes to uh true salespeople
+
+83
+00:02:50,100 --> 00:02:51,266
+these are rainmakers
+
+84
+00:02:51,600 --> 00:02:53,400
+these are people that can go online
+
+85
+00:02:53,400 --> 00:02:56,100
+find the target company that they want to do business with
+
+86
+00:02:56,200 --> 00:02:58,466
+find the right buyer that they need to contact
+
+87
+00:02:58,766 --> 00:03:01,500
+create an opportunity out of that
+
+88
+00:03:01,766 --> 00:03:04,466
+so that they can move that eventually into an order
+
+89
+00:03:04,500 --> 00:03:05,766
+that's a true salesperson
+
+90
+00:03:05,933 --> 00:03:07,900
+and that's a different type of person
+
+91
+00:03:07,900 --> 00:03:09,566
+that is a different type of personality
+
+92
+00:03:09,866 --> 00:03:11,066
+it's got to be someone that's
+
+93
+00:03:11,066 --> 00:03:12,666
+comfortable doing that type of work
+
+94
+00:03:12,666 --> 00:03:13,766
+i'll say this though
+
+95
+00:03:13,933 --> 00:03:15,333
+i've seen introverts
+
+96
+00:03:15,766 --> 00:03:18,600
+that we've trained and given them the scripts
+
+97
+00:03:18,600 --> 00:03:19,466
+the phone scripts
+
+98
+00:03:19,466 --> 00:03:20,466
+the voicemail scripts
+
+99
+00:03:20,466 --> 00:03:22,066
+the email campaigns to use
+
+100
+00:03:22,066 --> 00:03:24,900
+uh taught them about buyer psychology
+
+101
+00:03:24,900 --> 00:03:27,933
+so they understood why buyers say and do certain things
+
+102
+00:03:28,300 --> 00:03:29,866
+and once they got that
+
+103
+00:03:29,866 --> 00:03:32,266
+these introverts turned into top salespeople
+
+104
+00:03:32,600 --> 00:03:34,666
+i don't believe salespeople are born
+
+105
+00:03:35,000 --> 00:03:36,066
+i believe they're trained
+
+106
+00:03:37,100 --> 00:03:38,500
+wow that's a very good one
+
+107
+00:03:38,600 --> 00:03:39,666
+so then
+
+108
+00:03:39,933 --> 00:03:41,700
+all these actually like traits
+
+109
+00:03:41,766 --> 00:03:44,000
+they can be trained right
+
+110
+00:03:44,066 --> 00:03:44,666
+yes
+
+111
+00:03:44,666 --> 00:03:47,066
+um there is a thing that
+
+112
+00:03:48,100 --> 00:03:52,966
+Chinese sales team they do not follow up very like
+
+113
+00:03:52,966 --> 00:03:56,700
+timely or they don't have this clear like process
+
+114
+00:03:56,800 --> 00:03:58,666
+what from your perspective then can
+
+115
+00:03:58,666 --> 00:04:01,166
+be added to make the follow up
+
+116
+00:04:01,166 --> 00:04:02,600
+let's say like more regular one
+
+117
+00:04:02,600 --> 00:04:04,300
+or how do you usually do this
+
+118
+00:04:04,466 --> 00:04:08,500
+yeah so the follow up depends on where we're at in what
+
+119
+00:04:08,566 --> 00:04:12,500
+stage of the sales cycle with the prospective customer
+
+120
+00:04:12,800 --> 00:04:14,366
+so a lot of times they say well this
+
+121
+00:04:14,366 --> 00:04:16,800
+customer is warm this customer is cold right
+
+122
+00:04:17,066 --> 00:04:18,866
+if it's really a warm customer
+
+123
+00:04:18,933 --> 00:04:20,300
+you don't have to chase them
+
+124
+00:04:20,466 --> 00:04:21,666
+here's the rule in sales
+
+125
+00:04:21,666 --> 00:04:23,800
+you don't have to chase interested buyers
+
+126
+00:04:24,166 --> 00:04:25,266
+they'll chase you
+
+127
+00:04:25,300 --> 00:04:27,700
+if they believe there's a value or a benefit
+
+128
+00:04:27,700 --> 00:04:30,466
+that they can receive from working with you
+
+129
+00:04:30,666 --> 00:04:32,700
+so once somebody goes cold
+
+130
+00:04:32,900 --> 00:04:34,800
+there's a reason that they went cold
+
+131
+00:04:35,133 --> 00:04:38,066
+and what do most salespeople do after someone goes cold
+
+132
+00:04:38,333 --> 00:04:42,566
+they keep emailing them saying things like uh any update
+
+133
+00:04:42,900 --> 00:04:44,600
+uh hoping to get your good news soon
+
+134
+00:04:44,600 --> 00:04:46,766
+uh just checking in
+
+135
+00:04:46,900 --> 00:04:50,766
+and those emails have absolutely no value to the buyer
+
+136
+00:04:50,933 --> 00:04:52,900
+and the more you keep bothering the buyer
+
+137
+00:04:52,900 --> 00:04:54,566
+and you have no value to the buyer
+
+138
+00:04:54,600 --> 00:04:56,700
+the more they start shutting down
+
+139
+00:04:56,700 --> 00:04:58,966
+and ignoring you as a salesperson
+
+140
+00:04:59,166 --> 00:05:01,266
+so they're not paying attention to you anymore
+
+141
+00:05:01,600 --> 00:05:04,933
+the best thing that they could do for those cold prospects
+
+142
+00:05:04,933 --> 00:05:08,766
+that have turned cold is come back and go negative to them
+
+143
+00:05:09,166 --> 00:05:11,966
+instead of trying to be positive saying i'm just following
+
+144
+00:05:12,066 --> 00:05:15,800
+up just checking in and things like that say hey Bob
+
+145
+00:05:16,300 --> 00:05:18,566
+it seems like for some reason you've
+
+146
+00:05:18,600 --> 00:05:20,566
+decided not to move forward with us
+
+147
+00:05:20,566 --> 00:05:21,766
+and that's OK
+
+148
+00:05:22,533 --> 00:05:24,000
+before we are done
+
+149
+00:05:24,100 --> 00:05:25,666
+before we close the door totally
+
+150
+00:05:25,733 --> 00:05:27,666
+would you mind sharing with me how
+
+151
+00:05:27,666 --> 00:05:29,133
+you came to that conclusion
+
+152
+00:05:29,966 --> 00:05:30,466
+exactly
+
+153
+00:05:30,466 --> 00:05:30,800
+yeah
+
+154
+00:05:30,800 --> 00:05:34,000
+so you need to then investigate why they
+
+155
+00:05:34,066 --> 00:05:37,333
+decided to ghost you or not to reply
+
+156
+00:05:37,333 --> 00:05:39,400
+and again find these like pain points
+
+157
+00:05:39,700 --> 00:05:40,133
+yeah
+
+158
+00:05:40,133 --> 00:05:42,466
+start the conversation again to kind of get the
+
+159
+00:05:42,566 --> 00:05:44,533
+information that you can then later use
+
+160
+00:05:45,266 --> 00:05:47,333
+the the information is gonna help you in sales
+
+161
+00:05:47,333 --> 00:05:49,733
+so here's the thing in sales that i wanna get
+
+162
+00:05:49,900 --> 00:05:52,666
+um i'm either gonna get a yes out of the out
+
+163
+00:05:52,666 --> 00:05:54,933
+of the time i'm working with a prospect
+
+164
+00:05:55,266 --> 00:05:57,500
+i'm gonna get a no and that's OK too
+
+165
+00:05:57,500 --> 00:05:59,466
+not everybody's gonna become my customer
+
+166
+00:05:59,533 --> 00:05:59,966
+correct
+
+167
+00:05:59,966 --> 00:06:03,333
+um i wanna get a next definable step
+
+168
+00:06:03,366 --> 00:06:04,966
+and that's something that says OK
+
+169
+00:06:04,966 --> 00:06:05,900
+at the end of this meeting
+
+170
+00:06:05,900 --> 00:06:07,166
+we're going to do this
+
+171
+00:06:07,466 --> 00:06:08,966
+and it's very definable that we
+
+172
+00:06:08,966 --> 00:06:10,733
+know what it is a factory audit
+
+173
+00:06:10,966 --> 00:06:12,066
+sample evaluation
+
+174
+00:06:12,133 --> 00:06:12,966
+something like that
+
+175
+00:06:13,000 --> 00:06:15,366
+and the fourth one is a lesson learned
+
+176
+00:06:16,166 --> 00:06:19,500
+if i can get a lesson learned from the loss that's OK
+
+177
+00:06:19,500 --> 00:06:21,466
+because it's gonna help me improve for next time
+
+178
+00:06:22,000 --> 00:06:24,566
+i really see that in every process
+
+179
+00:06:24,566 --> 00:06:26,200
+there is confidence that's
+
+180
+00:06:26,566 --> 00:06:27,133
+required
+
+181
+00:06:27,133 --> 00:06:27,333
+嗯
+
+182
+00:06:27,333 --> 00:06:28,200
+from a salesperson
+
+183
+00:06:28,200 --> 00:06:28,766
+yes
+
+184
+00:06:28,766 --> 00:06:32,500
+but then this confidence coming from knowing the value
+
+185
+00:06:33,000 --> 00:06:34,966
+the real valuable offer
+
+186
+00:06:35,266 --> 00:06:35,900
+yeah
+
+187
+00:06:35,900 --> 00:06:36,700
+that you bring
+
+188
+00:06:36,866 --> 00:06:40,866
+so and you also mentioned that having a strategic offer is
+
+189
+00:06:40,866 --> 00:06:43,900
+way more important than just having like the sales team
+
+190
+00:06:43,900 --> 00:06:46,400
+so how would you define a strong offer
+
+191
+00:06:46,700 --> 00:06:48,600
+a strong offer is gonna be something that
+
+192
+00:06:48,600 --> 00:06:51,300
+first has value or benefit to the buyer
+
+193
+00:06:51,533 --> 00:06:53,533
+if there's no value or benefit to the buyer
+
+194
+00:06:53,533 --> 00:06:56,400
+and you're talking about a same same selling situation
+
+195
+00:06:56,666 --> 00:07:00,066
+where our offer or what we're gonna sell you is exactly
+
+196
+00:07:00,066 --> 00:07:02,866
+the same as what your current supplier is giving you
+
+197
+00:07:02,933 --> 00:07:05,966
+then there's no reason for the buyer to make a move or a
+
+198
+00:07:05,966 --> 00:07:09,066
+switch to start working with you as a new supplier
+
+199
+00:07:09,300 --> 00:07:11,700
+so the offer has to have enough value
+
+200
+00:07:11,900 --> 00:07:14,200
+enough benefit for the buyer to make him do that
+
+201
+00:07:14,333 --> 00:07:17,000
+number two is it has to reduce risk
+
+202
+00:07:17,933 --> 00:07:20,066
+because it's a risk to work with a new
+
+203
+00:07:20,066 --> 00:07:21,366
+supplier that you have no history
+
+204
+00:07:21,500 --> 00:07:22,766
+no relationship with
+
+205
+00:07:22,800 --> 00:07:25,400
+and so the offer should make it as easy as possible
+
+206
+00:07:26,333 --> 00:07:27,700
+reduce the risk for the buyer
+
+207
+00:07:27,700 --> 00:07:29,200
+and then you increase your chance
+
+208
+00:07:29,200 --> 00:07:31,200
+of that buyer making a move
+
+209
+00:07:31,200 --> 00:07:34,300
+but you've got to make it as easy as possible for the buyer
+
+210
+00:07:34,500 --> 00:07:38,166
+and you want your offer to be so valuable and so good for
+
+211
+00:07:38,166 --> 00:07:41,733
+the buyer that the buyer would feel stupid to say no to you
+
+212
+00:07:42,466 --> 00:07:44,600
+nick you've been in sales for thirty years
+
+213
+00:07:44,733 --> 00:07:46,866
+what is the biggest difference in
+
+214
+00:07:46,866 --> 00:07:49,400
+sales now and then when you started
+
+215
+00:07:49,866 --> 00:07:51,666
+hmm the biggest difference would be
+
+216
+00:07:51,666 --> 00:07:54,500
+that back in the back in the day
+
+217
+00:07:54,900 --> 00:07:56,800
+salespeople were needed
+
+218
+00:07:57,766 --> 00:07:59,900
+salespeople were valued by buyers
+
+219
+00:08:00,133 --> 00:08:03,766
+in fact when you contacted a buyer and told them
+
+220
+00:08:03,900 --> 00:08:06,000
+i work for a company in this industry
+
+221
+00:08:06,100 --> 00:08:08,066
+we have products that you buy
+
+222
+00:08:08,500 --> 00:08:10,366
+the buyer would feels like their
+
+223
+00:08:10,366 --> 00:08:12,066
+obligation to meet with you
+
+224
+00:08:12,066 --> 00:08:13,366
+to learn more about your company
+
+225
+00:08:13,366 --> 00:08:14,800
+and see if you can offer value
+
+226
+00:08:15,533 --> 00:08:17,400
+um since the internet
+
+227
+00:08:17,733 --> 00:08:19,466
+that's really what changed everything
+
+228
+00:08:19,800 --> 00:08:23,566
+see salespeople used to have all the information themselves
+
+229
+00:08:23,566 --> 00:08:25,866
+and that's why they had the buyers had to
+
+230
+00:08:25,866 --> 00:08:27,533
+meet with salespeople to get information
+
+231
+00:08:27,966 --> 00:08:30,200
+the information's all out there now on the internet
+
+232
+00:08:30,200 --> 00:08:31,066
+this is why
+
+233
+00:08:31,533 --> 00:08:34,166
+not only do buyers reject most
+
+234
+00:08:34,166 --> 00:08:35,933
+salespeople asking for a meeting
+
+235
+00:08:36,466 --> 00:08:39,100
+but also why you see a lot of trade shows
+
+236
+00:08:39,133 --> 00:08:40,266
+a lot of industries
+
+237
+00:08:40,266 --> 00:08:42,666
+their trade shows are going down in attendance
+
+238
+00:08:43,200 --> 00:08:44,800
+because before you would go to the trade show
+
+239
+00:08:44,800 --> 00:08:47,000
+to get more information whereas now it's all
+
+240
+00:08:47,000 --> 00:08:49,200
+available in real time on the internet
+
+241
+00:08:49,466 --> 00:08:52,400
+do you think that people still buy for the same reason
+
+242
+00:08:52,466 --> 00:08:54,166
+we still need value
+
+243
+00:08:55,400 --> 00:08:56,900
+confidence and trust
+
+244
+00:08:57,000 --> 00:08:58,700
+or there's something else
+
+245
+00:08:59,700 --> 00:09:01,166
+why we buy things
+
+246
+00:09:01,200 --> 00:09:05,133
+yeah the the buying decision making process
+
+247
+00:09:05,166 --> 00:09:07,966
+will always be the same in my mind OK
+
+248
+00:09:08,066 --> 00:09:09,366
+so first of all buying
+
+249
+00:09:09,366 --> 00:09:12,100
+is it an emotional or is it a logical action
+
+250
+00:09:12,533 --> 00:09:13,466
+what do you think
+
+251
+00:09:13,900 --> 00:09:15,000
+i think it depends
+
+252
+00:09:15,666 --> 00:09:16,766
+i think it really depends
+
+253
+00:09:16,766 --> 00:09:18,600
+so think of the last time you made a major
+
+254
+00:09:18,600 --> 00:09:21,166
+purchase of a vehicle or something like that OK
+
+255
+00:09:21,533 --> 00:09:24,000
+it was because of something you felt inside usually
+
+256
+00:09:24,266 --> 00:09:26,100
+and it made you make that decision
+
+257
+00:09:26,166 --> 00:09:28,766
+and so buying is an emotional decision
+
+258
+00:09:29,333 --> 00:09:31,300
+and then we back it up logically
+
+259
+00:09:31,300 --> 00:09:33,566
+we say well this car is going to be good for my image
+
+260
+00:09:33,766 --> 00:09:36,166
+it's going to be good because it has good gas mileage
+
+261
+00:09:36,200 --> 00:09:36,900
+it's going to be good
+
+262
+00:09:36,900 --> 00:09:39,366
+and we use all of those facts
+
+263
+00:09:40,500 --> 00:09:43,700
+to logically justify our emotional decision
+
+264
+00:09:43,900 --> 00:09:46,200
+because think of the emotions when you're buying something
+
+265
+00:09:46,400 --> 00:09:48,000
+fear you're worried about the risk
+
+266
+00:09:48,133 --> 00:09:49,133
+you're worried about change
+
+267
+00:09:49,133 --> 00:09:50,400
+and people don't like change
+
+268
+00:09:50,866 --> 00:09:52,200
+and we resist change
+
+269
+00:09:52,566 --> 00:09:54,766
+so it's always an emotional decision
+
+270
+00:09:54,766 --> 00:09:58,200
+and so the more value that we can give buyers
+
+271
+00:09:58,666 --> 00:10:01,966
+um that helps them logically justify the emotion
+
+272
+00:10:01,966 --> 00:10:03,766
+but the problem is that most salespeople are
+
+273
+00:10:03,766 --> 00:10:06,566
+reaching out with facts and logic first
+
+274
+00:10:07,200 --> 00:10:10,000
+rather than appealing to the emotional side of a buyer
+
+275
+00:10:10,200 --> 00:10:13,000
+what is the impact that this decision will
+
+276
+00:10:13,000 --> 00:10:15,300
+have on them personally or on their business
+
+277
+00:10:16,200 --> 00:10:20,300
+and if we can start with the impact rather than the facts
+
+278
+00:10:20,800 --> 00:10:22,866
+we'll get more engagement from buyers
+
+279
+00:10:22,866 --> 00:10:25,066
+they'll be more interested in talking with us
+
+280
+00:10:25,333 --> 00:10:27,066
+and then we can back it up with the facts
+
+281
+00:10:27,066 --> 00:10:28,800
+let me give you an example real quick OK
+
+282
+00:10:28,966 --> 00:10:30,366
+let's say we're here in Shanghai
+
+283
+00:10:30,366 --> 00:10:32,966
+let's say that i'm opening a new gym here
+
+284
+00:10:33,466 --> 00:10:36,466
+and i've i tell you i've got the fanciest
+
+285
+00:10:36,466 --> 00:10:38,466
+nicest gym here i've got state of the art
+
+286
+00:10:38,466 --> 00:10:40,200
+equipment it's open twenty four hours
+
+287
+00:10:40,266 --> 00:10:41,066
+i would join
+
+288
+00:10:41,100 --> 00:10:43,900
+yeah the equipment has ai so it's gonna help you right
+
+289
+00:10:44,300 --> 00:10:47,133
+or if i told you and if i asked you what are your
+
+290
+00:10:47,133 --> 00:10:49,300
+goals and you said well i want to gain some muscle
+
+291
+00:10:49,300 --> 00:10:50,500
+i want to lose some fat
+
+292
+00:10:50,666 --> 00:10:52,533
+i want to have higher energy
+
+293
+00:10:52,566 --> 00:10:53,200
+and i said OK
+
+294
+00:10:53,200 --> 00:10:55,166
+we've got a program that helps you build muscle
+
+295
+00:10:55,700 --> 00:10:56,733
+lose body fat
+
+296
+00:10:57,700 --> 00:10:59,200
+helps you look better feel better
+
+297
+00:10:59,266 --> 00:11:00,166
+increases your energy
+
+298
+00:11:00,166 --> 00:11:02,266
+it takes six weeks for the total transformation
+
+299
+00:11:02,500 --> 00:11:04,266
+which one of those is gonna create
+
+300
+00:11:04,266 --> 00:11:06,266
+more interest to get you to sign up
+
+301
+00:11:07,066 --> 00:11:08,300
+it's a very good questioning
+
+302
+00:11:08,300 --> 00:11:09,400
+i think it depends
+
+303
+00:11:10,000 --> 00:11:11,533
+i think it depends again
+
+304
+00:11:11,600 --> 00:11:14,266
+have you ever seen people go to a fancy gym
+
+305
+00:11:14,266 --> 00:11:16,000
+but then never have any results
+
+306
+00:11:16,100 --> 00:11:17,400
+for sure a lot
+
+307
+00:11:17,400 --> 00:11:18,133
+right
+
+308
+00:11:18,133 --> 00:11:21,200
+so by talking about the impact on the
+
+309
+00:11:21,200 --> 00:11:23,666
+person and what it's gonna do for them
+
+310
+00:11:23,666 --> 00:11:24,533
+the end result
+
+311
+00:11:24,533 --> 00:11:26,400
+the benefit that they're gonna get out of it
+
+312
+00:11:26,400 --> 00:11:27,466
+that's what hooks them
+
+313
+00:11:27,766 --> 00:11:29,466
+and so that's what makes them say hey
+
+314
+00:11:29,466 --> 00:11:31,933
+i am deciding to move forward with this
+
+315
+00:11:31,933 --> 00:11:33,500
+because of what it's gonna do for me
+
+316
+00:11:33,500 --> 00:11:34,566
+and then i say
+
+317
+00:11:34,666 --> 00:11:36,066
+now let me show you my gym
+
+318
+00:11:36,400 --> 00:11:37,700
+ok we're open twenty four hours
+
+319
+00:11:37,700 --> 00:11:39,733
+we've got state of the art equipment and all that stuff
+
+320
+00:11:39,766 --> 00:11:41,366
+that's just gonna back it up so that you're
+
+321
+00:11:41,366 --> 00:11:42,866
+gonna actually sign the contract
+
+322
+00:11:43,266 --> 00:11:44,133
+so then the f-
+
+323
+00:11:44,533 --> 00:11:48,166
+so then the first offer will actually be more
+
+324
+00:11:48,900 --> 00:11:50,166
+like desired right
+
+325
+00:11:50,166 --> 00:11:50,366
+yeah
+
+326
+00:11:50,366 --> 00:11:51,600
+when you mention for the
+
+327
+00:11:51,600 --> 00:11:52,866
+we make it all about them
+
+328
+00:11:52,866 --> 00:11:53,566
+not about us
+
+329
+00:11:53,566 --> 00:11:56,333
+see the gym talking about the gym is all about me
+
+330
+00:11:56,600 --> 00:11:57,666
+i gotta make it all about you
+
+331
+00:11:57,666 --> 00:11:58,800
+if i wanna sell to you
+
+332
+00:11:58,800 --> 00:12:00,733
+what is the impact on your life
+
+333
+00:12:00,733 --> 00:12:02,000
+how is it gonna improve
+
+334
+00:12:02,100 --> 00:12:03,866
+if you and i are working together
+
+335
+00:12:05,166 --> 00:12:06,100
+it's a good one
+
+336
+00:12:06,100 --> 00:12:06,366
+hmm
+
+337
+00:12:06,366 --> 00:12:09,366
+um working with the companies from China
+
+338
+00:12:09,533 --> 00:12:12,933
+do you think that the decision making process is different
+
+339
+00:12:13,300 --> 00:12:13,700
+yes
+
+340
+00:12:13,700 --> 00:12:16,566
+and what um the Chinese
+
+341
+00:12:17,200 --> 00:12:20,366
+sales managers have to know before
+
+342
+00:12:20,366 --> 00:12:22,900
+they approach the western companies
+
+343
+00:12:22,933 --> 00:12:23,300
+yeah
+
+344
+00:12:23,300 --> 00:12:26,766
+because this uh logical bind or emotional bind right
+
+345
+00:12:27,800 --> 00:12:30,933
+still can be existing in one process
+
+346
+00:12:31,066 --> 00:12:32,066
+how it's different
+
+347
+00:12:32,500 --> 00:12:33,700
+mm hmm so
+
+348
+00:12:33,766 --> 00:12:37,366
+when it comes to east versus west business culture
+
+349
+00:12:37,366 --> 00:12:40,166
+i'm gonna give your viewers a big gift here
+
+350
+00:12:40,166 --> 00:12:42,000
+because they're gonna understand something that's
+
+351
+00:12:42,100 --> 00:12:44,800
+completely different between our two business cultures
+
+352
+00:12:45,200 --> 00:12:47,500
+in the east my understanding is from working
+
+353
+00:12:47,500 --> 00:12:48,966
+with so many Chinese factories
+
+354
+00:12:49,333 --> 00:12:53,966
+that the business starts with relationship
+
+355
+00:12:54,666 --> 00:12:57,533
+so before you can even start the business process
+
+356
+00:12:57,533 --> 00:12:59,333
+you must have a relationship with the customer
+
+357
+00:12:59,333 --> 00:13:01,100
+or the buyer that you want to work with
+
+358
+00:13:01,100 --> 00:13:01,666
+true
+
+359
+00:13:01,666 --> 00:13:02,700
+in the west it does
+
+360
+00:13:02,700 --> 00:13:04,300
+it doesn't start with relationship
+
+361
+00:13:04,666 --> 00:13:05,600
+so in the west
+
+362
+00:13:06,666 --> 00:13:07,866
+it starts with value
+
+363
+00:13:08,066 --> 00:13:09,300
+it starts with the benefit
+
+364
+00:13:09,533 --> 00:13:11,333
+if we can show the buyer that there's a
+
+365
+00:13:11,333 --> 00:13:12,866
+benefit to working with our company
+
+366
+00:13:13,600 --> 00:13:16,366
+they might be interested in having a relationship with us
+
+367
+00:13:16,366 --> 00:13:17,500
+but if there's no benefit
+
+368
+00:13:17,500 --> 00:13:19,866
+then there's no reason to have or even
+
+369
+00:13:19,933 --> 00:13:21,466
+consider having a relationship with us
+
+370
+00:13:21,466 --> 00:13:22,966
+so value comes first
+
+371
+00:13:23,366 --> 00:13:24,600
+relationship second
+
+372
+00:13:25,166 --> 00:13:28,133
+and this is most important because when the
+
+373
+00:13:28,133 --> 00:13:29,866
+sales managers are coaching their
+
+374
+00:13:29,866 --> 00:13:33,866
+salespeople how to do cold outreach to buyers
+
+375
+00:13:34,166 --> 00:13:36,133
+they're teaching them the wrong strategies and i've
+
+376
+00:13:36,133 --> 00:13:38,333
+heard sales trainers in China doing this as well
+
+377
+00:13:38,500 --> 00:13:41,133
+they're saying things like make small talk with the buyer
+
+378
+00:13:41,366 --> 00:13:41,933
+OK
+
+379
+00:13:41,933 --> 00:13:44,933
+ask them about the the football team that's in their city
+
+380
+00:13:45,000 --> 00:13:46,866
+right and talk about the weather
+
+381
+00:13:46,933 --> 00:13:48,300
+and show your care and your
+
+382
+00:13:48,300 --> 00:13:50,366
+eagerness to cooperate with them
+
+383
+00:13:50,400 --> 00:13:51,300
+that's all noise
+
+384
+00:13:51,733 --> 00:13:54,666
+and all that small talk just turns off the buyer
+
+385
+00:13:54,666 --> 00:13:56,133
+it shows them right away when they
+
+386
+00:13:56,133 --> 00:13:57,400
+see the beginning of the email
+
+387
+00:13:57,400 --> 00:13:59,400
+this is a solicitation email
+
+388
+00:13:59,400 --> 00:14:00,866
+i'm not interested in it
+
+389
+00:14:01,000 --> 00:14:03,066
+OK you have to go right to the benefit
+
+390
+00:14:03,066 --> 00:14:03,933
+like for example
+
+391
+00:14:04,066 --> 00:14:05,066
+if i'm emailing you
+
+392
+00:14:05,066 --> 00:14:07,600
+i'm saying the reason for my email is this
+
+393
+00:14:07,600 --> 00:14:09,533
+we're working with companies similar to you
+
+394
+00:14:09,533 --> 00:14:11,400
+we're solving these kind of problems
+
+395
+00:14:11,533 --> 00:14:12,666
+i go right into it
+
+396
+00:14:12,666 --> 00:14:14,366
+i don't go into any small talk
+
+397
+00:14:14,933 --> 00:14:17,200
+speaking about the ways how we
+
+398
+00:14:17,933 --> 00:14:20,300
+get the customers now with all these like
+
+399
+00:14:20,300 --> 00:14:24,600
+technologies that changed and the road map of finding
+
+400
+00:14:24,666 --> 00:14:27,766
+the customer of getting closer to them actually change
+
+401
+00:14:27,933 --> 00:14:28,733
+how do you
+
+402
+00:14:29,200 --> 00:14:33,600
+see this going forward like in the next five years
+
+403
+00:14:34,133 --> 00:14:36,466
+will the road map to the customer be
+
+404
+00:14:36,466 --> 00:14:38,066
+the same or slightly different
+
+405
+00:14:38,100 --> 00:14:38,866
+so yeah
+
+406
+00:14:38,866 --> 00:14:39,966
+maybe not slightly different
+
+407
+00:14:39,966 --> 00:14:40,800
+maybe a lot different
+
+408
+00:14:40,866 --> 00:14:44,600
+i i i think what's going to change the most is the amount
+
+409
+00:14:46,133 --> 00:14:49,266
+is how difficult it is to get the buyer's attention
+
+410
+00:14:49,666 --> 00:14:52,700
+the world's becoming more noisy OK
+
+411
+00:14:53,000 --> 00:14:56,100
+and when i was a young man getting into sales
+
+412
+00:14:56,100 --> 00:15:00,133
+we were told that it takes five to six impressions of
+
+413
+00:15:00,133 --> 00:15:03,733
+your company to the buyer before they understood
+
+414
+00:15:04,400 --> 00:15:07,466
+what it was that you do and how you can help them
+
+415
+00:15:07,600 --> 00:15:11,200
+and when my son was in university uh for marketing
+
+416
+00:15:11,200 --> 00:15:13,000
+uh he told me dad
+
+417
+00:15:13,000 --> 00:15:14,600
+it's ten to twelve now
+
+418
+00:15:14,900 --> 00:15:16,933
+and that was years ago and it's even higher now
+
+419
+00:15:16,933 --> 00:15:18,266
+so this is gonna continue
+
+420
+00:15:18,266 --> 00:15:19,766
+it's a trend that's gonna continue
+
+421
+00:15:19,966 --> 00:15:23,733
+that it it takes more impressions for us
+
+422
+00:15:24,100 --> 00:15:26,700
+more cold outreach before we can get a
+
+423
+00:15:26,700 --> 00:15:28,666
+buyer to actually pay attention to us
+
+424
+00:15:29,666 --> 00:15:30,700
+yeah that's actually true
+
+425
+00:15:30,700 --> 00:15:34,366
+because before it was even like door to door sales right
+
+426
+00:15:34,366 --> 00:15:35,700
+you just knock on the door
+
+427
+00:15:35,700 --> 00:15:36,900
+you see people
+
+428
+00:15:36,900 --> 00:15:38,666
+if they open the door and they are
+
+429
+00:15:38,666 --> 00:15:40,333
+welcoming you or they are not welcoming you
+
+430
+00:15:40,366 --> 00:15:42,533
+and now there is so many platforms and
+
+431
+00:15:42,700 --> 00:15:43,333
+as you mentioned
+
+432
+00:15:43,333 --> 00:15:44,566
+it's very noisy
+
+433
+00:15:44,666 --> 00:15:44,866
+yeah
+
+434
+00:15:44,866 --> 00:15:46,300
+in terms of the businesses and all
+
+435
+00:15:46,300 --> 00:15:49,100
+the information that we receive so wow
+
+436
+00:15:49,100 --> 00:15:50,600
+so it was like ten twelve
+
+437
+00:15:50,733 --> 00:15:51,766
+even back then right
+
+438
+00:15:51,766 --> 00:15:53,766
+so you think it's gonna be even
+
+439
+00:15:54,766 --> 00:15:56,733
+even bigger like the number of these steps
+
+440
+00:15:56,733 --> 00:15:57,733
+yeah yeah
+
+441
+00:15:57,733 --> 00:15:58,700
+we don't know what it's gonna be
+
+442
+00:15:58,700 --> 00:16:00,566
+but it's gonna continue along this
+
+443
+00:16:00,566 --> 00:16:01,933
+path that is going right now
+
+444
+00:16:01,933 --> 00:16:03,700
+where the world's noisier
+
+445
+00:16:03,700 --> 00:16:06,500
+and it's gonna require more value
+
+446
+00:16:06,600 --> 00:16:07,566
+more outreach
+
+447
+00:16:08,000 --> 00:16:09,766
+more benefit to get the buyer's
+
+448
+00:16:09,766 --> 00:16:10,933
+attention and create interest
+
+449
+00:16:10,933 --> 00:16:13,100
+so that they take the next step with you
+
+450
+00:16:13,566 --> 00:16:17,900
+what do you think that still exists now in sales or
+
+451
+00:16:17,900 --> 00:16:20,766
+in sales processes that should not be already
+
+452
+00:16:20,766 --> 00:16:23,366
+so we have to be way more advanced
+
+453
+00:16:23,466 --> 00:16:24,933
+but still some managers
+
+454
+00:16:25,200 --> 00:16:26,366
+some sales rep
+
+455
+00:16:26,366 --> 00:16:28,933
+they still repeat the same thing that nowadays
+
+456
+00:16:28,933 --> 00:16:30,900
+in twenty twenty six should not be even
+
+457
+00:16:31,400 --> 00:16:32,133
+existing
+
+458
+00:16:32,133 --> 00:16:33,933
+do you you want to talk about what sales
+
+459
+00:16:33,933 --> 00:16:35,933
+managers are doing wrong or what salespeople
+
+460
+00:16:35,933 --> 00:16:37,666
+are doing wrong in twenty twenty six
+
+461
+00:16:38,200 --> 00:16:39,000
+salespeople
+
+462
+00:16:39,000 --> 00:16:40,666
+salespeople um
+
+463
+00:16:40,666 --> 00:16:42,733
+i would say what they're doing is trying
+
+464
+00:16:42,733 --> 00:16:44,933
+to sell instead of trying to help
+
+465
+00:16:45,133 --> 00:16:48,100
+so the mentality of i'm here to sell
+
+466
+00:16:48,966 --> 00:16:50,100
+buyers sense that
+
+467
+00:16:50,100 --> 00:16:52,066
+customer sense that OK
+
+468
+00:16:52,700 --> 00:16:53,733
+they have a percent
+
+469
+00:16:53,800 --> 00:16:54,866
+yeah they have a feeling
+
+470
+00:16:54,933 --> 00:16:56,266
+it's it's shown
+
+471
+00:16:56,466 --> 00:16:59,733
+don't buyers don't care how much you know
+
+472
+00:16:59,733 --> 00:17:01,566
+they want to know how much you care
+
+473
+00:17:02,200 --> 00:17:02,666
+wow
+
+474
+00:17:02,666 --> 00:17:04,500
+see they they care about their business
+
+475
+00:17:04,533 --> 00:17:06,800
+they wanna see if you care about their business too
+
+476
+00:17:07,000 --> 00:17:08,300
+and when you send them a
+
+477
+00:17:08,300 --> 00:17:10,533
+solicitation email that's all about you
+
+478
+00:17:11,200 --> 00:17:12,166
+you show you don't care
+
+479
+00:17:12,166 --> 00:17:14,200
+you didn't even do any homework on them
+
+480
+00:17:14,333 --> 00:17:16,100
+if you'll do your research
+
+481
+00:17:16,166 --> 00:17:17,933
+and then put something valuable
+
+482
+00:17:17,933 --> 00:17:19,533
+as far as some suggestions
+
+483
+00:17:19,733 --> 00:17:21,133
+in your introduction email
+
+484
+00:17:21,133 --> 00:17:23,766
+of how you might be able to bring value to them
+
+485
+00:17:23,900 --> 00:17:26,700
+help them compete in the world that they're playing in
+
+486
+00:17:26,700 --> 00:17:28,400
+or in the industry that they're playing in
+
+487
+00:17:28,700 --> 00:17:30,466
+that's gonna show the buyer
+
+488
+00:17:30,866 --> 00:17:32,700
+the the show me you know me OK
+
+489
+00:17:32,700 --> 00:17:34,100
+it's gonna show them that hey
+
+490
+00:17:34,100 --> 00:17:35,533
+i did my research on you
+
+491
+00:17:35,533 --> 00:17:37,166
+because you're important to me
+
+492
+00:17:37,166 --> 00:17:39,733
+and and it looks like you're a kind of customer
+
+493
+00:17:39,933 --> 00:17:42,366
+that we would work well with and bring value to
+
+494
+00:17:42,800 --> 00:17:44,866
+that's why i was very excited to meet you today
+
+495
+00:17:44,866 --> 00:17:48,933
+because after the call that we had with our team
+
+496
+00:17:49,133 --> 00:17:51,600
+i agreed on so many topics and so
+
+497
+00:17:51,600 --> 00:17:53,766
+many points like that you made
+
+498
+00:17:53,866 --> 00:17:54,966
+especially that you're not
+
+499
+00:17:55,733 --> 00:17:58,100
+we need to help or we can help
+
+500
+00:17:58,100 --> 00:17:59,766
+and we need to show how
+
+501
+00:17:59,900 --> 00:18:01,600
+and with what benefits right
+
+502
+00:18:01,700 --> 00:18:04,100
+yeah this is what changed my life like
+
+503
+00:18:04,100 --> 00:18:05,733
+twenty seven years ago now
+
+504
+00:18:05,733 --> 00:18:07,600
+because i had done sales for a little bit
+
+505
+00:18:08,066 --> 00:18:10,533
+and i was struggling sometimes it's going well
+
+506
+00:18:10,533 --> 00:18:13,866
+but uh once i learned this selling system
+
+507
+00:18:13,933 --> 00:18:16,466
+it took the pressure off of me as a salesperson
+
+508
+00:18:16,900 --> 00:18:18,333
+because i'm not here to sell
+
+509
+00:18:18,400 --> 00:18:20,200
+i that puts too much pressure on me
+
+510
+00:18:20,200 --> 00:18:21,200
+i'm here to help
+
+511
+00:18:21,400 --> 00:18:22,966
+and now i'm here to help
+
+512
+00:18:23,100 --> 00:18:25,166
+i've got to ask questions to the buyer
+
+513
+00:18:25,200 --> 00:18:28,500
+see if what i have that is of value to them
+
+514
+00:18:28,566 --> 00:18:30,066
+and if it's not that's OK
+
+515
+00:18:30,066 --> 00:18:31,700
+i've got to be OK with a no
+
+516
+00:18:32,366 --> 00:18:34,466
+so would you say that being a
+
+517
+00:18:34,466 --> 00:18:36,966
+salesperson is more difficult nowadays
+
+518
+00:18:37,100 --> 00:18:38,333
+oh hundred percent more
+
+519
+00:18:38,533 --> 00:18:39,600
+a hundred percent more
+
+520
+00:18:39,600 --> 00:18:42,166
+because buyers are not going to engage
+
+521
+00:18:42,166 --> 00:18:44,566
+with you as easily as they did before
+
+522
+00:18:45,666 --> 00:18:48,766
+then let's speak about the mistakes
+
+523
+00:18:48,866 --> 00:18:52,366
+that nowadays sales managers do
+
+524
+00:18:52,500 --> 00:18:55,066
+what is the biggest mistake that you see
+
+525
+00:18:55,066 --> 00:18:57,900
+that should not be existing at this
+
+526
+00:18:58,333 --> 00:18:59,333
+stage of their career
+
+527
+00:18:59,333 --> 00:19:01,933
+yeah so the number one thing i would tell sales
+
+528
+00:19:01,966 --> 00:19:05,800
+managers is to be more proactive than reactive
+
+529
+00:19:05,900 --> 00:19:07,100
+what i mean by that
+
+530
+00:19:07,333 --> 00:19:10,766
+is most sales managers are buried looking at crm
+
+531
+00:19:10,766 --> 00:19:13,100
+reports and they're managing by the numbers
+
+532
+00:19:13,133 --> 00:19:15,733
+so i get my report at the end of the month and i can
+
+533
+00:19:15,733 --> 00:19:18,200
+compare my salespeople see who's performing well and who's
+
+534
+00:19:18,200 --> 00:19:19,666
+not that's great
+
+535
+00:19:19,666 --> 00:19:21,566
+but you're a monitor at that point
+
+536
+00:19:21,566 --> 00:19:22,566
+not a manager
+
+537
+00:19:22,866 --> 00:19:26,166
+you're a monitor monitoring sales performance that's already
+
+538
+00:19:26,166 --> 00:19:29,933
+happened as a result of activity from the previous month
+
+539
+00:19:30,066 --> 00:19:32,566
+two months whatever your sales cycle is
+
+540
+00:19:32,766 --> 00:19:35,466
+a true manager works as a coach to
+
+541
+00:19:35,566 --> 00:19:37,900
+influence that number before it happens
+
+542
+00:19:38,300 --> 00:19:41,500
+i want to be working with my salespeople in the process
+
+543
+00:19:41,600 --> 00:19:42,866
+digging into their funnel
+
+544
+00:19:43,266 --> 00:19:45,933
+looking at all the opportunities they're working on right
+
+545
+00:19:45,933 --> 00:19:50,300
+now and how i can help support that salesperson to win you
+
+546
+00:19:50,300 --> 00:19:52,300
+know more of those oppor- convert more of those
+
+547
+00:19:52,400 --> 00:19:53,166
+opportunities
+
+548
+00:19:53,166 --> 00:19:56,366
+the problem is most sales managers aren't getting that close
+
+549
+00:19:56,766 --> 00:20:00,133
+with their salespeople and their process and their funnel
+
+550
+00:20:00,300 --> 00:20:02,666
+and so they're just looking at reports later
+
+551
+00:20:03,300 --> 00:20:06,266
+and they're not bringing any value to the sales team
+
+552
+00:20:06,400 --> 00:20:09,166
+they're not coming to work saying what can i do to move
+
+553
+00:20:09,166 --> 00:20:12,300
+the needle for my sales team and for this company
+
+554
+00:20:13,766 --> 00:20:14,933
+nick from your opinion
+
+555
+00:20:15,066 --> 00:20:17,600
+what is the most fundamental thing and
+
+556
+00:20:17,600 --> 00:20:20,133
+shift that is required from a sales
+
+557
+00:20:20,700 --> 00:20:23,400
+person to transition into sales manager
+
+558
+00:20:23,400 --> 00:20:23,733
+啊yeah
+
+559
+00:20:23,733 --> 00:20:24,666
+it's a great question
+
+560
+00:20:24,700 --> 00:20:26,533
+because so many companies take the
+
+561
+00:20:26,533 --> 00:20:28,100
+top salesperson in their company
+
+562
+00:20:28,500 --> 00:20:30,600
+and turn them into the sales manager
+
+563
+00:20:30,600 --> 00:20:32,166
+thinking if they were the top salesperson
+
+564
+00:20:32,166 --> 00:20:34,533
+they should make a good sales manager right
+
+565
+00:20:34,533 --> 00:20:36,166
+but a lot of times that's not the case
+
+566
+00:20:36,566 --> 00:20:38,366
+um so a sales
+
+567
+00:20:39,100 --> 00:20:41,866
+person is used to being the star of the company
+
+568
+00:20:41,966 --> 00:20:43,466
+the star of the show right
+
+569
+00:20:43,666 --> 00:20:45,500
+top salesperson and so forth
+
+570
+00:20:45,700 --> 00:20:48,766
+you've got to make the mental shift when you go into sales
+
+571
+00:20:48,766 --> 00:20:51,500
+management that you're no longer trying to be the star
+
+572
+00:20:51,666 --> 00:20:53,200
+you're trying to be the star maker
+
+573
+00:20:53,700 --> 00:20:55,700
+see i wanna help every one of the
+
+574
+00:20:55,700 --> 00:20:57,500
+salespeople on my team become a star
+
+575
+00:20:57,800 --> 00:20:59,600
+so i want them to have the credit
+
+576
+00:20:59,600 --> 00:21:01,966
+i want them to have the win not myself
+
+577
+00:21:02,366 --> 00:21:05,466
+and so you've got to get out of the sales
+
+578
+00:21:05,533 --> 00:21:08,866
+mentality as a sales manager and be truly a coach
+
+579
+00:21:09,200 --> 00:21:12,066
+and a manager to your sales team helping each one of
+
+580
+00:21:12,066 --> 00:21:15,333
+them be more successful than they would be if you
+
+581
+00:21:15,333 --> 00:21:17,400
+weren't the manager or the coach on the team
+
+582
+00:21:17,400 --> 00:21:19,000
+think of like a football team right
+
+583
+00:21:19,133 --> 00:21:20,266
+the football team's play
+
+584
+00:21:20,266 --> 00:21:21,800
+the players are playing out on the field
+
+585
+00:21:22,000 --> 00:21:23,300
+if they're messing up
+
+586
+00:21:23,500 --> 00:21:24,966
+the coach doesn't go hey come here
+
+587
+00:21:24,966 --> 00:21:25,966
+uh give me your helmet
+
+588
+00:21:25,966 --> 00:21:26,800
+give me your jersey
+
+589
+00:21:26,800 --> 00:21:28,066
+i'm going in OK
+
+590
+00:21:28,100 --> 00:21:29,466
+no that's your job
+
+591
+00:21:29,466 --> 00:21:32,733
+my job is to coach you from the sidelines to help you
+
+592
+00:21:32,733 --> 00:21:33,766
+to call the plays
+
+593
+00:21:34,200 --> 00:21:35,266
+to tell you what to do
+
+594
+00:21:35,266 --> 00:21:37,100
+because i know you better than anybody else
+
+595
+00:21:37,200 --> 00:21:38,666
+because i work with you so closely
+
+596
+00:21:38,766 --> 00:21:39,800
+i know what your strengths are
+
+597
+00:21:39,800 --> 00:21:41,100
+i know what your weaknesses are
+
+598
+00:21:41,100 --> 00:21:42,866
+and i'm gonna tell you how to do those plays
+
+599
+00:21:42,866 --> 00:21:44,566
+so that you can start scoring on the board
+
+600
+00:21:45,100 --> 00:21:49,400
+then it's becoming a very nurturing role right after being a
+
+601
+00:21:49,400 --> 00:21:52,866
+star then you have to be shift then you have to make this
+
+602
+00:21:52,866 --> 00:21:56,733
+like shift it's also uh like the psychological part right
+
+603
+00:21:56,733 --> 00:21:57,666
+hundred percent yeah
+
+604
+00:21:57,666 --> 00:22:00,166
+so and let me just give you a real world example um
+
+605
+00:22:00,200 --> 00:22:03,466
+i'm going out with a salesperson who's an outside sales rep
+
+606
+00:22:03,566 --> 00:22:06,500
+and we're going to ride together for a day so that i
+
+607
+00:22:06,500 --> 00:22:09,400
+can coach him on his appointments and help him
+
+608
+00:22:09,566 --> 00:22:11,966
+so we get into the meeting with the buyer
+
+609
+00:22:12,066 --> 00:22:15,200
+and the buyer knows that i'm the senior person at the table
+
+610
+00:22:15,466 --> 00:22:17,100
+so i'm the national sales manager
+
+611
+00:22:17,100 --> 00:22:18,266
+or national sales director
+
+612
+00:22:18,266 --> 00:22:19,766
+this is the local salesperson
+
+613
+00:22:20,266 --> 00:22:23,600
+and the buyer will sometimes or he is an owner of
+
+614
+00:22:23,600 --> 00:22:26,100
+a company who refer to me with a question
+
+615
+00:22:26,400 --> 00:22:27,866
+i already know the answer
+
+616
+00:22:28,133 --> 00:22:30,000
+but i don't wanna answer it why
+
+617
+00:22:30,200 --> 00:22:31,600
+i don't want the relationship
+
+618
+00:22:32,100 --> 00:22:34,400
+between me and the owner or the customer at this point
+
+619
+00:22:34,400 --> 00:22:36,900
+i want him to have the relationship with the
+
+620
+00:22:36,900 --> 00:22:39,300
+salesperson who's gonna be calling on him regularly
+
+621
+00:22:39,600 --> 00:22:41,333
+see if i have a great relationship with him
+
+622
+00:22:41,333 --> 00:22:42,866
+the next time the salesperson calls
+
+623
+00:22:42,933 --> 00:22:45,333
+the owner says uh is nick gonna be in the meeting
+
+624
+00:22:45,933 --> 00:22:47,100
+no he's not with me today
+
+625
+00:22:47,100 --> 00:22:48,666
+now i'll wait till he's back in town
+
+626
+00:22:48,666 --> 00:22:51,000
+and we can see uh both of you together again
+
+627
+00:22:51,133 --> 00:22:53,933
+so when that question comes i say oh
+
+628
+00:22:53,933 --> 00:22:54,733
+good question
+
+629
+00:22:54,966 --> 00:22:57,366
+uh Jeff how would you answer that normally
+
+630
+00:22:57,966 --> 00:22:59,566
+and let Jeff answer it
+
+631
+00:22:59,566 --> 00:23:01,733
+even though i have the answer OK
+
+632
+00:23:01,766 --> 00:23:03,466
+so i'm always trying to make the
+
+633
+00:23:03,466 --> 00:23:05,300
+salesperson look good to the customer
+
+634
+00:23:05,566 --> 00:23:06,800
+i'm always trying to help the
+
+635
+00:23:06,800 --> 00:23:09,700
+salesperson advance their sales more again
+
+636
+00:23:09,733 --> 00:23:11,766
+than that they would without me
+
+637
+00:23:12,700 --> 00:23:15,400
+then it means that not every salesperson
+
+638
+00:23:15,533 --> 00:23:17,466
+actually can become a sales manager
+
+639
+00:23:17,600 --> 00:23:20,700
+and also a good sales manager not necessarily
+
+640
+00:23:21,700 --> 00:23:24,966
+has to be salesperson at the first go is it
+
+641
+00:23:24,966 --> 00:23:25,966
+you're so correct
+
+642
+00:23:25,966 --> 00:23:28,533
+and it was very insightful that you picked up on that
+
+643
+00:23:28,533 --> 00:23:30,333
+i just want to think about like the
+
+644
+00:23:30,333 --> 00:23:32,600
+basketball example for uh a minute
+
+645
+00:23:32,866 --> 00:23:34,900
+think of the nba teams that are out there
+
+646
+00:23:35,200 --> 00:23:36,500
+who can shoot better
+
+647
+00:23:36,533 --> 00:23:37,666
+who can hoop better
+
+648
+00:23:38,000 --> 00:23:38,666
+dribble better
+
+649
+00:23:38,666 --> 00:23:39,700
+and do all that
+
+650
+00:23:39,766 --> 00:23:41,333
+the player out there on the court
+
+651
+00:23:41,400 --> 00:23:43,333
+or the coach on the sideline
+
+652
+00:23:43,866 --> 00:23:44,566
+who's a better player
+
+653
+00:23:44,566 --> 00:23:46,566
+of course they're better at doing it right
+
+654
+00:23:46,733 --> 00:23:48,866
+so the coach is not the star player
+
+655
+00:23:49,133 --> 00:23:51,200
+the coach has other skills that he
+
+656
+00:23:51,200 --> 00:23:53,900
+brings to the team besides playing
+
+657
+00:23:54,000 --> 00:23:54,966
+and it's coaching
+
+658
+00:00:00,100 --> 00:00:01,500
+欢迎回到c down
+
+659
+00:00:01,500 --> 00:00:02,866
+由hqts提供支持
+
+660
+00:00:02,866 --> 00:00:05,566
+我是Senya今天和我一起的是Nick White
+
+661
+00:00:05,866 --> 00:00:07,900
+Nick是B2B销售教练
+
+662
+00:00:07,900 --> 00:00:09,366
+三十多年的经验
+
+663
+00:00:09,766 --> 00:00:11,100
+他一直在和
+
+664
+00:00:11,800 --> 00:00:13,266
+财富五百强公司
+
+665
+00:00:13,266 --> 00:00:15,700
+他也一直在帮助中国人
+
+666
+00:00:15,700 --> 00:00:17,733
+公司改进销售流程
+
+667
+00:00:17,766 --> 00:00:19,733
+尼克谢谢你今天加入我
+
+668
+00:00:19,733 --> 00:00:20,966
+很高兴来到这里
+
+669
+00:00:21,300 --> 00:00:24,333
+让我们从一个好的hita开始
+
+670
+00:00:24,400 --> 00:00:26,366
+什么是优秀的推销员
+
+671
+00:00:26,733 --> 00:00:27,533
+嗯，很好。
+
+672
+00:00:27,533 --> 00:00:28,866
+第一件事就是承诺
+
+673
+00:00:29,166 --> 00:00:31,266
+如果有人要擅长销售
+
+674
+00:00:31,266 --> 00:00:34,000
+他们必须致力于成为最好的
+
+675
+00:00:34,733 --> 00:00:36,800
+如果他们没有承诺，那就是缺失。
+
+676
+00:00:36,800 --> 00:00:38,866
+他们要尝试做销售
+
+677
+00:00:39,100 --> 00:00:41,000
+我已经可以预测他们会失败
+
+678
+00:00:41,733 --> 00:00:43,066
+所以承诺是第一位的。
+
+679
+00:00:43,066 --> 00:00:44,200
+勇气是第二位的
+
+680
+00:00:44,566 --> 00:00:47,700
+呃他们得勇敢尝试
+
+681
+00:00:47,700 --> 00:00:49,666
+新战略新战术
+
+682
+00:00:49,866 --> 00:00:51,266
+他们不想听起来像每个
+
+683
+00:00:51,266 --> 00:00:53,000
+外面的其他销售人员
+
+684
+00:00:53,100 --> 00:00:54,000
+他们想与众不同
+
+685
+00:00:54,000 --> 00:00:54,966
+他们想要独一无二
+
+686
+00:00:55,000 --> 00:00:57,766
+他们希望自己的手艺和技能有价值
+
+687
+00:00:58,200 --> 00:01:00,900
+我会说最后一部分是什么让他们成为一个
+
+688
+00:01:00,900 --> 00:01:03,900
+好的销售人员是他们克服痛苦的能力
+
+689
+00:01:04,800 --> 00:01:06,666
+销售是最痛苦的职业之一
+
+690
+00:01:06,666 --> 00:01:08,666
+你可以加入，这不是一个容易的职业
+
+691
+00:01:09,200 --> 00:01:11,533
+事实上，你从来没有听过一个首席执行官对某人说
+
+692
+00:01:11,933 --> 00:01:14,500
+我希望我的孩子长大后成为销售人员，对吗？
+
+693
+00:01:14,700 --> 00:01:15,966
+这是个艰难的职业
+
+694
+00:01:16,866 --> 00:01:19,866
+如果有人告诉我嘿我想变得更强
+
+695
+00:01:19,866 --> 00:01:20,700
+我想去健身房
+
+696
+00:01:20,700 --> 00:01:21,666
+我想变得更好
+
+697
+00:01:21,666 --> 00:01:23,200
+好吧和我一起去健身房
+
+698
+00:01:23,300 --> 00:01:24,900
+我要做的第一件事是什么？
+
+699
+00:01:24,900 --> 00:01:26,333
+我要让你经历痛苦
+
+700
+00:01:26,900 --> 00:01:28,266
+我会让你不舒服的
+
+701
+00:01:28,733 --> 00:01:31,000
+暂时让你变强
+
+702
+00:01:31,000 --> 00:01:32,966
+所以你现在会恨我这个教练
+
+703
+00:01:33,566 --> 00:01:34,733
+以后你会爱我一次
+
+704
+00:01:34,733 --> 00:01:36,166
+你开始看到结果
+
+705
+00:01:36,200 --> 00:01:38,300
+你必须有勇气去工作
+
+706
+00:01:38,300 --> 00:01:42,566
+通过那个痛苦的过程，并能够与您的
+
+707
+00:01:42,566 --> 00:01:45,800
+潜在客户也了解他们的痛苦
+
+708
+00:01:46,566 --> 00:01:49,366
+这听起来是一个非常有趣的过程。
+
+709
+00:01:49,900 --> 00:01:51,133
+在你提到那个之后
+
+710
+00:01:51,166 --> 00:01:54,400
+你认为做一个好的推销员
+
+711
+00:01:54,466 --> 00:01:56,566
+与个性有关
+
+712
+00:01:56,700 --> 00:01:58,933
+因为我们有时会听到人们说
+
+713
+00:01:59,200 --> 00:02:00,700
+我是个内向的人
+
+714
+00:02:00,766 --> 00:02:02,066
+我不喜欢追求
+
+715
+00:02:02,066 --> 00:02:03,400
+我觉得我在演戏
+
+716
+00:02:03,933 --> 00:02:04,733
+我不是真的
+
+717
+00:02:05,200 --> 00:02:06,166
+为销售而生
+
+718
+00:02:06,500 --> 00:02:08,900
+你认为这是真的还是假的？
+
+719
+00:02:08,966 --> 00:02:11,133
+所以我们需要有某种喜欢的个性
+
+720
+00:02:11,200 --> 00:02:12,600
+对某些人来说更容易的特征
+
+721
+00:02:12,600 --> 00:02:13,533
+对有些人来说更难
+
+722
+00:02:13,533 --> 00:02:14,200
+呃是
+
+723
+00:02:14,200 --> 00:02:15,300
+这是个很好的问题
+
+724
+00:02:15,400 --> 00:02:18,000
+对有些人来说肯定更容易
+
+725
+00:02:18,000 --> 00:02:19,166
+对其他人来说更难
+
+726
+00:02:19,466 --> 00:02:21,900
+但首先我们必须定义什么是销售
+
+727
+00:02:22,400 --> 00:02:24,500
+呃中国的销售人员
+
+728
+00:02:24,733 --> 00:02:27,266
+他们中的大多数人都不是真正的销售人员
+
+729
+00:02:27,266 --> 00:02:28,766
+就像我们在西方打电话一样
+
+730
+00:02:29,133 --> 00:02:29,400
+好的
+
+731
+00:02:29,400 --> 00:02:30,900
+他们是更多的订单接受者
+
+732
+00:02:31,533 --> 00:02:33,533
+这意味着他们处于
+
+733
+00:02:33,533 --> 00:02:35,400
+线索不断地进入他们
+
+734
+00:02:35,400 --> 00:02:37,066
+比如说通过一家公司的网站
+
+735
+00:02:37,066 --> 00:02:39,266
+他们的关于页面或类似的东西
+
+736
+00:02:39,466 --> 00:02:42,966
+他们只是在处理那些人的线索
+
+737
+00:02:42,966 --> 00:02:45,400
+已经说过我有兴趣与您合作
+
+738
+00:02:45,400 --> 00:02:46,500
+了解更多信息
+
+739
+00:02:47,100 --> 00:02:50,100
+但说到真正的销售人员
+
+740
+00:02:50,100 --> 00:02:51,266
+这些是造雨者
+
+741
+00:02:51,600 --> 00:02:53,400
+这些人可以上网
+
+742
+00:02:53,400 --> 00:02:56,100
+找到他们想做生意的目标公司
+
+743
+00:02:56,200 --> 00:02:58,466
+找到他们需要联系的合适买家
+
+744
+00:02:58,766 --> 00:03:01,500
+从中创造机会
+
+745
+00:03:01,766 --> 00:03:04,466
+这样他们最终就可以把它变成一个订单。
+
+746
+00:03:04,500 --> 00:03:05,766
+那才是真正的销售员
+
+747
+00:03:05,933 --> 00:03:07,900
+那是不同类型的人
+
+748
+00:03:07,900 --> 00:03:09,566
+那是不同类型的人格
+
+749
+00:03:09,866 --> 00:03:11,066
+一定是某个人
+
+750
+00:03:11,066 --> 00:03:12,666
+做那种工作很舒服
+
+751
+00:03:12,666 --> 00:03:13,766
+不过我还是要说
+
+752
+00:03:13,933 --> 00:03:15,333
+我见过内向的人
+
+753
+00:03:15,766 --> 00:03:18,600
+我们已经训练并给了他们剧本
+
+754
+00:03:18,600 --> 00:03:19,466
+电话脚本
+
+755
+00:03:19,466 --> 00:03:20,466
+语音信箱脚本
+
+756
+00:03:20,466 --> 00:03:22,066
+要使用的电子邮件活动
+
+757
+00:03:22,066 --> 00:03:24,900
+呃教他们买家心理学
+
+758
+00:03:24,900 --> 00:03:27,933
+所以他们理解买家为什么说和做某些事情
+
+759
+00:03:28,300 --> 00:03:29,866
+一旦他们得到了那个
+
+760
+00:03:29,866 --> 00:03:32,266
+这些内向的人变成了顶级销售人员
+
+761
+00:03:32,600 --> 00:03:34,666
+我不相信销售人员是天生的
+
+762
+00:03:35,000 --> 00:03:36,066
+我相信他们受过训练
+
+763
+00:03:37,100 --> 00:03:38,500
+哇，那是一个非常好的。
+
+764
+00:03:38,600 --> 00:03:39,666
+那么
+
+765
+00:03:39,933 --> 00:03:41,700
+所有这些实际上都像特征
+
+766
+00:03:41,766 --> 00:03:44,000
+他们可以被训练对吧
+
+767
+00:03:44,066 --> 00:03:44,666
+是的
+
+768
+00:03:44,666 --> 00:03:47,066
+嗯有一件事
+
+769
+00:03:48,100 --> 00:03:52,966
+中国销售团队他们不跟进很喜欢
+
+770
+00:03:52,966 --> 00:03:56,700
+及时，或者他们没有这个清晰的过程
+
+771
+00:03:56,800 --> 00:03:58,666
+从你的角度来看，什么可以
+
+772
+00:03:58,666 --> 00:04:01,166
+添加以进行跟进
+
+773
+00:04:01,166 --> 00:04:02,600
+让我们说像更普通的一样
+
+774
+00:04:02,600 --> 00:04:04,300
+或者你通常怎么做？
+
+775
+00:04:04,466 --> 00:04:08,500
+是的，所以后续行动取决于我们在什么地方
+
+776
+00:04:08,566 --> 00:04:12,500
+与潜在客户的销售周期阶段
+
+777
+00:04:12,800 --> 00:04:14,366
+所以很多时候他们都这么说
+
+778
+00:04:14,366 --> 00:04:16,800
+客户是温暖的，这个客户是寒冷的，对吗？
+
+779
+00:04:17,066 --> 00:04:18,866
+如果真是热情的顾客
+
+780
+00:04:18,933 --> 00:04:20,300
+你不必追他们
+
+781
+00:04:20,466 --> 00:04:21,666
+这是销售的规则
+
+782
+00:04:21,666 --> 00:04:23,800
+你不必追逐感兴趣的买家
+
+783
+00:04:24,166 --> 00:04:25,266
+他们会追你的
+
+784
+00:04:25,300 --> 00:04:27,700
+如果他们相信有价值或好处
+
+785
+00:04:27,700 --> 00:04:30,466
+他们可以从与您合作中获得
+
+786
+00:04:30,666 --> 00:04:32,700
+所以一旦有人感冒了
+
+787
+00:04:32,900 --> 00:04:34,800
+它们变冷是有原因的
+
+788
+00:04:35,133 --> 00:04:38,066
+大多数销售人员在有人变冷后会怎么做？
+
+789
+00:04:38,333 --> 00:04:42,566
+他们一直给他们发电子邮件，说呃任何更新之类的话
+
+790
+00:04:42,900 --> 00:04:44,600
+呃希望能尽快得到你的好消息
+
+791
+00:04:44,600 --> 00:04:46,766
+呃只是问问
+
+792
+00:04:46,900 --> 00:04:50,766
+这些电子邮件对买家绝对没有价值
+
+793
+00:04:50,933 --> 00:04:52,900
+你越打扰买家
+
+794
+00:04:52,900 --> 00:04:54,566
+你对买家没有价值
+
+795
+00:04:54,600 --> 00:04:56,700
+他们越是开始关闭
+
+796
+00:04:56,700 --> 00:04:58,966
+并无视你作为销售人员
+
+797
+00:04:59,166 --> 00:05:01,266
+所以他们不再关注你了
+
+798
+00:05:01,600 --> 00:05:04,933
+他们能为那些冷酷的潜在客户做的最好的事情
+
+799
+00:05:04,933 --> 00:05:08,766
+已经变冷的是回来对他们不利
+
+800
+00:05:09,166 --> 00:05:11,966
+而不是试图积极地说我只是在跟随
+
+801
+00:05:12,066 --> 00:05:15,800
+只是登记入住，诸如此类的事情说嘿，鲍勃
+
+802
+00:05:16,300 --> 00:05:18,566
+似乎出于某种原因
+
+803
+00:05:18,600 --> 00:05:20,566
+决定不再和我们一起前进
+
+804
+00:05:20,566 --> 00:05:21,766
+这没问题。
+
+805
+00:05:22,533 --> 00:05:24,000
+在我们完成之前
+
+806
+00:05:24,100 --> 00:05:25,666
+在我们完全关门之前
+
+807
+00:05:25,733 --> 00:05:27,666
+你介意和我分享一下吗？
+
+808
+00:05:27,666 --> 00:05:29,133
+你得出了那个结论
+
+809
+00:05:29,966 --> 00:05:30,466
+确切地说
+
+810
+00:05:30,466 --> 00:05:30,800
+是呀
+
+811
+00:05:30,800 --> 00:05:34,000
+所以你需要调查为什么他们
+
+812
+00:05:34,066 --> 00:05:37,333
+决定幽灵你还是不回复
+
+813
+00:05:37,333 --> 00:05:39,400
+并再次找到这些痛点
+
+814
+00:05:39,700 --> 00:05:40,133
+是呀
+
+815
+00:05:40,133 --> 00:05:42,466
+再次开始对话以获得
+
+816
+00:05:42,566 --> 00:05:44,533
+您以后可以使用的信息
+
+817
+00:05:45,266 --> 00:05:47,333
+这些信息会对你的销售有所帮助。
+
+818
+00:05:47,333 --> 00:05:49,733
+所以这就是我想得到的销售。
+
+819
+00:05:49,900 --> 00:05:52,666
+嗯，我要么从外面得到一个是
+
+820
+00:05:52,666 --> 00:05:54,933
+我和潜在客户一起工作的时间
+
+821
+00:05:55,266 --> 00:05:57,500
+我会得到一个不，这也没关系。
+
+822
+00:05:57,500 --> 00:05:59,466
+不是每个人都会成为我的顾客
+
+823
+00:05:59,533 --> 00:05:59,966
+正确
+
+824
+00:05:59,966 --> 00:06:03,333
+嗯，我想得到下一个可定义的步骤
+
+825
+00:06:03,366 --> 00:06:04,966
+这是表示OK的东西。
+
+826
+00:06:04,966 --> 00:06:05,900
+在本次会议结束时
+
+827
+00:06:05,900 --> 00:06:07,166
+我们要这么做
+
+828
+00:06:07,466 --> 00:06:08,966
+很明显，我们
+
+829
+00:06:08,966 --> 00:06:10,733
+知道是什么是工厂审核
+
+830
+00:06:10,966 --> 00:06:12,066
+样本评估
+
+831
+00:06:12,133 --> 00:06:12,966
+类似的东西
+
+832
+00:06:13,000 --> 00:06:15,366
+第四个是吸取的教训
+
+833
+00:06:16,166 --> 00:06:19,500
+如果我能从损失中吸取教训，那没关系。
+
+834
+00:06:19,500 --> 00:06:21,466
+因为这会帮助我下次提高
+
+835
+00:06:22,000 --> 00:06:24,566
+我真的在每个过程中都看到了这一点
+
+836
+00:06:24,566 --> 00:06:26,200
+有信心
+
+837
+00:06:26,566 --> 00:06:27,133
+必需的
+
+838
+00:06:27,133 --> 00:06:27,333
+嗯
+
+839
+00:06:27,333 --> 00:06:28,200
+来自销售人员
+
+840
+00:06:28,200 --> 00:06:28,766
+是的
+
+841
+00:06:28,766 --> 00:06:32,500
+但是这种自信来自于知道价值
+
+842
+00:06:33,000 --> 00:06:34,966
+真正有价值的报价
+
+843
+00:06:35,266 --> 00:06:35,900
+是呀
+
+844
+00:06:35,900 --> 00:06:36,700
+你带来的
+
+845
+00:06:36,866 --> 00:06:40,866
+你还提到有一个战略报价是
+
+846
+00:06:40,866 --> 00:06:43,900
+比拥有喜欢的销售团队更重要
+
+847
+00:06:43,900 --> 00:06:46,400
+那么你如何定义一个强有力的报价呢？
+
+848
+00:06:46,700 --> 00:06:48,600
+一个强有力的报价会是
+
+849
+00:06:48,600 --> 00:06:51,300
+首先对买方有价值或利益
+
+850
+00:06:51,533 --> 00:06:53,533
+如果对买家没有价值或利益
+
+851
+00:06:53,533 --> 00:06:56,400
+你说的是同样的销售情况。
+
+852
+00:06:56,666 --> 00:07:00,066
+我们的报价或我们要卖给你的东西到底在哪里
+
+853
+00:07:00,066 --> 00:07:02,866
+与您当前的供应商提供给您的相同
+
+854
+00:07:02,933 --> 00:07:05,966
+那么买家就没有理由采取行动或
+
+855
+00:07:05,966 --> 00:07:09,066
+切换开始与您作为新供应商合作
+
+856
+00:07:09,300 --> 00:07:11,700
+所以报价必须有足够的价值
+
+857
+00:07:11,900 --> 00:07:14,200
+足够的利益让买家让他这么做
+
+858
+00:07:14,333 --> 00:07:17,000
+第二是它必须降低风险
+
+859
+00:07:17,933 --> 00:07:20,066
+因为和一个新的工作是有风险的
+
+860
+00:07:20,066 --> 00:07:21,366
+您没有历史的供应商
+
+861
+00:07:21,500 --> 00:07:22,766
+没有关系
+
+862
+00:07:22,800 --> 00:07:25,400
+所以报价应该尽可能简单。
+
+863
+00:07:26,333 --> 00:07:27,700
+降低买方的风险
+
+864
+00:07:27,700 --> 00:07:29,200
+然后你增加了你的机会
+
+865
+00:07:29,200 --> 00:07:31,200
+那个买家采取行动
+
+866
+00:07:31,200 --> 00:07:34,300
+但你必须让买家尽可能容易
+
+867
+00:07:34,500 --> 00:07:38,166
+你希望你的报价如此有价值和有益
+
+868
+00:07:38,166 --> 00:07:41,733
+买家认为买家对你说不会感到愚蠢
+
+869
+00:07:42,466 --> 00:07:44,600
+尼克，你做销售三十年了。
+
+870
+00:07:44,733 --> 00:07:46,866
+最大的区别是什么
+
+871
+00:07:46,866 --> 00:07:49,400
+你开始的时候偶尔销售
+
+872
+00:07:49,866 --> 00:07:51,666
+嗯，最大的区别是
+
+873
+00:07:51,666 --> 00:07:54,500
+回到过去的日子
+
+874
+00:07:54,900 --> 00:07:56,800
+需要销售人员
+
+875
+00:07:57,766 --> 00:07:59,900
+销售人员受到买家的重视
+
+876
+00:08:00,133 --> 00:08:03,766
+事实上，当你联系买家并告诉他们
+
+877
+00:08:03,900 --> 00:08:06,000
+我在这个行业的一家公司工作
+
+878
+00:08:06,100 --> 00:08:08,066
+我们有您购买的产品
+
+879
+00:08:08,500 --> 00:08:10,366
+买家会觉得他们的
+
+880
+00:08:10,366 --> 00:08:12,066
+与您会面的义务
+
+881
+00:08:12,066 --> 00:08:13,366
+了解更多关于您公司的信息
+
+882
+00:08:13,366 --> 00:08:14,800
+看看你是否能提供价值
+
+883
+00:08:15,533 --> 00:08:17,400
+嗯，自从互联网
+
+884
+00:08:17,733 --> 00:08:19,466
+这真的改变了一切
+
+885
+00:08:19,800 --> 00:08:23,566
+看，销售人员过去自己拥有所有信息
+
+886
+00:08:23,566 --> 00:08:25,866
+这就是为什么他们让买家不得不
+
+887
+00:08:25,866 --> 00:08:27,533
+与销售人员会面以获取信息
+
+888
+00:08:27,966 --> 00:08:30,200
+信息现在都在网上
+
+889
+00:08:30,200 --> 00:08:31,066
+这就是为什么
+
+890
+00:08:31,533 --> 00:08:34,166
+不仅买家拒绝大多数
+
+891
+00:08:34,166 --> 00:08:35,933
+销售人员要求开会
+
+892
+00:08:36,466 --> 00:08:39,100
+也是为什么你会看到很多贸易展
+
+893
+00:08:39,133 --> 00:08:40,266
+很多行业
+
+894
+00:08:40,266 --> 00:08:42,666
+他们的贸易展览的出席人数正在下降
+
+895
+00:08:43,200 --> 00:08:44,800
+因为在你去贸易展之前
+
+896
+00:08:44,800 --> 00:08:47,000
+以获得更多信息，而现在
+
+897
+00:08:47,000 --> 00:08:49,200
+可在互联网上实时获得
+
+898
+00:08:49,466 --> 00:08:52,400
+你认为人们还会出于同样的原因购买吗？
+
+899
+00:08:52,466 --> 00:08:54,166
+我们仍然需要价值
+
+900
+00:08:55,400 --> 00:08:56,900
+信任
+
+901
+00:08:57,000 --> 00:08:58,700
+或者还有别的什么
+
+902
+00:08:59,700 --> 00:09:01,166
+我们为什么买东西
+
+903
+00:09:01,200 --> 00:09:05,133
+是的，消费决策过程
+
+904
+00:09:05,166 --> 00:09:07,966
+在我心中永远是一样的，好吗？
+
+905
+00:09:08,066 --> 00:09:09,366
+所以首先要买
+
+906
+00:09:09,366 --> 00:09:12,100
+这是情感上的还是逻辑上的
+
+907
+00:09:12,533 --> 00:09:13,466
+你觉得怎么样
+
+908
+00:09:13,900 --> 00:09:15,000
+我认为这取决于
+
+909
+00:09:15,666 --> 00:09:16,766
+我想这真的取决于
+
+910
+00:09:16,766 --> 00:09:18,600
+所以想想你上一次当少校是什么时候
+
+911
+00:09:18,600 --> 00:09:21,166
+购买车辆或类似的东西，好的
+
+912
+00:09:21,533 --> 00:09:24,000
+通常是因为你内心的感觉
+
+913
+00:09:24,266 --> 00:09:26,100
+这让你做出了这个决定
+
+914
+00:09:26,166 --> 00:09:28,766
+所以购买是一个情绪化的决定
+
+915
+00:09:29,333 --> 00:09:31,300
+然后我们逻辑地备份它
+
+916
+00:09:31,300 --> 00:09:33,566
+我们会说这辆车对我的形象有好处。
+
+917
+00:09:33,766 --> 00:09:36,166
+它会很好的，因为它有很好的油耗。
+
+918
+00:09:36,200 --> 00:09:36,900
+会很好的
+
+919
+00:09:36,900 --> 00:09:39,366
+我们利用所有这些事实
+
+920
+00:09:40,500 --> 00:09:43,700
+从逻辑上证明我们的情感决定是正确的
+
+921
+00:09:43,900 --> 00:09:46,200
+因为当你买东西的时候，想想你的情绪
+
+922
+00:09:46,400 --> 00:09:48,000
+担心你担心风险
+
+923
+00:09:48,133 --> 00:09:49,133
+你担心改变
+
+924
+00:09:49,133 --> 00:09:50,400
+人们不喜欢改变
+
+925
+00:09:50,866 --> 00:09:52,200
+我们抵制改变
+
+926
+00:09:52,566 --> 00:09:54,766
+所以这总是一个情绪化的决定
+
+927
+00:09:54,766 --> 00:09:58,200
+所以我们能给买家的价值就越大。
+
+928
+00:09:58,666 --> 00:10:01,966
+嗯，这有助于他们从逻辑上证明情感是合理的
+
+929
+00:10:01,966 --> 00:10:03,766
+但问题是大多数销售人员都是
+
+930
+00:10:03,766 --> 00:10:06,566
+先接触事实和逻辑
+
+931
+00:10:07,200 --> 00:10:10,000
+而不是迎合买家的情感
+
+932
+00:10:10,200 --> 00:10:13,000
+这个决定会有什么影响？
+
+933
+00:10:13,000 --> 00:10:15,300
+对他们个人或生意有影响
+
+934
+00:10:16,200 --> 00:10:20,300
+如果我们能从影响而不是事实开始
+
+935
+00:10:20,800 --> 00:10:22,866
+我们会得到更多买家的参与
+
+936
+00:10:22,866 --> 00:10:25,066
+他们会更有兴趣和我们交谈
+
+937
+00:10:25,333 --> 00:10:27,066
+然后我们可以用事实来支持它
+
+938
+00:10:27,066 --> 00:10:28,800
+让我给你举个例子
+
+939
+00:10:28,966 --> 00:10:30,366
+假设我们在上海
+
+940
+00:10:30,366 --> 00:10:32,966
+假设我要在这里开一家新的健身房
+
+941
+00:10:33,466 --> 00:10:36,466
+我告诉你我有最好的
+
+942
+00:10:36,466 --> 00:10:38,466
+这里最好的健身房我有最先进的
+
+943
+00:10:38,466 --> 00:10:40,200
+设备24小时开放
+
+944
+00:10:40,266 --> 00:10:41,066
+我愿意加入
+
+945
+00:10:41,100 --> 00:10:43,900
+是的，设备有人工智能，所以它会帮助你，对吗？
+
+946
+00:10:44,300 --> 00:10:47,133
+或者如果我告诉你，如果我问你你的是什么
+
+947
+00:10:47,133 --> 00:10:49,300
+进球，你说我想增加一些肌肉。
+
+948
+00:10:49,300 --> 00:10:50,500
+我想减掉一些脂肪
+
+949
+00:10:50,666 --> 00:10:52,533
+我想有更高的能量
+
+950
+00:10:52,566 --> 00:10:53,200
+我说好的。
+
+951
+00:10:53,200 --> 00:10:55,166
+我们有一个项目可以帮助你锻炼肌肉
+
+952
+00:10:55,700 --> 00:10:56,733
+减掉体脂
+
+953
+00:10:57,700 --> 00:10:59,200
+帮助你看起来更好感觉更好
+
+954
+00:10:59,266 --> 00:11:00,166
+增加你的能量
+
+955
+00:11:00,166 --> 00:11:02,266
+完全转变需要六周时间
+
+956
+00:11:02,500 --> 00:11:04,266
+哪一个会创造
+
+957
+00:11:04,266 --> 00:11:06,266
+更多的兴趣让你注册
+
+958
+00:11:07,066 --> 00:11:08,300
+这是个很好的提问
+
+959
+00:11:08,300 --> 00:11:09,400
+我认为这取决于
+
+960
+00:11:10,000 --> 00:11:11,533
+我想这又取决于
+
+961
+00:11:11,600 --> 00:11:14,266
+你见过人们去高档健身房吗？
+
+962
+00:11:14,266 --> 00:11:16,000
+但永远不会有任何结果
+
+963
+00:11:16,100 --> 00:11:17,400
+肯定很多
+
+964
+00:11:17,400 --> 00:11:18,133
+对吧
+
+965
+00:11:18,133 --> 00:11:21,200
+所以通过谈论对
+
+966
+00:11:21,200 --> 00:11:23,666
+人以及它会为他们做什么
+
+967
+00:11:23,666 --> 00:11:24,533
+最终结果
+
+968
+00:11:24,533 --> 00:11:26,400
+他们从中得到的好处
+
+969
+00:11:26,400 --> 00:11:27,466
+这就是吸引他们的东西
+
+970
+00:11:27,766 --> 00:11:29,466
+这就是他们说嘿的原因
+
+971
+00:11:29,466 --> 00:11:31,933
+我决定继续前进
+
+972
+00:11:31,933 --> 00:11:33,500
+因为它会为我做什么
+
+973
+00:11:33,500 --> 00:11:34,566
+然后我说
+
+974
+00:11:34,666 --> 00:11:36,066
+现在让我带你看看我的健身房
+
+975
+00:11:36,400 --> 00:11:37,700
+好的，我们24小时营业。
+
+976
+00:11:37,700 --> 00:11:39,733
+我们有最先进的设备和所有的东西
+
+977
+00:11:39,766 --> 00:11:41,366
+这只会支持它，这样你就
+
+978
+00:11:41,366 --> 00:11:42,866
+真的要签合同
+
+979
+00:11:43,266 --> 00:11:44,133
+那么f-
+
+980
+00:11:44,533 --> 00:11:48,166
+所以第一个报价实际上会更多。
+
+981
+00:11:48,900 --> 00:11:50,166
+喜欢想要的权利
+
+982
+00:11:50,166 --> 00:11:50,366
+是呀
+
+983
+00:11:50,366 --> 00:11:51,600
+当你提到
+
+984
+00:11:51,600 --> 00:11:52,866
+我们让一切都围绕着他们
+
+985
+00:11:52,866 --> 00:11:53,566
+不是关于我们
+
+986
+00:11:53,566 --> 00:11:56,333
+看健身房谈论健身房都是关于我的
+
+987
+00:11:56,600 --> 00:11:57,666
+我要让一切都围绕着你
+
+988
+00:11:57,666 --> 00:11:58,800
+如果我想卖给你
+
+989
+00:11:58,800 --> 00:12:00,733
+对你的生活有什么影响
+
+990
+00:12:00,733 --> 00:12:02,000
+它将如何改进？
+
+991
+00:12:02,100 --> 00:12:03,866
+如果你和我一起工作
+
+992
+00:12:05,166 --> 00:12:06,100
+这是个好主意
+
+993
+00:12:06,100 --> 00:12:06,366
+嗯···
+
+994
+00:12:06,366 --> 00:12:09,366
+嗯，与来自中国的公司合作
+
+995
+00:12:09,533 --> 00:12:12,933
+你认为决策过程不同吗？
+
+996
+00:12:13,300 --> 00:12:13,700
+是的
+
+997
+00:12:13,700 --> 00:12:16,566
+还有什么嗯中国人
+
+998
+00:12:17,200 --> 00:12:20,366
+销售经理之前必须知道
+
+999
+00:12:20,366 --> 00:12:22,900
+他们接近西方公司
+
+1000
+00:12:22,933 --> 00:12:23,300
+是呀
+
+1001
+00:12:23,300 --> 00:12:26,766
+因为这个呃逻辑绑定还是情感绑定对吧
+
+1002
+00:12:27,800 --> 00:12:30,933
+仍然可以存在于一个进程中
+
+1003
+00:12:31,066 --> 00:12:32,066
+有什么不同
+
+1004
+00:12:32,500 --> 00:12:33,700
+嗯嗯所以
+
+1005
+00:12:33,766 --> 00:12:37,366
+当谈到东西方商业文化时
+
+1006
+00:12:37,366 --> 00:12:40,166
+我要给你的观众一个大礼物
+
+1007
+00:12:40,166 --> 00:12:42,000
+因为他们会明白
+
+1008
+00:12:42,100 --> 00:12:44,800
+我们两种商业文化完全不同
+
+1009
+00:12:45,200 --> 00:12:47,500
+在东方，我的理解是工作。
+
+1010
+00:12:47,500 --> 00:12:48,966
+有这么多中国工厂
+
+1011
+00:12:49,333 --> 00:12:53,966
+生意始于关系
+
+1012
+00:12:54,666 --> 00:12:57,533
+所以在你开始业务流程之前
+
+1013
+00:12:57,533 --> 00:12:59,333
+你必须和顾客有关系
+
+1014
+00:12:59,333 --> 00:13:01,100
+或者您想与之合作的买家
+
+1015
+00:13:01,100 --> 00:13:01,666
+真实
+
+1016
+00:13:01,666 --> 00:13:02,700
+在西方确实如此
+
+1017
+00:13:02,700 --> 00:13:04,300
+它不是从关系开始的
+
+1018
+00:13:04,666 --> 00:13:05,600
+所以在西方
+
+1019
+00:13:06,666 --> 00:13:07,866
+它以价值开头
+
+1020
+00:13:08,066 --> 00:13:09,300
+它从好处开始
+
+1021
+00:13:09,533 --> 00:13:11,333
+如果我们能向买家证明有一个
+
+1022
+00:13:11,333 --> 00:13:12,866
+与我们公司合作的好处
+
+1023
+00:13:13,600 --> 00:13:16,366
+他们可能有兴趣和我们建立关系
+
+1024
+00:13:16,366 --> 00:13:17,500
+但如果没有好处
+
+1025
+00:13:17,500 --> 00:13:19,866
+那就没有理由拥有甚至
+
+1026
+00:13:19,933 --> 00:13:21,466
+考虑和我们建立关系
+
+1027
+00:13:21,466 --> 00:13:22,966
+所以价值第一
+
+1028
+00:13:23,366 --> 00:13:24,600
+关系第二
+
+1029
+00:13:25,166 --> 00:13:28,133
+这是最重要的，因为当
+
+1030
+00:13:28,133 --> 00:13:29,866
+销售经理正在指导他们的
+
+1031
+00:13:29,866 --> 00:13:33,866
+销售人员如何对买家进行冷外联
+
+1032
+00:13:34,166 --> 00:13:36,133
+他们教给他们错误的策略
+
+1033
+00:13:36,133 --> 00:13:38,333
+听说中国的销售培训师也这样做了
+
+1034
+00:13:38,500 --> 00:13:41,133
+他们会说和买家闲聊之类的话
+
+1035
+00:13:41,366 --> 00:13:41,933
+好的
+
+1036
+00:13:41,933 --> 00:13:44,933
+问问他们所在城市的足球队
+
+1037
+00:13:45,000 --> 00:13:46,866
+对，谈谈天气
+
+1038
+00:13:46,933 --> 00:13:48,300
+并表现出你的关心和你的
+
+1039
+00:13:48,300 --> 00:13:50,366
+渴望与他们合作
+
+1040
+00:13:50,400 --> 00:13:51,300
+那都是噪音
+
+1041
+00:13:51,733 --> 00:13:54,666
+所有的闲聊只会让买家反感
+
+1042
+00:13:54,666 --> 00:13:56,133
+当他们
+
+1043
+00:13:56,133 --> 00:13:57,400
+查看电子邮件的开头
+
+1044
+00:13:57,400 --> 00:13:59,400
+这是一封征集电子邮件
+
+1045
+00:13:59,400 --> 00:14:00,866
+我对它不感兴趣。
+
+1046
+00:14:01,000 --> 00:14:03,066
+你得直接去慈善晚会
+
+1047
+00:14:03,066 --> 00:14:03,933
+比如
+
+1048
+00:14:04,066 --> 00:14:05,066
+如果我给你发邮件
+
+1049
+00:14:05,066 --> 00:14:07,600
+我是说我发邮件的原因是这样的
+
+1050
+00:14:07,600 --> 00:14:09,533
+我们正在与类似于您的公司合作
+
+1051
+00:14:09,533 --> 00:14:11,400
+我们正在解决这类问题。
+
+1052
+00:14:11,533 --> 00:14:12,666
+我直接进去
+
+1053
+00:14:12,666 --> 00:14:14,366
+我不喜欢闲聊
+
+1054
+00:14:14,933 --> 00:14:17,200
+谈论我们如何
+
+1055
+00:14:17,933 --> 00:14:20,300
+现在用所有这些吸引顾客
+
+1056
+00:14:20,300 --> 00:14:24,600
+改变的技术和寻找的路线图
+
+1057
+00:14:24,666 --> 00:14:27,766
+更接近他们的客户实际上发生了变化
+
+1058
+00:14:27,933 --> 00:14:28,733
+你怎么
+
+1059
+00:14:29,200 --> 00:14:33,600
+看看未来五年的发展
+
+1060
+00:14:34,133 --> 00:14:36,466
+客户的路线图会是
+
+1061
+00:14:36,466 --> 00:14:38,066
+相同或略有不同
+
+1062
+00:14:38,100 --> 00:14:38,866
+所以是的
+
+1063
+00:14:38,866 --> 00:14:39,966
+也许没什么不同
+
+1064
+00:14:39,966 --> 00:14:40,800
+也许有很多不同
+
+1065
+00:14:40,866 --> 00:14:44,600
+我我我想变化最大的是金额
+
+1066
+00:14:46,133 --> 00:14:49,266
+引起买家的注意有多难
+
+1067
+00:14:49,666 --> 00:14:52,700
+世界变得越来越嘈杂了。
+
+1068
+00:14:53,000 --> 00:14:56,100
+当我还是个年轻人进入销售行业时
+
+1069
+00:14:56,100 --> 00:15:00,133
+我们被告知需要五到六个印象
+
+1070
+00:15:00,133 --> 00:15:03,733
+在他们理解之前，你的公司给买家
+
+1071
+00:15:04,400 --> 00:15:07,466
+你做了什么以及你如何帮助他们
+
+1072
+00:15:07,600 --> 00:15:11,200
+当我儿子在大学学习营销时
+
+1073
+00:15:11,200 --> 00:15:13,000
+呃他告诉我爸爸
+
+1074
+00:15:13,000 --> 00:15:14,600
+现在都十点十二分了
+
+1075
+00:15:14,900 --> 00:15:16,933
+那是几年前的事了，现在甚至更高。
+
+1076
+00:15:16,933 --> 00:15:18,266
+所以这会继续下去
+
+1077
+00:15:18,266 --> 00:15:19,766
+这种趋势会持续下去
+
+1078
+00:15:19,966 --> 00:15:23,733
+它需要给我们更多的印象
+
+1079
+00:15:24,100 --> 00:15:26,700
+在我们得到一个
+
+1080
+00:15:26,700 --> 00:15:28,666
+买家真正关注我们
+
+1081
+00:15:29,666 --> 00:15:30,700
+是的，这实际上是真的。
+
+1082
+00:15:30,700 --> 00:15:34,366
+因为之前甚至像上门销售一样，对吧？
+
+1083
+00:15:34,366 --> 00:15:35,700
+你只要敲门
+
+1084
+00:15:35,700 --> 00:15:36,900
+你看到人们
+
+1085
+00:15:36,900 --> 00:15:38,666
+如果他们打开门，他们是
+
+1086
+00:15:38,666 --> 00:15:40,333
+欢迎你或者他们不欢迎你
+
+1087
+00:15:40,366 --> 00:15:42,533
+现在有这么多平台和
+
+1088
+00:15:42,700 --> 00:15:43,333
+正如你提到的
+
+1089
+00:15:43,333 --> 00:15:44,566
+很吵
+
+1090
+00:15:44,666 --> 00:15:44,866
+是呀
+
+1091
+00:15:44,866 --> 00:15:46,300
+就业务和所有方面而言
+
+1092
+00:15:46,300 --> 00:15:49,100
+我们收到的信息太棒了
+
+1093
+00:15:49,100 --> 00:15:50,600
+所以大概是十点十二分。
+
+1094
+00:15:50,733 --> 00:15:51,766
+即使在那时
+
+1095
+00:15:51,766 --> 00:15:53,766
+所以你觉得会扯平
+
+1096
+00:15:54,766 --> 00:15:56,733
+甚至更大，比如这些步骤的数量
+
+1097
+00:15:56,733 --> 00:15:57,733
+耶耶
+
+1098
+00:15:57,733 --> 00:15:58,700
+我们不知道会发生什么
+
+1099
+00:15:58,700 --> 00:16:00,566
+但会一直这样下去
+
+1100
+00:16:00,566 --> 00:16:01,933
+现在正在走的路
+
+1101
+00:16:01,933 --> 00:16:03,700
+世界更嘈杂的地方
+
+1102
+00:16:03,700 --> 00:16:06,500
+它需要更多的价值
+
+1103
+00:16:06,600 --> 00:16:07,566
+更多外展
+
+1104
+00:16:08,000 --> 00:16:09,766
+更多的好处得到买家的
+
+1105
+00:16:09,766 --> 00:16:10,933
+引起注意和兴趣
+
+1106
+00:16:10,933 --> 00:16:13,100
+这样他们才能和你一起迈出下一步
+
+1107
+00:16:13,566 --> 00:16:17,900
+你认为现在销售中仍然存在什么？
+
+1108
+00:16:17,900 --> 00:16:20,766
+在不应该已经
+
+1109
+00:16:20,766 --> 00:16:23,366
+所以我们必须更先进
+
+1110
+00:16:23,466 --> 00:16:24,933
+但仍然有一些经理
+
+1111
+00:16:25,200 --> 00:16:26,366
+一些销售代表
+
+1112
+00:16:26,366 --> 00:16:28,933
+他们仍然重复着现在的同样的事情
+
+1113
+00:16:28,933 --> 00:16:30,900
+在二十六年不应该是均匀的
+
+1114
+00:16:31,400 --> 00:16:32,133
+现存的
+
+1115
+00:16:32,133 --> 00:16:33,933
+你想谈谈什么销售吗？
+
+1116
+00:16:33,933 --> 00:16:35,933
+经理做错了什么或销售人员做错了什么
+
+1117
+00:16:35,933 --> 00:16:37,666
+在二十六年做错了
+
+1118
+00:16:38,200 --> 00:16:39,000
+销售人员
+
+1119
+00:16:39,000 --> 00:16:40,666
+销售人员
+
+1120
+00:16:40,666 --> 00:16:42,733
+我会说他们正在做的是试图
+
+1121
+00:16:42,733 --> 00:16:44,933
+出售而不是试图帮助
+
+1122
+00:16:45,133 --> 00:16:48,100
+所以我在这里销售的心态
+
+1123
+00:16:48,966 --> 00:16:50,100
+买家感觉到
+
+1124
+00:16:50,100 --> 00:16:52,066
+客户感觉没问题。
+
+1125
+00:16:52,700 --> 00:16:53,733
+他们有百分之一
+
+1126
+00:16:53,800 --> 00:16:54,866
+是啊他们有一种感觉
+
+1127
+00:16:54,933 --> 00:16:56,266
+它显示了
+
+1128
+00:16:56,466 --> 00:16:59,733
+不要买家不在乎你知道多少
+
+1129
+00:16:59,733 --> 00:17:01,566
+他们想知道你有多在乎
+
+1130
+00:17:02,200 --> 00:17:02,666
+哇
+
+1131
+00:17:02,666 --> 00:17:04,500
+看他们，他们关心他们的生意
+
+1132
+00:17:04,533 --> 00:17:06,800
+他们想知道你是否也关心他们的生意
+
+1133
+00:17:07,000 --> 00:17:08,300
+当你给他们发一个
+
+1134
+00:17:08,300 --> 00:17:10,533
+征集邮件都是关于你的
+
+1135
+00:17:11,200 --> 00:17:12,166
+你表现出你不在乎
+
+1136
+00:17:12,166 --> 00:17:14,200
+你都没做功课
+
+1137
+00:17:14,333 --> 00:17:16,100
+如果你愿意做你的研究
+
+1138
+00:17:16,166 --> 00:17:17,933
+然后放一些有价值的东西
+
+1139
+00:17:17,933 --> 00:17:19,533
+至于一些建议
+
+1140
+00:17:19,733 --> 00:17:21,133
+在您的介绍电子邮件中
+
+1141
+00:17:21,133 --> 00:17:23,766
+你如何能给他们带来价值
+
+1142
+00:17:23,900 --> 00:17:26,700
+帮助他们在他们所处的世界中竞争
+
+1143
+00:17:26,700 --> 00:17:28,400
+或者在他们从事的行业中
+
+1144
+00:17:28,700 --> 00:17:30,466
+这将显示买家
+
+1145
+00:17:30,866 --> 00:17:32,700
+告诉我你了解我，好吗？
+
+1146
+00:17:32,700 --> 00:17:34,100
+这会让他们知道嘿
+
+1147
+00:17:34,100 --> 00:17:35,533
+我对你做了调查
+
+1148
+00:17:35,533 --> 00:17:37,166
+因为你对我很重要
+
+1149
+00:17:37,166 --> 00:17:39,733
+看起来你是一种顾客
+
+1150
+00:17:39,933 --> 00:17:42,366
+我们将与之合作并带来价值
+
+1151
+00:17:42,800 --> 00:17:44,866
+所以我今天很高兴见到你
+
+1152
+00:17:44,866 --> 00:17:48,933
+因为在我们和团队的电话之后
+
+1153
+00:17:49,133 --> 00:17:51,600
+我同意了这么多话题，所以
+
+1154
+00:17:51,600 --> 00:17:53,766
+你说的很多观点
+
+1155
+00:17:53,866 --> 00:17:54,966
+尤其是你不是
+
+1156
+00:17:55,733 --> 00:17:58,100
+我们需要帮助或者我们可以帮助
+
+1157
+00:17:58,100 --> 00:17:59,766
+我们需要展示如何
+
+1158
+00:17:59,900 --> 00:18:01,600
+有什么好处？
+
+1159
+00:18:01,700 --> 00:18:04,100
+是的，这就是改变我生活的方式
+
+1160
+00:18:04,100 --> 00:18:05,733
+27年前的今天
+
+1161
+00:18:05,733 --> 00:18:07,600
+因为我做过一点销售。
+
+1162
+00:18:08,066 --> 00:18:10,533
+我有时很挣扎，进展顺利。
+
+1163
+00:18:10,533 --> 00:18:13,866
+但是呃一旦我学会了这个销售系统
+
+1164
+00:18:13,933 --> 00:18:16,466
+这减轻了我作为销售人员的压力
+
+1165
+00:18:16,900 --> 00:18:18,333
+因为我不是来卖的
+
+1166
+00:18:18,400 --> 00:18:20,200
+这给我带来了太大的压力。
+
+1167
+00:18:20,200 --> 00:18:21,200
+我是来帮忙的
+
+1168
+00:18:21,400 --> 00:18:22,966
+现在我是来帮忙的
+
+1169
+00:18:23,100 --> 00:18:25,166
+我得问买家问题
+
+1170
+00:18:25,200 --> 00:18:28,500
+看看我所拥有的对他们是否有价值
+
+1171
+00:18:28,566 --> 00:18:30,066
+如果不是，没关系。
+
+1172
+00:18:30,066 --> 00:18:31,700
+我必须接受不
+
+1173
+00:18:32,366 --> 00:18:34,466
+所以你会说作为一个
+
+1174
+00:18:34,466 --> 00:18:36,966
+现在销售人员更难了
+
+1175
+00:18:37,100 --> 00:18:38,333
+哦，百分之百多。
+
+1176
+00:18:38,533 --> 00:18:39,600
+百分之百多
+
+1177
+00:18:39,600 --> 00:18:42,166
+因为买家不会参与
+
+1178
+00:18:42,166 --> 00:18:44,566
+和你在一起就像他们以前一样容易
+
+1179
+00:18:45,666 --> 00:18:48,766
+那我们来说说错误
+
+1180
+00:18:48,866 --> 00:18:52,366
+现在的销售经理会这样做
+
+1181
+00:18:52,500 --> 00:18:55,066
+你看到的最大错误是什么？
+
+1182
+00:18:55,066 --> 00:18:57,900
+这不应该存在
+
+1183
+00:18:58,333 --> 00:18:59,333
+他们职业生涯的阶段
+
+1184
+00:18:59,333 --> 00:19:01,933
+是的，所以我会告诉销售的第一件事
+
+1185
+00:19:01,966 --> 00:19:05,800
+管理者应该更主动而不是被动
+
+1186
+00:19:05,900 --> 00:19:07,100
+我的意思是
+
+1187
+00:19:07,333 --> 00:19:10,766
+大多数销售经理都在看crm
+
+1188
+00:19:10,766 --> 00:19:13,100
+报告，他们按数字管理
+
+1189
+00:19:13,133 --> 00:19:15,733
+所以我在月底收到我的报告，我可以
+
+1190
+00:19:15,733 --> 00:19:18,200
+比较我的销售人员，看看谁表现良好，谁表现良好
+
+1191
+00:19:18,200 --> 00:19:19,666
+不那太好了
+
+1192
+00:19:19,666 --> 00:19:21,566
+但那时你是个监视器
+
+1193
+00:19:21,566 --> 00:19:22,566
+不是经理
+
+1194
+00:19:22,866 --> 00:19:26,166
+你是监控销售业绩的监督员
+
+1195
+00:19:26,166 --> 00:19:29,933
+由于上个月的活动而发生
+
+1196
+00:19:30,066 --> 00:19:32,566
+无论您的销售周期是两个月
+
+1197
+00:19:32,766 --> 00:19:35,466
+一个真正的经理是一个教练
+
+1198
+00:19:35,566 --> 00:19:37,900
+在它发生之前影响那个数字
+
+1199
+00:19:38,300 --> 00:19:41,500
+我想在这个过程中与我的销售人员合作
+
+1200
+00:19:41,600 --> 00:19:42,866
+挖他们的漏斗
+
+1201
+00:19:43,266 --> 00:19:45,933
+看看他们正在努力的所有机会，对吧？
+
+1202
+00:19:45,933 --> 00:19:50,300
+现在以及我如何帮助支持那个销售人员赢得你
+
+1203
+00:19:50,300 --> 00:19:52,300
+了解更多的机会-转换更多的机会
+
+1204
+00:19:52,400 --> 00:19:53,166
+机遇
+
+1205
+00:19:53,166 --> 00:19:56,366
+问题是大多数销售经理都没有那么接近
+
+1206
+00:19:56,766 --> 00:20:00,133
+他们的销售人员、流程和漏斗
+
+1207
+00:20:00,300 --> 00:20:02,666
+所以他们只是稍后再看报告
+
+1208
+00:20:03,300 --> 00:20:06,266
+他们没有给销售团队带来任何价值
+
+1209
+00:20:06,400 --> 00:20:09,166
+他们不来上班，说我能做些什么来搬家？
+
+1210
+00:20:09,166 --> 00:20:12,300
+我的销售团队和这家公司的针
+
+1211
+00:20:13,766 --> 00:20:14,933
+尼克从你的观点来看
+
+1212
+00:20:15,066 --> 00:20:17,600
+什么是最基本的东西和
+
+1213
+00:20:17,600 --> 00:20:20,133
+销售需要的转变
+
+1214
+00:20:20,700 --> 00:20:23,400
+过渡到销售经理的人
+
+1215
+00:20:23,400 --> 00:20:23,733
+啊 yeah
+
+1216
+00:20:23,733 --> 00:20:24,666
+这是个很好的问题
+
+1217
+00:20:24,700 --> 00:20:26,533
+因为这么多公司采取
+
+1218
+00:20:26,533 --> 00:20:28,100
+他们公司的顶级销售人员
+
+1219
+00:20:28,500 --> 00:20:30,600
+把他们变成销售经理
+
+1220
+00:20:30,600 --> 00:20:32,166
+想着如果他们是顶级销售人员
+
+1221
+00:20:32,166 --> 00:20:34,533
+他们应该成为一名优秀的销售经理，对吧？
+
+1222
+00:20:34,533 --> 00:20:36,166
+但很多时候情况并非如此
+
+1223
+00:20:36,566 --> 00:20:38,366
+嗯，所以是销售。
+
+1224
+00:20:39,100 --> 00:20:41,866
+人习惯于成为公司的明星
+
+1225
+00:20:41,966 --> 00:20:43,466
+节目的明星对吧
+
+1226
+00:20:43,666 --> 00:20:45,500
+顶级销售人员等等
+
+1227
+00:20:45,700 --> 00:20:48,766
+当你进入销售行业时，你必须在思想上做出转变
+
+1228
+00:20:48,766 --> 00:20:51,500
+管理层说你不再想成为明星
+
+1229
+00:20:51,666 --> 00:20:53,200
+你想成为明星制造者
+
+1230
+00:20:53,700 --> 00:20:55,700
+看，我想帮助每一个人
+
+1231
+00:20:55,700 --> 00:20:57,500
+我团队中的销售人员成为明星
+
+1232
+00:20:57,800 --> 00:20:59,600
+所以我希望他们有功劳
+
+1233
+00:20:59,600 --> 00:21:01,966
+我希望他们赢，而不是我
+
+1234
+00:21:02,366 --> 00:21:05,466
+所以你必须退出销售
+
+1235
+00:21:05,533 --> 00:21:08,866
+做销售经理的心态，做真正的教练
+
+1236
+00:21:09,200 --> 00:21:12,066
+和销售团队的经理帮助每个人
+
+1237
+00:21:12,066 --> 00:21:15,333
+他们会比你更成功
+
+1238
+00:21:15,333 --> 00:21:17,400
+不是球队的经理或教练吗？
+
+1239
+00:21:17,400 --> 00:21:19,000
+想象成一支足球队，对吧？
+
+1240
+00:21:19,133 --> 00:21:20,266
+足球队的比赛
+
+1241
+00:21:20,266 --> 00:21:21,800
+球员们正在场上比赛
+
+1242
+00:21:22,000 --> 00:21:23,300
+如果他们搞砸了
+
+1243
+00:21:23,500 --> 00:21:24,966
+教练不走嘿过来
+
+1244
+00:21:24,966 --> 00:21:25,966
+呃把你的头盔给我
+
+1245
+00:21:25,966 --> 00:21:26,800
+把你的球衣给我
+
+1246
+00:21:26,800 --> 00:21:28,066
+我要进去了OK
+
+1247
+00:21:28,100 --> 00:21:29,466
+不那是你的工作
+
+1248
+00:21:29,466 --> 00:21:32,733
+我的工作是在场边指导你帮助你
+
+1249
+00:21:32,733 --> 00:21:33,766
+召集戏剧
+
+1250
+00:21:34,200 --> 00:21:35,266
+告诉你该怎么做
+
+1251
+00:21:35,266 --> 00:21:37,100
+因为我比任何人都了解你
+
+1252
+00:21:37,200 --> 00:21:38,666
+因为我和你合作得如此紧密
+
+1253
+00:21:38,766 --> 00:21:39,800
+我知道你的强项是什么
+
+1254
+00:21:39,800 --> 00:21:41,100
+我知道你的弱点是什么
+
+1255
+00:21:41,100 --> 00:21:42,866
+我来告诉你怎么演这些戏
+
+1256
+00:21:42,866 --> 00:21:44,566
+这样你就可以开始在棋盘上得分了
+
+1257
+00:21:45,100 --> 00:21:49,400
+那么在成为一个
+
+1258
+00:21:49,400 --> 00:21:52,866
+星星，然后你必须换班，然后你必须做这个。
+
+1259
+00:21:52,866 --> 00:21:56,733
+就像班次一样，这也是心理部分，对吧？
+
+1260
+00:21:56,733 --> 00:21:57,666
+百分之百是的
+
+1261
+00:21:57,666 --> 00:22:00,166
+让我给你们举一个真实世界的例子
+
+1262
+00:22:00,200 --> 00:22:03,466
+我要和一个外部销售代表出去
+
+1263
+00:22:03,566 --> 00:22:06,500
+我们要一起骑一天，这样我就
+
+1264
+00:22:06,500 --> 00:22:09,400
+可以指导他的约会并帮助他
+
+1265
+00:22:09,566 --> 00:22:11,966
+所以我们和买家开了个会
+
+1266
+00:22:12,066 --> 00:22:15,200
+买家知道我是桌子上的资深人士
+
+1267
+00:22:15,466 --> 00:22:17,100
+所以我是全国销售经理
+
+1268
+00:22:17,100 --> 00:22:18,266
+或全国销售总监
+
+1269
+00:22:18,266 --> 00:22:19,766
+这是当地的销售人员
+
+1270
+00:22:20,266 --> 00:22:23,600
+买家有时会，或者他是
+
+1271
+00:22:23,600 --> 00:22:26,100
+一家向我提出问题的公司
+
+1272
+00:22:26,400 --> 00:22:27,866
+我已经知道答案了
+
+1273
+00:22:28,133 --> 00:22:30,000
+但我不想回答为什么
+
+1274
+00:22:30,200 --> 00:22:31,600
+我不想要这种关系
+
+1275
+00:22:32,100 --> 00:22:34,400
+在这一点上我和业主或客户之间
+
+1276
+00:22:34,400 --> 00:22:36,900
+我想让他和
+
+1277
+00:22:36,900 --> 00:22:39,300
+会定期拜访他的销售人员
+
+1278
+00:22:39,600 --> 00:22:41,333
+看看我和他关系好不好
+
+1279
+00:22:41,333 --> 00:22:42,866
+下次销售员打电话来
+
+1280
+00:22:42,933 --> 00:22:45,333
+店主说Nick会参加会议吗？
+
+1281
+00:22:45,933 --> 00:22:47,100
+不，他今天没和我在一起
+
+1282
+00:22:47,100 --> 00:22:48,666
+现在我要等到他回来
+
+1283
+00:22:48,666 --> 00:22:51,000
+我们可以看到你们俩又在一起了
+
+1284
+00:22:51,133 --> 00:22:53,933
+所以当这个问题出现时，我说哦
+
+1285
+00:22:53,933 --> 00:22:54,733
+好问题
+
+1286
+00:22:54,966 --> 00:22:57,366
+杰夫，通常你会怎么回答？
+
+1287
+00:22:57,966 --> 00:22:59,566
+让Jeff来回答
+
+1288
+00:22:59,566 --> 00:23:01,733
+即使我有答案，好的。
+
+1289
+00:23:01,766 --> 00:23:03,466
+所以我一直在努力
+
+1290
+00:23:03,466 --> 00:23:05,300
+销售人员看起来对客户很好
+
+1291
+00:23:05,566 --> 00:23:06,800
+我一直在努力帮助
+
+1292
+00:23:06,800 --> 00:23:09,700
+销售人员再次提高他们的销售额
+
+1293
+00:23:09,733 --> 00:23:11,766
+比没有我他们会做的更好
+
+1294
+00:23:12,700 --> 00:23:15,400
+那就意味着不是每个销售人员
+
+1295
+00:23:15,533 --> 00:23:17,466
+居然能成为销售经理
+
+1296
+00:23:17,600 --> 00:23:20,700
+也是一个好的销售经理不一定
+
+1297
+00:23:21,700 --> 00:23:24,966
+一开始就必须是销售人员，是吗？
+
+1298
+00:23:24,966 --> 00:23:25,966
+你说得太对了
+
+1299
+00:23:25,966 --> 00:23:28,533
+你发现这一点非常有见地
+
+1300
+00:23:28,533 --> 00:23:30,333
+我只是想想想
+
+1301
+00:23:30,333 --> 00:23:32,600
+篮球例子，呃，一分钟
+
+1302
+00:23:32,866 --> 00:23:34,900
+想想外面的nba球队
+
+1303
+00:23:35,200 --> 00:23:36,500
+谁能射得更好
+
+1304
+00:23:36,533 --> 00:23:37,666
+谁能打得更好？
+
+1305
+00:23:38,000 --> 00:23:38,666
+运球更好
+
+1306
+00:23:38,666 --> 00:23:39,700
+并做所有这些
+
+1307
+00:23:39,766 --> 00:23:41,333
+场上的球员
+
+1308
+00:23:41,400 --> 00:23:43,333
+或者边线上的教练
+
+1309
+00:23:43,866 --> 00:23:44,566
+谁是更好的球员
+
+1310
+00:23:44,566 --> 00:23:46,566
+他们当然更擅长做正确的事
+
+1311
+00:23:46,733 --> 00:23:48,866
+所以教练不是明星球员
+
+1312
+00:23:49,133 --> 00:23:51,200
+教练还有其他技能
+
+1313
+00:23:51,200 --> 00:23:53,900
+给球队带来的除了打球
+
+1314
+00:23:54,000 --> 00:23:54,966
+这是教练
+

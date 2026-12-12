@@ -37,6 +37,7 @@ os.environ.setdefault("COOKIE_SECURE", "false")
 os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "100000")
 os.environ.setdefault("MAGIC_LINK_PER_EMAIL_PER_HOUR", "1000")
 os.environ.setdefault("MAGIC_LINK_PER_IP_PER_HOUR", "1000")
+os.environ.setdefault("LANG_LAB_MEDIA_ROOT", "/tmp/langlab-media-unavailable")
 
 
 def _conn_kwargs() -> dict:
@@ -138,6 +139,7 @@ def _prepare_database() -> None:
     _run_seed("scripts/seed_guidance.py")
     _run_seed("scripts/seed_writing.py")
     _run_seed("scripts/seed_language.py")
+    _run_seed("scripts/seed_workbench.py")
 
 
 @pytest.fixture(scope="session", autouse=True)

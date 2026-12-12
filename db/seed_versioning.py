@@ -88,7 +88,7 @@ def ensure_subtitle_version(
              source_path, content, content_hash, content_sha256, cue_count, word_count,
              is_authoritative, is_baseline, metadata)
         VALUES
-            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, false, %s)
+            (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             version_id,
@@ -105,6 +105,7 @@ def ensure_subtitle_version(
             cue_count,
             word_count,
             is_authoritative,
+            not versions,
             Jsonb(metadata or {}),
         ),
     )
@@ -144,7 +145,7 @@ def ensure_alignment_version(
         INSERT INTO core.alignment_versions
             (id, segment_id, subtitle_version_id, version, content_hash, source,
              is_baseline, metadata)
-        VALUES (%s, %s, %s, %s, %s, %s, false, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             version_id,
@@ -153,6 +154,7 @@ def ensure_alignment_version(
             next_version_label(versions, start=1 if not versions else 2),
             content_hash,
             source,
+            not versions,
             Jsonb(metadata or {}),
         ),
     )

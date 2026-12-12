@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from db.seed_media_manifest import expected_media_counts
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -138,11 +139,13 @@ def test_updated_at_trigger(conn):
 
 
 def test_soft_delete_filters_catalog(conn, seed_ids):
+    expected_assets, _ = expected_media_counts()
     visible = conn.execute(
         text("SELECT count(*) FROM media_assets WHERE deleted_at IS NULL AND video_source_id = :vid"),
         {"vid": seed_ids["video_id"]},
     ).scalar_one()
-    assert visible == 8
+    assert visible == expected_assets
+    assert visible >= 2
     conn.execute(
         text(
             """
@@ -156,4 +159,4 @@ def test_soft_delete_filters_catalog(conn, seed_ids):
         text("SELECT count(*) FROM media_assets WHERE deleted_at IS NULL AND video_source_id = :vid"),
         {"vid": seed_ids["video_id"]},
     ).scalar_one()
-    assert remaining == 7
+    assert remaining == expected_assets - 1

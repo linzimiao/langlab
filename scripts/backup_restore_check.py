@@ -31,10 +31,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from psycopg.conninfo import make_conninfo
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from api.platform.schema import APP_SCHEMAS, EXPECTED_SCHEMAS, EXPECTED_TABLES, EXPECTED_VIEWS  # noqa: E402
+from db.seed_media_manifest import expected_media_counts  # noqa: E402
 
 DEFAULT_OUT = ROOT / "docs" / "health" / "backup-restore.json"
 RAW_URL = os.environ.get("DATABASE_URL", "postgresql:///langlab").replace("postgresql+psycopg://", "postgresql://", 1)
@@ -43,12 +46,42 @@ SAFE_URL = f"{_PARSED.scheme}://{_PARSED.hostname or ''}{_PARSED.path}"
 TIMEOUT = 180
 
 
-def run(cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True) -> subprocess.CompletedProcess:
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+def run(
+    cmd: list[str], *, timeout: int = TIMEOUT, check: bool = True, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout, env=env)
     if check and proc.returncode != 0:
         detail = (proc.stderr or proc.stdout).strip().splitlines()
         raise RuntimeError(f"{cmd[0]} exit {proc.returncode}: {detail[0][:300] if detail else 'no output'}")
     return proc
+
+
+def database_dsn(dbname: str) -> str:
+    return make_conninfo(RAW_URL, dbname=dbname)
+
+
+def restore_archive(dump: Path, target: str) -> str:
+    try:
+        run(["pg_restore", "--dbname", database_dsn(target), "--no-owner", "--no-privileges", str(dump)])
+        return "pg_restore"
+    except RuntimeError as exc:
+        if "transaction_timeout" not in str(exc):
+            raise
+        # Newer pg_dump clients emit SET transaction_timeout, which PostgreSQL 16 rejects.
+        run(["dropdb", "--if-exists", "--force", "--maintenance-db", database_dsn("postgres"), target])
+        run(["createdb", "--maintenance-db", database_dsn("postgres"), target])
+        with tempfile.TemporaryDirectory(prefix="langlab-restore-") as tmp:
+            sql = Path(tmp) / "dump.sql"
+            filtered = Path(tmp) / "dump-filtered.sql"
+            run(["pg_restore", "--no-owner", "--no-privileges", "--file", str(sql), str(dump)])
+            lines = [
+                line
+                for line in sql.read_text(encoding="utf-8").splitlines(keepends=True)
+                if not line.strip().startswith("SET transaction_timeout")
+            ]
+            filtered.write_text("".join(lines), encoding="utf-8")
+            run(["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(filtered)])
+        return "pg_restore_sql_filtered"
 
 
 def _ident(name: str) -> str:
@@ -119,13 +152,24 @@ def verify_restore(dump: Path, started: float) -> dict:
         "target": target,
     }
     created = False
+    restore_mode = "pg_restore"
     try:
         source_stats, source_views, source_alembic = database_stats(RAW_URL)
-        run(["createdb", target])
+        run(["createdb", "--maintenance-db", database_dsn("postgres"), target])
         created = True
-        run(["pg_restore", "--dbname", target, "--no-owner", "--no-privileges", str(dump)])
-        restored_stats, restored_views, restored_alembic = database_stats(f"postgresql:///{target}")
-        verify = run(["psql", f"postgresql:///{target}", "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")])
+        restore_mode = restore_archive(dump, target)
+        restored_stats, restored_views, restored_alembic = database_stats(database_dsn(target))
+        expected_assets, expected_jobs = expected_media_counts()
+        verify = run(
+            ["psql", "--dbname", database_dsn(target), "-v", "ON_ERROR_STOP=1", "-f", str(ROOT / "db/verify.sql")],
+            env={
+                **os.environ,
+                "PGOPTIONS": (
+                    f"-c langlab.expected_assets={expected_assets} "
+                    f"-c langlab.expected_jobs={expected_jobs}"
+                ),
+            },
+        )
         verify_ok = "ALL CHECKS PASSED" in verify.stdout
 
         missing = sorted(set(source_stats) - set(restored_stats))
@@ -185,6 +229,9 @@ def verify_restore(dump: Path, started: float) -> dict:
                 "verify_sql_passed": verify_ok,
                 "alembic_source": source_alembic,
                 "alembic_restored": restored_alembic,
+                "restore_mode": restore_mode,
+                "expected_assets": expected_assets,
+                "expected_jobs": expected_jobs,
                 "rto_seconds": rto,
             }
         )
@@ -201,7 +248,12 @@ def verify_restore(dump: Path, started: float) -> dict:
             )
     finally:
         if created:
-            subprocess.run(["dropdb", "--if-exists", target], capture_output=True, text=True, timeout=60)
+            subprocess.run(
+                ["dropdb", "--if-exists", "--maintenance-db", database_dsn("postgres"), target],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
     return result
 
 

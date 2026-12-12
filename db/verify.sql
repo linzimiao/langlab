@@ -1,4 +1,4 @@
--- LangLab data verification (9 schemas, 107 base tables, 12 views).
+-- LangLab data verification (9 schemas, 114 base tables, 12 views).
 -- Run after migrations + seeds:
 --   psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 -- Any failed assertion raises an exception and exits non-zero.
@@ -14,7 +14,7 @@ BEGIN
     WHERE table_schema IN ('public','core','listening','speaking','reading',
                            'writing','guidance','language','research')
       AND table_type = 'BASE TABLE';
-    IF n <> 107 THEN RAISE EXCEPTION 'expected 107 base tables, got %', n; END IF;
+    IF n <> 114 THEN RAISE EXCEPTION 'expected 114 base tables, got %', n; END IF;
 
     SELECT count(*) INTO n
     FROM information_schema.tables
@@ -31,7 +31,7 @@ BEGIN
 
     FOR expected IN
         SELECT * FROM (VALUES
-            ('public',36),('core',10),('listening',4),('speaking',6),('reading',12),
+            ('public',36),('core',17),('listening',4),('speaking',6),('reading',12),
             ('writing',9),('guidance',7),('language',7),('research',16)
         ) AS t(schema_name, table_count)
     LOOP
@@ -162,9 +162,13 @@ END $$;
 DO $$
 DECLARE
     n integer;
+    expected_assets integer := coalesce(
+        nullif(current_setting('langlab.expected_assets', true), '')::int, 8);
+    expected_jobs integer := coalesce(
+        nullif(current_setting('langlab.expected_jobs', true), '')::int, 6);
 BEGIN
-    IF (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) <> 8 THEN
-        RAISE EXCEPTION 'expected 8 assets';
+    IF (SELECT count(*) FROM media_assets WHERE deleted_at IS NULL) <> expected_assets THEN
+        RAISE EXCEPTION 'expected % assets', expected_assets;
     END IF;
     IF (SELECT count(*) FROM media_assets WHERE sha256 !~ '^[0-9a-f]{64}$') <> 0 THEN
         RAISE EXCEPTION 'invalid sha256 value';
@@ -178,8 +182,8 @@ BEGIN
     IF (SELECT count(*) FROM processing_jobs WHERE status <> 'succeeded') <> 0 THEN
         RAISE EXCEPTION 'unexpected non-succeeded job';
     END IF;
-    IF (SELECT count(*) FROM processing_jobs) <> 6 THEN
-        RAISE EXCEPTION 'expected 6 processing jobs';
+    IF (SELECT count(*) FROM processing_jobs) <> expected_jobs THEN
+        RAISE EXCEPTION 'expected % processing jobs', expected_jobs;
     END IF;
 END $$;
 

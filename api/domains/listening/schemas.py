@@ -56,6 +56,7 @@ class MediaOut(BaseModel):
     license_note: str | None
     demo_video: bool
     demo_audio: bool
+    captions_burned_in: bool = False
 
 
 class SegmentOut(BaseModel):
@@ -70,6 +71,10 @@ class SegmentOut(BaseModel):
     source_url: str
     channel_name: str | None
     speaker_names: list[str]
+    draft: bool = False
+    draft_note: str | None = None
+    segment_label: str | None = None
+    is_default: bool = False
 
 
 class LevelCountsOut(BaseModel):
@@ -118,6 +123,7 @@ class CueOut(BaseModel):
     end: float
     text: str
     spoken_text: str
+    translation: str | None = None
     words: list[WordAnchorOut] = Field(default_factory=list)
     phenomena: list[AlignmentUnitOut] = Field(default_factory=list)
 
@@ -161,6 +167,10 @@ class SegmentListItemOut(BaseModel):
     alignment_ready: bool
     sentence_count: int
     session_count: int
+    draft: bool = False
+    draft_note: str | None = None
+    segment_label: str | None = None
+    is_default: bool = False
 
 
 class AlignmentPageOut(BaseModel):

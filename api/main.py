@@ -61,6 +61,7 @@ from .schemas import (
 )
 from .security import SecurityMiddleware, install_error_handlers
 from .settings import settings
+from .workbench import router as workbench_router
 
 APP_VERSION = "0.11.0"
 
@@ -88,6 +89,7 @@ if settings.cors_origins:
 install_error_handlers(app)
 app.include_router(auth_router)
 app.include_router(auth_pages)
+app.include_router(workbench_router)
 
 MODULE_REGISTRY = build_registry()
 MODULE_CONTEXT = build_context(MODULE_REGISTRY)

@@ -1,7 +1,8 @@
 # 数据模型（当前实现口径）
 
-> 状态：v0.12 · 最后校验：2026-12-07 · Alembic head：`0016_envelope_lexicon`
-> 口径：PostgreSQL 14，9 个 schema，**107 张基表**（含 `public.alembic_version`）+ **12 个视图**。
+> 状态：v0.13 · 最后校验：2026-12-09 · Alembic head：`0017_workbench_slice`
+> 口径：PostgreSQL 14，9 个 schema，**113 张基表**（含 `public.alembic_version`）+ **12 个视图**。
+> 0017 迁移为 Preview 工作台切片新增 6 张 `core` 基表：`content_versions`、`structure_segments`、`annotations`、`annotation_targets`、`personal_overlays`、`viewer_states`（仅 additive）。
 > 结构定义以 `db/schema.sql` + `migrations/versions/` 为准；本文档解释全量目录、领域划分、关键取舍与验收口径。历史版本说明见 `docs/data-model-v0.2.md` … `docs/data-model-v0.7-language.md`（仅作演进记录，数字已过时）。
 
 ## 1. 口径总览
@@ -9,7 +10,7 @@
 | schema | 基表数 | 视图数 | 归属 |
 |---|---:|---:|---|
 | `public` | 36 | 2 | v0.1 基线 35 表 + `alembic_version`；认证/目录/媒体/语料/学习记录 |
-| `core` | 10 | 7 | 平台内核：对齐与版本、内容注册表、活动事件、引导进度、提示状态、发音事件、词元/词形 |
+| `core` | 16 | 7 | 平台内核：对齐与版本、内容注册表、工作台结构/注释/个人层、活动事件、引导进度、提示状态、发音事件、词元/词形 |
 | `listening` | 4 | 0 | 听力模块 |
 | `speaking` | 6 | 0 | 口语模块 |
 | `reading` | 12 | 0 | 阅读模块 |
@@ -17,9 +18,9 @@
 | `guidance` | 7 | 0 | 引导模块 |
 | `language` | 7 | 0 | 语言注册表/设置/文案 |
 | `research` | 16 | 3 | 研究测量：受试者、同意、实验、指标、导出、PII |
-| **合计** | **107** | **12** | |
+| **合计** | **113** | **12** | |
 
-计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=107`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
+计数口径：`information_schema.tables` 中 `table_type='BASE TABLE'`；分 schema 数字由 `db/verify.sql` 与 `scripts/healthcheck.py` 共同断言。`/health`、`/api/v1/stats` 返回同一组数字（`tables=113`、`views=12`、`schemas=9`）以及实际 `alembic_version`。
 
 ## 2. 建模约定
 
@@ -362,7 +363,7 @@ WHERE table_schema IN ('public','core','listening','speaking','reading','writing
 GROUP BY table_schema ORDER BY table_schema;
 ```
 
-期望：9 行，基表合计 107，视图合计 12。
+期望：9 行，基表合计 113，视图合计 12。
 
 ## 7. 索引与性能
 
@@ -413,7 +414,7 @@ GROUP BY table_schema ORDER BY table_schema;
 
 | 指标 | 值 |
 |---|---|
-| schema / 基表 / 视图 | 9 / 107 / 12 |
+| schema / 基表 / 视图 | 9 / 113 / 12 |
 | 片段 | 1（0–224.6 s） |
 | cue | 66 |
 | 词 occurrence | 701 |
@@ -438,7 +439,7 @@ GROUP BY table_schema ORDER BY table_schema;
 | 阅读文档/句/token | 1 / 66 / 2103 |
 | 研究受试者 | 84（有效同意见 `research.current_consents`） |
 
-验收 SQL 见 `db/verify.sql`（断言 9/107/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
+验收 SQL 见 `db/verify.sql`（断言 9/113/12、分 schema 计数与上述语料基线）；健康门禁见 `scripts/healthcheck.py`。
 
 ## 11. 文档维护
 

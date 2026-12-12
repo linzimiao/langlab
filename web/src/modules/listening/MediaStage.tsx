@@ -112,6 +112,11 @@ export function MediaStage({
           </button>
         </div>
         <div className="stage-chips">
+          {data.media.captions_burned_in ? (
+            <span className="chip chip-quiet" data-listening="burned-in-hint">
+              画面自带烧录字幕 · App 字幕默认关闭
+            </span>
+          ) : null}
           <span className="chip chip-quiet">点按字幕、token 或标签定位并循环</span>
         </div>
       </div>

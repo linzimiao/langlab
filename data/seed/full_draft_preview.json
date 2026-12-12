@@ -1,0 +1,231 @@
+{
+  "title": "完整版草稿：好销售、购买心理与销售管理",
+  "summary": "这是 23:55 完整访谈的草稿版预看。Nick White 从“好销售员的三个特质”讲起：承诺、勇气、扛住痛苦；随后谈到中国销售团队的跟进节奏、价值型报价与降低买方风险；再延伸到互联网如何改变销售、情感购买与逻辑证明、东西方商业文化的差异；最后落到销售员的通病，以及销售经理从“看报表的监工”转向“场边教练”和“造星者”。转写由 ASR + 说话人分离自动生成，个别词句和说话人可能有误差。",
+  "structure": [
+    {
+      "label": "01 · 好销售员的核心特质",
+      "start": 0.0,
+      "end": 225.58,
+      "gist": "开场介绍后，Nick 给出承诺、勇气、扛痛苦三个特质，并用健身房类比说明“先不舒服，才变强”；后半段讨论性格与内向者是否能被训练。"
+    },
+    {
+      "label": "02 · 跟进、报价与信任",
+      "start": 225.58,
+      "end": 462.39,
+      "gist": "中国团队常见的问题是跟进不及时；客户变冷后不要再发“checking in”式邮件，而要重新挖掘原因；强报价必须同时提供价值和降低风险。"
+    },
+    {
+      "label": "03 · 销售变迁、购买心理与东西方文化",
+      "start": 462.39,
+      "end": 973.82,
+      "gist": "互联网让信息触手可及，买方注意力和信任更难得；购买是情感决策、再用逻辑证明；西方“价值先行”，东方更常“关系先行”；未来获客需要更多触达与更强价值。"
+    },
+    {
+      "label": "04 · 销售员的通病与销售经理的转型",
+      "start": 973.82,
+      "end": 1435.876,
+      "gist": "销售员常把“卖”放在“帮”前面；销售经理常盯着 CRM 报表当监工，而真正的工作是在过程中当教练、把队员变成明星。"
+    }
+  ],
+  "key_points": [
+    {
+      "text": "好销售的第一特质是承诺，第二是勇气：敢试新策略、新战术。",
+      "standard": "Commitment is number one; courage is number two. They have to be brave enough to try new strategies and new tactics.",
+      "spoken": "So commitment is number one, courage is number two. They have to be brave enough to try new strategies and new tactics.",
+      "start": 42.02,
+      "end": 49.6
+    },
+    {
+      "text": "销售像健身：教练先让你暂时不舒服，才能让你变强。",
+      "standard": "I am going to put you through pain; I am going to make you uncomfortable temporarily to make you stronger.",
+      "spoken": "I'm gonna put you through pain I'm gonna make you uncomfortable temporarily to make you stronger.",
+      "start": 81.78,
+      "end": 91.1
+    },
+    {
+      "text": "接单者等待线索，真正的销售（rainmaker）主动找客户、创造机会。",
+      "standard": "Most salespeople in China are order takers. True salespeople are rainmakers: they find the target company, the right buyer, and create an opportunity.",
+      "spoken": "Sales people in China, most of them are not true salespeople like we would call in the West, they're more order takers. But when it comes to true salespeople, these are rainmakers.",
+      "start": 142.95,
+      "end": 171.25
+    },
+    {
+      "text": "不要追已经感兴趣的客户；客户变冷一定有原因，跟进要重新创造价值。",
+      "standard": "You do not have to chase interested buyers; they will chase you if they believe there is value. When someone goes cold, find out why instead of sending empty checking-in emails.",
+      "spoken": "Here's the rule in sales, you don't have to chase interested buyers, they'll chase you, if they believe there's a value or a benefit that they can receive from working with you.",
+      "start": 260.56,
+      "end": 270.42
+    },
+    {
+      "text": "强报价有两个条件：对买方有价值，并且降低换供应商的风险。",
+      "standard": "A strong offer first has value or benefit to the buyer; second, it has to reduce risk.",
+      "spoken": "A strong offer is going to be something that first has value or benefit to the buyer ... number two is it has to reduce risk.",
+      "start": 406.94,
+      "end": 438.22
+    },
+    {
+      "text": "购买是情感决策，之后才用事实和逻辑把它证明给自已看。",
+      "standard": "Buying is an emotional decision, and then we back it up logically.",
+      "spoken": "Buying is an emotional decision and then we back it up logically.",
+      "start": 555.5,
+      "end": 571.36
+    },
+    {
+      "text": "西方销售文化是价值先行、关系第二；东方更常关系先行。",
+      "standard": "In the West it starts with value and benefit; relationship comes second. In the East business often starts with relationship.",
+      "spoken": "In the West it starts with value it starts with the benefit ... So value comes first, relationship second.",
+      "start": 774.44,
+      "end": 804.68
+    },
+    {
+      "text": "销售员的通病是“想卖”而不是“想帮”；买方能感觉到你关不关心他。",
+      "standard": "Salespeople are trying to sell instead of trying to help. Buyers don't care how much you know; they want to know how much you care.",
+      "spoken": "I would say what they're doing is trying to sell instead of trying to help. Buyers don't care how much you know, they want to know how much you care.",
+      "start": 999.36,
+      "end": 1021.68
+    },
+    {
+      "text": "销售经理要从“看报表的监工”变成“场边教练”，从自己当明星变成造星者。",
+      "standard": "A monitor looks at reports after the fact; a true manager coaches in the process. You are no longer trying to be the star; you are trying to be the star maker.",
+      "spoken": "You're a monitor at that point, not a manager ... You're no longer trying to be the star. You're trying to be the star maker.",
+      "start": 1158.82,
+      "end": 1259.59
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Nick 认为好销售员的第一特质是什么？",
+      "options": ["勇气 (Courage)", "承诺 (Commitment)", "性格外向", "行业经验"],
+      "answer_index": 1,
+      "explanation": "他说 commitment is number one，courage is number two。",
+      "start": 42.02,
+      "end": 49.6
+    },
+    {
+      "id": "q2",
+      "question": "为什么现在让买方愿意见面、听介绍变得更难？",
+      "options": [
+        "买方不再需要任何产品",
+        "信息都在互联网上，买方注意力被大量信息分散",
+        "销售员的话术比以前差",
+        "贸易展会变多了"
+      ],
+      "answer_index": 1,
+      "explanation": "互联网让信息随手可得，买方不需要靠销售员获取信息，注意力也更分散。",
+      "start": 496.22,
+      "end": 529.4
+    },
+    {
+      "id": "q3",
+      "question": "Nick 如何概括东西方商业文化的差别？",
+      "options": [
+        "东方只讲感情，西方只讲合同",
+        "西方价值先行、关系第二；东方更常关系先行",
+        "东方更重视价格，西方更重视速度",
+        "两者完全没有区别"
+      ],
+      "answer_index": 1,
+      "explanation": "他明确说 value comes first, relationship second；而在东方，business starts with relationship。",
+      "start": 774.44,
+      "end": 804.68
+    },
+    {
+      "id": "q4",
+      "question": "Nick 说 2026 年销售员最大的通病是什么？",
+      "options": [
+        "不会用 CRM",
+        "英语不够好",
+        "只想卖，而不是想帮",
+        "不愿意出差"
+      ],
+      "answer_index": 2,
+      "explanation": "他说销售员 trying to sell instead of trying to help，买方能感觉到这一点。",
+      "start": 999.36,
+      "end": 1021.68
+    },
+    {
+      "id": "q5",
+      "question": "销售经理最重要的角色转变是什么？",
+      "options": [
+        "从自己签单变成替团队签单",
+        "从看报表的监工变成过程中的教练和造星者",
+        "从管人变成不管人",
+        "从销售经理变成产品经理"
+      ],
+      "answer_index": 1,
+      "explanation": "他说大多数经理只是在看 CRM 报表，是 monitor 而不是 manager；真正的经理要在过程中当教练，让队员成为明星。",
+      "start": 1139.5,
+      "end": 1259.59
+    }
+  ],
+  "mind_map": {
+    "root": "完整版草稿：好销售与销售管理",
+    "branches": [
+      {
+        "label": "好销售的特质",
+        "note": "承诺、勇气、扛痛苦",
+        "children": [
+          {"label": "commitment", "start": 42.02},
+          {"label": "courage", "start": 45.06},
+          {"label": "work through pain", "start": 81.78},
+          {"label": "training introverts", "start": 204.2}
+        ]
+      },
+      {
+        "label": "跟进与报价",
+        "note": "价值先行，降低风险",
+        "children": [
+          {"label": "follow-up timing", "start": 244.48},
+          {"label": "cold prospect", "start": 301.63},
+          {"label": "strong offer", "start": 406.94},
+          {"label": "reduce risk", "start": 438.22}
+        ]
+      },
+      {
+        "label": "购买心理",
+        "note": "情感决策，逻辑证明",
+        "children": [
+          {"label": "emotional buying", "start": 555.5},
+          {"label": "logical justification", "start": 598.96},
+          {"label": "gym impact story", "start": 628.48},
+          {"label": "value first, relationship second", "start": 801.52}
+        ]
+      },
+      {
+        "label": "销售变迁",
+        "note": "信息、注意力与未来获客",
+        "children": [
+          {"label": "internet changed everything", "start": 496.22},
+          {"label": "noisier world", "start": 880.8},
+          {"label": "10–12 impressions", "start": 903.59},
+          {"label": "more outreach needed", "start": 957.01}
+        ]
+      },
+      {
+        "label": "销售管理",
+        "note": "从监工到教练",
+        "children": [
+          {"label": "sell vs help", "start": 999.36},
+          {"label": "monitor vs manager", "start": 1158.82},
+          {"label": "coach in the process", "start": 1175.42},
+          {"label": "star maker", "start": 1245.63}
+        ]
+      }
+    ]
+  },
+  "glossary": [
+    {"term": "commitment", "zh": "承诺、投入", "note": "愿意为长期目标持续付出，是 Nick 说的第一特质。"},
+    {"term": "courage", "zh": "勇气", "note": "敢试新策略、新战术，不害怕与众不同。"},
+    {"term": "order taker", "zh": "接单者", "note": "等待线索上门、只处理已有询盘的人，不是真正的销售。"},
+    {"term": "rainmaker", "zh": "主动带来业绩的人", "note": "主动找目标公司、找对买方、创造机会的销售。"},
+    {"term": "prospective customer", "zh": "潜在客户", "note": "尚未成交、但可能购买的人。"},
+    {"term": "cold prospect", "zh": "变冷的潜客", "note": "曾经有兴趣、后来停止回复或不再推进的客户。"},
+    {"term": "strong offer", "zh": "强报价/强方案", "note": "既对买方有价值，又能降低其更换供应商风险。"},
+    {"term": "same, same", "zh": "同质化", "note": "你的方案和现有供应商完全一样，买方没有理由换。"},
+    {"term": "monitor", "zh": "监工式管理者", "note": "只看事后报表、比较数字，不在过程中帮助销售的人。"},
+    {"term": "star maker", "zh": "造星者", "note": "销售经理的新角色：让团队每个人成为明星，而不是自己当明星。"},
+    {"term": "CRM reports", "zh": "客户关系管理报表", "note": "记录销售漏斗和业绩数字的系统报表。"}
+  ],
+  "estimated_seconds": 1440
+}

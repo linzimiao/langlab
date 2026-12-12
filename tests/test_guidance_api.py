@@ -6,6 +6,7 @@ import hashlib
 import uuid
 
 import pytest
+from db.seed_media_manifest import asset_present
 from sqlalchemy import text
 
 pytestmark = pytest.mark.api
@@ -256,6 +257,13 @@ def test_messages_ask_and_research_are_persisted(client, cleanup_sessions):
     assert duplicate.json()["reply"]["content"] == body["reply"]["content"]
 
 
+@pytest.mark.skipif(
+    not asset_present("wav"),
+    reason=(
+        "external media-lab wav asset absent; db/seed_seg01.py skipped the audio "
+        "asset, so the speaking side of the shared anchor contract is unavailable"
+    ),
+)
 def test_listening_and_speaking_sessions_share_anchor_contract(client, engine, cleanup_sessions):
     segment_id = _segment(client)
     listening = _create_session(

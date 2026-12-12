@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { anonymousId } from "./anonymous";
 import { api } from "./api";
 import type { ResearchFlag, ResearchFlags } from "./types";
+import { uuid } from "./lib";
 
 export type FlagSource = ResearchFlag["source"] | "env";
 export type FlagSurface = "speaking.practice" | "research.consent";
@@ -84,7 +85,7 @@ export function useFeatureFlag(
           flag_key: key,
           anonymous_id: anonymous,
           surface,
-          client_event_id: crypto.randomUUID(),
+          client_event_id: uuid(),
           metadata,
         })
         .catch(() => undefined);

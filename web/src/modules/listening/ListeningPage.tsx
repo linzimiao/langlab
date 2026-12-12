@@ -62,6 +62,8 @@ export function ListeningPage() {
   const anon = useMemo(() => anonymousId(), []);
   const guidance = useGuidance();
   const { t, contentLanguage } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const tracker = useTracker(anon);
   const subtitleTelemetry = useSubtitleTelemetry(anon, tracker.sessionId);
   const [segments, setSegments] = useState<SegmentListItem[]>([]);
@@ -155,7 +157,7 @@ export function ListeningPage() {
         if (preferred) setSegmentId(preferred.id);
         else if (items.length > 0) setSegmentId(items[0].id);
         else {
-          setError(t("language.content_empty"));
+          setError(tRef.current("language.content_empty"));
           setLoading(false);
         }
       })
@@ -168,7 +170,7 @@ export function ListeningPage() {
     return () => {
       cancelled = true;
     };
-  }, [contentLanguage, t]);
+  }, [contentLanguage]);
 
   useEffect(() => {
     if (!segmentId) return;
@@ -201,6 +203,7 @@ export function ListeningPage() {
       .then((payload) => {
         if (cancelled) return;
         setData(payload);
+        setCaptionsVisible(!payload.media.captions_burned_in);
         setPreviewVisible(Boolean(payload.preview));
         previewOpenedAt.current = Date.now();
         const jump = jumpRef.current;
@@ -835,10 +838,17 @@ export function ListeningPage() {
       <header className="page-hero study-hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            {t("page.listening.title")} · SEGMENT {String(Math.max(1, data.segment.idx)).padStart(2, "0")}
+            {t("page.listening.title")} ·{" "}
+            {data.segment.segment_label ??
+              `SEGMENT ${String(Math.max(1, data.segment.idx)).padStart(2, "0")}`}
           </p>
           <h1>{data.segment.title ?? "Segment 01"}</h1>
           <p className="hero-summary">{data.segment.summary}</p>
+          {data.segment.draft ? (
+            <p className="listening-draft-note" data-listening="draft-note">
+              {data.segment.draft_note ?? "草稿版 · 转写可能有个别误差"}
+            </p>
+          ) : null}
           <p className="study-hero-hint">
             舞台固定在顶部 · 右侧逐句稿 · 点选只在当前容器定位
           </p>
