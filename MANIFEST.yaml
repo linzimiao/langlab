@@ -7751,8 +7751,8 @@ files:
   id: SCR-048
   derived_from: []
   used_by: []
-  size_bytes: 11712
-  checksum: md5:fe33d1f631f94b87cdf6459850f7ce0d
+  size_bytes: 11828
+  checksum: md5:b272dd44e4c37a00d04c20d906918812
 - path: /data/shared/langlab/docs/quality/health-framework-v2.md
   category: doc
   purpose: 健康框架 v2：Gate/Confidence/Production Evidence/Blind Spots，L0–L5、E0–E4 与反
