@@ -10913,8 +10913,8 @@ files:
   id: SCR-091
   derived_from: []
   used_by: []
-  size_bytes: 4959
-  checksum: md5:d71492893a43aa1de5c9d38a306b288b
+  size_bytes: 5191
+  checksum: md5:552780828159d4250292287df54c2beb
 - path: /data/shared/langlab/artifacts/v0.3/capture_stage3.py
   category: script
   purpose: Playwright/Chromium 阶段 3 UI 断言与五张截图（假麦克风）。

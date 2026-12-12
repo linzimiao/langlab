@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 from api.domains.speaking import features, scoring
 
 WAV = "web/public/media/demo/seg01/seg01_16k_mono.wav"
+
+pytestmark = pytest.mark.skipif(
+    not Path(WAV).exists(),
+    reason=(
+        "demo wav absent (media is not committed); scoring baseline needs the "
+        "local seg01_16k_mono.wav fixture"
+    ),
+)
 
 
 def _reference() -> features.VoiceFeatures:
