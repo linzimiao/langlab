@@ -812,7 +812,7 @@ def check_data() -> tuple[str, str]:
             2,
             13,
             *expected_media_counts(),
-            3,
+            2,
             114,
             12,
             9,

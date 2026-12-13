@@ -173,11 +173,17 @@ BEGIN
     IF (SELECT count(*) FROM media_assets WHERE sha256 !~ '^[0-9a-f]{64}$') <> 0 THEN
         RAISE EXCEPTION 'invalid sha256 value';
     END IF;
-    IF (SELECT count(*) FROM subtitle_versions WHERE deleted_at IS NULL) <> 3 THEN
-        RAISE EXCEPTION 'expected 3 subtitle versions';
+    IF (SELECT count(*) FROM subtitle_versions WHERE deleted_at IS NULL) <> 2 THEN
+        RAISE EXCEPTION 'expected 2 subtitle versions';
     END IF;
-    IF (SELECT count(*) FROM subtitle_versions WHERE is_authoritative) <> 1 THEN
-        RAISE EXCEPTION 'expected one authoritative subtitle';
+    IF (SELECT count(*) FROM subtitle_versions WHERE is_authoritative) <> 0 THEN
+        RAISE EXCEPTION 'expected no authoritative subtitle';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM subtitle_versions
+        WHERE deleted_at IS NULL AND metadata->>'verification' IS NULL
+    ) THEN
+        RAISE EXCEPTION 'subtitle version without verification status';
     END IF;
     IF (SELECT count(*) FROM processing_jobs WHERE status <> 'succeeded') <> 0 THEN
         RAISE EXCEPTION 'unexpected non-succeeded job';

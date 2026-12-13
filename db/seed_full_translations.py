@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Create a structure version that carries official Chinese sentence translations.
+"""Create a structure version that carries the 剪映 AI Chinese translations.
 
-The 657 official bilingual cues were grouped onto the 208 study sentences by
-``db/seed_official_upgrade.py`` with ``choose_boundaries`` (DP nearest to the
+The 657 subtitle cues were grouped onto the 208 study sentences by
+``db/seed_full_ai_subtitles.py`` with ``choose_boundaries`` (DP nearest to the
 v1 sentence boundaries).  This script does not re-align anything: it copies the
 current structure version into a new content version, attaches the existing
 ``translation_zh`` for every sentence, and leaves the pointer untouched until
 ``--publish`` is called after verification.  The old version and its rows stay
-in place.
+in place.  All translations are machine output and stay unverified.
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("LANG_LAB_SEED_DATA", ROOT / "data" / "seed"))
 DSN = os.environ.get("DATABASE_URL", "postgresql:///langlab")
 MATERIAL = UUID(os.environ.get("LANG_LAB_FULL_MATERIAL", "d9987643-59a9-5608-b225-c6f3aedf3378"))
-VERSION_KEY = "full-translations-official-v1"
-SOURCE = "official_bilingual_srt"
+VERSION_KEY = "full-translations-jianying-ai-v1"
+SOURCE = "jianying_ai_subtitles"
 SENTENCE_COUNT = 208
 
 
@@ -76,7 +76,7 @@ COLUMNS = (
 
 
 def translations() -> dict[int, dict]:
-    payload = json.loads((DATA / "full_official_words.json").read_text(encoding="utf-8"))
+    payload = json.loads((DATA / "full_master_alignment.json").read_text(encoding="utf-8"))
     rows = payload["sentences"]
     if len(rows) != SENTENCE_COUNT:
         raise SystemExit(f"expected {SENTENCE_COUNT} sentences, got {len(rows)}")
@@ -84,10 +84,10 @@ def translations() -> dict[int, dict]:
     for row in rows:
         text = (row.get("translation_zh") or "").strip()
         if not text:
-            raise SystemExit(f"sentence {row['idx']} has no official translation")
+            raise SystemExit(f"sentence {row['idx']} has no machine translation")
         result[int(row["idx"])] = {
             "translation_zh": text,
-            "official_cues": int(row["official_cues"]),
+            "source_cues": int(row["source_cues"]),
         }
     if sorted(result) != list(range(1, SENTENCE_COUNT + 1)):
         raise SystemExit("sentence ordinals are not 1..208")
@@ -156,6 +156,7 @@ def create(conn) -> dict:
             for row in sentence_rows
         }
         payload["translation_source"] = SOURCE
+        payload["translation_verification"] = "unverified"
         payload["translation_count"] = SENTENCE_COUNT
         payload["translation_revision"] = VERSION_KEY
 
@@ -192,7 +193,9 @@ def create(conn) -> dict:
                     {
                         "translation_zh": translation["translation_zh"],
                         "translation_source": SOURCE,
-                        "official_cues": translation["official_cues"],
+                        "translation_verification": "unverified",
+                        "machine_translated": True,
+                        "source_cues": translation["source_cues"],
                         "translation_revision": VERSION_KEY,
                     }
                 )

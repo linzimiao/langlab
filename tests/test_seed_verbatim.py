@@ -130,7 +130,7 @@ def test_contractions_and_colloquialisms_are_not_expanded(seeded):
         assert "do not " not in joined
 
 
-def test_sentence_translations_are_real_official_text(seeded):
+def test_sentence_translations_are_ai_chinese_text(seeded):
     translations = seeded["payload"].get("translations") or {}
     sentences = {
         node["uid"]: node

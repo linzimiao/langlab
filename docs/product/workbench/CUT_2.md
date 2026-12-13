@@ -471,7 +471,7 @@ function zoomAt(screenX: number, screenY: number, factor: number): void {
 - 舞台字幕/歌词流/局部结构显示译文时：主文本在上，译文在下，字号 0.82em、低对比度、最多 2 行；不覆盖说话人标签/时间。
 - 没有译文时：不显示空行、不显示“暂无翻译”占位（检查器可显示“未提供译文”）；`T` 仍可切换但无内容。
 - 翻译来源：Workbench 从 `structure_segments.metadata.translation_zh` 或 `content_versions.payload.translations[sentenceUid]` 读取；Listening 继续用 `sentence_metadata.translation_zh`；两边不得互相伪造。
-- 完整版 208 句译文来自 657 条官方双语字幕 cue：按 v1 句边界用动态规划就近分组（`choose_boundaries`），每句的 `official_cues` 记录合并了几条 cue；句译文是该组中文 cue 按顺序拼接（去掉 cue 间空白，只有两侧都是 ASCII 字母/数字时才补一个空格），不增删标点、不改写原译。208 句的 `official_cues` 总和必须为 657。
+- 完整版 208 句译文来自剪映 AI 中英双语字幕（自动识别 + 机翻）的 657 条 cue：按 v1 句边界用动态规划就近分组（`choose_boundaries`），每句的 `source_cues` 记录合并了几条 cue；句译文是该组中文 cue 按顺序拼接（去掉 cue 间空白，只有两侧都是 ASCII 字母/数字时才补一个空格），不增删标点、不改写原译。208 句的 `source_cues` 总和必须为 657。中文为机翻，`verification=unverified`。
 - 中文不参与英文 surface 的字符区间/词时间；切换译文不改变选择/播放/循环。
 
 ### 5.3 标题与摘要徽标
@@ -1129,7 +1129,7 @@ cd /data/shared/langlab && node scripts/cut2_acceptance.js --viewport 390x844
 | Q7 | 烧录遮罩默认/位置配置 | A. 每素材 metadata，默认 78/22；B. 全局固定 78/22 | **A**：不同素材烧录区不同；无 metadata 用默认；手动下置保底 | 否 |
 | Q8 | 侧栏宽度作用域 | A. 按 viewer+material+lens 持久化；B. 全局一个宽度 | **A**：不同素材/镜头布局不同；与现有 viewer state 键一致 | 否 |
 | Q9 | verbatim surface 来源与范围 | A. Workbench 用 `utterances/word_occurrences`（已 verbatim）；共享 `segment_units` 新版本改 verbatim，展开形式存辅助字段或按需计算；B. 只锁 Workbench，不动共享读模型 | **A**（分两步）：先锁 Workbench；共享读模型新版本需确认 Listening 回归；若用户不想动 Listening，则退 B | **是**（D 开工前） |
-| Q10 | 内容版本重发范围 | A. 只重发 2.0 验收所需版本（演示/草稿/官方 v2 按需）；B. 三棵树全部重发 | **A**：先小范围验收；其他树按需；避免静默改线上内容 | 否 |
+| Q10 | 内容版本重发范围 | A. 只重发 2.0 验收所需版本（演示/草稿/剪映 AI v2 按需）；B. 三棵树全部重发 | **A**：先小范围验收；其他树按需；避免静默改线上内容 | 否 |
 | Q11 | 音频轨范围 | A. 波形 + 句/语块 span + video/audio 切换；B. 只做波形，不做切换 | **A**：主时钟已泛化，切换成本低；无音频素材自动隐藏 | 否 |
 | Q12 | drift 校准范围 | A. 2.0 只做单点 offset；两点 drift 留接口/不 UI；B. 2.0 同时做两点 drift | **A**：单点覆盖录屏偏移；两点 drift 需要用户操作锚点，先留接口 | 否 |
 

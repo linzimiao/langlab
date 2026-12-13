@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-12'
+generated_at: '2026-12-13'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 854
-  total_bytes: 4960494723
+  total_files: 853
+  total_bytes: 4960709276
   missing_entries: 1
-  platform_files: 607
-  platform_bytes: 40054233
+  platform_files: 606
+  platform_bytes: 40268786
 counts:
   by_category:
     source: 2
@@ -42,32 +42,32 @@ counts:
     archived: 10
     deprecated: 0
   by_category_platform:
-    source: 197
+    source: 194
     intermediate: 1
     final: 19
     evidence: 113
-    doc: 136
-    script: 141
+    doc: 137
+    script: 142
     temp: 0
     environment: 0
   by_category_all:
-    source: 199
+    source: 196
     intermediate: 6
     final: 24
     evidence: 247
-    doc: 138
-    script: 153
+    doc: 139
+    script: 154
     temp: 49
     environment: 38
   by_status_platform:
-    active: 607
+    active: 603
     temp: 0
-    archived: 0
+    archived: 3
     deprecated: 0
   by_status_all:
-    active: 656
+    active: 652
     temp: 53
-    archived: 144
+    archived: 147
     deprecated: 1
 field_notes:
   path: 当前真实路径；本次治理不移动、不覆盖。
@@ -5721,8 +5721,8 @@ files:
   - SCR-014
   - DOC-011
   used_by: []
-  size_bytes: 31622
-  checksum: md5:939e803579205fe2a296435cb0a51d34
+  size_bytes: 32257
+  checksum: md5:becbe7a465fdb1c0651b90a8d717a56b
 - path: /data/shared/langlab/docs/data-governance.md
   category: doc
   purpose: 数据治理：分类、生命周期、质量、备份、版权、AI 审核与认证数据保留边界。
@@ -5743,8 +5743,8 @@ files:
   - DOC-011
   - SCR-016
   used_by: []
-  size_bytes: 23301
-  checksum: md5:ce565f69767af01ec01d7a38f9384481
+  size_bytes: 23438
+  checksum: md5:bb2a71cb7d1afede457288f75460239d
 - path: /data/shared/langlab/db/README.md
   category: doc
   purpose: 数据库初始化、重跑、连接与当前限制
@@ -5882,8 +5882,8 @@ files:
   - DOC-014
   - SCR-016
   - SCR-021
-  size_bytes: 49277
-  checksum: md5:1cc43bad0514e031dacaf946a34d8dc1
+  size_bytes: 49435
+  checksum: md5:bdc8b75eab5c86eef80bd75d3ef799ed
 - path: /data/shared/langlab/db/verify.sql
   category: script
   purpose: 数据库验收：114 张基础表、计数/约束/FTS/触发器，以及认证表/索引/不可变审计断言。
@@ -5906,8 +5906,8 @@ files:
   used_by:
   - DOC-013
   - DOC-014
-  size_bytes: 20897
-  checksum: md5:8809b48e81ea2f847c8113690c23db35
+  size_bytes: 21118
+  checksum: md5:be9a6186bc00f2c495309da9f66fe73e
 - path: /data/shared/langlab/api/__init__.py
   category: script
   purpose: FastAPI 包标记
@@ -6040,8 +6040,8 @@ files:
   - SCR-015
   used_by:
   - FIN-008
-  size_bytes: 57249
-  checksum: md5:cd2b138543777ec59074e40a44f38130
+  size_bytes: 57218
+  checksum: md5:64c82c4694a0c5f41e657406b41ec1d3
 - path: /data/shared/langlab/docs/erd.dot
   category: intermediate
   purpose: Graphviz DOT 源：30 表 + 5 个规划表与关系边
@@ -6107,8 +6107,8 @@ files:
   - SCR-015
   used_by:
   - FIN-009
-  size_bytes: 298050
-  checksum: md5:cd613c76bdae900514a5357fcd853c8b
+  size_bytes: 437475
+  checksum: md5:6a75b0582632dc91f36c84142ddaac4c
 - path: /data/shared/langlab/docs/data-console.html
   category: final
   purpose: 自包含数据验收台：目录/语料/词条/数据表/治理
@@ -6129,8 +6129,8 @@ files:
   - FIN-008
   used_by:
   - EVD-136
-  size_bytes: 332208
-  checksum: md5:f7f4208d87fc208064daa973ae0ca67c
+  size_bytes: 471605
+  checksum: md5:39384f6af71d26b50e12f8fc4d41f5e8
 - path: /data/shared/langlab/artifacts/data-foundation-erd.png
   category: evidence
   purpose: ERD 页面 Chromium 验收截图
@@ -6613,26 +6613,6 @@ files:
   used_by: []
   size_bytes: 1201
   checksum: md5:c0fda08b69e72f2df76ee3eea7abec6b
-- path: /data/shared/langlab/data/seed/seg01_cleaned_reference_only.srt
-  category: source
-  purpose: 清理版参考字幕便携副本，仅作参考，不作为逐字事实源。
-  source: 复制自 media-lab/out/seg01_cleaned_reference_only.srt
-  owner: langlab
-  format: SRT
-  version: v1.0
-  status: active
-  retention: project-lifetime
-  delete_when: 项目归档时
-  rebuildable: 'yes'
-  rebuild_note: 可重建
-  notes: 平台文件；2026-12-06 治理审查补齐时登记。
-  future_path: data/seed/seg01_cleaned_reference_only.srt
-  scope: platform
-  id: SRC-004
-  derived_from: []
-  used_by: []
-  size_bytes: 6530
-  checksum: md5:c002d1207e07f628a40c6a0bee95ee3c
 - path: /data/shared/langlab/data/seed/seg01_verbatim.srt
   category: source
   purpose: Segment 01 逐字 SRT 便携副本，供 seed 与 CI 使用，不改动原交付物。
@@ -7612,7 +7592,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 70636
-  checksum: md5:f85e3309cff6a3758338c587a5125fed
+  checksum: md5:c58f458c878a1cb11134281773fdf417
 - path: /data/shared/langlab/scripts/restore_db.sh
   category: script
   purpose: --check 模式恢复最新备份到临时库并运行 verify.sql，成功后自动清理。
@@ -7692,7 +7672,7 @@ files:
   derived_from: []
   used_by: []
   size_bytes: 8705
-  checksum: md5:21fff87acb610428c5b3cc6418a6b7ed
+  checksum: md5:d7b0fd28a79da016426e5e28cc1aa390
 - path: /data/shared/langlab/tests/test_data_quality.py
   category: script
   purpose: 数据质量测试：基线计数、时间边界、媒体哈希、全文检索与 verify.sql。
@@ -7711,8 +7691,8 @@ files:
   id: SCR-046
   derived_from: []
   used_by: []
-  size_bytes: 7530
-  checksum: md5:9619601dcefdb1b7aed3541d6ddd9c62
+  size_bytes: 7721
+  checksum: md5:4c28f5fbcdb101965dc6c1f3d256b39f
 - path: /data/shared/langlab/tests/test_db_constraints.py
   category: script
   purpose: 数据库约束与触发器测试：账本不可变、时间/置信度、唯一性与软删除。
@@ -16543,8 +16523,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 43824
-  checksum: md5:31b8429c8cfd52de6c9e749de466da75
+  size_bytes: 43915
+  checksum: md5:97fb993088e77f861d7155aca30aa8fa
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16800,8 +16780,32 @@ files:
   - DOC-133
   - DOC-136
   used_by: []
-  size_bytes: 85227
-  checksum: md5:77d0d18cfca3eb5650760e5a68bb24f5
+  size_bytes: 85312
+  checksum: md5:ecd6190175b9d52042ca0e4da2f77eeb
+- path: /data/shared/langlab/docs/data/subtitle-provenance.md
+  category: doc
+  purpose: 字幕来源与可信度流程说明：当前剪映 AI 字幕事实、母本结构、字段约定、未来人工确认流程与迁移回滚。
+  owner: langlab
+  source: 人工编写（字幕资产整合任务）
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护的流程说明；当前可信度流程未实现
+  notes: 当前全部全片字幕均为未认证 AI 文本；未来流程（学习提问 → AI 回答 → 人工确认）本轮只记录，不实现。
+  future_path: docs/data/subtitle-provenance.md
+  scope: platform
+  id: DOC-139
+  derived_from:
+  - SRC-184
+  - SRC-185
+  - SRC-187
+  - SCR-153
+  used_by: []
+  size_bytes: 4109
+  checksum: md5:dbbc2f161087df32a01a4c2740ada5a2
 - path: /data/shared/langlab/migrations/versions/0018_learn_slice.py
   category: source
   purpose: 迁移 0018：additive 为 viewer_states 增加 start_intent/learning_state/rate，并扩展 activity_events 事件类型。
@@ -17174,8 +17178,8 @@ files:
   id: SCR-140
   derived_from: []
   used_by: []
-  size_bytes: 22897
-  checksum: md5:13711042e5d3ee5822c39954c2f2edd8
+  size_bytes: 23687
+  checksum: md5:ed517b28c6e3f82bfe0e311e71fa83cc
 - path: /data/shared/langlab/scripts/seed_workbench_full.py
   category: script
   purpose: 种子脚本：为完整版草稿生成 4 章 / 16 段 / 208 句 / 语块 / 词 / L4 两轴的结构树。
@@ -17194,41 +17198,41 @@ files:
   id: SCR-141
   derived_from: []
   used_by: []
-  size_bytes: 31761
-  checksum: md5:5fe88697d23065e7cf4810703eff3dc3
-- path: /data/shared/langlab/db/seed_official_upgrade.py
+  size_bytes: 31885
+  checksum: md5:ca8a8c2be4cad2083bafbae8d13268b2
+- path: /data/shared/langlab/db/seed_full_ai_subtitles.py
   category: script
-  purpose: 种子脚本：把完整版草稿升级为官方 657 条中英字幕 v2（新 segment、208 句、词级时间对齐）。
+  purpose: 种子脚本：把完整版草稿升级为剪映 AI 657 条中英字幕 v2（新 segment、208 句、词级时间对齐、66 句人工修正 overlay）。
   source: 人工编写（实现任务）
   owner: langlab
   format: Python
-  version: v1.0
+  version: v2
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'yes'
-  rebuild_note: python3 db/seed_official_upgrade.py；需要官方 SRT、v1 ASR 词表与媒体文件。
-  notes: 657 官方 cue 映射到 208 学习句；4231 词用 v1 ASR 时间锚定，224 词 cue 内插值并标记不确定。
-  future_path: db/seed_official_upgrade.py
+  rebuild_note: python3 db/seed_full_ai_subtitles.py；需要 master_en/zh.srt、v1 ASR 词表、seg01 人工修正 JSON 与媒体文件。
+  notes: 657 条剪映 AI cue 映射到 208 学习句；4231 词用 v1 ASR 时间锚定，224 词 cue 内插值并标记不确定；所有文本 verification=unverified。
+  future_path: db/seed_full_ai_subtitles.py
   scope: platform
   id: SCR-142
   derived_from: []
   used_by: []
-  size_bytes: 33623
-  checksum: md5:1f381b39f77475081624339f8b939fb0
+  size_bytes: 40792
+  checksum: md5:d701cabef44830b7c0201c3d7b2515dc
 - path: /data/shared/langlab/data/seed/full_draft.srt
   category: source
-  purpose: 完整版草稿的 208 条逐字 SRT，用于字幕与下载。
+  purpose: 完整版 v1 ASR 草稿的 208 条逐字 SRT（历史版本，不作为当前字幕母本）。
   source: 由 full_draft_words.json 生成
   owner: langlab
   format: SRT
   version: draft-v1
-  status: active
+  status: archived
   retention: project-lifetime
-  delete_when: 转写定稿后替换
+  delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: 由 build_full_transcript.py 输出重新生成
-  notes: 208 cues；草稿质量，含 12 处不确定区间标记。
+  notes: 208 cues；草稿质量，含 12 处不确定区间标记；DB 中 verification=unverified。
   future_path: data/seed/full_draft.srt
   scope: platform
   id: SRC-180
@@ -17238,17 +17242,17 @@ files:
   checksum: md5:c5da5c7df9d9316e822711f88ea51d62
 - path: /data/shared/langlab/data/seed/full_draft_preview.json
   category: source
-  purpose: 完整版草稿的听力预看内容（概览 / 结构 / 小测 / 思维导图 / 词汇）。
+  purpose: 完整版 v1 ASR 草稿的听力预看内容（概览 / 结构 / 小测 / 思维导图 / 词汇）。
   source: 人工编写（依据 ASR 草稿）
   owner: langlab
   format: JSON
   version: draft-v1
-  status: active
+  status: archived
   retention: project-lifetime
-  delete_when: 预看内容改版后
+  delete_when: 项目归档时
   rebuildable: 'yes'
   rebuild_note: 人工维护；由 db/seed_listening.py --preview 导入
-  notes: 明确标注草稿与自动转写误差。
+  notes: 明确标注草稿与自动转写误差；仅用于 v1 历史 segment。
   future_path: data/seed/full_draft_preview.json
   scope: platform
   id: SRC-181
@@ -17258,17 +17262,17 @@ files:
   checksum: md5:40eab41cf783550995a4508c64bf89f9
 - path: /data/shared/langlab/data/seed/full_draft_words.json
   category: source
-  purpose: 完整版草稿的逐词源数据（ASR 词时间、说话人、停顿、不确定区间、修正记录）。
+  purpose: 完整版 v1 ASR 草稿的逐词源数据（历史版本，同时提供词级 ASR 时间用于 v2 对齐）。
   source: faster-whisper medium.en + diarization + 人工校正
   owner: langlab
   format: JSON
   version: draft-v1
-  status: active
+  status: archived
   retention: project-lifetime
-  delete_when: 获得人工校对稿后替换
+  delete_when: 项目归档时
   rebuildable: 'partial'
   rebuild_note: 需重新运行 ASR/说话人分离与 build_full_transcript.py
-  notes: 4,379 词 / 208 句 / 12 不确定区间 / 2 处确定性修正。
+  notes: 4,379 词 / 208 句 / 12 不确定区间 / 2 处确定性修正；DB 中 verification=unverified。
   future_path: data/seed/full_draft_words.json
   scope: platform
   id: SRC-182
@@ -17276,106 +17280,66 @@ files:
   used_by: []
   size_bytes: 930665
   checksum: md5:705edbf796426c1f36584304132bacf7
-- path: /data/shared/langlab/data/seed/official_bilingual.srt
+- path: /data/shared/langlab/data/seed/master_en.srt
   category: source
-  purpose: 官方中英双语 SRT 合并版（657 组 en/zh cue）。
-  source: 用户提供的官方字幕
+  purpose: 剪映 AI 英文 SRT 母本（657 cue），自动识别，未人工认证。
+  source: 剪映 AI 自动识别（夸克下载 1,314 块 SRT 的前 657 块）
   owner: langlab
   format: SRT
-  version: official-2026-12-12
+  version: jianying-ai-2026-12-12
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
-  rebuildable: 'no'
-  rebuild_note: 官方字幕原件的合并副本
-  notes: 657 组 cue；英文与中文逐组配对。
-  future_path: data/seed/official_bilingual.srt
-  scope: platform
-  id: SRC-183
-  derived_from: []
-  used_by: []
-  size_bytes: 89306
-  checksum: md5:036ad88a6a3c2c6a58f99181c641c6bd
-- path: /data/shared/langlab/data/seed/official_en.srt
-  category: source
-  purpose: 官方英文 SRT（657 cue），字幕权威版本。
-  source: 用户提供的官方字幕
-  owner: langlab
-  format: SRT
-  version: official-2026-12-12
-  status: active
-  retention: project-lifetime
-  delete_when: 项目归档时
-  rebuildable: 'no'
-  rebuild_note: 官方字幕原件的英文轨
-  notes: 657 cue；用于字幕版本与词级对齐。
-  future_path: data/seed/official_en.srt
+  rebuildable: 'yes'
+  rebuild_note: 可从 langlab-incoming 原始 SRT 重新拆分；原始文件 sha256 c4ed331d…
+  notes: 657 cue；字幕版本与词级对齐的英文母本；verification=unverified。
+  future_path: data/seed/master_en.srt
   scope: platform
   id: SRC-184
   derived_from: []
   used_by: []
   size_bytes: 46058
   checksum: md5:39a63e13743b248741fe4f3c3ff3e1d1
-- path: /data/shared/langlab/data/seed/official_zh.srt
+- path: /data/shared/langlab/data/seed/master_zh.srt
   category: source
-  purpose: 官方中文 SRT（657 cue），官方中译来源。
-  source: 用户提供的官方字幕
+  purpose: 剪映 AI 中文 SRT 母本（657 cue），机器翻译，未人工认证。
+  source: 剪映 AI 机翻（同一份 1,314 块下载 SRT 的后 657 块）
   owner: langlab
   format: SRT
-  version: official-2026-12-12
+  version: jianying-ai-2026-12-12
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
-  rebuildable: 'no'
-  rebuild_note: 官方字幕原件的中文轨
-  notes: 657 cue；与英文 cue 一一对应。
-  future_path: data/seed/official_zh.srt
+  rebuildable: 'yes'
+  rebuild_note: 可从 langlab-incoming 原始 SRT 重新拆分；原始文件 sha256 c4ed331d…
+  notes: 657 cue；与英文 cue 时间一一对应；verification=unverified；machine_translated=true。
+  future_path: data/seed/master_zh.srt
   scope: platform
   id: SRC-185
   derived_from: []
   used_by: []
   size_bytes: 42823
   checksum: md5:474525cc2f7bf1cca441f896ae20ef0c
-- path: /data/shared/langlab/data/seed/official_preview.json
+- path: /data/shared/langlab/data/seed/full_master_alignment.json
   category: source
-  purpose: 完整版 v2 预看元数据（标题、摘要、版本）。
-  source: 由 seed_official_upgrade.py 生成
+  purpose: 剪映 AI 字幕的派生对齐产物（208 句译文、4455 词时间、66 句人工修正 overlay）。
+  source: 由 db/seed_full_ai_subtitles.py 生成
   owner: langlab
   format: JSON
-  version: v2
+  version: v2-jianying-ai-srt-2026-12-12
   status: active
   retention: project-lifetime
   delete_when: 项目归档时
   rebuildable: 'yes'
-  rebuild_note: 运行 db/seed_official_upgrade.py 重新生成
-  notes: 预看文案；摘要说明官方字幕与 ASR 对齐口径。
-  future_path: data/seed/official_preview.json
-  scope: platform
-  id: SRC-186
-  derived_from: []
-  used_by: []
-  size_bytes: 13081
-  checksum: md5:2de0e83ba2ad715720fbc53f0d33ee02
-- path: /data/shared/langlab/data/seed/full_official_words.json
-  category: source
-  purpose: 官方字幕 4455 词的对齐产物（词级时间、置信度、cue/句映射）。
-  source: 由 seed_official_upgrade.py 生成
-  owner: langlab
-  format: JSON
-  version: v2-official-srt-2026-12-12
-  status: active
-  retention: project-lifetime
-  delete_when: 项目归档时
-  rebuildable: 'yes'
-  rebuild_note: 运行 db/seed_official_upgrade.py 重新生成
-  notes: 4455 词；4231 词 ASR 锚定，224 词 cue 内插值并标记 is_uncertain。
-  future_path: data/seed/full_official_words.json
+  rebuild_note: 运行 db/seed_full_ai_subtitles.py 重新生成
+  notes: 208 句 / 4455 词；4231 词 ASR 锚定、224 词 cue 内插值；含 0–224.6 s 的 66 句人工修正（10 corrections / 3 uncertain）；派生数据，不是第三份字幕。
+  future_path: data/seed/full_master_alignment.json
   scope: platform
   id: SRC-187
   derived_from: []
   used_by: []
-  size_bytes: 732121
-  checksum: md5:55f5db1a0c1c0ecde66b53befdcc9968
+  size_bytes: 745300
+  checksum: md5:f86fc9f0253b318a04f961176327ac04
 - path: /data/shared/langlab/migrations/versions/0020_workbench_cut_2.py
   category: script
   purpose: 第 2 刀（2.0）迁移：summary 结构行迁入 payload.summaries、八层/时间来源/L4、viewer state 新字段、事件类型与约束。
@@ -17458,8 +17422,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 4966
-  checksum: md5:d567b9d4661e8d0ab07c8d32eda57552
+  size_bytes: 4963
+  checksum: md5:07a9efdd857bbb2df9facf0c0b76e84c
 - path: /data/shared/langlab/web/src/features/workbench/AudioTrack.tsx
   category: source
   purpose: 工作台音频波形轨：800 bucket 峰值、句/语块 span、点击 seek、playhead 与不可用降级。
@@ -17857,8 +17821,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 13524
-  checksum: md5:f60fd1202024b851c0e7c468bb1e5cbb
+  size_bytes: 13741
+  checksum: md5:ef2cae11ced90703deb339ec1306eaed
 - path: /data/shared/langlab/db/seed_media_manifest.py
   category: script
   purpose: 统一 seed、测试与 health 的外部媒体可用性判断和动态资产/任务预期计数。
@@ -17961,8 +17925,28 @@ files:
   derived_from:
   - SCR-147
   used_by: []
-  size_bytes: 1157
-  checksum: md5:0ed1597e6aac2d03087f2b37a731ccd4
+  size_bytes: 1149
+  checksum: md5:d194cf3f42d0e82e2bf9cbbb416f9e2c
+- path: /data/shared/langlab/migrations/versions/0021_subtitle_provenance.py
+  category: script
+  purpose: 字幕来源迁移：改指 master_en/zh 母本、退役 cleaned 参考副本、清零 authoritative 标记、递归清理 official/权威元数据。
+  owner: langlab
+  source: 人工编写（字幕资产整合任务）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 可恢复 source_path/is_authoritative/软删除
+  notes: 临时关闭不可变触发器以更新 source_path；无硬删除；JSON 清洗函数在迁移内创建并删除。
+  future_path: migrations/versions/0021_subtitle_provenance.py
+  scope: platform
+  id: SCR-153
+  derived_from: []
+  used_by: []
+  size_bytes: 10320
+  checksum: md5:d59e1990548350e334836ce63c06ed0b
 
 missing:
 - id: MIS-001

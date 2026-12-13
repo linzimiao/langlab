@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""Upgrade the 23:55 full interview from the v1 ASR draft to the official
-bilingual subtitle revision (v2).
+"""Build the 23:55 full-interview revision from the 剪映 AI subtitle pair.
 
 Inputs:
-  data/seed/official_bilingual.srt  official 657 x en/zh cue pairs
-  data/seed/full_draft_words.json   v1 ASR words (real word timestamps)
-  web/public/media/demo/full_draft/ official MP3 / real MP4 / poster
+  data/seed/master_en.srt          657 English cues (剪映 auto ASR, unverified)
+  data/seed/master_zh.srt          657 Chinese cues (剪映 machine translation)
+  data/seed/full_draft_words.json  v1 ASR words (real word timestamps)
+  data/seed/seg01_verbatim_words.json
+                                   66 human-corrected cues used as an overlay
+  web/public/media/demo/full_draft/ original MP3 / screen recording / poster
 
 The v1 segment is never modified in place: v2 is a new segment with new
 utterance / word-occurrence ids, so research events that reference v1 keep
-their original targets. The official 657 cue pairs are grouped onto the 208
+their original targets. The 657 cue pairs are grouped onto the 208
 study-sentence windows of v1; sentence boundaries are chosen at real subtitle
 cue boundaries. Word timings come from word-level ASR of the same audio,
-aligned to the official token stream; words without an ASR anchor are
+aligned to the subtitle token stream; words without an ASR anchor are
 interpolated inside their cue and are marked ``timing_source=cue_interpolated``.
+
+Provenance: every text row is 剪映 AI output (automatic recognition + machine
+translation) and is stored with ``verification=unverified``. The 66-cue
+human-corrected slice is embedded in the derived alignment artefact as a
+``human_corrections`` overlay; it does not change the two language masters.
 """
 
 from __future__ import annotations
@@ -52,20 +59,21 @@ V1_CONTENT_ITEM_ID = uid("content-item", "full-draft")
 SEGMENT_ID = uid("segment", "full-interview-official-v2")
 CONTENT_ITEM_ID = uid("content-item", "full-interview-official-v2")
 VIDEO_ID = uid("video", "seg01")
-REVISION = "v2-official-srt-2026-12-12"
-SEGMENT_LABEL = "完整版 · 官方字幕 v2"
-OFFICIAL_DIR = PUBLIC / "media/demo/full_draft"
+REVISION = "v2-jianying-ai-srt-2026-12-12"
+SEGMENT_LABEL = "完整版 · 剪映 AI 字幕 v2（自动识别 + 机翻）"
+SOURCE = "jianying_ai_subtitles"
+VERIFICATION = "unverified"
+MEDIA_DIR = PUBLIC / "media/demo/full_draft"
 MEDIA = {
     "video": "/media/demo/full_draft/full_interview_1080p.mp4",
     "audio": "/media/demo/full_draft/full_interview_audio.mp3",
     "poster": "/media/demo/full_draft/full_interview_poster.jpg",
 }
 
-SRT_EN = DATA / "official_en.srt"
-SRT_ZH = DATA / "official_zh.srt"
-SRT_BILINGUAL = DATA / "official_bilingual.srt"
-WORDS_JSON = DATA / "full_official_words.json"
-PREVIEW_JSON = DATA / "official_preview.json"
+SRT_EN = DATA / "master_en.srt"
+SRT_ZH = DATA / "master_zh.srt"
+ALIGNMENT_JSON = DATA / "full_master_alignment.json"
+HUMAN_SOURCE = DATA / "seg01_verbatim_words.json"
 
 CUE_RE = re.compile(
     r"(\d+):(\d+):(\d+),(\d+) --> (\d+):(\d+):(\d+),(\d+)"
@@ -157,10 +165,41 @@ def join_zh(parts: list[str]) -> str:
     return out
 
 
+def human_correction_overlay() -> dict:
+    payload = json.loads(HUMAN_SOURCE.read_text(encoding="utf-8"))
+    cues = payload["cues"]
+    if (
+        len(cues) != 66
+        or len(payload["words"]) != 701
+        or len(payload["corrections"]) != 10
+        or len(payload["uncertain"]) != 3
+    ):
+        raise SystemExit("unexpected seg01 human-correction baseline")
+    return {
+        "verification": "human_corrected",
+        "segment": payload["segment"],
+        "cue_count": len(cues),
+        "word_count": len(payload["words"]),
+        "corrections": payload["corrections"],
+        "uncertain_spans": payload["uncertain"],
+        "cues": [
+            {
+                "id": cue["id"],
+                "start": cue["start"],
+                "end": cue["end"],
+                "speaker": cue["speaker"],
+                "text": cue["text"],
+            }
+            for cue in cues
+        ],
+        "word_timestamps": "data/seed/seg01_verbatim_words.json",
+    }
+
+
 def align_words(
     cues: list[dict], old_words: list[dict]
 ) -> tuple[list[dict], Counter]:
-    """Align official tokens to v1 ASR words and return timed official words."""
+    """Align subtitle tokens to v1 ASR words and return timed subtitle words."""
     new_words: list[dict] = []
     for cue_index, cue in enumerate(cues):
         for surface in cue["text"].split():
@@ -252,18 +291,19 @@ def align_words(
 
 def build_preview_payload() -> dict:
     payload = json.loads((DATA / "full_draft_preview.json").read_text(encoding="utf-8"))
-    payload["title"] = "完整版 v2：好销售、购买心理与销售管理（官方中英字幕）"
+    payload["title"] = "完整版 v2：好销售、购买心理与销售管理（剪映 AI 双语字幕）"
     payload["summary"] = (
-        "这是 23:55 完整访谈的官方中英双语字幕版。Nick White 从“好销售员的三个特质”讲起："
+        "这是 23:55 完整访谈的剪映 AI 中英双语字幕版。Nick White 从“好销售员的三个特质”讲起："
         "承诺、勇气、扛住痛苦；随后谈到中国销售团队的跟进节奏、价值型报价与降低买方风险；"
         "再延伸到互联网如何改变销售、情感购买与逻辑证明、东西方商业文化的差异；"
         "最后落到销售员的通病，以及销售经理从“看报表的监工”转向“场边教练”和“造星者”。"
-        "句子文本与中译来自官方 657 条中英双语字幕；词级时间由同音频 ASR 对齐，"
-        "未能锚定的词在 cue 内插值并标记为不确定；旧 ASR 草稿保留为历史版本。"
+        "英文文本来自剪映自动识别，中文为机器翻译，均未经人工认证；"
+        "词级时间由同音频 ASR 对齐，未能锚定的词在 cue 内插值并标记为不确定；"
+        "前 224.6 秒的 66 句人工修正作为独立片段保留；旧 ASR 草稿保留为历史版本。"
     )
     payload["version"] = "v2"
     payload["status"] = "published"
-    payload["source"] = "human"
+    payload["source"] = "llm"
     return payload
 
 
@@ -279,6 +319,19 @@ def upsert(cur, table: str, row_id: UUID, cols: dict) -> None:
     )
 
 
+def sync_subtitle(cur, version_id, source_path: str, metadata: dict) -> None:
+    """Converge legacy rows on the renamed master and provenance flags."""
+    cur.execute(
+        """
+        UPDATE public.subtitle_versions
+        SET source_path = %s, is_authoritative = false,
+            metadata = metadata || %s
+        WHERE id = %s
+        """,
+        (source_path, Jsonb(metadata), version_id),
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database-url", default=DSN)
@@ -289,8 +342,7 @@ def main() -> None:
     zh_cues = parse_srt(SRT_ZH)
     if len(en_cues) != 657 or len(zh_cues) != 657:
         raise SystemExit(f"expected 657 x en/zh cues, got {len(en_cues)}/{len(zh_cues)}")
-    if (SRT_BILINGUAL).stat().st_size == 0:
-        raise SystemExit("bilingual SRT is empty")
+    overlay = human_correction_overlay()
 
     with psycopg.connect(dsn) as conn:
         conn.execute("SET TIME ZONE 'UTC'")
@@ -317,7 +369,7 @@ def main() -> None:
         groups_zh = group_cues(zh_cues, boundaries)
         new_words, timing_stats = align_words(en_cues, old_words)
         if len(new_words) != 4455:
-            raise SystemExit(f"expected 4455 official words, got {len(new_words)}")
+            raise SystemExit(f"expected 4455 subtitle words, got {len(new_words)}")
 
         # Per-sentence word slices follow the cue -> sentence grouping.
         words_by_sentence: list[list[dict]] = [[] for _ in range(208)]
@@ -361,14 +413,23 @@ def main() -> None:
                     "end": round(group[-1]["end"], 3),
                     "text": sentence_texts[index],
                     "translation_zh": sentence_zh[index],
-                    "official_cues": len(group),
+                    "source_cues": len(group),
                 }
             )
-        WORDS_JSON.write_text(
+        ALIGNMENT_JSON.write_text(
             json.dumps(
                 {
                     "revision": REVISION,
-                    "official_cues": 657,
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "provenance": {
+                        "english_master": "data/seed/master_en.srt",
+                        "chinese_master": "data/seed/master_zh.srt",
+                        "generator": "db/seed_full_ai_subtitles.py",
+                        "asr_alignment_source": "data/seed/full_draft_words.json",
+                    },
+                    "source_cues": 657,
+                    "human_corrections": overlay,
                     "sentences": sentence_rows,
                     "words": word_rows,
                     "timing_stats": dict(timing_stats),
@@ -406,10 +467,6 @@ def main() -> None:
             group["count"] += 1
 
         preview_payload = build_preview_payload()
-        PREVIEW_JSON.write_text(
-            json.dumps(preview_payload, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
 
         with conn.cursor() as cur:
             has_lexicon = cur.execute(
@@ -417,7 +474,7 @@ def main() -> None:
             ).fetchone()[0]
             word_forms: dict[str, UUID] = {}
             word_ids: dict[str, UUID] = {
-                key: uid("word", f"official-v2:{key}") for key in lexical_groups
+                key: uid("word", f"jianying-ai-v2:{key}") for key in lexical_groups
             }
             if has_lexicon:
                 for key, group in lexical_groups.items():
@@ -430,10 +487,10 @@ def main() -> None:
                         frequency=group["count"],
                         metadata={
                             "first_occurrence_seconds": group["first"],
-                            "source": "official_bilingual_srt",
+                            "source": SOURCE,
                             "revision": REVISION,
                         },
-                        rule_set_version="official-v2",
+                        rule_set_version="jianying-ai-v2",
                     )
                     word_ids[key] = word_id
                     word_forms[key] = form_id
@@ -447,11 +504,11 @@ def main() -> None:
                     "idx": 3,
                     "start_seconds": 0.0,
                     "end_seconds": 1435.899,
-                    "title": "好销售员、销售变化与销售管理（完整版 · 官方字幕）",
+                    "title": "好销售员、销售变化与销售管理（完整版 · 剪映 AI 字幕）",
                     "summary": (
-                        "23:55 完整访谈官方中英字幕版：从好销售员的承诺、勇气与抗压能力，"
+                        "23:55 完整访谈剪映 AI 中英字幕版：从好销售员的承诺、勇气与抗压能力，"
                         "到中国团队的跟进与价值报价、购买心理与东西方商业文化，"
-                        "再到销售经理从“看报表”转向“做教练”。"
+                        "再到销售经理从“看报表”转向“做教练”。英文为自动识别、中文为机翻，均未人工认证。"
                     ),
                     "status": "active",
                     "metadata": {
@@ -460,10 +517,14 @@ def main() -> None:
                         "demo": False,
                         "segment_label": SEGMENT_LABEL,
                         "revision": REVISION,
-                        "revision_kind": "official_bilingual_subtitles",
+                        "revision_kind": "jianying_ai_subtitles",
+                        "verification": VERIFICATION,
                         "supersedes_segment_id": str(V1_SEGMENT_ID),
-                        "review_note": "官方中英双语字幕 657 条；MP3 192 kbps；MP4 720p 自带烧录字幕，App 字幕默认关闭",
-                        "source_audio": "official mp3 192 kbps stereo",
+                        "review_note": (
+                            "剪映 AI 自动识别 657 条 + 机翻中文；尚未人工认证；"
+                            "前 224.6 秒 66 句人工修正作为独立片段保留"
+                        ),
+                        "source_audio": "original mp3 192 kbps stereo",
                         "coverage": {
                             "first_start": 0.0,
                             "last_end": en_cues[-1]["end"],
@@ -472,13 +533,15 @@ def main() -> None:
                         },
                         "qc": {
                             "sentences": 208,
-                            "official_cues": 657,
+                            "source_cues": 657,
                             "words": len(new_words),
                             "asr_matched_words": timing_stats["matched"],
                             "interpolated_words": timing_stats["interpolated"],
+                            "human_corrected_cues": overlay["cue_count"],
                         },
                         "transcript": {
-                            "source": "official_bilingual_srt",
+                            "source": SOURCE,
+                            "verification": VERIFICATION,
                             "cues": 657,
                             "languages": ["en", "zh"],
                             "revision": REVISION,
@@ -503,45 +566,94 @@ def main() -> None:
                         "display_name": name,
                         "role": role,
                         "color": color,
-                        "metadata": {"source": "official subtitle attribution", "revision": REVISION},
+                        "metadata": {
+                            "source": "剪映 AI 字幕说话人归属（推断）",
+                            "verification": VERIFICATION,
+                            "revision": REVISION,
+                        },
                     },
                 )
 
-            # Subtitle versions: authoritative English + translated Chinese.
-            en_version_id, _ = ensure_subtitle_version(
+            # Subtitle versions: English master + machine-translated Chinese.
+            human_corrections_meta = {
+                "cues": overlay["cue_count"],
+                "words": overlay["word_count"],
+                "corrections": len(overlay["corrections"]),
+                "uncertain_spans": len(overlay["uncertain_spans"]),
+                "scope_seconds": [0.0, 224.6],
+            }
+            en_subtitle_id, _ = ensure_subtitle_version(
                 conn,
                 video_source_id=str(VIDEO_ID),
                 segment_id=str(SEGMENT_ID),
                 kind="verbatim",
                 language="en",
                 format="srt",
-                source_path="data/seed/official_en.srt",
+                source_path="data/seed/master_en.srt",
                 content=SRT_EN.read_text(encoding="utf-8"),
                 content_sha256=hashlib.sha256(SRT_EN.read_bytes()).hexdigest(),
                 cue_count=657,
                 word_count=len(new_words),
-                is_authoritative=True,
+                is_authoritative=False,
                 metadata={
                     "revision": REVISION,
-                    "source": "official_bilingual_srt",
-                    "bilingual": True,
-                    "translation": "data/seed/official_zh.srt",
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "language": "en",
+                    "translation": "data/seed/master_zh.srt",
+                    "translation_verification": VERIFICATION,
+                    "human_corrections": human_corrections_meta,
                 },
             )
-            en_version_id, _ = ensure_subtitle_version(
+            sync_subtitle(
+                cur,
+                en_subtitle_id,
+                "data/seed/master_en.srt",
+                {
+                    "revision": REVISION,
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "language": "en",
+                    "translation": "data/seed/master_zh.srt",
+                    "translation_verification": VERIFICATION,
+                    "human_corrections": human_corrections_meta,
+                },
+            )
+            zh_subtitle_id, _ = ensure_subtitle_version(
                 conn,
                 video_source_id=str(VIDEO_ID),
                 segment_id=str(SEGMENT_ID),
                 kind="translated",
                 language="zh",
                 format="srt",
-                source_path="data/seed/official_zh.srt",
+                source_path="data/seed/master_zh.srt",
                 content=SRT_ZH.read_text(encoding="utf-8"),
                 content_sha256=hashlib.sha256(SRT_ZH.read_bytes()).hexdigest(),
                 cue_count=657,
                 word_count=0,
-                is_authoritative=True,
-                metadata={"revision": REVISION, "source": "official_bilingual_srt", "language": "zh"},
+                is_authoritative=False,
+                metadata={
+                    "revision": REVISION,
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "translation_verification": VERIFICATION,
+                    "language": "zh",
+                    "machine_translated": True,
+                    "translated_from": "data/seed/master_en.srt",
+                },
+            )
+            sync_subtitle(
+                cur,
+                zh_subtitle_id,
+                "data/seed/master_zh.srt",
+                {
+                    "revision": REVISION,
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "translation_verification": VERIFICATION,
+                    "language": "zh",
+                    "machine_translated": True,
+                },
             )
 
             # Utterances + words.
@@ -568,13 +680,15 @@ def main() -> None:
                         "word_count": len(sentence_words),
                         "confidence_avg": round(confidence, 4),
                         "is_uncertain": False,
-                        "subtitle_version_id": en_version_id,
+                        "subtitle_version_id": en_subtitle_id,
                         "metadata": {
-                            "source": "official_bilingual_srt",
+                            "source": SOURCE,
+                            "verification": VERIFICATION,
                             "revision": REVISION,
-                            "official_cues": f"{group[0]['start']:.3f}-{group[-1]['end']:.3f}",
+                            "source_cues": f"{group[0]['start']:.3f}-{group[-1]['end']:.3f}",
                             "cue_count": len(group),
                             "translation_zh": sentence_zh[sentence_index],
+                            "translation_verification": VERIFICATION,
                             "draft": False,
                         },
                     },
@@ -595,7 +709,7 @@ def main() -> None:
                         "is_uncertain": word["timing_source"] == "cue_interpolated",
                         "correction_note": None,
                         "uncertainty_note": (
-                            "word timing interpolated inside official cue"
+                            "word timing interpolated inside subtitle cue"
                             if word["timing_source"] == "cue_interpolated"
                             else None
                         ),
@@ -637,7 +751,7 @@ def main() -> None:
 
             add_asset(
                 uid("asset", "official-v2:video"),
-                OFFICIAL_DIR / "full_interview_1080p.mp4",
+                MEDIA_DIR / "full_interview_1080p.mp4",
                 PUBLIC,
                 "video",
                 "video/mp4",
@@ -651,7 +765,7 @@ def main() -> None:
             )
             add_asset(
                 uid("asset", "official-v2:audio"),
-                OFFICIAL_DIR / "full_interview_audio.mp3",
+                MEDIA_DIR / "full_interview_audio.mp3",
                 PUBLIC,
                 "audio",
                 "audio/mpeg",
@@ -659,33 +773,88 @@ def main() -> None:
             )
             add_asset(
                 uid("asset", "official-v2:poster"),
-                OFFICIAL_DIR / "full_interview_poster.jpg",
+                MEDIA_DIR / "full_interview_poster.jpg",
                 PUBLIC,
                 "image",
                 "image/jpeg",
                 {"width": 1280, "height": 720},
             )
             add_asset(
-                uid("asset", "official-v2:srt-bilingual"),
-                SRT_BILINGUAL,
+                uid("asset", "jianying-ai-v2:master-en"),
+                SRT_EN,
                 ROOT,
                 "subtitle",
                 "application/x-subrip",
-                {"cues": 657, "languages": ["en", "zh"], "variant": "official_bilingual"},
+                {"cues": 657, "language": "en", "verification": VERIFICATION},
+            )
+            add_asset(
+                uid("asset", "jianying-ai-v2:master-zh"),
+                SRT_ZH,
+                ROOT,
+                "subtitle",
+                "application/x-subrip",
+                {
+                    "cues": 657,
+                    "language": "zh",
+                    "machine_translated": True,
+                    "verification": VERIFICATION,
+                },
             )
             add_asset(
                 uid("asset", "official-v2:words-json"),
-                WORDS_JSON,
+                ALIGNMENT_JSON,
                 ROOT,
                 "json",
                 "application/json",
                 {
                     "words": len(new_words),
                     "sentences": 208,
-                    "official_cues": 657,
+                    "source_cues": 657,
                     "asr_matched": timing_stats["matched"],
                     "interpolated": timing_stats["interpolated"],
+                    "human_corrected_cues": overlay["cue_count"],
+                    "verification": VERIFICATION,
                 },
+            )
+            # The bilingual merge file is retired; keep the row for history.
+            cur.execute(
+                """
+                UPDATE public.media_assets
+                SET deleted_at = now(),
+                    metadata = metadata || %s
+                WHERE id = %s AND deleted_at IS NULL
+                """,
+                (
+                    Jsonb(
+                        {
+                            "archived": True,
+                            "retired_reason": "split into master_en.srt + master_zh.srt",
+                            "replaced_by": [
+                                "data/seed/master_en.srt",
+                                "data/seed/master_zh.srt",
+                            ],
+                        }
+                    ),
+                    str(uid("asset", "official-v2:srt-bilingual")),
+                ),
+            )
+            # The old single-track assets (if any) are superseded by the masters.
+            cur.execute(
+                """
+                UPDATE public.media_assets
+                SET deleted_at = now(),
+                    metadata = metadata || %s
+                WHERE object_key IN ('data/seed/official_en.srt', 'data/seed/official_zh.srt')
+                  AND deleted_at IS NULL
+                """,
+                (
+                    Jsonb(
+                        {
+                            "archived": True,
+                            "retired_reason": "renamed to data/seed/master_en.srt / master_zh.srt",
+                        }
+                    ),
+                ),
             )
 
             content_meta = {
@@ -694,21 +863,24 @@ def main() -> None:
                 "demo": False,
                 "segment_label": SEGMENT_LABEL,
                 "revision": REVISION,
-                "revision_kind": "official_bilingual_subtitles",
+                "revision_kind": "jianying_ai_subtitles",
+                "verification": VERIFICATION,
                 "supersedes_segment_id": str(V1_SEGMENT_ID),
                 "media": {**MEDIA, "audio_only": False, "captions_burned_in": True},
                 "transcript": {
-                    "source": "official_bilingual_srt",
-                    "official_cues": 657,
+                    "source": SOURCE,
+                    "verification": VERIFICATION,
+                    "source_cues": 657,
                     "sentences": 208,
                     "words": len(new_words),
                     "asr_matched_words": timing_stats["matched"],
                     "interpolated_words": timing_stats["interpolated"],
+                    "human_corrected_cues": overlay["cue_count"],
                 },
                 "source": {
-                    "audio": "official mp3 192 kbps",
+                    "audio": "original mp3 192 kbps",
                     "duration_seconds": 1435.899,
-                    "video": "real screen recording (1620x1080) with burned-in bilingual subtitles",
+                    "video": "real screen recording (1620x1080) with burned-in 剪映 subtitles",
                 },
             }
             cur.execute(
@@ -744,6 +916,8 @@ def main() -> None:
                             "segment_label": "完整版 v1 · ASR 草稿（历史）",
                             "superseded_by_segment_id": str(SEGMENT_ID),
                             "revision": "v1-asr-draft",
+                            "metadata_status": "archived",
+                            "verification": VERIFICATION,
                             "media": {
                                 "video": "/media/demo/full_draft/full_draft_placeholder.mp4",
                                 "audio": "/media/demo/full_draft/full_draft_16k_mono.m4a",
@@ -766,6 +940,8 @@ def main() -> None:
                             "is_default": False,
                             "segment_label": "完整版 v1 · ASR 草稿（历史）",
                             "superseded_by_segment_id": str(SEGMENT_ID),
+                            "metadata_status": "archived",
+                            "verification": VERIFICATION,
                         }
                     ),
                     str(V1_SEGMENT_ID),
@@ -786,9 +962,10 @@ def main() -> None:
             "content_item_id": str(CONTENT_ITEM_ID),
             "utterances": scalar("SELECT count(*) FROM utterances WHERE segment_id = %s", (SEGMENT_ID,)),
             "word_occurrences": scalar("SELECT count(*) FROM word_occurrences WHERE segment_id = %s", (SEGMENT_ID,)),
-            "official_cues": 657,
+            "source_cues": 657,
             "interpolated_words": timing_stats["interpolated"],
             "asr_matched_words": timing_stats["matched"],
+            "human_corrected_cues": overlay["cue_count"],
             "alignment": result,
         }
         assert stats["utterances"] == 208, stats

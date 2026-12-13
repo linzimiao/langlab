@@ -59,7 +59,7 @@ v0.1 的状态：
 
 - 视频：`availability_status='available'`，`retention_policy='metadata_and_derived_audio'`；
 - 片段：`status='active'`；
-- 字幕：verbatim 权威、cleaned 参考、JSON 词级；
+- 字幕：verbatim SRT 与词级 JSON（faster-whisper ASR + 66 句人工修正，`human_corrected`）；cleaned 参考副本已退役；完整版 v2 为剪映 AI（`unverified`）；
 - 资产：8 个本地对象，全部有 sha256；
 - 任务：6 个 `succeeded`；
 - 学习/积分/向量：空。
@@ -163,7 +163,7 @@ psql -d langlab -v ON_ERROR_STOP=1 -f db/verify.sql
 - schema/表/视图计数不是 9/113/12（含分 schema 计数）、缺 pgvector/HNSW/视图；
 - cue/occurrence/词条/说话人/停顿计数不符；
 - 视频/选择理由/主题数不符；
-- 资产数、sha256 格式、字幕版本数、权威版本数、任务状态不符；
+- 资产数、sha256 格式、字幕版本数、字幕 `verification` 覆盖、任务状态不符；
 - commitment/you/sit 出现次数不符；
 - 笔记不是 draft；
 - commitment FTS 不是 4 条；

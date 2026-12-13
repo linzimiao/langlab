@@ -245,8 +245,9 @@ def main() -> None:
             cur,
             """
             SELECT kind, language, format, version, cue_count, word_count, is_authoritative,
+                   metadata->>'verification' AS verification,
                    content_sha256, source_path
-            FROM subtitle_versions WHERE deleted_at IS NULL ORDER BY is_authoritative DESC, kind, version
+            FROM subtitle_versions WHERE deleted_at IS NULL ORDER BY kind, version
             """,
         )
         jobs = fetch(
@@ -508,7 +509,7 @@ def main() -> None:
                 "asset_sha256": f'{sum(1 for a in assets if a["sha256"])}/{len(assets)}',
                 "assets_bytes": asset_bytes,
                 "jobs_succeeded": f'{sum(1 for job in jobs if job["status"] == "succeeded")}/{len(jobs)}',
-                "authoritative_subtitles": sum(1 for s in subtitles if s["is_authoritative"]),
+                "subtitle_versions": len(subtitles),
                 "ledger_rows": counts.get("point_ledger", 0),
             },
             "acceptance": acceptance,
@@ -844,7 +845,7 @@ function init() {
     `不确定片段 ${d.segment.qc.uncertain_spans ?? '—'}`,
     `ASR ${d.segment.asr.model || '—'}`
   ].map(x => `<span class="chip gray">${esc(x)}</span>`).join('');
-  $('job-list').innerHTML = `<span class="chip gray">${d.subtitles.length} 个字幕版本</span><span class="chip gray">${d.governance.authoritative_subtitles} 个权威版本</span><span class="chip gray">${esc(d.jobs[0]?.status || '—')} 任务</span>`;
+  $('job-list').innerHTML = `<span class="chip gray">${d.subtitles.length} 个字幕版本</span><span class="chip gray">${d.governance.subtitle_versions} 个字幕版本 · AI 文本未认证</span><span class="chip gray">${esc(d.jobs[0]?.status || '—')} 任务</span>`;
 
   renderVideo();
   renderCorpus();
@@ -897,9 +898,9 @@ function renderVideo() {
     DATA.assets.items.map(a => `<tr><td>${esc(a.asset_type)}</td><td><code class="small">${esc(a.object_key)}</code></td>
       <td class="num">${fmtBytes(a.bytes)}</td><td>${esc(a.mime_type)}</td><td><code class="small">${esc(a.sha256).slice(0,16)}…</code></td></tr>`).join('') + '</tbody>';
 
-  $('subtitle-table').innerHTML = `<thead><tr><th>kind</th><th>格式</th><th>版本</th><th>cue</th><th>词</th><th>权威</th></tr></thead><tbody>` +
+  $('subtitle-table').innerHTML = `<thead><tr><th>kind</th><th>格式</th><th>版本</th><th>cue</th><th>词</th><th>校对状态</th></tr></thead><tbody>` +
     DATA.subtitles.map(s => `<tr><td>${esc(s.kind)}</td><td>${esc(s.format)}</td><td><code>${esc(s.version)}</code></td>
-      <td class="num">${s.cue_count ?? '—'}</td><td class="num">${s.word_count ?? '—'}</td><td>${s.is_authoritative ? '<span class="status ok">是</span>' : '<span class="status">否</span>'}</td></tr>`).join('') + '</tbody>';
+      <td class="num">${s.cue_count ?? '—'}</td><td class="num">${s.word_count ?? '—'}</td><td>${esc(s.verification || '—')}</td></tr>`).join('') + '</tbody>';
 
   $('job-table').innerHTML = `<thead><tr><th>任务</th><th>状态</th><th>完成</th></tr></thead><tbody>` +
     DATA.jobs.map(j => `<tr><td>${esc(j.job_type)}</td><td><span class="status ${statusClass(j.status)}">${esc(j.status)}</span></td><td class="small muted">${fmtDate(j.finished_at)}</td></tr>`).join('') + '</tbody>';
@@ -1057,7 +1058,7 @@ function renderGovernance() {
     ['视频许可', `${esc(DATA.video.license_status)} · ${esc(DATA.video.license_note || '无附加说明')}`],
     ['保留策略', `<code>${esc(DATA.video.retention_policy)}</code>`],
     ['对象存储', `${esc(DATA.assets.backends.join(', '))} · ${DATA.assets.items.length} 个资产 · ${fmtBytes(DATA.assets.total_bytes)} · sha256 ${g.asset_sha256}`],
-    ['处理链', `${g.jobs_succeeded} 个任务成功 · ${g.authoritative_subtitles} 个权威字幕版本`],
+    ['处理链', `${g.jobs_succeeded} 个任务成功 · ${g.subtitle_versions} 个字幕版本（AI 文本，未认证）`],
     ['原始视频', '已不在共享目录；仅保留元数据与派生音频/字幕资产'],
     ['删除口径', '软删除业务行；对象与原始媒体按保留策略单独清理，删除前先核对派生消费者']
   ]);

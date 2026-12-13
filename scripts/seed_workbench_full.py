@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Cut 0+1 outline for the 23:55 official-subtitle segment.
+"""Build the Cut 0+1 outline for the 23:55 剪映 AI subtitle segment.
 
 4 chapters -> 16 paragraphs -> 208 sentences -> chunks -> words, plus the two
 independent L4 axes (morpheme occurrences and letter-cluster occurrences) from
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DSN = os.environ.get("DATABASE_URL", "postgresql:///langlab")
 NAMESPACE = UUID("9a7c3d2e-5b1f-4a6c-8d0e-2f4b6a8c0d1e")
 DEMO = False
-REVISION = "v2-official-srt-2026-12-12"
+REVISION = "v2-jianying-ai-srt-2026-12-12"
 
 SECTIONS = [
     {
@@ -181,7 +181,7 @@ def main() -> None:
             """,
             (
                 knowledge_item_id,
-                Jsonb({"draft": False, "demo": False, "label": "Official v2 L4 dictionary", "revision": REVISION}),
+                Jsonb({"draft": False, "demo": False, "label": "剪映 AI v2 L4 dictionary", "revision": REVISION}),
             ),
         )
         definitions: dict[str, tuple[str, str, str]] = {}
@@ -222,7 +222,7 @@ def main() -> None:
             definition_refs[key] = version_id
 
         # -- one stable structure version ----------------------------------
-        version_id = uid("structure-version", str(material_id), "cut-0-1-official-v2")
+        version_id = uid("structure-version", str(material_id), "cut-0-1-jianying-ai-v2")
         cur.execute("SELECT version_no FROM core.content_versions WHERE id = %s", (version_id,))
         existing = cur.fetchone()
         if existing:
@@ -249,7 +249,7 @@ def main() -> None:
                 material_id,
                 version_no,
                 Jsonb({"schema_version": "workbench-cut-0-1-v1", "demo_structure": DEMO}),
-                sha256_text("workbench-cut-0-1-official-v2"),
+                sha256_text("workbench-cut-0-1-jianying-ai-v2"),
             ),
         )
         cur.execute(
@@ -334,8 +334,8 @@ def main() -> None:
             ordinal=0,
             start_ms=0,
             end_ms=total_ms,
-            text=material_title or "完整版 · 官方字幕 v2",
-            label="完整版 · 官方字幕 v2",
+            text=material_title or "完整版 · 剪映 AI 字幕 v2（自动识别 + 机翻）",
+            label="完整版 · 剪映 AI 字幕 v2（自动识别 + 机翻）",
             metadata={"demo_material": False, "draft": False, "revision": REVISION},
         )
 
@@ -588,7 +588,8 @@ def main() -> None:
             "summary": SUMMARY,
             "questions": questions,
             "speakers": speakers,
-            "source": "official_bilingual_srt",
+            "source": "jianying_ai_subtitles",
+            "source_verification": "unverified",
             "l4": {
                 "status": "sample_dictionary",
                 "morpheme_words": sorted(MORPHEME_WORDS),
@@ -613,7 +614,7 @@ def main() -> None:
             "UPDATE public.segments SET summary = %s, metadata = metadata || %s WHERE id = %s",
             (
                 SUMMARY_TEXT,
-                Jsonb({"structure": "workbench-cut-0-1-official-v2", "node_count": len(rows)}),
+                Jsonb({"structure": "workbench-cut-0-1-jianying-ai-v2", "node_count": len(rows)}),
                 segment_id,
             ),
         )

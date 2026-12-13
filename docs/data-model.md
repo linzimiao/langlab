@@ -70,7 +70,7 @@
 | `pauses` | 停顿时段：`UNIQUE(segment_id, start_seconds)`、`after_occurrence_id`、种类 |
 | `media_assets` | 二进制对象元数据：后端/对象键、sha256、字节数、MIME、尺寸/时长 |
 | `processing_jobs` | 可复现处理任务：类型、状态、输入/输出资产、参数、错误/时间 |
-| `subtitle_versions` | 字幕/词级 JSON 版本：kind/format/version、内容哈希、权威标记 |
+| `subtitle_versions` | 字幕/词级 JSON 版本：kind/format/version、内容哈希、legacy `is_authoritative`（当前全部为 false） |
 | `phrases` | 词块/习语/语篇标记：`UNIQUE(language, normalized)`、类型、频次 |
 | `phrase_occurrences` | 词块出现位置：起止 occurrence 外键 |
 | `grammar_patterns` | 可复用语法模式：slug、pattern、等级、标签、例句 |
@@ -202,7 +202,7 @@
 | `public.v_video_catalog` | 视频目录：平台、主题数组、选择理由、许可/保留/可用性 |
 | `core.materials` | 反腐蚀视图：片段 + 视频源（未删除） |
 | `core.media_assets` | 反腐蚀视图：媒体对象元数据 |
-| `core.transcripts` | 反腐蚀视图：字幕版本与权威标记 |
+| `core.transcripts` | 反腐蚀视图：字幕版本与 legacy 标记 |
 | `core.sentences` | 反腐蚀视图：utterance + 说话人 |
 | `core.lexemes` | 反腐蚀视图：词条/lemma |
 | `core.phrases` | 反腐蚀视图：词块 |
@@ -232,9 +232,11 @@ v0.1 不做自动词形还原，`lemma = normalized`（小写、去边缘标点�
 
 ### 5.3 字幕版本
 
-`subtitle_versions` 用 `kind`（verbatim/cleaned/translated/platform）+ `format`（srt/vtt/json）+ `version` 区分。唯一索引使用 `COALESCE(segment_id, zero_uuid)`，允许视频级字幕（segment 为空）和片段级字幕共存。第 1 段有 3 个版本：verbatim SRT（权威）、cleaned SRT（参考）、word-level JSON（`version=words-v1`）。
+`subtitle_versions` 用 `kind`（verbatim/cleaned/translated/platform）+ `format`（srt/vtt/json）+ `version` 区分。唯一索引使用 `COALESCE(segment_id, zero_uuid)`，允许视频级字幕（segment 为空）和片段级字幕共存。第 1 段保留 2 个版本：verbatim SRT 与 word-level JSON（`version=words-v1`），均为 faster-whisper ASR + 66 句人工修正，`verification=human_corrected`；cleaned 参考副本已软退役，不再作为字幕版本。
 
 0014 起增加 `content_hash`（内容规范化哈希）与 `is_baseline`；既有行标记为 baseline，之后只在内容哈希变化时插入新行，同一 scope 的相同内容由唯一索引去重。`subtitle_versions` 的 DELETE 与内容字段 UPDATE 被触发器拒绝，版本只增不改。`utterances.subtitle_version_id` 固定每条 cue 产生时的字幕版本；不同版本的 cue 各自有唯一 `(subtitle_version_id, idx)`，legacy 行仍由 `(segment_id, idx)` 部分唯一索引约束。`content_sha256` 继续用于与 `media_assets.sha256` 交叉校验。
+
+完整版 v2 的 657 条中英 cue 来自剪映 AI（自动识别 + 机翻）：英文母本 `master_en.srt`、中文母本 `master_zh.srt`，派生对齐在 `full_master_alignment.json`。三者均标 `verification=unverified`；`is_authoritative` 仅为 legacy 字段，已全部为 false。66 句人工修正覆盖 0–224.6 s，作为 `human_corrections` overlay 合并进对齐数据，不改写两语言母本。未来可信度流程见 `docs/data/subtitle-provenance.md`。
 
 ### 5.4 模块事件与活动事件
 

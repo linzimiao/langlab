@@ -46,7 +46,7 @@ def test_baseline_counts(conn):
         "pauses": 13,
         "assets": expected_assets,
         "jobs": expected_jobs,
-        "subtitles": 3,
+        "subtitles": 2,
         "sessions": 0,
     }
 
@@ -148,11 +148,20 @@ def test_media_hashes_and_sizes(conn):
         text(
             """
             SELECT count(*) FROM subtitle_versions
-            WHERE kind = 'verbatim' AND format = 'srt' AND is_authoritative
+            WHERE is_authoritative
             """
         )
     ).scalar_one()
-    assert authoritative == 1
+    assert authoritative == 0
+    verified = conn.execute(
+        text(
+            """
+            SELECT count(*) FROM subtitle_versions
+            WHERE metadata->>'verification' IS NULL
+            """
+        )
+    ).scalar_one()
+    assert verified == 0
 
 
 def test_full_text_search(conn):

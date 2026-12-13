@@ -121,7 +121,7 @@ def test_segment_cues_and_words(client, seed_ids):
     assert body["stats"]["word_occurrence_count"] == 701
     assert body["stats"]["speaker_count"] == 2
     assert body["stats"]["pause_count"] == 13
-    assert len(body["subtitle_versions"]) == 3
+    assert len(body["subtitle_versions"]) == 2
 
     cues = client.get(f"/api/v1/segments/{seed_ids['segment_id']}/cues", params={"limit": 5})
     assert cues.status_code == 200
@@ -169,7 +169,7 @@ def test_stats(client):
     assert body["pauses"] == 13
     expected_assets, _ = expected_media_counts()
     assert body["media_assets"] == expected_assets
-    assert body["subtitle_versions"] == 3
+    assert body["subtitle_versions"] == 2
     assert body["practice_sessions"] == 0
 
 

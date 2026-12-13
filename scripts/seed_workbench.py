@@ -290,13 +290,13 @@ def main() -> None:
         utterances = cur.fetchall()
         if len(utterances) != 66:
             raise SystemExit(f"expected 66 utterances, got {len(utterances)}")
-        translations_by_idx = load_official_translations(utterances)
+        translations_by_idx = load_master_translations(utterances)
         if translations_by_idx:
             missing = sorted(
                 set(range(1, len(utterances) + 1)) - set(translations_by_idx)
             )
             if missing:
-                raise SystemExit(f"official translations missing for sentences: {missing}")
+                raise SystemExit(f"machine translations missing for sentences: {missing}")
 
         cur.execute(
             """
@@ -746,6 +746,8 @@ def main() -> None:
                 for idx, text in sorted(translations_by_idx.items())
                 if idx in sentence_nodes
             },
+            "translation_source": "jianying_ai_subtitles",
+            "translation_verification": "unverified",
             "summaries": [
                 {
                     "scope": "material",
@@ -855,7 +857,7 @@ def main() -> None:
         print("counts:", dict(sorted(counts.items())))
         print("material:", material_id)
         print("summary/questions/speakers: demo payload", len(questions), len(speakers))
-        print("translations:", len(translations_by_idx), "sentences (official bilingual srt)")
+        print("translations:", len(translations_by_idx), "sentences (jianying ai zh srt)")
 
 
 CUE_TIME_RE = re.compile(
@@ -876,14 +878,14 @@ def join_zh(parts: list[str]) -> str:
     return out
 
 
-def load_official_translations(utterances: list[tuple]) -> dict[int, str]:
-    """Map real official Chinese cues onto the demo sentence windows.
+def load_master_translations(utterances: list[tuple]) -> dict[int, str]:
+    """Map the 剪映 AI Chinese cues onto the demo sentence windows.
 
-    The demo is the first 3:44 of the official bilingual interview. Cues are
-    assigned to the sentence with the largest time overlap; nothing is
-    generated when the official source has no cue for a window.
+    The demo is the first 3:44 of the full interview. Cues are assigned to the
+    sentence with the largest time overlap; nothing is generated when the
+    machine-translated source has no cue for a window.
     """
-    path = ROOT / "data" / "seed" / "official_bilingual.srt"
+    path = ROOT / "data" / "seed" / "master_zh.srt"
     if not path.exists():
         return {}
     blocks = re.split(r"\r?\n\r?\n", path.read_text(encoding="utf-8-sig").strip())

@@ -4,7 +4,8 @@
 Input (read-only):
   /data/shared/media-lab/out/seg01_verbatim_words.json
   /data/shared/media-lab/out/seg01_verbatim.srt
-  /data/shared/media-lab/out/seg01_cleaned_reference_only.srt
+  optionally /data/shared/media-lab/out/seg01_cleaned_reference_only.srt,
+  kept only as a historical export artefact (no subtitle version is seeded)
   plus the referenced media/artefact files for sha256 metadata.
 
 The script is idempotent: all ids are deterministic UUIDv5 values and every
@@ -751,7 +752,7 @@ def main() -> None:
                             "content_sha256": hashlib.sha256(raw).hexdigest(),
                             "cue_count": cue_count,
                             "word_count": word_count,
-                            "is_authoritative": key == "verbatim-srt",
+                            "is_authoritative": False,
                             "metadata": metadata,
                             "deleted_at": None,
                         },
@@ -769,8 +770,16 @@ def main() -> None:
                     content_sha256=hashlib.sha256(raw).hexdigest(),
                     cue_count=cue_count,
                     word_count=word_count,
-                    is_authoritative=key == "verbatim-srt",
+                    is_authoritative=False,
                     metadata=metadata,
+                )
+                cur.execute(
+                    """
+                    UPDATE public.subtitle_versions
+                    SET is_authoritative = false, metadata = metadata || %s
+                    WHERE id = %s
+                    """,
+                    (Jsonb(metadata), version_id),
                 )
                 return version_id
 
@@ -788,19 +797,9 @@ def main() -> None:
                     "fillers_kept": True,
                     "corrections": 10,
                     "uncertain_spans": 3,
-                },
-            )
-            add_subtitle(
-                "cleaned-srt",
-                "cleaned",
-                "srt",
-                OUT / "seg01_cleaned_reference_only.srt",
-                cue_count=66,
-                word_count=None,
-                content=seed_input("seg01_cleaned_reference_only.srt").read_text(encoding="utf-8"),
-                metadata={
-                    "reference_only": True,
-                    "note": "Punctuation/casing normalized, fillers removed; not the learning source of truth.",
+                    "source": "faster_whisper_asr",
+                    "verification": "human_corrected",
+                    "correction_scope_seconds": [0.0, 224.6],
                 },
             )
             add_subtitle(
@@ -817,6 +816,9 @@ def main() -> None:
                     "corrections": 10,
                     "uncertain_spans": 3,
                     "asr": source["asr"],
+                    "source": "faster_whisper_asr",
+                    "verification": "human_corrected",
+                    "correction_scope_seconds": [0.0, 224.6],
                 },
                 version="words-v1",
             )

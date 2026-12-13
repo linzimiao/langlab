@@ -223,9 +223,12 @@ def main() -> None:
                 content_sha256=hashlib.sha256(srt_path.read_bytes()).hexdigest(),
                 cue_count=len(cues),
                 word_count=len(words),
-                is_authoritative=True,
+                is_authoritative=False,
                 metadata={
                     "draft": True,
+                    "archived": True,
+                    "source": "faster_whisper_asr_draft",
+                    "verification": "unverified",
                     "speaker_labels": True,
                     "asr": source["asr"],
                     "diarization": source["diarization"],
@@ -233,6 +236,25 @@ def main() -> None:
                     "uncertain_spans": len(uncertain),
                     "note": DRAFT_NOTE,
                 },
+            )
+            cur.execute(
+                """
+                UPDATE public.subtitle_versions
+                SET is_authoritative = false,
+                    metadata = metadata || %s
+                WHERE id = %s
+                """,
+                (
+                    Jsonb(
+                        {
+                            "draft": True,
+                            "archived": True,
+                            "source": "faster_whisper_asr_draft",
+                            "verification": "unverified",
+                        }
+                    ),
+                    subtitle_version_id,
+                ),
             )
 
             # Utterances ------------------------------------------------------
