@@ -9,9 +9,9 @@
 | 范围 | 文件数 | 大小 |
 | --- | ---: | ---: |
 | 媒体项目文件（`/data/shared/media-lab`） | 209 | 131.2 MiB |
-| 平台文件（`/data/shared/langlab`） | 609 | 38.4 MiB |
+| 平台文件（`/data/shared/langlab`） | 618 | 38.5 MiB |
 | 环境缓存（模型） | 38 | 4.45 GiB |
-| 合计 | 856 | 4.62 GiB |
+| 合计 | 865 | 4.62 GiB |
 | 缺失记录（不计入合计） | 1 | — |
 
 **一句话结论：** 7 项媒体主要交付物、2 张验收截图、临时 MP4 与源音频均在；同时平台目录已落地数据架构文档、35 表数据库、邮箱魔法链接认证、只读/登录后写 API、ERD 与数据验收台。完整原视频 `src/video_raw.m4s` 已删除，因此 90 张字幕截图与关键帧是本地唯一影像证据，不可从本地原视频重建。
@@ -37,12 +37,12 @@
 | 中间件（intermediate） | 1 | 36.3 KiB | 可再生的中间产物 |
 | 交付物（final） | 19 | 2.8 MiB | 对外交付物 |
 | 证据（evidence） | 113 | 28.7 MiB | ASR/VAD/截图/日志等证据 |
-| 文档（doc） | 137 | 1.5 MiB | 质检与校对文档 |
-| 脚本（script） | 145 | 1.7 MiB | 可复用脚本 |
+| 文档（doc） | 144 | 1.5 MiB | 质检与校对文档 |
+| 脚本（script） | 147 | 1.7 MiB | 可复用脚本 |
 
 状态分布（媒体项目文件）：已归档 134 · 临时 53 · 使用中 21 · 已弃用 1
 
-状态分布（平台文件）：使用中 606 · 已归档 3
+状态分布（平台文件）：使用中 615 · 已归档 3
 
 ## 3. 关键交付物与待处理项
 
@@ -313,7 +313,7 @@
 | TMP-048 | `media-lab/work/video_url_new.txt` | — | 临时文件 | 一次性签名媒体 URL（已过期） | Bilibili playurl 响应提取 | — | — | Text | v1 | 696 B | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求 playurl 获取 | `787546aa9ed6` | 敏感/过期链接，不应进入 Git/发布包。 |
 | TMP-049 | `media-lab/work/view.json` | — | 临时文件 | 视频元数据响应（标题/时长/分P），不含媒体本体 | Bilibili 公开 API 响应 | — | — | JSON | v1 | 1.9 KiB | 临时 | 立即清理 | 立即；本次治理不执行删除 | langlab | 可重建 · 可重新请求公开 API（可能 412） | `4a6f643230a8` | 临时接口响应；签名 URL 不应长期保留。 |
 
-## 6. 平台文件（langlab，609 项，完整字段）
+## 6. 平台文件（langlab，618 项，完整字段）
 
 范围为 `/data/shared/langlab` 下的文档、脚本、数据库、API、静态交付物与验收截图；生成索引自身不列入。
 
@@ -456,6 +456,13 @@
 | DOC-137 | `langlab/deploy/README.md` | 文档 | Ubuntu 24.04 单机部署手册：基础环境、建库、构建、systemd、Nginx/TLS、备份与更新回滚。 | 人工编写（部署资产） | — | — | Markdown | v1.0 | 8.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工编写的部署手册 | `07aad96d2e72` | 生产路径 /opt/langlab；域名与密钥均为占位符。 |
 | DOC-138 | `langlab/docs/product/workbench/CUT_2.md` | 文档 | 第 2 刀（2.0）开工前契约：结构纠偏、缩放字号、歌词流/结构镜头、语言层/UI 清理、同步/音频轨/烧录字幕，含 In/Out、数据/API、C2/D2 验收、部署与回滚。 | 人工编写（产品契约，待用户确认） | DOC-128, DOC-129, DOC-130, DOC-131, DOC-132, DOC-133, DOC-136 | — | Markdown | v0.1 | 83.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的开工前契约，用户确认后作为 2.0 实现依据 | `ecd6190175b9` | 仅文档；未改产品代码、迁移、前后端。实现须待用户确认后开始；CUT_0_1 §11.1 的第 2 刀=Edit 口径已被本文 supersede。 |
 | DOC-139 | `langlab/docs/data/subtitle-provenance.md` | 文档 | 字幕来源与可信度流程说明：当前剪映 AI 字幕事实、母本结构、字段约定、未来人工确认流程与迁移回滚。 | 人工编写（字幕资产整合任务） | SRC-184, SRC-185, SRC-187, SCR-153 | — | Markdown | v1.0 | 4.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护的流程说明；当前可信度流程未实现 | `dbbc2f161087` | 当前全部全片字幕均为未认证 AI 文本；未来流程（学习提问 → AI 回答 → 人工确认）本轮只记录，不实现。 |
+| DOC-140 | `langlab/AGENTS.md` | 文档 | 多 AI 工具协作基线：事实源、硬规则、提交/PR/交接规范。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 4.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `e15a11a17c58` | 2026-12-14 多 AI 工具同步基线；CLAUDE.md 与 .github/copilot-instructions.md 指向本文件。 |
+| DOC-141 | `langlab/STATUS.md` | 文档 | 交付状态快照：分支、PR、已验证结果、风险与 Windows 接入命令。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 4.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，随交付更新 | `732983621b1e` | 2026-12-14 基线；合并后以 master 上的实际分支/PR 状态为准。 |
+| DOC-142 | `langlab/docs/ops/CLOUD_ONLY.md` | 文档 | 云端独有资产清单：媒体、备份、证据、日志、部署包与 worktree 的敏感性/恢复方式。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 4.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护；目录数字可由 cloud-assets.json 复核 | `70b6a500ae23` | 2026-12-14 多 AI 工具同步基线；密钥只记录位置。 |
+| DOC-143 | `langlab/docs/collaboration/SYNC_PROTOCOL.md` | 文档 | 多 AI 工具同步协议：开工握手、分支/文件所有权、冲突处理与收工交接。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 4.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `8e05bc2a3895` | 2026-12-14 多 AI 工具同步基线。 |
+| DOC-144 | `langlab/CLAUDE.md` | 文档 | Claude Code 入口：一句指向 AGENTS.md。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 137 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `6b2028a84318` | 2026-12-14 基线；不重复协作规则。 |
+| DOC-145 | `langlab/.github/copilot-instructions.md` | 文档 | GitHub Copilot 入口：一句指向 AGENTS.md。 | 人工编写（多 AI 工具同步基线任务） | — | — | Markdown | v1.0 | 146 B | 使用中 | 项目周期 | 项目归档时 | langlab | 不可重建 · 人工维护，不可自动重建 | `18d216b5d39e` | 2026-12-14 基线；不重复协作规则。 |
+| DOC-146 | `langlab/docs/ops/cloud-assets.json` | 文档 | 云端资产机器可读清单：路径、大小、sha256/目录树哈希、敏感性、可重建性与恢复方式。 | 人工编写（多 AI 工具同步基线任务） | — | — | JSON | v1.0 | 13.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 重新扫描 /data/shared 下资产并计算文件 sha256 / 目录 tree_sha256 | `1a452b49509c` | 2026-12-14 生成；不包含密钥、Token 或连接串明文。 |
 | EVD-135 | `langlab/artifacts/data-foundation-erd.png` | 证据 | ERD 页面 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-007 | — | PNG | v0.1 | 269.8 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `000e5cba470f` | 1440x1000；无控制台错误、无外部请求。 |
 | EVD-136 | `langlab/artifacts/data-console-overview.png` | 证据 | 数据验收台概览页 Chromium 验收截图 | Playwright/Chromium 截图 | FIN-009 | — | PNG | v0.1 | 242.6 KiB | 使用中 | 证据归档 | 项目归档时；证据保留至归档期 | langlab | 可重建 · 重跑 Playwright 截图 | `f3ab2a0208be` | 1440x1000；14 项验收检查全部通过。 |
 | EVD-137 | `langlab/docs/health/health-snapshot.json` | 证据 | 最近一次 make health 的机器可读快照（schema v2）：16 项 Gate、置信度与上限、生产证据、盲区、证据层级与历史。 | 由 scripts/healthcheck.py 生成 | — | — | JSON | v2.0 | 53.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 由生成器重建 | `c517de93b771` | 平台文件；2026-12-06 治理审查补齐时登记。 |
@@ -698,7 +705,7 @@
 | SCR-119 | `langlab/scripts/reconcile_activity_events.py` | 脚本 | listening 新事件与 core 信封对账：missing/mismatched/core-only 样本与退出码。 | 测试/脚本 | — | — | Python | v0.1 | 1.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 只读对账脚本，可重复运行 | `2d58bd6bb124` | 2B 研究信封；对账查询与健康门禁输入。 |
 | SCR-120 | `langlab/tests/test_research_envelope.py` | 脚本 | 2B 研究信封测试：字段映射、100% 镜像/对账 0 差异、SAVEPOINT 失败保留主事件。 | 测试/脚本 | — | — | Python | v0.1 | 10.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · pytest；可重复运行 | `e17385e458d8` | 2B 研究信封；字段映射、镜像与失败隔离测试。 |
 | SCR-121 | `langlab/tests/test_lexicon.py` | 脚本 | 2B 词元/词形测试：回填覆盖、seed 幂等、第二素材复用与唯一约束。 | 测试/脚本 | — | — | Python | v0.1 | 8.6 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · pytest；可重复运行 | `e684cbfe61ab` | 2B 词元/词形；回填、幂等与跨素材复用测试。 |
-| SCR-122 | `langlab/api/workbench.py` | 脚本 | 工作台切片 API：结构树、viewer state、内容版本/发布指针、annotations、个人 overlays 切分/合并/导出/删除、simulate-version 与 activity_events 双写。 | 人工编写（实现任务） | SCR-019, DOC-134 | SCR-125, SCR-126 | Python | v1.0 | 82.0 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · uvicorn api.main:app 挂载 /api/workbench | `bd4d1cc36f92` | 路由前缀 /api/workbench；canonical 结构只读；版本按 (material, lens) 发布指针解析，旧基版本返回 stale。 |
+| SCR-122 | `langlab/api/workbench.py` | 脚本 | 工作台切片 API：结构树、viewer state、内容版本/发布指针、annotations、个人 overlays 切分/合并/导出/删除、simulate-version 与 activity_events 双写。 | 人工编写（实现任务） | SCR-019, DOC-134 | SCR-125, SCR-126 | Python | v1.0 | 82.3 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · uvicorn api.main:app 挂载 /api/workbench | `b820e08463d3` | 路由前缀 /api/workbench；canonical 结构只读；版本按 (material, lens) 发布指针解析，旧基版本返回 stale。 |
 | SCR-123 | `langlab/scripts/seed_workbench.py` | 脚本 | 种子脚本：为 Segment 01 生成 1,012 节点演示结构树、词/字母组合 occurrence、知识条目版本与演示标注。 | 人工编写（实现任务） | DOC-134, SRC-171 | SCR-126 | Python | v1.0 | 42.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/seed_workbench.py；按 structure v1 行数幂等跳过 | `5cc7325b77ae` | 2 章/4 段/66 句/210 语块/701 词/18 词素/10 字母组合；演示素材与演示结构明确标注。 |
 | SCR-124 | `langlab/scripts/gen_waveform.py` | 脚本 | 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。 | 人工编写（实现任务） | DOC-134 | — | Python | v1.0 | 959 B | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 scripts/gen_waveform.py | `7a99e23840f2` | 仅本地开发资产；不改数据库。 |
 | SCR-125 | `langlab/scripts/workbench_acceptance.js` | 脚本 | Playwright P-01–P-08 验收脚本：画布/LOD/选择同步/状态保持/三轨显隐/个人层/版本 stale 与零 console error。 | 人工编写（实现任务） | DOC-132, DOC-134 | — | JavaScript | v1.0 | 31.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · node scripts/workbench_acceptance.js（需 5173/8000 开发栈） | `cc7340ea5adb` | 结果写 artifacts/preview-slice/acceptance-results.json；8/8 通过。 |
@@ -730,9 +737,11 @@
 | SCR-151 | `langlab/scripts/measure_wb_first_open.mjs` | 脚本 | 测量 Workbench 冷/热首开可用时间，并记录 926MB 视频与音频的实际下载字节和 API 耗时。 | 人工编写（2.1 修补） | — | — | JavaScript | v1.0 | 7.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · WB_BASE=... node scripts/measure_wb_first_open.mjs | `ab97f5691850` | 冷/热各 3 次；可选 abort mp4 对照；输出 first-open-results.json。 |
 | SCR-152 | `langlab/tests/test_full_translations.py` | 脚本 | 纯数据测试：完整版 208 句全覆盖、官方 cue 总数 657、每句源行与译文非空。 | 人工编写（2.1 修补） | SCR-147 | — | Python | v1.0 | 1.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · python3 -m pytest tests/test_full_translations.py | `d194cf3f42d0` | 不连接数据库；校验 seed_full_translations.translations() 的确定性结果。 |
 | SCR-153 | `langlab/migrations/versions/0021_subtitle_provenance.py` | 脚本 | 字幕来源迁移：改指 master_en/zh 母本、退役 cleaned 参考副本、清零 authoritative 标记、递归清理 official/权威元数据。 | 人工编写（字幕资产整合任务） | — | — | Python | v1.0 | 10.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 可恢复 source_path/is_authoritative/软删除 | `d59e19905483` | 临时关闭不可变触发器以更新 source_path；无硬删除；JSON 清洗函数在迁移内创建并删除。 |
-| SCR-154 | `langlab/migrations/versions/0022_subtitle_surface.py` | 脚本 | 字幕表层迁移：viewer_states.subtitle_mode 的 app 归一为 flow，引入 flow/caption 互斥表面并设置默认值。 | 人工编写（cut 2 visual fix） | — | — | Python | v1.0 | 2.9 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 恢复 app 模式约束 | `66703535556c` | 0021 之后的下一个迁移；只改约束与既有行，不删除数据。 |
-| SCR-155 | `langlab/migrations/versions/0023_selection_rebind_event.py` | 脚本 | 工作台事件迁移：把 selection_rebind 加入允许的工作台事件类型。 | 人工编写（cut 2 visual fix） | — | — | Python | v1.0 | 2.7 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 恢复旧事件清单 | `6ea1b65e9028` | 0022 之后的下一个迁移；只替换 CHECK 约束。 |
+| SCR-154 | `langlab/migrations/versions/0022a_subtitle_surface_expand.py` | 脚本 | 字幕表层迁移（纯 DDL）：放宽 viewer_states.subtitle_mode 约束以接受 flow/caption；不改任何行、不改默认值。 | 人工编写（cut 2 visual fix / A′ 迁移拆分） | — | — | Python | v1.0 | 2.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 恢复旧约束（存在 flow/caption 行时显式失败） | `b3aa07f4138c` | 可单独先行上线，老前端照常读写 app；行归一与默认值切在 0022b。 |
+| SCR-155 | `langlab/migrations/versions/0023_selection_rebind_event.py` | 脚本 | 工作台事件迁移：把 selection_rebind 加入允许的工作台事件类型。 | 人工编写（cut 2 visual fix） | — | — | Python | v1.0 | 2.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 恢复旧事件清单 | `fdf167e7236f` | 0022 之后的下一个迁移；只替换 CHECK 约束。 |
 | SCR-156 | `langlab/web/scripts/build-info.mjs` | 脚本 | 构建后生成 dist/BUILD_INFO 与 SHA256SUMS，用于前端构建可复现性校验。 | 人工编写（cut 2 visual fix） | — | — | JavaScript | v1.0 | 1.8 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · cd web && npm run build | `95547898b490` | 由 web/package.json build 脚本在 vite build 后调用；CI web-dist-repro 比较两次构建哈希。 |
+| SCR-157 | `langlab/scripts/repo_sync_status.py` | 脚本 | 只读显示当前分支、HEAD、upstream、ahead/behind、dirty 文件与 origin/master 相对位置。 | 人工编写（多 AI 工具同步基线任务） | — | — | Python | v1.0 | 2.1 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 人工维护；运行 python3 scripts/repo_sync_status.py | `9a8d55667f2f` | 2026-12-14 多 AI 工具同步基线；无网络访问、无写入。 |
+| SCR-158 | `langlab/migrations/versions/0022b_subtitle_surface_backfill.py` | 脚本 | 字幕表层数据订正：viewer_states.subtitle_mode 的 app 归为 flow、默认值切到 flow，前后打印影响行数。 | 人工编写（cut 2 visual fix / A′ 迁移拆分） | — | — | Python | v1.0 | 2.4 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · alembic upgrade head；downgrade 把 flow 还原为 app（存在 caption 行时显式阻止） | `7b892c4c640c` | 必须在新前端部署后执行；窗口期风险由 0022a/0022b 拆分消除。 |
 | SRC-003 | `langlab/data/seed/media_assets.json` | 源文件 | 8 个媒体资产的便携 fixture（相对路径、字节数、sha256、PNG 尺寸），供无媒体环境重建 seed。 | 从 media-lab 实测资产提取 | — | — | JSON | v1.0 | 1.2 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `c0fda08b69e7` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-005 | `langlab/data/seed/seg01_verbatim.srt` | 源文件 | Segment 01 逐字 SRT 便携副本，供 seed 与 CI 使用，不改动原交付物。 | 复制自 media-lab/out/seg01_verbatim.srt | — | — | SRT | v1.0 | 6.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `911b62a81fcc` | 平台文件；2026-12-06 治理审查补齐时登记。 |
 | SRC-006 | `langlab/data/seed/seg01_verbatim_words.json` | 源文件 | Segment 01 逐词 JSON 便携副本，供 seed 与 CI 使用。 | 复制自 media-lab/out/seg01_verbatim_words.json | — | — | JSON | v1.0 | 147.5 KiB | 使用中 | 项目周期 | 项目归档时 | langlab | 可重建 · 可重建 | `b1eb174f7247` | 平台文件；2026-12-06 治理审查补齐时登记。 |

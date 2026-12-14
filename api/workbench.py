@@ -115,6 +115,11 @@ def _normalized_mask(media: dict) -> dict:
         height = float(raw.get("heightPct", raw.get("height_pct", 28.5)))
     except (TypeError, ValueError):
         top, height = 69.0, 28.5
+    if (top, height) == (78.0, 22.0):
+        # Pre-cut-2 assets stored the old hard-coded calibration. Content rows are
+        # immutable, so the legacy pair is read as "unset" instead of being
+        # rewritten in place.
+        top, height = 69.0, 28.5
     if not (0 <= top <= 100 and 0 < height <= 100 and top + height <= 100):
         top, height = 69.0, 28.5
     return {"topPct": top, "heightPct": height}

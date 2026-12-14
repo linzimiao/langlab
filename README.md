@@ -1,5 +1,7 @@
 # LangLab
 
+> 协作入口：`AGENTS.md`（所有 AI 工具） · `STATUS.md`（当前交付状态） · `docs/collaboration/SYNC_PROTOCOL.md`（多工具同步协议） · `docs/index.md`（文档地图）
+
 把真实英语访谈变成**逐词可回听、来源可追溯、流程可复制**的学习数据。当前以 Segment 01（Bilibili `BV136HQ6WEY8`，0–224.6 s）为第一条完整语料，建立了 PostgreSQL 数据底座、四域解耦 API、听力精听 Web 应用与可执行的治理/健康检查。
 
 > 当前阶段：**v0.3 阶段 3 · 口语尝试与评分 MVP**。六模块注册表、字幕包、append-only 事件账本与听力 MVP 已落地；口语支持任意对齐单元正/倒放模仿、浏览器特征提取、四维评分基线、反馈节流、自评后对比与尝试历史。默认不上传原始录音，评分不可冒充教师或考试分数；完整阅读管线、LLM 反馈与生产级评分模型仍不在本轮范围。邮箱魔法链接登录、会话/CSRF 与应用层多用户隔离已实现；数据库 RLS、真实邮件投递、法律审核与生产部署仍未完成。详见 `docs/architecture/v0.3-stage3-implementation.md` 与 `docs/audit/remediation-plan.md`。

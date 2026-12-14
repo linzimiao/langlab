@@ -1,7 +1,7 @@
 """Allow the selection_rebind workbench event.
 
 Revision ID: 0023_selection_rebind
-Revises: 0022_subtitle_surface
+Revises: 0022b_subtitle_surface_backfill
 Create Date: 2026-12-13
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "0023_selection_rebind"
-down_revision = "0022_subtitle_surface"
+down_revision = "0022b_subtitle_surface_backfill"
 branch_labels = None
 depends_on = None
 
@@ -95,7 +95,10 @@ def _event_check(events: tuple[str, ...]) -> str:
 
 
 def upgrade() -> None:
-    op.execute("ALTER TABLE core.activity_events DROP CONSTRAINT activity_events_event_type_check")
+    op.execute(
+        "ALTER TABLE core.activity_events "
+        "DROP CONSTRAINT IF EXISTS activity_events_event_type_check"
+    )
     op.execute(
         "ALTER TABLE core.activity_events ADD CONSTRAINT activity_events_event_type_check "
         + _event_check(NEW_EVENTS)
@@ -103,7 +106,10 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("ALTER TABLE core.activity_events DROP CONSTRAINT activity_events_event_type_check")
+    op.execute(
+        "ALTER TABLE core.activity_events "
+        "DROP CONSTRAINT IF EXISTS activity_events_event_type_check"
+    )
     op.execute(
         "ALTER TABLE core.activity_events ADD CONSTRAINT activity_events_event_type_check "
         + _event_check(PREVIOUS_EVENTS)
