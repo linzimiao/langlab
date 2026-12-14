@@ -144,6 +144,40 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
+  web-dist-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: First clean build
+        run: npm run build
+      - name: Keep first hashes
+        run: cp dist/SHA256SUMS /tmp/langlab-dist-first.sha256
+      - name: Second clean build
+        run: |
+          rm -rf dist
+          npm run build
+      - name: Compare build hashes
+        run: diff -u /tmp/langlab-dist-first.sha256 dist/SHA256SUMS
+      - name: Upload build info
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist-info
+          path: |
+            web/dist/BUILD_INFO
+            web/dist/SHA256SUMS
+          if-no-files-found: error
+
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 15

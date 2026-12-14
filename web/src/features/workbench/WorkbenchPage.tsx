@@ -13,7 +13,7 @@ import {
   buildWorld,
   boundsOf,
   fitViewport,
-  formatTime,
+  formatClock,
   mainZoomForLevel,
   nodeTitle,
   projectWorld,
@@ -207,7 +207,14 @@ function sentenceEnd(sentence: TranscriptSentence): number {
   return sentence.endMs ?? sentence.end_ms ?? sentenceStart(sentence);
 }
 
-const DEFAULT_BURNED_IN_MASK = { topPct: 78, heightPct: 22 };
+const DEFAULT_BURNED_IN_MASK = { topPct: 69, heightPct: 28.5 };
+const DEBUG_OPEN_KEY = "langlab.workbench.debug";
+const SURFACE_OPTIONS: Array<{ id: SubtitleMode; label: string }> = [
+  { id: "flow", label: "歌词流" },
+  { id: "caption", label: "字幕卡" },
+  { id: "original", label: "原字幕" },
+  { id: "off", label: "关" },
+];
 
 function normalizeBurnedInMask(
   raw: { topPct: number; heightPct: number } | undefined,
@@ -224,10 +231,15 @@ function normalizeBurnedInMask(
     height > 100 ||
     top + height > 100
   ) {
-    console.warn("workbench: invalid burnedInMask, falling back to 78/22", raw);
+    console.warn("workbench: invalid burnedInMask, falling back to 69/28.5", raw);
     return DEFAULT_BURNED_IN_MASK;
   }
   return { topPct: top, heightPct: height };
+}
+
+function normalizeSubtitleMode(raw: unknown): SubtitleMode {
+  if (raw === "caption" || raw === "original" || raw === "off") return raw;
+  return "flow";
 }
 
 function normalizeSelection(raw: unknown): SelectionState | null {
@@ -366,7 +378,7 @@ export function WorkbenchPage() {
   const [noteBusy, setNoteBusy] = useState(false);
   const [l4WordUid, setL4WordUid] = useState<string | null>(null);
 
-  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>("app");
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>("flow");
   const [subtitleSize, setSubtitleSize] = useState<SubtitleSize>(() => readSubtitleSize());
   const [showTranslation, setShowTranslation] = useState(false);
   const [captionPlacement, setCaptionPlacement] = useState<CaptionPlacement>("overlay");
@@ -380,6 +392,9 @@ export function WorkbenchPage() {
     () => new URLSearchParams(window.location.search).get("dev") === "1",
     [],
   );
+  const [debugOpen, setDebugOpen] = useState(
+    () => devMode || window.localStorage.getItem(DEBUG_OPEN_KEY) === "1",
+  );
   const [helpOpen, setHelpOpen] = useState(false);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -392,9 +407,12 @@ export function WorkbenchPage() {
   const media = tree?.material.media;
   const hasAudio = Boolean(media?.audio);
   const burnedIn = Boolean(media?.captionsBurnedIn);
-  const captionVisible = subtitleMode === "app" && (classicMode || burnedIn);
+  const surface: SubtitleMode =
+    classicMode && subtitleMode === "flow" ? "caption" : subtitleMode;
+  const flowVisible = surface === "flow";
+  const captionVisible = surface === "caption";
   const captionStack = captionVisible ? captionHeight + 8 : 0;
-  const waveVisible = hasAudio && subtitleMode !== "original";
+  const waveVisible = hasAudio && surface !== "original";
   const waveStack = waveVisible ? 56 : 0;
   const burnedInMask = useMemo(
     () => normalizeBurnedInMask(media?.burnedInMask),
@@ -411,7 +429,7 @@ export function WorkbenchPage() {
   const loopBeforePointerRef = useRef<LoopState | null>(null);
   const hydratedRef = useRef(false);
   const dirtyRef = useRef(false);
-  const restoredViewportRef = useRef(false);
+  const cameraKeyRef = useRef<string | null>(null);
   const followRef = useRef(follow);
   followRef.current = follow;
   const showTranslationRef = useRef(showTranslation);
@@ -477,7 +495,6 @@ export function WorkbenchPage() {
         Number.isFinite(previous.viewport.zoom) &&
         previous.viewport.zoom > 0
       ) {
-        restoredViewportRef.current = true;
         setViewport({
           cx: Number(previous.viewport.cx) || 0,
           cy: Number(previous.viewport.cy) || 0,
@@ -498,9 +515,9 @@ export function WorkbenchPage() {
       setFollow(previous.follow ?? true);
       setShowTranslation(translationFlag(previous.showTranslation));
       const burnedIn = Boolean(loadedTree.material.media.captionsBurnedIn);
-      const restoredMode = previous.subtitleMode ?? "app";
+      const restoredMode = normalizeSubtitleMode(previous.subtitleMode);
       setSubtitleMode(
-        restoredMode === "original" && !burnedIn ? "app" : restoredMode,
+        restoredMode === "original" && !burnedIn ? "flow" : restoredMode,
       );
       const restoredPlacement =
         (saved.saved && previous.captionPlacement) ||
@@ -523,15 +540,13 @@ export function WorkbenchPage() {
         setRestoreNotice(false);
       }
 
-      const firstSentenceUid =
-        loadedTranscript?.sentences?.[0]?.uid ??
-        [...loadedTree.nodes]
-          .filter((node) => node.level === "sentence")
-          .sort((a, b) => a.ordinal - b.ordinal)[0]?.uid ??
-        null;
-      const preferredFocus =
-        previous.focusNodeId ?? restoredSelection?.targetIds[0] ?? firstSentenceUid ?? null;
-      setFocusNodeId(preferredFocus);
+      const restoredFocus = previous.focusNodeId ?? null;
+      const focusKnown = restoredFocus
+        ? loadedTree.nodes.some((node) => node.uid === restoredFocus)
+        : false;
+      setFocusNodeId(
+        (previous.follow ?? true) || !focusKnown ? null : restoredFocus,
+      );
       setNotes(loadedTree.annotations ?? []);
       setStaleContent(Boolean(loadedTree.stale || loadedTranscript?.stale));
       hydratedRef.current = true;
@@ -546,7 +561,6 @@ export function WorkbenchPage() {
       setTranscript(null);
       setDetailLoaded(false);
       hydratedRef.current = false;
-      restoredViewportRef.current = false;
       try {
         requestCounts.current.materials += 1;
         const materials = await request<Material[]>(viewer, "/materials", {
@@ -740,6 +754,14 @@ export function WorkbenchPage() {
     () => nodes.filter((node) => node.level === "sentence"),
     [nodes],
   );
+  const translationBySentence = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const node of sentenceNodes) {
+      const raw = node.metadata?.translation_zh;
+      if (typeof raw === "string" && raw.trim()) map.set(node.uid, raw.trim());
+    }
+    return map;
+  }, [sentenceNodes]);
   const fallbackSentences = useMemo<TranscriptSentence[]>(
     () =>
       [...sentenceNodes]
@@ -759,12 +781,19 @@ export function WorkbenchPage() {
           startMs: node.startMs,
           endMs: node.endMs,
           text: node.text ?? node.label ?? "",
+          translationZh: translationBySentence.get(node.uid) ?? null,
           tokens: [],
         })),
-    [sentenceNodes],
+    [sentenceNodes, translationBySentence],
   );
-  const sentences =
-    transcriptSentences.length > 0 ? transcriptSentences : fallbackSentences;
+  const sentences = useMemo(() => {
+    if (transcriptSentences.length === 0) return fallbackSentences;
+    return transcriptSentences.map((sentence) => {
+      if (sentence.translationZh) return sentence;
+      const translation = translationBySentence.get(sentence.uid);
+      return translation ? { ...sentence, translationZh: translation } : sentence;
+    });
+  }, [transcriptSentences, fallbackSentences, translationBySentence]);
   const sentenceTiming = useMemo(
     () =>
       new Map(
@@ -913,15 +942,25 @@ export function WorkbenchPage() {
     () => new Set(renderedLayouts.map((layout) => layout.node.uid)),
     [renderedLayouts],
   );
-  const anchorUid = selectionTargetUid ?? focusNodeId ?? currentSentenceUid;
-  const anchorLayout = anchorUid && world ? world.byUid.get(anchorUid) ?? null : null;
-  const anchorOnScreen = Boolean(
-    anchorLayout &&
-      visibleLayouts.some((layout) => layout.node.uid === anchorLayout.node.uid) &&
-      isLayoutVisible(anchorLayout, viewport, canvasSize.width, canvasSize.height),
+  const cameraTargetUid = playback.follow
+    ? currentSentenceUid
+    : focusNodeId ?? currentSentenceUid;
+  const cameraLayout =
+    cameraTargetUid && world ? world.byUid.get(cameraTargetUid) ?? null : null;
+  const locateTargetUid =
+    selectionTargetUid &&
+    (selectionResolution.status === "exact" || selectionResolution.status === "moved")
+      ? selectionTargetUid
+      : null;
+  const locateLayout =
+    locateTargetUid && world ? world.byUid.get(locateTargetUid) ?? null : null;
+  const locateOnScreen = Boolean(
+    locateLayout &&
+      visibleLayouts.some((layout) => layout.node.uid === locateLayout.node.uid) &&
+      isLayoutVisible(locateLayout, viewport, canvasSize.width, canvasSize.height),
   );
   const showLocateAnchor = Boolean(
-    anchorLayout && !anchorOnScreen && overlayMode !== "hidden" && canvasSize.width > 0,
+    locateLayout && !locateOnScreen && overlayMode !== "hidden" && canvasSize.width > 0,
   );
 
   useEffect(() => {
@@ -1068,16 +1107,6 @@ export function WorkbenchPage() {
     setFollow(next);
     controller.setFollow(next);
     emitEvent("follow_change", { follow: next });
-    if (next) {
-      const layout = currentSentenceUid && world ? world.byUid.get(currentSentenceUid) : null;
-      if (layout && canvasSizeRef.current.width > 0) {
-        setViewport((value) => ({
-          ...value,
-          cx: layout.x + layout.w / 2,
-          cy: layout.y,
-        }));
-      }
-    }
   };
 
   const markFollowOff = () => {
@@ -1130,6 +1159,7 @@ export function WorkbenchPage() {
     setSelection(nextSelection);
     setSelectionResolution({ status: "exact", uid: node.uid });
     setRestoreNotice(false);
+    if (!followRef.current && source !== "restore") setFocusNodeId(node.uid);
     emitEvent("selection_change", {
       targetUid: node.uid,
       level: node.level,
@@ -1207,6 +1237,27 @@ export function WorkbenchPage() {
     if (node) selectNode(node, "stage", true);
   };
 
+  const changeSurface = (next: SubtitleMode) => {
+    if (next === surface) return;
+    setSubtitleMode(next);
+    emitEvent("subtitle_mode_change", { subtitleMode: next });
+  };
+
+  const toggleDebug = () => {
+    const next = !debugOpen;
+    setDebugOpen(next);
+    window.localStorage.setItem(DEBUG_OPEN_KEY, next ? "1" : "0");
+  };
+
+  const rebindSelection = () => {
+    if (!currentSentenceUid) return;
+    const node = nodeByUid.get(currentSentenceUid);
+    if (!node) return;
+    selectNode(node, "stage", false);
+    setRestoreNotice(false);
+    emitEvent("selection_rebind", { targetUid: node.uid });
+  };
+
   const clearSelection = () => {
     if (!selectionRef.current) return;
     setSelection(null);
@@ -1252,6 +1303,7 @@ export function WorkbenchPage() {
 
   const changeOverlay = (next: OverlayMode) => {
     if (next === overlayMode) return;
+    if (next === "peek" && overlayMode === "hidden" && isMobile) next = "pinned";
     if (next !== "hidden") {
       window.requestAnimationFrame(() => canvasElRef.current?.focus());
     } else {
@@ -1311,24 +1363,24 @@ export function WorkbenchPage() {
   const applyDockZoom = (zoom: number) => {
     const { width, height } = canvasSizeRef.current;
     const current = viewportRef.current;
-    if (!anchorLayout || width === 0 || height === 0) {
+    if (!cameraLayout || width === 0 || height === 0) {
       setViewport({ ...current, zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) });
       return;
     }
-    if (zoom === 1 && isLayoutVisible(anchorLayout, current, width, height)) {
+    if (zoom === 1 && isLayoutVisible(cameraLayout, current, width, height)) {
       setViewport({ ...current, zoom: 1 });
       return;
     }
-    setViewport(centerViewportOn(anchorLayout, zoom));
+    setViewport(centerViewportOn(cameraLayout, zoom));
   };
 
   const resetZoom = () => {
     const { width, height } = canvasSizeRef.current;
-    if (!anchorLayout || width === 0 || height === 0) {
+    if (!cameraLayout || width === 0 || height === 0) {
       setViewport((value) => ({ ...value, zoom: 1 }));
       return;
     }
-    setViewport(centerViewportOn(anchorLayout, 1));
+    setViewport(centerViewportOn(cameraLayout, 1));
   };
 
   const fitMaterial = () => {
@@ -1347,7 +1399,8 @@ export function WorkbenchPage() {
 
   const fitSelection = () => {
     if (!world || canvasSizeRef.current.width === 0) return;
-    const uid = selectionRef.current?.targetIds[0] ?? focusRef.current ?? currentSentenceUid;
+    const uid =
+      locateTargetUid ?? focusRef.current ?? currentSentenceUid;
     const layout = uid ? world.byUid.get(uid) : null;
     if (!layout) return;
     const children = (world.children.get(layout.node.uid) ?? [])
@@ -1366,13 +1419,13 @@ export function WorkbenchPage() {
   };
 
   const locateAnchor = () => {
-    if (!anchorLayout || canvasSizeRef.current.width === 0) return;
-    const rendered = visibleLayouts.some((layout) => layout.node.uid === anchorLayout.node.uid);
+    if (!locateLayout || canvasSizeRef.current.width === 0) return;
+    const rendered = visibleLayouts.some((layout) => layout.node.uid === locateLayout.node.uid);
     if (!rendered) {
-      focusToNode(anchorLayout.node.uid, zoomLevel);
+      focusToNode(locateLayout.node.uid, zoomLevel);
       return;
     }
-    setViewport(centerViewportOn(anchorLayout, viewportRef.current.zoom));
+    setViewport(centerViewportOn(locateLayout, viewportRef.current.zoom));
   };
 
   const wheelHandler = (event: WheelEvent) => {
@@ -1412,45 +1465,82 @@ export function WorkbenchPage() {
     return () => observer.disconnect();
   }, [overlayMode]);
 
-  useEffect(() => {
-    if (!world || canvasSize.width === 0 || restoredViewportRef.current) return;
-    const layout =
-      (currentSentenceUid ? world.byUid.get(currentSentenceUid) : null) ??
-      world.nodes.find((item) => item.rank <= 2) ??
-      null;
-    const zoom = clamp(canvasSize.width / 700, 0.35, 1.1);
-    setViewport({
-      cx: layout ? layout.x + layout.w / 2 : 0,
-      cy: layout ? layout.y : 0,
-      zoom,
-    });
-    restoredViewportRef.current = true;
-  }, [world, canvasSize.width, canvasSize.height, currentSentenceUid]);
-
-  useEffect(() => {
-    if (overlayMode === "hidden" || focusNodeId || !currentSentenceUid) return;
-    setFocusNodeId(currentSentenceUid);
-  }, [overlayMode, focusNodeId, currentSentenceUid]);
-
-  useEffect(() => {
-    if (!playback.follow || overlayMode === "hidden" || !currentSentenceUid || !world) return;
-    const layout = world.byUid.get(currentSentenceUid);
+  const fitVisibleAncestors = (uid: string | null) => {
+    if (!world || !uid) return;
+    const layout = world.byUid.get(uid);
     if (!layout) return;
-    if (canvasSize.width === 0) return;
-    setViewport((value) => {
-      const cx = layout.x + layout.w / 2;
-      const cy = layout.y;
-      if (Math.abs(value.cx - cx) < 2 && Math.abs(value.cy - cy) < 2) return value;
-      return { ...value, cx, cy };
-    });
+    const { width, height } = canvasSizeRef.current;
+    if (width === 0 || height === 0) return;
+    const path: LayoutNode[] = [];
+    let cursor: LayoutNode | undefined = layout;
+    while (cursor) {
+      path.push(cursor);
+      cursor = cursor.node.parentUid
+        ? world.byUid.get(cursor.node.parentUid)
+        : undefined;
+    }
+    const paragraph = path.find((item) => item.node.level === "paragraph") ?? null;
+    const root = path[path.length - 1] ?? null;
+    const targets: LayoutNode[] = [layout];
+    if (paragraph && paragraph !== layout) targets.push(paragraph);
+    if (
+      root &&
+      root !== layout &&
+      root !== paragraph &&
+      Math.abs(root.y - layout.y) < 2400
+    ) {
+      targets.push(root);
+    }
+    const fitted = fitViewport(boundsOf(targets), width, height, 48, 1.2);
+    if (fitted.zoom <= MIN_ZOOM + 0.01 && targets.length > 1) {
+      setViewport(fitViewport(boundsOf([layout]), width, height, 48, 1.2));
+      return;
+    }
+    setViewport(fitted);
+  };
+
+  useEffect(() => {
+    cameraKeyRef.current = null;
+  }, [overlayMode]);
+
+  useEffect(() => {
+    if (overlayMode === "hidden" || !world || canvasSize.width === 0) return;
+    const target = playback.follow
+      ? currentSentenceUid
+      : focusNodeId ?? currentSentenceUid;
+    if (!target) return;
+    const key = `${target}|${playback.follow ? "follow" : "free"}|${canvasSize.width}x${canvasSize.height}`;
+    if (cameraKeyRef.current === key) return;
+    if (cameraKeyRef.current === null || playback.follow) {
+      fitVisibleAncestors(target);
+      cameraKeyRef.current = key;
+      return;
+    }
+    if (!playback.follow && focusNodeId) {
+      const layout = world.byUid.get(focusNodeId);
+      if (layout) {
+        setViewport((value) => ({
+          ...value,
+          cx: layout.x + layout.w / 2,
+          cy: layout.y,
+        }));
+      }
+      cameraKeyRef.current = key;
+    }
   }, [
-    playback.follow,
     overlayMode,
+    playback.follow,
     currentSentenceUid,
+    focusNodeId,
     world,
     canvasSize.width,
     canvasSize.height,
   ]);
+
+  useEffect(() => {
+    if (overlayMode === "hidden" || !playback.follow || !currentSentenceUid) return;
+    if (focusNodeId !== currentSentenceUid) setFocusNodeId(currentSentenceUid);
+  }, [overlayMode, playback.follow, currentSentenceUid, focusNodeId]);
 
   const saveViewerState = () => {
     const loadedTree = treeRef.current;
@@ -1778,7 +1868,7 @@ export function WorkbenchPage() {
   const beginSheetDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    const currentPct = sheetPct ?? (overlayMode === "pinned" ? 72 : 45);
+    const currentPct = sheetPct ?? (overlayMode === "pinned" ? 40 : 30);
     sheetDragRef.current = { startY: event.clientY, startPct: currentPct };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -1796,8 +1886,8 @@ export function WorkbenchPage() {
     sheetDragRef.current = null;
     const pct = sheetPct ?? drag.startPct;
     setSheetPct(null);
-    if (pct < 25) changeOverlay("hidden");
-    else if (pct < 65) changeOverlay("peek");
+    if (pct < 20) changeOverlay("hidden");
+    else if (pct < 52) changeOverlay("peek");
     else changeOverlay("pinned");
     event.currentTarget.releasePointerCapture?.(event.pointerId);
   };
@@ -2074,7 +2164,7 @@ export function WorkbenchPage() {
         {isL4 && <div className="wb-node-gloss">{definitionText(node)}</div>}
         <div className="wb-node-foot">
           {node.level !== "material" && (
-            <span className="wb-time">{formatTime(node.startMs)}</span>
+            <span className="wb-time">{formatClock(node.startMs)}</span>
           )}
           {(node.noteCount ?? 0) > 0 && <span className="wb-node-note">笔记 {node.noteCount}</span>}
           {isL4 && <span className="wb-l4-pin">钉版本</span>}
@@ -2148,7 +2238,7 @@ export function WorkbenchPage() {
                     <span className="wb-summary-scope">{scopeLabel[item.scope]}</span>
                     <span className="wb-time">
                       {scopeNode
-                        ? `${formatTime(scopeNode.startMs)}–${formatTime(scopeNode.endMs)}`
+                        ? `${formatClock(scopeNode.startMs)}–${formatClock(scopeNode.endMs)}`
                         : "—"}
                     </span>
                   </button>
@@ -2273,7 +2363,7 @@ export function WorkbenchPage() {
               </span>
             )}
             <span className="wb-time">
-              {formatTime(selectedNode.startMs)}–{formatTime(selectedNode.endMs)}
+              {formatClock(selectedNode.startMs)}–{formatClock(selectedNode.endMs)}
             </span>
             <span>范围 {(selectedNode.endMs ?? 0) - (selectedNode.startMs ?? 0)}ms</span>
             <span>子对象 {world?.children.get(selectedNode.uid)?.length ?? 0}</span>
@@ -2308,8 +2398,8 @@ export function WorkbenchPage() {
           <h3>个人结构提示</h3>
           {warnings.map((warning, index) => (
             <p key={`${warning.code}-${warning.parentUid}-${index}`}>
-              {warning.code === "gap" ? "空洞" : "重叠"}：{formatTime(warning.fromMs)}–
-              {formatTime(warning.toMs)}
+              {warning.code === "gap" ? "空洞" : "重叠"}：{formatClock(warning.fromMs)}–
+              {formatClock(warning.toMs)}
             </p>
           ))}
         </section>
@@ -2466,7 +2556,7 @@ export function WorkbenchPage() {
               <span>当前词</span>
               <strong>{l4Word.text}</strong>
               <span className="wb-time">
-                {formatTime(l4Word.startMs)}–{formatTime(l4Word.endMs)}
+                {formatClock(l4Word.startMs)}–{formatClock(l4Word.endMs)}
               </span>
             </div>
             {renderL4Group("morpheme", l4Morphemes)}
@@ -2676,6 +2766,7 @@ export function WorkbenchPage() {
             aria-label="舞台"
             data-captions={captionVisible ? "app" : "off"}
             data-subtitle-mode={subtitleMode}
+            data-subtitle-surface={surface}
             data-caption-placement={captionPlacement}
             data-media-source={mediaSource}
             style={
@@ -2715,11 +2806,11 @@ export function WorkbenchPage() {
               <BurnedInMask
                 videoRef={videoRef}
                 mask={burnedInMask}
-                enabled={subtitleMode !== "original"}
+                enabled={surface !== "original"}
               />
             )}
 
-            {!classicMode && (
+            {flowVisible && (
               <FlowLayer
                 sentences={sentences}
                 tokensBySentence={tokensBySentence}
@@ -2727,12 +2818,13 @@ export function WorkbenchPage() {
                 currentSentenceUid={currentSentenceUid}
                 status={sentenceStatus}
                 playheadMs={playback.playheadMs}
-                durationMs={tree.material.durationMs}
                 follow={follow}
                 paused={!playback.playing && playback.playheadMs > 0}
                 selectedSentenceUid={selectedSentenceUid}
                 selectedTokenUid={selectedTokenUid}
                 showTranslation={showTranslation}
+                subtitleSize={subtitleSize}
+                compact={isMobile}
                 onSentencePress={flowSentencePress}
                 onSentenceLoop={flowSentenceLoop}
                 onTokenPress={flowTokenPress}
@@ -2789,13 +2881,13 @@ export function WorkbenchPage() {
                     <span
                       className="wb-draft-note"
                       data-wb="burned-in-note"
-                      data-state={subtitleMode}
+                      data-state={surface}
                     >
-                      {subtitleMode === "app"
-                        ? "画面已烧录中英字幕 · App 字幕已开启（遮罩）"
-                        : subtitleMode === "original"
-                          ? "正在显示原字幕"
-                          : "App 字幕已关闭 · 原字幕已遮罩"}
+                      {surface === "original"
+                        ? "正在显示原字幕"
+                        : surface === "off"
+                          ? "App 字幕已关闭 · 原字幕已遮罩"
+                          : "画面已烧录中英字幕 · App 字幕已开启（遮罩）"}
                     </span>
                   ) : null}
                   {headerSummary && (
@@ -2819,40 +2911,24 @@ export function WorkbenchPage() {
                 <p className="wb-subtitle-line">
                   {tree.material.segmentLabel ?? "Segment 01"} ·{" "}
                   {tree.material.videoTitle ?? "访谈片段"} ·{" "}
-                  <span className="wb-time">{formatTime(tree.material.durationMs)}</span>
+                  <span className="wb-time">{formatClock(tree.material.durationMs)}</span>
                 </p>
                 <div className="wb-status-row" data-wb="topbar-status" aria-label="工作台状态">
-                  <button
-                    type="button"
-                    className="wb-status-chip"
-                    data-wb="subtitle-status"
-                    data-state={subtitleMode}
-                    aria-pressed={subtitleMode !== "off"}
-                    onClick={() => {
-                      const next: SubtitleMode = subtitleMode === "off" ? "app" : "off";
-                      setSubtitleMode(next);
-                      emitEvent("subtitle_mode_change", { subtitleMode: next });
-                    }}
-                  >
-                    字幕 {subtitleMode === "app" ? "App" : subtitleMode === "original" ? "原字幕" : "关"}
-                  </button>
-                  {burnedIn && (
-                    <button
-                      type="button"
-                      className="wb-status-chip"
-                      data-wb="subtitle-original"
-                      data-state={subtitleMode}
-                      aria-pressed={subtitleMode === "original"}
-                      onClick={() => {
-                        const next: SubtitleMode =
-                          subtitleMode === "original" ? "app" : "original";
-                        setSubtitleMode(next);
-                        emitEvent("subtitle_mode_change", { subtitleMode: next });
-                      }}
-                    >
-                      {subtitleMode === "original" ? "回到 App 字幕" : "原字幕"}
-                    </button>
-                  )}
+                  <div className="wb-surface-switch" role="group" aria-label="字幕面">
+                    {SURFACE_OPTIONS.map((option) => (
+                      <button
+                        type="button"
+                        key={option.id}
+                        className={`wb-surface-button${surface === option.id ? " is-active" : ""}`}
+                        data-wb="surface-option"
+                        data-surface={option.id}
+                        aria-pressed={surface === option.id}
+                        onClick={() => changeSurface(option.id)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
                   {burnedIn && captionVisible && (
                     <button
                       type="button"
@@ -2869,7 +2945,7 @@ export function WorkbenchPage() {
                         });
                       }}
                     >
-                      {captionPlacement === "below" ? "字幕放回画面" : "字幕挡住脸？移到下方"}
+                      {captionPlacement === "below" ? "字幕放回画面" : "字幕移到下方"}
                     </button>
                   )}
                   <button
@@ -2896,20 +2972,22 @@ export function WorkbenchPage() {
                   >
                     {follow ? "跟随中" : "跟随关闭"}
                   </button>
-                  <span className="wb-status-chip" data-wb="lens-status" data-state={overlayMode}>
-                    镜头{" "}
-                    {overlayMode === "hidden"
-                      ? "关闭"
-                      : overlayMode === "pinned"
-                        ? "pinned"
-                        : "peek"}
-                  </span>
                 </div>
               </div>
               <div className="wb-top-actions">
                 <span className={`wb-follow-pill ${follow ? "is-on" : "is-off"}`} aria-live="polite">
                   {follow ? "跟随中" : "跟随关闭"}
                 </span>
+                <button
+                  type="button"
+                  className={`wb-ghost-button${debugOpen ? " is-active" : ""}`}
+                  data-wb="debug-toggle"
+                  aria-expanded={debugOpen}
+                  aria-controls="wb-debug-popover"
+                  onClick={toggleDebug}
+                >
+                  调试
+                </button>
                 <button
                   type="button"
                   className="wb-icon-button"
@@ -2933,12 +3011,134 @@ export function WorkbenchPage() {
               </div>
             </header>
 
+            {debugOpen && (
+              <div
+                className="wb-debug-popover"
+                id="wb-debug-popover"
+                data-wb="debug-popover"
+                role="dialog"
+                aria-label="调试控件"
+              >
+                <div className="wb-debug-section">
+                  <span className="wb-debug-label">结构镜头</span>
+                  <div className="wb-lod-group" role="group" aria-label="语义缩放">
+                    {ZOOM_LEVELS.map((level) => (
+                      <button
+                        type="button"
+                        key={level}
+                        data-wb="lod"
+                        data-level={level}
+                        className={zoomLevel === level ? "is-active" : ""}
+                        aria-pressed={zoomLevel === level}
+                        title={LOD_BANDS.find((band) => band.id === level)?.label}
+                        onClick={() => applyZoomLevel(level)}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="wb-zoom-readout" data-wb="zoom-readout">
+                    {Math.round(viewport.zoom * 100)}%
+                  </span>
+                </div>
+                <div className="wb-debug-section">
+                  <span className="wb-debug-label">画布缩放</span>
+                  <button
+                    type="button"
+                    className="wb-round-small"
+                    data-wb="zoom-out"
+                    aria-label="缩小画布"
+                    onClick={() => zoomBy(1 / 1.2)}
+                  >
+                    −
+                  </button>
+                  {[
+                    { id: "1", label: "100%", run: () => applyDockZoom(1) },
+                    { id: "fit", label: "适配选择", run: fitSelection },
+                    { id: "1.5", label: "150%", run: () => applyDockZoom(1.5) },
+                    { id: "2", label: "200%", run: () => applyDockZoom(2) },
+                  ].map((dock) => (
+                    <button
+                      type="button"
+                      key={dock.id}
+                      className="wb-debug-button"
+                      data-wb="zoom-dock"
+                      data-zoom={dock.id}
+                      onClick={dock.run}
+                    >
+                      {dock.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="wb-round-small"
+                    data-wb="zoom-in"
+                    aria-label="放大画布"
+                    onClick={() => zoomBy(1.2)}
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="wb-debug-section">
+                  <span className="wb-debug-label">画布视图</span>
+                  <button
+                    type="button"
+                    className="wb-debug-button"
+                    data-wb="fit"
+                    onClick={fitMaterial}
+                  >
+                    适配 0
+                  </button>
+                  <button
+                    type="button"
+                    className={`wb-debug-button${outlineOpen ? " is-active" : ""}`}
+                    data-wb="outline-toggle"
+                    aria-pressed={outlineOpen}
+                    onClick={() => setOutlineOpen((value) => !value)}
+                  >
+                    句子索引 · {sentenceNodes.length}
+                  </button>
+                  <button
+                    type="button"
+                    className={`wb-debug-button${inspectorVisible ? " is-active" : ""}`}
+                    data-wb="inspector-toggle"
+                    aria-pressed={inspectorVisible}
+                    onClick={() =>
+                      setPanel((value) => ({ ...value, inspectorOpen: !value.inspectorOpen }))
+                    }
+                  >
+                    检查器
+                  </button>
+                </div>
+                <div className="wb-debug-section">
+                  <span className="wb-debug-label">字幕字号</span>
+                  <div className="wb-size-group" role="group" aria-label="字幕字号">
+                    {([0, 1, 2] as SubtitleSize[]).map((size) => (
+                      <button
+                        type="button"
+                        key={size}
+                        className={`wb-size-button ${subtitleSize === size ? "is-active" : ""}`}
+                        data-wb="subtitle-size"
+                        data-size={size}
+                        aria-pressed={subtitleSize === size}
+                        aria-label={`字幕字号 ${size + 1}`}
+                        onClick={() => setSubtitleSize(size)}
+                      >
+                        A{size === 0 ? "" : size === 1 ? "+" : "++"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {captionVisible && (
               <div
                 ref={captionRef}
                 className="wb-caption-wrap"
                 data-wb="stage-captions"
                 data-subtitle-mode={subtitleMode}
+                data-subtitle-surface={surface}
                 data-caption-placement={captionPlacement}
                 data-sentence-uid={currentSentenceUid ?? undefined}
                 data-start-ms={currentSentence ? sentenceStart(currentSentence) ?? undefined : undefined}
@@ -2954,8 +3154,8 @@ export function WorkbenchPage() {
                       </span>
                     )}
                     <span className="wb-time wb-caption-time">
-                      {formatTime(currentSentence ? sentenceStart(currentSentence) : null)}–
-                      {formatTime(currentSentence ? sentenceEnd(currentSentence) : null)}
+                      {formatClock(currentSentence ? sentenceStart(currentSentence) : null)}–
+                      {formatClock(currentSentence ? sentenceEnd(currentSentence) : null)}
                     </span>
                   </div>
                   {sentenceStatus === "gap" ? (
@@ -3008,7 +3208,7 @@ export function WorkbenchPage() {
                 }}
               />
               <span className="wb-time wb-time-current">
-                {formatTime(playback.playheadMs)} / {formatTime(durationMs)}
+                {formatClock(playback.playheadMs)} / {formatClock(durationMs)}
               </span>
               <select
                 className="wb-rate"
@@ -3080,35 +3280,15 @@ export function WorkbenchPage() {
               </div>
               <button
                 type="button"
-                className={`wb-control-button ${subtitleMode !== "off" ? "is-active" : ""}`}
+                className={`wb-control-button ${surface !== "off" ? "is-active" : ""}`}
                 data-wb="subtitles"
-                data-state={subtitleMode}
-                aria-pressed={subtitleMode !== "off"}
+                data-state={surface}
+                aria-pressed={surface !== "off"}
                 aria-label="字幕开关"
-                onClick={() => {
-                  const next: SubtitleMode = subtitleMode === "off" ? "app" : "off";
-                  setSubtitleMode(next);
-                  emitEvent("subtitle_mode_change", { subtitleMode: next });
-                }}
+                onClick={() => changeSurface(surface === "off" ? "flow" : "off")}
               >
                 字幕
               </button>
-              <div className="wb-size-group" role="group" aria-label="字幕字号">
-                {([0, 1, 2] as SubtitleSize[]).map((size) => (
-                  <button
-                    type="button"
-                    key={size}
-                    className={`wb-size-button ${subtitleSize === size ? "is-active" : ""}`}
-                    data-wb="subtitle-size"
-                    data-size={size}
-                    aria-pressed={subtitleSize === size}
-                    aria-label={`字幕字号 ${size + 1}`}
-                    onClick={() => setSubtitleSize(size)}
-                  >
-                    A{size === 0 ? "" : size === 1 ? "+" : "++"}
-                  </button>
-                ))}
-              </div>
               {hasAudio && (
                 <button
                   type="button"
@@ -3129,7 +3309,7 @@ export function WorkbenchPage() {
               {playback.loop && (
                 <div className="wb-loop-chip" data-wb="loop" data-loop-start={playback.loop.startMs} data-loop-end={playback.loop.endMs}>
                   <span>
-                    循环 {formatTime(playback.loop.startMs)}–{formatTime(playback.loop.endMs)}
+                    循环 {formatClock(playback.loop.startMs)}–{formatClock(playback.loop.endMs)}
                   </span>
                   <button
                     type="button"
@@ -3180,8 +3360,31 @@ export function WorkbenchPage() {
                   {selectionResolution.status === "missing" && "旧选择对象不在当前版本（ghost），未自动重绑"}
                   {selectionResolution.status === "stale" && "选择来自旧内容版本，未自动重绑"}
                 </span>
+                {(selectionResolution.status === "missing" ||
+                  selectionResolution.status === "stale") && (
+                  <>
+                    <button
+                      type="button"
+                      className="wb-banner-action"
+                      data-wb="selection-rebind"
+                      disabled={!currentSentenceUid}
+                      onClick={rebindSelection}
+                    >
+                      重绑当前句
+                    </button>
+                    <button
+                      type="button"
+                      className="wb-banner-action"
+                      data-wb="selection-clear"
+                      onClick={clearSelection}
+                    >
+                      清除
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
+                  className="wb-banner-close"
                   aria-label="关闭恢复提示"
                   onClick={() => setRestoreNotice(false)}
                 >
@@ -3241,7 +3444,7 @@ export function WorkbenchPage() {
                   aria-label="拖拽调整画布高度"
                   aria-valuemin={0}
                   aria-valuemax={92}
-                  aria-valuenow={overlayMode === "pinned" ? 72 : 45}
+                  aria-valuenow={overlayMode === "pinned" ? 40 : 30}
                   onPointerDown={beginSheetDrag}
                   onPointerMove={moveSheetDrag}
                   onPointerUp={endSheetDrag}
@@ -3259,6 +3462,11 @@ export function WorkbenchPage() {
                     </p>
                   </div>
                   <div className="wb-canvas-actions">
+                    {!detailLoaded && (
+                      <span className="wb-detail-chip" data-wb="detail-loading" role="status">
+                        词汇层载入中…
+                      </span>
+                    )}
                     <button
                       type="button"
                       className="wb-control-button"
@@ -3279,111 +3487,6 @@ export function WorkbenchPage() {
                     </button>
                   </div>
                 </header>
-                <div className="wb-canvas-toolbar" role="toolbar" aria-label="画布缩放与检查器">
-                  <div className="wb-lod-group" role="group" aria-label="语义缩放">
-                    {ZOOM_LEVELS.map((level) => (
-                      <button
-                        type="button"
-                        key={level}
-                        data-wb="lod"
-                        data-level={level}
-                        className={zoomLevel === level ? "is-active" : ""}
-                        aria-pressed={zoomLevel === level}
-                        title={LOD_BANDS.find((band) => band.id === level)?.label}
-                        onClick={() => applyZoomLevel(level)}
-                      >
-                        {level}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="wb-zoom-readout">{Math.round(viewport.zoom * 100)}%</span>
-                  <span className="wb-zoom-docks" role="group" aria-label="缩放停靠点">
-                    <button
-                      type="button"
-                      data-wb="zoom-dock"
-                      data-zoom="1"
-                      onClick={() => applyDockZoom(1)}
-                    >
-                      100%
-                    </button>
-                    <button
-                      type="button"
-                      data-wb="zoom-dock"
-                      data-zoom="fit"
-                      onClick={fitSelection}
-                    >
-                      适配选择
-                    </button>
-                    <button
-                      type="button"
-                      data-wb="zoom-dock"
-                      data-zoom="1.5"
-                      onClick={() => applyDockZoom(1.5)}
-                    >
-                      150%
-                    </button>
-                    <button
-                      type="button"
-                      data-wb="zoom-dock"
-                      data-zoom="2"
-                      onClick={() => applyDockZoom(2)}
-                    >
-                      200%
-                    </button>
-                  </span>
-                  {!detailLoaded && (
-                    <span className="wb-detail-chip" data-wb="detail-loading" role="status">
-                      词汇层载入中…
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className="wb-round-small"
-                    data-wb="zoom-out"
-                    aria-label="缩小画布"
-                    onClick={() => zoomBy(1 / 1.2)}
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    className="wb-round-small"
-                    data-wb="zoom-in"
-                    aria-label="放大画布"
-                    onClick={() => zoomBy(1.2)}
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    className={`wb-control-button ${outlineOpen ? "is-active" : ""}`}
-                    data-wb="outline-toggle"
-                    aria-pressed={outlineOpen}
-                    title={`句子索引（共 ${sentenceNodes.length} 句）`}
-                    onClick={() => setOutlineOpen((value) => !value)}
-                  >
-                    句子索引 · {sentenceNodes.length}
-                  </button>
-                  <button
-                    type="button"
-                    className="wb-control-button"
-                    data-wb="fit"
-                    onClick={fitMaterial}
-                  >
-                    适配 0
-                  </button>
-                  <button
-                    type="button"
-                    className={`wb-control-button ${inspectorVisible ? "is-active" : ""}`}
-                    data-wb="inspector-toggle"
-                    aria-pressed={inspectorVisible}
-                    onClick={() =>
-                      setPanel((value) => ({ ...value, inspectorOpen: !value.inspectorOpen }))
-                    }
-                  >
-                    检查器
-                  </button>
-                </div>
                 <div className="wb-path-rail" data-wb="path-rail" aria-label="对象路径">
                   {focusPath.map((node) => (
                     <button
@@ -3407,7 +3510,7 @@ export function WorkbenchPage() {
                         <div>
                           <strong>句子索引</strong>
                           <span>
-                            {sentenceNodes.length} 句 · {formatTime(tree?.material.durationMs ?? null)}
+                            {sentenceNodes.length} 句 · {formatClock(tree?.material.durationMs ?? null)}
                           </span>
                         </div>
                         <button
@@ -3444,7 +3547,7 @@ export function WorkbenchPage() {
                                 <span className="wb-outline-idx">{index + 1}</span>
                                 <span className="wb-outline-text">{node.text}</span>
                                 <span className="wb-outline-meta">
-                                  {node.speakerLabel ?? "—"} · {formatTime(node.startMs)}
+                                  {node.speakerLabel ?? "—"} · {formatClock(node.startMs)}
                                 </span>
                               </button>
                             </li>
@@ -3500,7 +3603,7 @@ export function WorkbenchPage() {
                         type="button"
                         className="wb-locate-anchor"
                         data-wb="locate-anchor"
-                        data-target-uid={anchorLayout?.node.uid}
+                        data-target-uid={locateLayout?.node.uid}
                         onPointerDown={(event) => event.stopPropagation()}
                         onClick={(event) => {
                           event.stopPropagation();

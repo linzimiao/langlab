@@ -1,32 +1,12 @@
 import type { TreeNode } from "./types";
 
-export const FLOW_PX_PER_MS = 0.06;
 export const FLOW_READING_RATIO = 0.6;
-export const FLOW_MAX_BLOCKS = 80;
+export const FLOW_RADIUS_DESKTOP = 12;
+export const FLOW_RADIUS_MOBILE = 8;
+export const FLOW_PAUSE_THRESHOLD_MS = 10_000;
 
 export function readingLinePx(height: number): number {
   return height * FLOW_READING_RATIO;
-}
-
-export function flowTopAt(startMs: number, playheadMs: number, height: number): number {
-  return readingLinePx(height) + (startMs - playheadMs) * FLOW_PX_PER_MS;
-}
-
-export function flowScrollTop(playheadMs: number): number {
-  return Math.max(0, playheadMs * FLOW_PX_PER_MS);
-}
-
-export function flowPinOffset(startMs: number, playheadMs: number): number {
-  return (playheadMs - startMs) * FLOW_PX_PER_MS;
-}
-
-export function localStructureShift(
-  localBottom: number,
-  nextTops: number[],
-  gap = 8,
-): number {
-  if (nextTops.length === 0) return 0;
-  return Math.max(0, localBottom + gap - Math.min(...nextTops));
 }
 
 export interface FlowWindow {
@@ -34,37 +14,62 @@ export interface FlowWindow {
   end: number;
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
-
 /**
- * Keep at most `max` sentence blocks in the DOM. The window follows the
- * playing sentence while following, or the scroll anchor while manual.
+ * The flow only keeps the current sentence and its neighbours in the DOM.
+ * Reading position is document flow, not absolute time.
  */
-export function virtualWindow(
+export function flowWindow(
   total: number,
-  activeIndex: number | null,
-  manualIndex: number | null,
-  selectedIndex: number | null = null,
-  max = FLOW_MAX_BLOCKS,
+  centerIndex: number | null,
+  radius: number,
 ): FlowWindow {
   if (total <= 0) return { start: 0, end: 0 };
-  const size = Math.min(max, total);
-  if (size === total) return { start: 0, end: total };
-  const center = manualIndex ?? activeIndex ?? 0;
-  let start = clamp(center - Math.floor(size / 2), 0, total - size);
-  if (selectedIndex !== null) {
-    if (selectedIndex < start) start = selectedIndex;
-    else if (selectedIndex >= start + size) start = selectedIndex - size + 1;
-    start = clamp(start, 0, total - size);
-  }
-  return { start, end: start + size };
+  const center = Math.min(total - 1, Math.max(0, centerIndex ?? 0));
+  return {
+    start: Math.max(0, center - radius),
+    end: Math.min(total, center + radius + 1),
+  };
+}
+
+export function flowScrollTarget(
+  blockTop: number,
+  blockHeight: number,
+  viewportHeight: number,
+): number {
+  return Math.max(0, blockTop + blockHeight / 2 - readingLinePx(viewportHeight));
+}
+
+export function localGroupScrollTarget(
+  groupTop: number,
+  groupHeight: number,
+  viewportHeight: number,
+): number {
+  return Math.max(0, groupTop + groupHeight / 2 - readingLinePx(viewportHeight));
+}
+
+export function clampScrollTop(
+  value: number,
+  scrollHeight: number,
+  clientHeight: number,
+): number {
+  return Math.max(0, Math.min(value, Math.max(0, scrollHeight - clientHeight)));
+}
+
+export function pauseGapMs(
+  previousEndMs: number,
+  nextStartMs: number,
+  thresholdMs = FLOW_PAUSE_THRESHOLD_MS,
+): number {
+  if (!Number.isFinite(previousEndMs) || !Number.isFinite(nextStartMs)) return 0;
+  const gap = nextStartMs - previousEndMs;
+  return gap >= thresholdMs ? gap : 0;
 }
 
 export interface LocalStructure {
   chunks: TreeNode[];
   currentChunkUid: string | null;
+  aboveChunks: TreeNode[];
+  belowChunks: TreeNode[];
   words: TreeNode[];
   currentWordUid: string | null;
 }
@@ -78,15 +83,25 @@ function endOf(node: TreeNode): number {
 }
 
 /**
- * The paused local structure only expands the current sentence: its chunks,
- * then the words of the current chunk. Neighbouring sentences stay one line.
+ * The paused local structure expands around the current chunk: previous
+ * chunks sit above the sentence, the current and later chunks plus the
+ * current chunk's words sit below it.
  */
 export function buildLocalStructure(
   childrenByParent: Map<string, TreeNode[]>,
   sentenceUid: string | null,
   playheadMs: number,
 ): LocalStructure {
-  if (!sentenceUid) return { chunks: [], currentChunkUid: null, words: [], currentWordUid: null };
+  if (!sentenceUid) {
+    return {
+      chunks: [],
+      currentChunkUid: null,
+      aboveChunks: [],
+      belowChunks: [],
+      words: [],
+      currentWordUid: null,
+    };
+  }
   const chunks = [...(childrenByParent.get(sentenceUid) ?? [])]
     .filter((node) => node.level === "chunk")
     .sort((a, b) => a.ordinal - b.ordinal || timeOf(a) - timeOf(b));
@@ -96,6 +111,9 @@ export function buildLocalStructure(
     else break;
   }
   if (!currentChunk && chunks.length > 0) currentChunk = chunks[0];
+  const currentChunkIndex = currentChunk
+    ? chunks.findIndex((chunk) => chunk.uid === currentChunk?.uid)
+    : -1;
   const words = currentChunk
     ? [...(childrenByParent.get(currentChunk.uid) ?? [])]
         .filter((node) => node.level === "word")
@@ -109,6 +127,8 @@ export function buildLocalStructure(
   return {
     chunks,
     currentChunkUid: currentChunk?.uid ?? null,
+    aboveChunks: currentChunkIndex > 0 ? chunks.slice(0, currentChunkIndex) : [],
+    belowChunks: currentChunkIndex >= 0 ? chunks.slice(currentChunkIndex) : chunks,
     words,
     currentWordUid: currentWord?.uid ?? null,
   };

@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-13'
+generated_at: '2026-12-14'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 853
-  total_bytes: 4960709276
+  total_files: 856
+  total_bytes: 4960716785
   missing_entries: 1
-  platform_files: 606
-  platform_bytes: 40268786
+  platform_files: 609
+  platform_bytes: 40276295
 counts:
   by_category:
     source: 2
@@ -47,7 +47,7 @@ counts:
     final: 19
     evidence: 113
     doc: 137
-    script: 142
+    script: 145
     temp: 0
     environment: 0
   by_category_all:
@@ -56,16 +56,16 @@ counts:
     final: 24
     evidence: 247
     doc: 139
-    script: 154
+    script: 157
     temp: 49
     environment: 38
   by_status_platform:
-    active: 603
+    active: 606
     temp: 0
     archived: 3
     deprecated: 0
   by_status_all:
-    active: 652
+    active: 655
     temp: 53
     archived: 147
     deprecated: 1
@@ -6351,8 +6351,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 4782
-  checksum: md5:0cb425cd2b19f245c399aae04403ca8d
+  size_bytes: 5757
+  checksum: md5:55af286594d04eeb0f58e5510380d279
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
@@ -8913,8 +8913,8 @@ files:
   id: SRC-008
   derived_from: []
   used_by: []
-  size_bytes: 593
-  checksum: md5:53b065bc2de446945b27596f88bb9007
+  size_bytes: 624
+  checksum: md5:2ac9936a06da334ef0f29d4d0b40a85b
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8973,8 +8973,8 @@ files:
   id: SRC-011
   derived_from: []
   used_by: []
-  size_bytes: 397
-  checksum: md5:d075f649d263f1310cd7cae4d51759e2
+  size_bytes: 442
+  checksum: md5:09ad31529bfeffd328410e2caa37ea4c
 - path: /data/shared/langlab/web/src/main.tsx
   category: source
   purpose: React 入口：注册六模块、挂载 AppShell 与全局样式。
@@ -16477,8 +16477,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 83767
-  checksum: md5:5e4a0ea1c617065bce9c7843c36657a9
+  size_bytes: 83966
+  checksum: md5:bd4d1cc36f926b018a582df6bf6cc379
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16523,8 +16523,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 43915
-  checksum: md5:97fb993088e77f861d7155aca30aa8fa
+  size_bytes: 43917
+  checksum: md5:5cc7325b77ae30258fee081abe3be07c
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16589,8 +16589,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 30890
-  checksum: md5:6ba588876de84253748e9975f51ecbd7
+  size_bytes: 31568
+  checksum: md5:bff94526d68df2c7c8aa2c9e72dcd3a4
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16612,8 +16612,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 8424
-  checksum: md5:f250bd29a1f9a910ff70ef435c752ff3
+  size_bytes: 8437
+  checksum: md5:ca3e725ed9a6c91becd31369a7b716fd
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16634,8 +16634,8 @@ files:
   - DOC-130
   used_by:
   - SRC-175
-  size_bytes: 9794
-  checksum: md5:4fa42b3fb312713ef2d646f18c94efca
+  size_bytes: 9795
+  checksum: md5:888eb506a618df02c6f2055dea29742a
 - path: /data/shared/langlab/web/src/features/workbench/workbench.css
   category: source
   purpose: 工作台样式：深色画布、双投影舞台、覆盖层、检查器、状态栏与 760px 移动响应式。
@@ -16656,8 +16656,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 60063
-  checksum: md5:aaa0e582e1099772adbd797c833181e7
+  size_bytes: 62482
+  checksum: md5:daeec0bc268bfb636a5c16d82f57596d
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16682,8 +16682,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 136626
-  checksum: md5:f135e9baf6e93dcedd6767d29c6ba60f
+  size_bytes: 140151
+  checksum: md5:9e5991b88c70b8125b45c83939076611
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -17485,8 +17485,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 20300
-  checksum: md5:de068bed356acb602f24409e7106ff66
+  size_bytes: 18597
+  checksum: md5:32f74857b2433eafe06a61af858bb856
 - path: /data/shared/langlab/web/src/features/workbench/calibration.test.ts
   category: source
   purpose: 时间校准单测：offset/scale 归一化、内容/媒体时间互转与标签。
@@ -17548,8 +17548,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 2168
-  checksum: md5:7433087753d98b6216c82dadd933a98a
+  size_bytes: 2544
+  checksum: md5:ddb889e238d2ee6712e48abe78df227a
 - path: /data/shared/langlab/web/src/features/workbench/flow.ts
   category: source
   purpose: 歌词流计算：60% 阅读线、可见窗口虚拟化、句索引与锚点。
@@ -17569,8 +17569,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 3686
-  checksum: md5:a842632c6cbbee905adcd4fc8d01575e
+  size_bytes: 3968
+  checksum: md5:5c3a6672edbcfdf0925807aa9a426be9
 - path: /data/shared/langlab/web/src/features/workbench/language.test.ts
   category: source
   purpose: 语言层单测：句级译文、空译文不占位与原文保留。
@@ -17632,8 +17632,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 4000
-  checksum: md5:fa4d19ed19b1e1706d93d2c58d30103a
+  size_bytes: 4545
+  checksum: md5:273d90c7a24c79566588baed1fa71570
 - path: /data/shared/langlab/web/src/features/workbench/local-structure.test.ts
   category: source
   purpose: 暂停局部结构单测：chunk/word 展开与 40% 高度约束。
@@ -17653,8 +17653,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 2167
-  checksum: md5:08a2df6d65303f88ed829b9ece8eeece
+  size_bytes: 2478
+  checksum: md5:c479f4835a0b4bb2ed31dc3614236f39
 - path: /data/shared/langlab/web/src/features/workbench/playback.test.ts
   category: source
   purpose: 主时钟单测：video/audio attach、seek、loop、事件去重、content-time 校准与 40ms 循环回跳。
@@ -17863,8 +17863,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 7460
-  checksum: md5:1581cec73ed3892105c808ec3d319a74
+  size_bytes: 8090
+  checksum: md5:a73189ec7ecf939cbcdf65a2195e6559
 - path: /data/shared/langlab/scripts/check_wb_translation_live.mjs
   category: script
   purpose: 验证 T 开关显示当前句官方译文、viewer state 记忆该开关、刷新后恢复译文。
@@ -17948,6 +17948,66 @@ files:
   size_bytes: 10320
   checksum: md5:d59e1990548350e334836ce63c06ed0b
 
+- path: /data/shared/langlab/migrations/versions/0022_subtitle_surface.py
+  category: script
+  purpose: 字幕表层迁移：viewer_states.subtitle_mode 的 app 归一为 flow，引入 flow/caption 互斥表面并设置默认值。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 恢复 app 模式约束
+  notes: 0021 之后的下一个迁移；只改约束与既有行，不删除数据。
+  future_path: migrations/versions/0022_subtitle_surface.py
+  scope: platform
+  id: SCR-154
+  derived_from: []
+  used_by: []
+  size_bytes: 2919
+  checksum: md5:66703535556cab5b3f7eacb228aa692f
+- path: /data/shared/langlab/migrations/versions/0023_selection_rebind_event.py
+  category: script
+  purpose: 工作台事件迁移：把 selection_rebind 加入允许的工作台事件类型。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 恢复旧事件清单
+  notes: 0022 之后的下一个迁移；只替换 CHECK 约束。
+  future_path: migrations/versions/0023_selection_rebind_event.py
+  scope: platform
+  id: SCR-155
+  derived_from: []
+  used_by: []
+  size_bytes: 2732
+  checksum: md5:6ea1b65e90284244099046e9ae377240
+- path: /data/shared/langlab/web/scripts/build-info.mjs
+  category: script
+  purpose: 构建后生成 dist/BUILD_INFO 与 SHA256SUMS，用于前端构建可复现性校验。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: cd web && npm run build
+  notes: 由 web/package.json build 脚本在 vite build 后调用；CI web-dist-repro 比较两次构建哈希。
+  future_path: web/scripts/build-info.mjs
+  scope: platform
+  id: SCR-156
+  derived_from: []
+  used_by: []
+  size_bytes: 1858
+  checksum: md5:95547898b49062b9a53c2af36e97cd23
 missing:
 - id: MIS-001
   path: /data/shared/media-lab/src/video_raw.m4s
