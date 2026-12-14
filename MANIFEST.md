@@ -69,7 +69,7 @@
 | SCR-015 | `langlab/db/seed_seg01.py` | 48.3 KiB | 使用中 | 项目周期 | `bdc8b75eab5c` |
 | SCR-016 | `langlab/db/verify.sql` | 20.6 KiB | 使用中 | 项目周期 | `be9a6186bc00` |
 | SCR-019 | `langlab/api/main.py` | 28.8 KiB | 使用中 | 项目周期 | `a4bc9535c378` |
-| FIN-006 | `langlab/api/openapi.json` | 704.0 KiB | 使用中 | 新版替代 | `69a2a65a83e8` |
+| FIN-006 | `langlab/api/openapi.json` | 704.0 KiB | 使用中 | 新版替代 | `06df190d7d09` |
 | DOC-011 | `langlab/docs/data-architecture.md` | 19.9 KiB | 使用中 | 项目周期 | `546a1dcd393f` |
 | DOC-012 | `langlab/docs/data-model.md` | 31.5 KiB | 使用中 | 项目周期 | `becbe7a465fd` |
 | DOC-013 | `langlab/docs/data-governance.md` | 22.9 KiB | 使用中 | 项目周期 | `bb2a71cb7d1a` |
@@ -569,7 +569,7 @@
 | EVD-245 | `langlab/docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md` | 证据 | Phase 2B 发音内嵌、情境提示与设计 tokens 预合并门禁证据：8/8 门禁、功能验证、日志摘要与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 4.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `9fa73e59b699` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
 | EVD-246 | `langlab/docs/audit/merges/2026-12-07-feat-backend-data-identity-2b.md` | 证据 | 后端数据身份三批（P0 加固、2A 内容身份、2B 研究信封与词元层）预合并门禁证据：8/8 门禁、259 后端测试、107 前端测试与允许合并结论。 | scripts/pre_merge_check.sh 于 2026-12-07 自动生成 | — | — | Markdown | v1 | 3.4 KiB | 使用中 | 证据归档 | 项目归档且合并审计记录不再需要时 | langlab | 不可重建 · 时点门禁证据；重跑需在相同提交上执行 scripts/pre_merge_check.sh | `fd5bf1674aea` | reviewer=Coding Helper (self-review only; no second executor)；完整日志在 gitignored logs/pre-merge/。 |
 | EVD-247 | `langlab/docs/audit/smoke/2026-12-07-v0.11.0.md` | 证据 | v0.11.0 合并、受控重启与线上冒烟证据：PIDs、health/stats/首页/登录、writing/guidance 跨主体 404、listening 事件 3/3 对账与重启后 16/16 门禁。 | 2026-12-07 发布冒烟脚本与人工核验记录 | — | — | Markdown | v1 | 3.8 KiB | 使用中 | 证据归档 | 项目归档且发布/冒烟记录不再需要时 | langlab | 不可重建 · 发布时点冒烟记录，不重建 | `9becd1948851` | 公网隧道在发布前已不可达，未重启/修改；本地 5173 首页与登录页 200。 |
-| FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（127 路径 / 215 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 704.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `69a2a65a83e8` | 作为前后端契约与回归基线；127 路径 / 215 schema。 |
+| FIN-006 | `langlab/api/openapi.json` | 交付物 | 生成的 OpenAPI 3.1 契约（128 路径 / 217 schema） | 从 FastAPI app.openapi() 导出 | SCR-019 | DOC-015 | JSON | v0.1 | 704.0 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · 从 api.main:app 重新导出 | `06df190d7d09` | 作为前后端契约与回归基线；128 路径 / 217 schema。 |
 | FIN-007 | `langlab/docs/erd.html` | 交付物 | 自包含中文 ERD：内联 SVG、领域分组、搜索/缩放/未来表 | 由 scripts/build_erd.py 生成 | INT-006 | EVD-135 | HTML | v0.1 | 148.9 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/build_erd.py | `bfd98c0b4d44` | 无外部请求；点击表查看行数与列。 |
 | FIN-008 | `langlab/docs/console-data.json` | 交付物 | 数据库导出的验收数据快照 | 由 scripts/export_console_data.py 生成 | SCR-021, SCR-015 | FIN-009 | JSON | v0.1 | 427.2 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `6a75b0582632` | 含视频、片段、66 cue、701 词、30 表行数与治理摘要。 |
 | FIN-009 | `langlab/docs/data-console.html` | 交付物 | 自包含数据验收台：目录/语料/词条/数据表/治理 | 由 scripts/export_console_data.py 生成 | FIN-008 | EVD-136 | HTML | v0.1 | 460.6 KiB | 使用中 | 新版替代 | 被新版替代并记录后 | langlab | 可重建 · python3 scripts/export_console_data.py | `39384f6af71d` | 内嵌 console-data.json；无外部请求。 |

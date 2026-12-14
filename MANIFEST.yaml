@@ -5977,7 +5977,7 @@ files:
   checksum: md5:a4bc9535c3788cb83c55ffd5583a92fe
 - path: /data/shared/langlab/api/openapi.json
   category: final
-  purpose: 生成的 OpenAPI 3.1 契约（127 路径 / 215 schema）
+  purpose: 生成的 OpenAPI 3.1 契约（128 路径 / 217 schema）
   source: 从 FastAPI app.openapi() 导出
   owner: langlab
   format: JSON
@@ -5987,7 +5987,7 @@ files:
   delete_when: 被新版替代并记录后
   rebuildable: 'yes'
   rebuild_note: 从 api.main:app 重新导出
-  notes: 作为前后端契约与回归基线；127 路径 / 215 schema。
+  notes: 作为前后端契约与回归基线；128 路径 / 217 schema。
   future_path: api/openapi.json
   scope: platform
   id: FIN-006
@@ -5995,8 +5995,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 720893
-  checksum: md5:69a2a65a83e8668bffd39374a422ad84
+  size_bytes: 720941
+  checksum: md5:06df190d7d09d3000cad3c442efbb774
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
