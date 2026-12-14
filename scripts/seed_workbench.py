@@ -738,7 +738,7 @@ def main() -> None:
             "counts": dict(sorted(counts.items())),
             "media": {
                 "captionsBurnedIn": True,
-                "burnedInMask": {"topPct": 78, "heightPct": 22},
+                "burnedInMask": {"topPct": 69, "heightPct": 28.5},
                 "captionPlacementDefault": "overlay",
             },
             "translations": {

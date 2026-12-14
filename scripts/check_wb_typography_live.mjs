@@ -120,24 +120,32 @@ for (const viewport of viewports) {
       { waitUntil: "domcontentloaded" },
     );
     await page.waitForSelector("[data-wb='flow-text'], .wb-flow-text", { timeout: 30000 });
-    await page.waitForSelector("[data-wb='stage-captions'], .wb-caption-text", { timeout: 30000 });
     await page.waitForTimeout(1800);
+    await page.click("[data-wb='debug-toggle']");
+    await page.waitForSelector("[data-wb='debug-popover']", { timeout: 5000 });
 
-    const levels = [];
-    for (const size of [0, 1, 2]) {
-      await setSize(page, size);
-      levels.push({ size, ...(await readTypography(page)) });
-      await page.screenshot({
-        path: path.join(OUT, `typography-${viewport.name}-size${size}.png`),
-        fullPage: false,
-      });
+    const levels = { flow: [], caption: [] };
+    for (const surface of ["flow", "caption"]) {
+      await page.click(`[data-wb='surface-option'][data-surface='${surface}']`);
+      await page.waitForSelector(
+        surface === "flow" ? "[data-wb='flow-text']" : ".wb-caption-text",
+        { timeout: 10000 },
+      );
+      for (const size of [0, 1, 2]) {
+        await setSize(page, size);
+        levels[surface].push({ size, ...(await readTypography(page)) });
+        await page.screenshot({
+          path: path.join(OUT, `typography-${viewport.name}-${surface}-size${size}.png`),
+          fullPage: false,
+        });
+      }
     }
-    const sizes = levels.map((level) => level.captionText?.fontSize);
-    const flowSizes = levels.map((level) => level.flowText?.fontSize);
+    const captionSizes = levels.caption.map((level) => level.captionText?.fontSize);
+    const flowSizes = levels.flow.map((level) => level.flowText?.fontSize);
     check(
       `${viewport.name} caption font-size`,
-      JSON.stringify(sizes) === JSON.stringify(expected[viewport.name]),
-      `${sizes.join("/")} expected ${expected[viewport.name].join("/")}`,
+      JSON.stringify(captionSizes) === JSON.stringify(expected[viewport.name]),
+      `${captionSizes.join("/")} expected ${expected[viewport.name].join("/")}`,
     );
     check(
       `${viewport.name} flow font-size`,
@@ -145,9 +153,10 @@ for (const viewport of viewports) {
       `${flowSizes.join("/")} expected ${expected[viewport.name].join("/")}`,
     );
 
-    for (const level of levels) {
-      for (const surface of ["captionText", "flowText"]) {
-        const value = level[surface];
+    for (const [surface, surfaceLevels] of Object.entries(levels)) {
+      const key = surface === "flow" ? "flowText" : "captionText";
+      for (const level of surfaceLevels) {
+        const value = level[key];
         check(
           `${viewport.name}/${surface}/size${level.size} max-width 42ch`,
           value !== null &&
@@ -160,7 +169,8 @@ for (const viewport of viewports) {
       }
     }
 
-    const base = levels[0];
+    const base = levels.caption[0];
+    const baseFlow = levels.flow[0];
     check(
       `${viewport.name} caption box is not 980px`,
       base.captionWidth !== null &&
@@ -170,17 +180,19 @@ for (const viewport of viewports) {
     );
     check(
       `${viewport.name} flow box is not 980px`,
-      base.flowWidth !== null &&
-        base.flowWidth < 980 &&
-        base.flowWidth <= (base.flowText?.expected42ch ?? 0) + 58,
-      `width=${base.flowWidth?.toFixed(2)} box42ch=${base.flowText?.expected42ch.toFixed(2)}`,
+      baseFlow.flowWidth !== null &&
+        baseFlow.flowWidth < 980 &&
+        baseFlow.flowWidth <= (baseFlow.flowText?.expected42ch ?? 0) + 58,
+      `width=${baseFlow.flowWidth?.toFixed(2)} box42ch=${baseFlow.flowText?.expected42ch.toFixed(2)}`,
     );
 
+    await page.click("[data-wb='surface-option'][data-surface='flow']");
     await setSize(page, 0);
     await page.screenshot({
       path: path.join(OUT, `typography-${viewport.name}.png`),
       fullPage: false,
-    });    report.push({ viewport, levels });
+    });
+    report.push({ viewport, levels });
   } finally {
     await page.unrouteAll({ behavior: "ignoreErrors" }).catch(() => undefined);
     await context.close();

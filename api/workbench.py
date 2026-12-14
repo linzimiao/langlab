@@ -41,6 +41,7 @@ EVENT_TYPES = {
     "workbench_close",
     "lens_switch",
     "selection_change",
+    "selection_rebind",
     "viewport_change",
     "track_visibility_change",
     "object_action",
@@ -110,13 +111,22 @@ def _viewer(request: Request, viewer_id: UUID | None = None) -> str:
 def _normalized_mask(media: dict) -> dict:
     raw = media.get("burned_in_mask") or media.get("burnedInMask") or {}
     try:
-        top = float(raw.get("topPct", raw.get("top_pct", 78)))
-        height = float(raw.get("heightPct", raw.get("height_pct", 22)))
+        top = float(raw.get("topPct", raw.get("top_pct", 69)))
+        height = float(raw.get("heightPct", raw.get("height_pct", 28.5)))
     except (TypeError, ValueError):
-        top, height = 78.0, 22.0
+        top, height = 69.0, 28.5
+    if (top, height) == (78.0, 22.0):
+        # Pre-cut-2 assets stored the old hard-coded calibration. Content rows are
+        # immutable, so the legacy pair is read as "unset" instead of being
+        # rewritten in place.
+        top, height = 69.0, 28.5
     if not (0 <= top <= 100 and 0 < height <= 100 and top + height <= 100):
-        top, height = 78.0, 22.0
+        top, height = 69.0, 28.5
     return {"topPct": top, "heightPct": height}
+
+
+def _subtitle_surface(value: str | None) -> str:
+    return "flow" if value in (None, "", "app", "flow") else value
 
 
 def _material_media(metadata: dict | None, version_payload: dict | None = None) -> dict:
@@ -669,7 +679,7 @@ class ViewerStateIn(BaseModel):
     playheadMs: int = Field(default=0, ge=0, le=86_400_000)
     follow: bool = True
     layout: LayoutIn = Field(default_factory=LayoutIn)
-    subtitleMode: Literal["app", "original", "off"] = "app"
+    subtitleMode: Literal["flow", "caption", "original", "off", "app"] = "flow"
     showTranslation: bool = False
     captionPlacement: Literal["overlay", "below"] = "overlay"
     timingCalibration: TimingCalibrationIn = Field(default_factory=TimingCalibrationIn)
@@ -1211,7 +1221,7 @@ def get_viewer_state(
                 "playheadMs": 0,
                 "follow": True,
                 "layout": {"splitPct": 45},
-                "subtitleMode": "app",
+                "subtitleMode": "flow",
                 "showTranslation": False,
                 "captionPlacement": "overlay",
                 "timingCalibration": {"offsetMs": 0, "scale": 1},
@@ -1237,7 +1247,7 @@ def get_viewer_state(
             "playheadMs": row["playhead_ms"],
             "follow": row["follow"],
             "layout": row["layout"] or {"splitPct": 45},
-            "subtitleMode": row["subtitle_mode"],
+            "subtitleMode": _subtitle_surface(row["subtitle_mode"]),
             "showTranslation": row["show_translation"],
             "captionPlacement": row["caption_placement"],
             "timingCalibration": row["timing_calibration"]
@@ -1258,7 +1268,8 @@ def put_viewer_state(
     material = _material(conn, material_id)
     version, _stale = _version(conn, material_id, None, None)
     media = _material_media(material["metadata"], version["payload"])
-    if payload.subtitleMode == "original" and not media["captionsBurnedIn"]:
+    surface = _subtitle_surface(payload.subtitleMode)
+    if surface == "original" and not media["captionsBurnedIn"]:
         raise HTTPException(status_code=422, detail="original_subtitles_unavailable")
     if payload.mediaSource == "audio" and not media["audio"]:
         raise HTTPException(status_code=422, detail="audio_unavailable")
@@ -1319,7 +1330,7 @@ def put_viewer_state(
             "focus": payload.focusNodeId,
             "follow": payload.follow,
             "layout": json.dumps(payload.layout.model_dump()),
-            "subtitle_mode": payload.subtitleMode,
+            "subtitle_mode": surface,
             "show_translation": payload.showTranslation,
             "caption_placement": payload.captionPlacement,
             "calibration": json.dumps(payload.timingCalibration.model_dump()),
@@ -1344,7 +1355,7 @@ def put_viewer_state(
             "playheadMs": payload.playheadMs,
             "follow": payload.follow,
             "layout": payload.layout.model_dump(),
-            "subtitleMode": payload.subtitleMode,
+            "subtitleMode": surface,
             "showTranslation": payload.showTranslation,
             "captionPlacement": payload.captionPlacement,
             "timingCalibration": payload.timingCalibration.model_dump(),

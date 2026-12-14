@@ -450,7 +450,7 @@ def test_viewer_state_separates_zoom_focus_and_viewport_by_lens(client, material
     assert state["state"]["panel"]["activeTab"] == "l4"
     assert state["state"]["viewport"] == preview_viewport
     assert state["state"]["layout"] == {"splitPct": 45}
-    assert state["state"]["subtitleMode"] == "app"
+    assert state["state"]["subtitleMode"] == "flow"
     assert state["state"]["showTranslation"] is False
     assert state["state"]["captionPlacement"] == "overlay"
     assert state["state"]["timingCalibration"] == {"offsetMs": 0, "scale": 1}
@@ -641,7 +641,7 @@ def test_cut2_viewer_state_round_trip_and_validation(client, material):
     assert put.status_code == 200, put.text
     state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
     assert state["layout"] == {"splitPct": 58}
-    assert state["subtitleMode"] == "app"
+    assert state["subtitleMode"] == "flow"
     assert state["showTranslation"] is True
     assert state["captionPlacement"] == "below"
     assert state["timingCalibration"] == {"offsetMs": 120, "scale": 1.01}
@@ -666,6 +666,15 @@ def test_cut2_viewer_state_round_trip_and_validation(client, material):
         assert original.json()["error"]["message"] == "original_subtitles_unavailable"
 
 
+def test_legacy_burned_in_mask_is_read_as_current_calibration():
+    from api.workbench import _normalized_mask
+
+    legacy = _normalized_mask({"burnedInMask": {"topPct": 78, "heightPct": 22}})
+    assert legacy == {"topPct": 69.0, "heightPct": 28.5}
+    custom = _normalized_mask({"burnedInMask": {"topPct": 70, "heightPct": 20}})
+    assert custom == {"topPct": 70.0, "heightPct": 20.0}
+
+
 def test_cut2_burned_in_defaults_mask_and_original_availability(
     client, material, monkeypatch
 ):
@@ -675,12 +684,29 @@ def test_cut2_burned_in_defaults_mask_and_original_availability(
     media = tree["material"]["media"]
     assert media["captionsBurnedIn"] is True
     mask = media["burnedInMask"]
+    assert mask == {"topPct": 69.0, "heightPct": 28.5}
     assert 0 <= mask["topPct"] <= 100
     assert 0 < mask["heightPct"] <= 100
     assert mask["topPct"] + mask["heightPct"] <= 100
 
     state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
-    assert state["subtitleMode"] == "app"
+    assert state["subtitleMode"] == "flow"
+
+    caption = client.put(
+        base,
+        json={"viewerId": viewer, "lens": "learn", "subtitleMode": "caption"},
+    )
+    assert caption.status_code == 200, caption.text
+    state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
+    assert state["subtitleMode"] == "caption"
+
+    legacy = client.put(
+        base,
+        json={"viewerId": viewer, "lens": "learn", "subtitleMode": "app"},
+    )
+    assert legacy.status_code == 200, legacy.text
+    state = client.get(base, params={"viewerId": viewer, "lens": "learn"}).json()["state"]
+    assert state["subtitleMode"] == "flow"
 
     original = client.put(
         base,

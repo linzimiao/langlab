@@ -20,7 +20,7 @@ export type TimingSource =
   | "inherited"
   | "unknown";
 
-export type SubtitleMode = "app" | "original" | "off";
+export type SubtitleMode = "flow" | "caption" | "original" | "off";
 export type CaptionPlacement = "overlay" | "below";
 export type MediaSource = "video" | "audio";
 

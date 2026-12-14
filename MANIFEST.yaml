@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 861
-  total_bytes: 4960758245
+  platform_files: 618
+  platform_bytes: 40323555
+  total_files: 865
+  total_bytes: 4960764045
   missing_entries: 1
-  platform_files: 614
-  platform_bytes: 40317755
 counts:
   by_category:
     source: 2
@@ -47,7 +47,7 @@ counts:
     final: 19
     evidence: 113
     doc: 144
-    script: 143
+    script: 147
     temp: 0
     environment: 0
   by_category_all:
@@ -56,16 +56,16 @@ counts:
     final: 24
     evidence: 247
     doc: 146
-    script: 155
+    script: 159
     temp: 49
     environment: 38
   by_status_platform:
-    active: 611
+    active: 615
     temp: 0
     archived: 3
     deprecated: 0
   by_status_all:
-    active: 660
+    active: 664
     temp: 53
     archived: 147
     deprecated: 1
@@ -5977,7 +5977,7 @@ files:
   checksum: md5:a4bc9535c3788cb83c55ffd5583a92fe
 - path: /data/shared/langlab/api/openapi.json
   category: final
-  purpose: 生成的 OpenAPI 3.1 契约（127 路径 / 215 schema）
+  purpose: 生成的 OpenAPI 3.1 契约（128 路径 / 217 schema）
   source: 从 FastAPI app.openapi() 导出
   owner: langlab
   format: JSON
@@ -5987,7 +5987,7 @@ files:
   delete_when: 被新版替代并记录后
   rebuildable: 'yes'
   rebuild_note: 从 api.main:app 重新导出
-  notes: 作为前后端契约与回归基线；127 路径 / 215 schema。
+  notes: 作为前后端契约与回归基线；128 路径 / 217 schema。
   future_path: api/openapi.json
   scope: platform
   id: FIN-006
@@ -5995,8 +5995,8 @@ files:
   - SCR-019
   used_by:
   - DOC-015
-  size_bytes: 720893
-  checksum: md5:69a2a65a83e8668bffd39374a422ad84
+  size_bytes: 720941
+  checksum: md5:06df190d7d09d3000cad3c442efbb774
 - path: /data/shared/langlab/scripts/build_erd.py
   category: script
   purpose: 从数据库结构生成 Graphviz DOT 与自包含中文 ERD
@@ -6351,8 +6351,8 @@ files:
   id: SCR-024
   derived_from: []
   used_by: []
-  size_bytes: 4782
-  checksum: md5:0cb425cd2b19f245c399aae04403ca8d
+  size_bytes: 5757
+  checksum: md5:55af286594d04eeb0f58e5510380d279
 - path: /data/shared/langlab/.pre-commit-config.yaml
   category: script
   purpose: pre-commit 钩子：ruff、ruff-format 与密钥扫描。
@@ -8913,8 +8913,8 @@ files:
   id: SRC-008
   derived_from: []
   used_by: []
-  size_bytes: 593
-  checksum: md5:53b065bc2de446945b27596f88bb9007
+  size_bytes: 624
+  checksum: md5:2ac9936a06da334ef0f29d4d0b40a85b
 - path: /data/shared/langlab/web/package-lock.json
   category: source
   purpose: npm 锁文件：固定前端依赖解析结果。
@@ -8973,8 +8973,8 @@ files:
   id: SRC-011
   derived_from: []
   used_by: []
-  size_bytes: 397
-  checksum: md5:d075f649d263f1310cd7cae4d51759e2
+  size_bytes: 442
+  checksum: md5:09ad31529bfeffd328410e2caa37ea4c
 - path: /data/shared/langlab/web/src/main.tsx
   category: source
   purpose: React 入口：注册六模块、挂载 AppShell 与全局样式。
@@ -13763,7 +13763,6 @@ files:
   used_by: []
   size_bytes: 8057
   checksum: md5:0b973cefe664f89f063b86146077d318
-
 - path: /data/shared/langlab/scripts/local_up.sh
   category: script
   purpose: 一键启动/停止本地 PostgreSQL 检查、Alembic 迁移、演示数据检查、FastAPI 与 Vite 开发服务（仅绑定回环地址）。
@@ -13864,7 +13863,6 @@ files:
   used_by: []
   size_bytes: 3950
   checksum: md5:6e1284707253ae3a21485eb72505f086
-
 - path: /data/shared/langlab/docs/releases/v0.8.0.md
   category: doc
   purpose: v0.8.0 发布说明：交互基础改造范围、验证、兼容性、已知限制、升级与回滚。
@@ -13885,7 +13883,6 @@ files:
   used_by: []
   size_bytes: 4227
   checksum: md5:55c3da38f3d2220e580bc05f00485f1a
-
 - path: /data/shared/langlab/docs/audit/secret-history-scan.md
   category: doc
   purpose: Git 历史密钥扫描记录：gitleaks 8.30.1、33 commits、88 条通用规则命中及误报判定。
@@ -13906,7 +13903,6 @@ files:
   used_by: []
   size_bytes: 1723
   checksum: md5:5918b63acdb9115b11b091e3a88dd79e
-
 - path: /data/shared/langlab/docs/audit/merges/2026-12-06-chore-governance-hardening.md
   category: evidence
   purpose: 治理加固 Phase 0 预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
@@ -13927,7 +13923,6 @@ files:
   used_by: []
   size_bytes: 3553
   checksum: md5:648ecd4a8cc44c0092c2698a610beb6d
-
 - path: /data/shared/langlab/docs/audit/merges/2026-12-06-feat-interaction-player-seek.md
   category: evidence
   purpose: 交互基础改造 Phase 1 预合并门禁证据：8/8 门禁、关键数字、日志摘要与允许合并结论。
@@ -13948,8 +13943,6 @@ files:
   used_by: []
   size_bytes: 3516
   checksum: md5:d6a1dc7d8b856c6d2119c613df30af32
-
-
 - path: /data/shared/langlab/web/src/core/PlayerControls.tsx
   category: source
   purpose: 共享播放控制条：播放/暂停、±5/10 秒、进度、音量、倍速、字幕、A-B 与全屏，含键盘快捷键。
@@ -13970,7 +13963,6 @@ files:
   used_by: []
   size_bytes: 9473
   checksum: md5:a36f1019d07eb1397d563e97eb94209b
-
 - path: /data/shared/langlab/web/src/core/PlayerControls.test.tsx
   category: source
   purpose: 共享播放控制条的 jsdom 交互测试：按钮、进度、倍速、循环、音量与键盘。
@@ -13991,7 +13983,6 @@ files:
   used_by: []
   size_bytes: 7337
   checksum: md5:4456fab91ee2e70ec05cbe3290144e07
-
 - path: /data/shared/langlab/web/src/core/seek.ts
   category: source
   purpose: 统一时间锚点跳转规则：token/折叠/对照范围生成、activateSeek 与传输微调。
@@ -14012,7 +14003,6 @@ files:
   used_by: []
   size_bytes: 2740
   checksum: md5:7c5dd4838ee0c8bba827ebd5184cdd37
-
 - path: /data/shared/langlab/web/src/core/seek.test.ts
   category: source
   purpose: 统一跳转规则与范围生成的单元测试。
@@ -14033,7 +14023,6 @@ files:
   used_by: []
   size_bytes: 4238
   checksum: md5:610aeec424287d1f64d493394f17ac21
-
 - path: /data/shared/langlab/web/src/modules/listening/MediaStage.test.tsx
   category: source
   purpose: 听力舞台字幕覆盖层与字幕开关的组件交互测试。
@@ -14054,7 +14043,6 @@ files:
   used_by: []
   size_bytes: 3823
   checksum: md5:da36cb289f50d8ff62fab306ee363b15
-
 - path: /data/shared/langlab/web/src/packages/subtitles/SubtitleRenderer.interaction.test.tsx
   category: source
   purpose: 字幕渲染包折叠跳转与 token 点击的交互测试。
@@ -14649,9 +14637,6 @@ files:
   used_by: []
   size_bytes: 5385
   checksum: md5:5a34946aa6c4dc93f293bd691628a230
-
-
-
 - path: /data/shared/langlab/api/platform/hints.py
   category: source
   purpose: 情境提示状态 API：按 owner、module、content 读取与 upsert seen/dismissed/acted，含冷却与次数。
@@ -15103,7 +15088,6 @@ files:
   used_by: []
   size_bytes: 69696
   checksum: md5:a75bbb0334b1c88750ecca51283a1ba6
-
 - path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-listening-pronunciation-guidance.md
   category: evidence
   purpose: Phase 2B 发音内嵌、情境提示与设计 tokens 预合并门禁证据：8/8 门禁、功能验证、日志摘要与允许合并结论。
@@ -15124,7 +15108,6 @@ files:
   used_by: []
   size_bytes: 4519
   checksum: md5:9fa73e59b69916787db8e72f917b15ee
-
 - path: /data/shared/langlab/docs/audit/merges/2026-12-07-feat-backend-data-identity-2b.md
   category: evidence
   purpose: 后端数据身份三批（P0 加固、2A 内容身份、2B 研究信封与词元层）预合并门禁证据：8/8 门禁、259 后端测试、107 前端测试与允许合并结论。
@@ -15365,7 +15348,6 @@ files:
   used_by: []
   size_bytes: 1902
   checksum: md5:c5971f8c2f5d08990a2a8536445650a1
-
 - path: /data/shared/langlab/api/platform/versioning.py
   category: source
   purpose: 字幕/对齐内容哈希与整轨版本快照助手：seed 幂等、编辑克隆、版本标签。
@@ -15386,7 +15368,6 @@ files:
   used_by: []
   size_bytes: 16322
   checksum: md5:40d1aff86403ec0b5aeff354487caccb
-
 - path: /data/shared/langlab/db/seed_versioning.py
   category: source
   purpose: seed 版本化助手：字幕按内容哈希去重、对齐整轨按哈希复用或克隆。
@@ -15407,7 +15388,6 @@ files:
   used_by: []
   size_bytes: 6638
   checksum: md5:21122e80f555f2d8e1accf3a5c23c3e4
-
 - path: /data/shared/langlab/migrations/versions/0014_subtitle_alignment_versioning.py
   category: source
   purpose: 字幕/对齐版本化迁移：content_hash、baseline、utterances.subtitle_version_id、core.alignment_versions、不可变触发器与版本内唯一索引。
@@ -15428,7 +15408,6 @@ files:
   used_by: []
   size_bytes: 13696
   checksum: md5:96c8aed97e279e5fd660c6fa45045607
-
 - path: /data/shared/langlab/migrations/versions/0015_content_item_registry.py
   category: source
   purpose: 内容注册表迁移：core.content_items、9 表 content_item_uuid 回填/双写、引用一致性触发器。
@@ -15449,7 +15428,6 @@ files:
   used_by: []
   size_bytes: 6465
   checksum: md5:9933aa02d632b888ea335ed095849202
-
 - path: /data/shared/langlab/scripts/backfill_content_items.py
   category: script
   purpose: 内容注册表分批回填：默认 dry-run，--apply 按表/批次链接 legacy text 与 UUID。
@@ -15470,7 +15448,6 @@ files:
   used_by: []
   size_bytes: 5551
   checksum: md5:81782a99da3a063679f98683e2f3bd1c
-
 - path: /data/shared/langlab/tests/test_data_identity.py
   category: script
   purpose: 2A 数据身份测试：baseline/seed 幂等、改字幕/对齐新版本、不可变触发器、注册表回填与双写。
@@ -15491,7 +15468,6 @@ files:
   used_by: []
   size_bytes: 15185
   checksum: md5:f5a6839e2bf040ab840fd9e4e6f819fe
-
 - path: /data/shared/langlab/docs/adr/0017-subtitle-alignment-versioning.md
   category: doc
   purpose: ADR：字幕与对齐整轨版本化、baseline、内容哈希去重、不可变与旧事件解析。
@@ -15512,7 +15488,6 @@ files:
   used_by: []
   size_bytes: 6133
   checksum: md5:65872fd84e0225468691116ffd4bb256
-
 - path: /data/shared/langlab/docs/adr/0018-content-item-registry.md
   category: doc
   purpose: ADR：全局内容注册表、9 表双写、legacy 标记、一致性触发器与分批回填。
@@ -15533,7 +15508,6 @@ files:
   used_by: []
   size_bytes: 4487
   checksum: md5:d097d912d64392db7ead97b2926d5352
-
 - path: /data/shared/langlab/api/platform/lexicon.py
   category: source
   purpose: 稳定词元/词形 UUIDv5 身份与 SQLAlchemy 写入助手：跨素材复用、幂等 upsert。
@@ -15554,7 +15528,6 @@ files:
   used_by: []
   size_bytes: 6527
   checksum: md5:473195df6ccc52eb083b6f51418695ef
-
 - path: /data/shared/langlab/api/platform/research_envelope.py
   category: source
   purpose: listening 事件统一研究信封双写：SAVEPOINT 失败隔离、字段映射与对账查询。
@@ -15575,7 +15548,6 @@ files:
   used_by: []
   size_bytes: 10449
   checksum: md5:16b60abd347f73b1dfdf7fd523339a0f
-
 - path: /data/shared/langlab/db/seed_lexicon.py
   category: source
   purpose: psycopg 版词元/词形 helper：seed 按 (language, normalized) 复用稳定 ID。
@@ -15596,7 +15568,6 @@ files:
   used_by: []
   size_bytes: 5156
   checksum: md5:7cd252dbf53206a5a65fd6730b2a040d
-
 - path: /data/shared/langlab/migrations/versions/0016_research_envelope_lexicon.py
   category: source
   purpose: 2B 迁移：listening 信封标记/内容版本、统一事件白名单、core.lemmas/word_forms 与 275/701 回填。
@@ -15617,7 +15588,6 @@ files:
   used_by: []
   size_bytes: 12389
   checksum: md5:2a0aa384b45d02b53be46981cb814d97
-
 - path: /data/shared/langlab/scripts/reconcile_activity_events.py
   category: script
   purpose: listening 新事件与 core 信封对账：missing/mismatched/core-only 样本与退出码。
@@ -15638,7 +15608,6 @@ files:
   used_by: []
   size_bytes: 1505
   checksum: md5:2d58bd6bb124ca5001ce7f9033e97fbd
-
 - path: /data/shared/langlab/tests/test_research_envelope.py
   category: script
   purpose: 2B 研究信封测试：字段映射、100% 镜像/对账 0 差异、SAVEPOINT 失败保留主事件。
@@ -15659,7 +15628,6 @@ files:
   used_by: []
   size_bytes: 10342
   checksum: md5:e17385e458d8b97e0d31c228ccd0523b
-
 - path: /data/shared/langlab/tests/test_lexicon.py
   category: script
   purpose: 2B 词元/词形测试：回填覆盖、seed 幂等、第二素材复用与唯一约束。
@@ -15680,7 +15648,6 @@ files:
   used_by: []
   size_bytes: 8847
   checksum: md5:e684cbfe61abab7cb1bbb5321cc6550a
-
 - path: /data/shared/langlab/docs/adr/0019-research-event-envelope.md
   category: doc
   purpose: ADR：listening 新事件同事务双写统一研究信封、SAVEPOINT 失败隔离、历史不回填与对账。
@@ -15701,7 +15668,6 @@ files:
   used_by: []
   size_bytes: 4847
   checksum: md5:e3036ede88982a469a0f7ebac6617cac
-
 - path: /data/shared/langlab/docs/adr/0020-lexical-lemma-form-layer.md
   category: doc
   purpose: ADR：保留 words 兼容，新增全局词元/词形层、稳定 UUID、跨素材复用与规则版本预留。
@@ -15722,7 +15688,6 @@ files:
   used_by: []
   size_bytes: 4153
   checksum: md5:e78a42ff103377bff1db854368abc0b0
-
 - path: /data/shared/langlab/docs/adr/0021-material-brief-page.md
   category: doc
   purpose: ADR 0021：素材导览（Material Brief）修订为 Lens 工作台的 Preview 镜头；职责、信息架构、桌面/移动布局、首访/已看状态、三轨轻播放与训练边界。
@@ -15903,7 +15868,6 @@ files:
   used_by: []
   size_bytes: 41722
   checksum: md5:e77e8124378bed179ae2adb183e22344
-
 - path: /data/shared/langlab/prototypes/lens-workbench/index.html
   category: final
   purpose: 镜头工作台可点击原型入口：五镜头、三轨舞台、结构树、上下文检查器、底部传输条与问 AI 抽屉。
@@ -15924,7 +15888,6 @@ files:
   used_by: []
   size_bytes: 9200
   checksum: md5:d427249e5bf9cb6ab7e09bc97fed51b2
-
 - path: /data/shared/langlab/prototypes/lens-workbench/workbench.css
   category: final
   purpose: 镜头工作台原型视觉系统：暗色工作台、三栏布局、镜头过渡、轨道遮罩、底部 Tab 与移动端适配。
@@ -15945,7 +15908,6 @@ files:
   used_by: []
   size_bytes: 46765
   checksum: md5:2b58c18ac268681071b4a10ae9781c9d
-
 - path: /data/shared/langlab/prototypes/lens-workbench/app.js
   category: final
   purpose: 镜头工作台交互：五镜头切换与状态保持、三轨显隐/遮罩、播放/循环/倍速、句词联动、Review 草稿、Recite 评分演示、Create 片单。
@@ -15966,7 +15928,6 @@ files:
   used_by: []
   size_bytes: 71015
   checksum: md5:6f5aecf221bbcb78f7cb4548ed41954b
-
 - path: /data/shared/langlab/prototypes/lens-workbench/data.js
   category: final
   purpose: 镜头工作台样片数据：27 秒英语播客片段、2 章/8 句、词汇表与 Preview 摘要。
@@ -15987,7 +15948,6 @@ files:
   used_by: []
   size_bytes: 6040
   checksum: md5:93a9291a0172ddcfe0e9bfc14c95cafc
-
 - path: /data/shared/langlab/prototypes/lens-workbench/assets/poster.jpg
   category: final
   purpose: 镜头工作台样片封面：复用 seg01 poster。
@@ -16008,7 +15968,6 @@ files:
   used_by: []
   size_bytes: 41722
   checksum: md5:e77e8124378bed179ae2adb183e22344
-
 - path: /data/shared/langlab/prototypes/lens-workbench/assets/sample.mp4
   category: final
   purpose: 镜头工作台本地样片：由 seg01 poster 与 27 秒试听音频合成的 960×540 H.264/AAC 视频。
@@ -16029,7 +15988,6 @@ files:
   used_by: []
   size_bytes: 421013
   checksum: md5:9fd15ce319f66a32bb09bbb4a05f47f4
-
 - path: /data/shared/langlab/docs/product/frontend-interaction-spec-v0.1.md
   category: doc
   purpose: 前端交互需求规格 v0.1 rev.2：三轨同场、听力焦点、Lens 工作台、外部素材分级、忠实转写、回忆层、尝试与错误、AI 治理；明确废止听力模式隐藏视频等旧口径。
@@ -16050,7 +16008,6 @@ files:
   used_by: []
   size_bytes: 33417
   checksum: md5:cbe849a1e3eeaa7541575a061ee4e71f
-
 - path: /data/shared/langlab/docs/adr/0023-three-track-lens-workbench.md
   category: doc
   purpose: ADR 0023：三轨同场、听力焦点替代听力模式、Lens 定义与工作台布局、状态保持、选择驱动 UI、学习前/后旅程。
@@ -16071,7 +16028,6 @@ files:
   used_by: []
   size_bytes: 10527
   checksum: md5:729b512ba85748bdd6c2e7beed7ec711
-
 - path: /data/shared/langlab/docs/adr/0024-faithful-transcript-versioning.md
   category: doc
   purpose: ADR 0024：忠实转写三层、来源与审核发布流水线、三套版本机制、旧尝试版本绑定、AI 与来源。
@@ -16092,7 +16048,6 @@ files:
   used_by: []
   size_bytes: 12076
   checksum: md5:1f10fb4ef54e5d8744734e09d9c10976
-
 - path: /data/shared/langlab/docs/adr/0025-recall-attempt-error-fingerprint.md
   category: doc
   purpose: ADR 0025：回忆层与可视化层分离、先想先说再刮开、自适应与 Recite、尝试字段、错误分类与作废、错误指纹、掌握度概率。
@@ -16113,7 +16068,6 @@ files:
   used_by: []
   size_bytes: 9637
   checksum: md5:8f711459ded5799e121e36cae3123f09
-
 - path: /data/shared/langlab/docs/adr/0026-external-material-tiers-ai-governance.md
   category: doc
   purpose: ADR 0026：播放与分析分开、外部素材 A/B/C 分级、能力徽章、AI 三角色、事件即标注、治理清单。
@@ -16134,7 +16088,6 @@ files:
   used_by: []
   size_bytes: 9139
   checksum: md5:8b8c2997f9956cf65959b367e3bcb3bf
-
 - path: /data/shared/langlab/docs/data/drafts/README.md
   category: doc
   purpose: Schema 草案索引：三份草案的依赖顺序、现有表复用/扩展/新增摘要与评审重点；明确 DRAFT ONLY。
@@ -16155,7 +16108,6 @@ files:
   used_by: []
   size_bytes: 3824
   checksum: md5:1dbd84a110ea2933086df5678d5debd8
-
 - path: /data/shared/langlab/docs/data/drafts/2026-12-09-transcript-version-token.md
   category: doc
   purpose: Schema 草案 1：core.transcript_versions / transcript_tokens；surface 不可覆盖、flags、alternatives、confidence、来源与审核状态。
@@ -16176,7 +16128,6 @@ files:
   used_by: []
   size_bytes: 15916
   checksum: md5:3782c77eaa3e87f43aeb546ae62d6924
-
 - path: /data/shared/langlab/docs/data/drafts/2026-12-09-content-version-model.md
   category: doc
   purpose: Schema 草案 2：ChangeSet / ContentVersion / StatusEvent / PublishedPointer、个人覆盖层与快照、派生数据、内容 pin 与知识条目版本。
@@ -16197,7 +16148,6 @@ files:
   used_by: []
   size_bytes: 21274
   checksum: md5:460f6cbcdb5173c8cd7dde4d8285ebff
-
 - path: /data/shared/langlab/docs/data/drafts/2026-12-09-attempt-error-fingerprint.md
   category: doc
   purpose: Schema 草案 3：core.attempts、错误分类与作废、版本绑定、错误指纹聚合视图、掌握度扩展建议。
@@ -16218,7 +16168,6 @@ files:
   used_by: []
   size_bytes: 16368
   checksum: md5:2a2ff797517be57550729f7e0ec3ac6a
-
 - path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-transcript-version-token.draft.sql
   category: doc
   purpose: SQL 草案 1：transcript_versions / transcript_tokens 建表、守卫触发器与发布视图；DRAFT ONLY，未执行。
@@ -16239,7 +16188,6 @@ files:
   used_by: []
   size_bytes: 15193
   checksum: md5:ae7b0a83e9467b9e9fc72afd0765ee41
-
 - path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-content-version-model.draft.sql
   category: doc
   purpose: SQL 草案 2：内容版本链、发布指针、个人覆盖层/快照、派生数据与内容 pin 建表；DRAFT ONLY，未执行。
@@ -16260,7 +16208,6 @@ files:
   used_by: []
   size_bytes: 19678
   checksum: md5:66026b33b1877e4ab74fd5fc5f72bf16
-
 - path: /data/shared/langlab/docs/data/drafts/sql/2026-12-09-attempt-error-fingerprint.draft.sql
   category: doc
   purpose: SQL 草案 3：attempts/error_types/error_pairs/attempt_errors 建表、守卫触发器与指纹视图；DRAFT ONLY，未执行。
@@ -16281,7 +16228,6 @@ files:
   used_by: []
   size_bytes: 18407
   checksum: md5:866c22486cd8a15ecce35084d16bfbed
-
 - path: /data/shared/langlab/docs/process/2026-12-09-lens-three-track-design-changelog.md
   category: doc
   purpose: 中文变更清单：文件变更、ADR 编号与路径、Schema 草案路径、八条决策映射、待实现事项与验证限制。
@@ -16302,7 +16248,6 @@ files:
   used_by: []
   size_bytes: 13017
   checksum: md5:506e0918ae41ca33fe58aee2d9b79633
-
 - path: /data/shared/langlab/docs/product/workbench/PRODUCT.md
   category: doc
   purpose: 镜头工作台产品规格：描述单位纠正、8 条诊断、P1–P11 原则、非目标、S1–S10 成功标准、术语与三项待拍板取舍。
@@ -16323,7 +16268,6 @@ files:
   used_by: []
   size_bytes: 17316
   checksum: md5:a92d95c235bacfb2099f9fa34b91669e
-
 - path: /data/shared/langlab/docs/product/workbench/DOMAIN.md
   category: doc
   purpose: 镜头工作台领域模型：对象层级与 ObjectRef、structure_segments/annotations 新表、版本/状态/事件、ERD、107 张现有表逐表映射与 23 张新增表。
@@ -16344,7 +16288,6 @@ files:
   used_by: []
   size_bytes: 59824
   checksum: md5:8a6254c46bdf8a2dd9e50446cd9e5249
-
 - path: /data/shared/langlab/docs/product/workbench/INTERACTION.md
   category: doc
   purpose: 镜头工作台交互规格：世界坐标/视口、五档语义缩放、选择总线、对象动作与直接操作、状态持久化、镜头切换、快捷键与可访问性。
@@ -16365,7 +16308,6 @@ files:
   used_by: []
   size_bytes: 38642
   checksum: md5:9c788671a7bde652b78a8fe1ee9fef13
-
 - path: /data/shared/langlab/docs/product/workbench/SCREENS.md
   category: doc
   purpose: 镜头工作台界面规格：五镜头契约、画布优先骨架、Preview 桌面/移动 ASCII 线框、元素追溯表、空/加载/错误与状态保持矩阵。
@@ -16386,7 +16328,6 @@ files:
   used_by: []
   size_bytes: 29066
   checksum: md5:cf09180df7f7349566f17f9afb19d76c
-
 - path: /data/shared/langlab/docs/product/workbench/ACCEPTANCE.md
   category: doc
   purpose: 镜头工作台验收规格：A-01–A-15 Given/When/Then、G1–G8 总检查、禁止项检查、12 条契约追溯矩阵与本轮文档验收 D1–D6。
@@ -16407,7 +16348,6 @@ files:
   used_by: []
   size_bytes: 23775
   checksum: md5:103148c54209f7ff9dc0779450ba3e6b
-
 - path: /data/shared/langlab/docs/adr/0027-canvas-first-object-projection.md
   category: doc
   purpose: ADR 0027：画布优先与对象投影；取代 ADR 0023 §4 布局，明确舞台停靠、镜头非页面、全层级对象模型与 ADR 0021–0026 一致性。
@@ -16428,7 +16368,6 @@ files:
   used_by: []
   size_bytes: 12698
   checksum: md5:fe9813f4dc5ffaf5fde16b407cb253c6
-
 - path: /data/shared/langlab/docs/product/workbench/PREVIEW_SLICE.md
   category: doc
   purpose: 镜头工作台 Preview 垂直切片实现规格：目标/非目标、演示素材、画布 LOD、数据最小集、P-01–P-08 验收与完成定义。
@@ -16477,8 +16416,8 @@ files:
   used_by:
   - SCR-125
   - SCR-126
-  size_bytes: 83767
-  checksum: md5:5e4a0ea1c617065bce9c7843c36657a9
+  size_bytes: 84226
+  checksum: md5:b820e08463d3788b46f20a545663233a
 - path: /data/shared/langlab/migrations/versions/0017_workbench_slice.py
   category: source
   purpose: 迁移 0017：additive 新增 content_versions、structure_segments、annotations、annotation_targets、personal_overlays、viewer_states 与 activity_events 扩展列。
@@ -16523,8 +16462,8 @@ files:
   - SRC-171
   used_by:
   - SCR-126
-  size_bytes: 43915
-  checksum: md5:97fb993088e77f861d7155aca30aa8fa
+  size_bytes: 43917
+  checksum: md5:5cc7325b77ae30258fee081abe3be07c
 - path: /data/shared/langlab/scripts/gen_waveform.py
   category: script
   purpose: 生成舞台音频波形峰值 JSON（16k mono wav 缩略为浏览器可绘制的峰值序列）。
@@ -16589,8 +16528,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 30890
-  checksum: md5:6ba588876de84253748e9975f51ecbd7
+  size_bytes: 31959
+  checksum: md5:35dc6e64d72c0c3dcc6b181ab6608bf9
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16612,8 +16551,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 8424
-  checksum: md5:f250bd29a1f9a910ff70ef435c752ff3
+  size_bytes: 8437
+  checksum: md5:ca3e725ed9a6c91becd31369a7b716fd
 - path: /data/shared/langlab/web/src/features/workbench/layout.ts
   category: source
   purpose: 画布布局：层级列坐标、LOD 带宽、可见节点与分支边计算。
@@ -16634,8 +16573,8 @@ files:
   - DOC-130
   used_by:
   - SRC-175
-  size_bytes: 9794
-  checksum: md5:4fa42b3fb312713ef2d646f18c94efca
+  size_bytes: 9795
+  checksum: md5:888eb506a618df02c6f2055dea29742a
 - path: /data/shared/langlab/web/src/features/workbench/workbench.css
   category: source
   purpose: 工作台样式：深色画布、双投影舞台、覆盖层、检查器、状态栏与 760px 移动响应式。
@@ -16656,8 +16595,8 @@ files:
   - DOC-131
   used_by:
   - SRC-175
-  size_bytes: 60063
-  checksum: md5:aaa0e582e1099772adbd797c833181e7
+  size_bytes: 62482
+  checksum: md5:daeec0bc268bfb636a5c16d82f57596d
 - path: /data/shared/langlab/web/src/features/workbench/WorkbenchPage.tsx
   category: source
   purpose: 工作台页面：双投影结构画布与字幕舞台、覆盖层、选择总线、循环播放、检查器、viewer state 自动保存与版本历史。
@@ -16682,8 +16621,8 @@ files:
   - SRC-174
   - SRC-177
   used_by: []
-  size_bytes: 136626
-  checksum: md5:f135e9baf6e93dcedd6767d29c6ba60f
+  size_bytes: 140151
+  checksum: md5:9e5991b88c70b8125b45c83939076611
 - path: /data/shared/langlab/web/src/features/workbench/timing.ts
   category: source
   purpose: 词级时间锚点插值：句内按字符比例补齐缺失词时间，供字幕逐词高亮与自动滚动。
@@ -17485,8 +17424,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 20300
-  checksum: md5:de068bed356acb602f24409e7106ff66
+  size_bytes: 18597
+  checksum: md5:32f74857b2433eafe06a61af858bb856
 - path: /data/shared/langlab/web/src/features/workbench/calibration.test.ts
   category: source
   purpose: 时间校准单测：offset/scale 归一化、内容/媒体时间互转与标签。
@@ -17548,8 +17487,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 2168
-  checksum: md5:7433087753d98b6216c82dadd933a98a
+  size_bytes: 2544
+  checksum: md5:ddb889e238d2ee6712e48abe78df227a
 - path: /data/shared/langlab/web/src/features/workbench/flow.ts
   category: source
   purpose: 歌词流计算：60% 阅读线、可见窗口虚拟化、句索引与锚点。
@@ -17569,8 +17508,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 3686
-  checksum: md5:a842632c6cbbee905adcd4fc8d01575e
+  size_bytes: 3968
+  checksum: md5:5c3a6672edbcfdf0925807aa9a426be9
 - path: /data/shared/langlab/web/src/features/workbench/language.test.ts
   category: source
   purpose: 语言层单测：句级译文、空译文不占位与原文保留。
@@ -17632,8 +17571,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 4000
-  checksum: md5:fa4d19ed19b1e1706d93d2c58d30103a
+  size_bytes: 4545
+  checksum: md5:273d90c7a24c79566588baed1fa71570
 - path: /data/shared/langlab/web/src/features/workbench/local-structure.test.ts
   category: source
   purpose: 暂停局部结构单测：chunk/word 展开与 40% 高度约束。
@@ -17653,8 +17592,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 2167
-  checksum: md5:08a2df6d65303f88ed829b9ece8eeece
+  size_bytes: 2478
+  checksum: md5:c479f4835a0b4bb2ed31dc3614236f39
 - path: /data/shared/langlab/web/src/features/workbench/playback.test.ts
   category: source
   purpose: 主时钟单测：video/audio attach、seek、loop、事件去重、content-time 校准与 40ms 循环回跳。
@@ -17863,8 +17802,8 @@ files:
   derived_from:
   - DOC-138
   used_by: []
-  size_bytes: 7460
-  checksum: md5:1581cec73ed3892105c808ec3d319a74
+  size_bytes: 8090
+  checksum: md5:a73189ec7ecf939cbcdf65a2195e6559
 - path: /data/shared/langlab/scripts/check_wb_translation_live.mjs
   category: script
   purpose: 验证 T 开关显示当前句官方译文、viewer state 记忆该开关、刷新后恢复译文。
@@ -17947,7 +17886,46 @@ files:
   used_by: []
   size_bytes: 10320
   checksum: md5:d59e1990548350e334836ce63c06ed0b
-
+- path: /data/shared/langlab/migrations/versions/0023_selection_rebind_event.py
+  category: script
+  purpose: 工作台事件迁移：把 selection_rebind 加入允许的工作台事件类型。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 恢复旧事件清单
+  notes: 0022 之后的下一个迁移；只替换 CHECK 约束。
+  future_path: migrations/versions/0023_selection_rebind_event.py
+  scope: platform
+  id: SCR-155
+  derived_from: []
+  used_by: []
+  size_bytes: 2822
+  checksum: md5:fdf167e7236fd38b260401e67d51e4d4
+- path: /data/shared/langlab/web/scripts/build-info.mjs
+  category: script
+  purpose: 构建后生成 dist/BUILD_INFO 与 SHA256SUMS，用于前端构建可复现性校验。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix）
+  format: JavaScript
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: cd web && npm run build
+  notes: 由 web/package.json build 脚本在 vite build 后调用；CI web-dist-repro 比较两次构建哈希。
+  future_path: web/scripts/build-info.mjs
+  scope: platform
+  id: SCR-156
+  derived_from: []
+  used_by: []
+  size_bytes: 1858
+  checksum: md5:95547898b49062b9a53c2af36e97cd23
 - path: /data/shared/langlab/AGENTS.md
   category: doc
   purpose: 多 AI 工具协作基线：事实源、硬规则、提交/PR/交接规范。
@@ -17986,8 +17964,8 @@ files:
   id: DOC-141
   derived_from: []
   used_by: []
-  size_bytes: 4146
-  checksum: md5:732983621b1efc73d1bbad9e10d6a137
+  size_bytes: 6510
+  checksum: md5:ffa2b46e4834f9bc17ea0c3092b13ca5
 - path: /data/shared/langlab/docs/ops/CLOUD_ONLY.md
   category: doc
   purpose: 云端独有资产清单：媒体、备份、证据、日志、部署包与 worktree 的敏感性/恢复方式。
@@ -18108,6 +18086,46 @@ files:
   used_by: []
   size_bytes: 2143
   checksum: md5:9a8d55667f2fcfaa17f0f2a705fd75b8
+- path: /data/shared/langlab/migrations/versions/0022a_subtitle_surface_expand.py
+  category: script
+  purpose: 字幕表层迁移（纯 DDL）：放宽 viewer_states.subtitle_mode 约束以接受 flow/caption；不改任何行、不改默认值。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix / A′ 迁移拆分）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 恢复旧约束（存在 flow/caption 行时显式失败）
+  notes: 可单独先行上线，老前端照常读写 app；行归一与默认值切在 0022b。
+  future_path: migrations/versions/0022a_subtitle_surface_expand.py
+  scope: platform
+  id: SCR-154
+  derived_from: []
+  used_by: []
+  size_bytes: 2189
+  checksum: md5:b3aa07f4138c794c8e5d8b8dfd29e14d
+- path: /data/shared/langlab/migrations/versions/0022b_subtitle_surface_backfill.py
+  category: script
+  purpose: 字幕表层数据订正：viewer_states.subtitle_mode 的 app 归为 flow、默认值切到 flow，前后打印影响行数。
+  owner: langlab
+  source: 人工编写（cut 2 visual fix / A′ 迁移拆分）
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: alembic upgrade head；downgrade 把 flow 还原为 app（存在 caption 行时显式阻止）
+  notes: 必须在新前端部署后执行；窗口期风险由 0022a/0022b 拆分消除。
+  future_path: migrations/versions/0022b_subtitle_surface_backfill.py
+  scope: platform
+  id: SCR-158
+  derived_from: []
+  used_by: []
+  size_bytes: 2498
+  checksum: md5:7b892c4c640c49ea591cf72a982420cb
 
 missing:
 - id: MIS-001

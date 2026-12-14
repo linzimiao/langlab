@@ -44,6 +44,8 @@ describe("buildLocalStructure", () => {
     expect(buildLocalStructure(tree(), null, 1200)).toEqual({
       chunks: [],
       currentChunkUid: null,
+      aboveChunks: [],
+      belowChunks: [],
       words: [],
       currentWordUid: null,
     });
@@ -53,13 +55,17 @@ describe("buildLocalStructure", () => {
     const local = buildLocalStructure(tree(), "s1", 1600);
     expect(local.chunks.map((chunk) => chunk.uid)).toEqual(["c1", "c2"]);
     expect(local.currentChunkUid).toBe("c1");
+    expect(local.aboveChunks).toEqual([]);
+    expect(local.belowChunks.map((chunk) => chunk.uid)).toEqual(["c1", "c2"]);
     expect(local.words.map((word) => word.uid)).toEqual(["w1", "w2"]);
     expect(local.currentWordUid).toBe("w2");
   });
 
-  it("moves the current chunk and word with the playhead", () => {
+  it("splits chunks above and below the current chunk", () => {
     const local = buildLocalStructure(tree(), "s1", 2500);
     expect(local.currentChunkUid).toBe("c2");
+    expect(local.aboveChunks.map((chunk) => chunk.uid)).toEqual(["c1"]);
+    expect(local.belowChunks.map((chunk) => chunk.uid)).toEqual(["c2"]);
     expect(local.words).toEqual([]);
     expect(local.currentWordUid).toBeNull();
   });

@@ -26194,12 +26194,14 @@
           "subtitleMode": {
             "type": "string",
             "enum": [
-              "app",
+              "flow",
+              "caption",
               "original",
-              "off"
+              "off",
+              "app"
             ],
             "title": "Subtitlemode",
-            "default": "app"
+            "default": "flow"
           },
           "showTranslation": {
             "type": "boolean",

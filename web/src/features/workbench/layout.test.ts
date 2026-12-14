@@ -5,6 +5,7 @@ import {
   LOD_BANDS,
   STRUCTURAL_LEVELS,
   buildWorld,
+  formatClock,
   isStructuralLevel,
   mainZoomForLevel,
   nodeTitle,
@@ -114,5 +115,21 @@ describe("world projection", () => {
   it("never titles a node as a summary", () => {
     const legacy = node({ uid: "sum", level: "summary" as unknown as TreeNode["level"], text: "legacy" });
     expect(nodeTitle(legacy)).toBe("legacy");
+  });
+});
+
+describe("formatClock", () => {
+  it("floors milliseconds so caption and flow agree", () => {
+    expect(formatClock(2_866)).toBe("0:02");
+    expect(formatClock(4_200)).toBe("0:04");
+    expect(formatClock(5_566)).toBe("0:05");
+    expect(formatClock(734_200)).toBe("12:14");
+    expect(formatClock(1_435_856)).toBe("23:55");
+  });
+
+  it("handles missing and negative values", () => {
+    expect(formatClock(null)).toBe("–");
+    expect(formatClock(undefined)).toBe("–");
+    expect(formatClock(-1)).toBe("0:00");
   });
 });
