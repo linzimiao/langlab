@@ -12,9 +12,9 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   platform_files: 618
-  platform_bytes: 40322727
+  platform_bytes: 40323555
   total_files: 865
-  total_bytes: 4960763217
+  total_bytes: 4960764045
   missing_entries: 1
 counts:
   by_category:
@@ -17964,8 +17964,8 @@ files:
   id: DOC-141
   derived_from: []
   used_by: []
-  size_bytes: 5682
-  checksum: md5:cfdbeadd990e7b097ef2e54d3b6ecbe8
+  size_bytes: 6510
+  checksum: md5:ffa2b46e4834f9bc17ea0c3092b13ca5
 - path: /data/shared/langlab/docs/ops/CLOUD_ONLY.md
   category: doc
   purpose: 云端独有资产清单：媒体、备份、证据、日志、部署包与 worktree 的敏感性/恢复方式。
