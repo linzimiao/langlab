@@ -1,0 +1,48 @@
+#!/bin/sh
+# LangLab pre-commit guard.
+# 安装：git config core.hooksPath scripts/githooks
+# 绕过：git commit --no-verify（AGENTS.md §4 规则 5 禁止；CI 会兜底）
+#
+# 只拦截"提交进仓库就必然造成伤害"的情况，不做风格审查。
+
+set -u
+
+fail() {
+    printf '\n[pre-commit] BLOCKED: %s\n' "$1" >&2
+    printf '            AGENTS.md §4 硬规则不允许此提交。\n\n' >&2
+    exit 1
+}
+
+# 只检查将要提交的暂存内容
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+# 1) 敏感文件（.env 及其变体、私钥、dump、pgpass）
+#    注意：用 \.env$ 而不是 (^|/)\.env$，否则 foo.env 这类会被漏掉
+sensitive=$(printf '%s\n' "$staged" | grep -Ei '\.env$|\.pem$|\.key$|\.p12$|\.dump$|(^|/)id_rsa|(^|/)\.pgpass$' || true)
+[ -n "$sensitive" ] && fail "敏感文件不得入库：$(printf '%s' "$sensitive" | tr '\n' ' ')"
+
+# 2) 大文件（>5MB），媒体/构建产物一律走对象存储或 .gitignore
+big=""
+for f in $staged; do
+    [ -f "$f" ] || continue
+    size=$(wc -c <"$f" 2>/dev/null | tr -d ' ')
+    [ -n "${size:-}" ] || continue
+    if [ "$size" -gt 5242880 ]; then
+        big="$big $f($((size / 1048576))MB)"
+    fi
+done
+[ -n "$big" ] && fail "大文件不得入库（>5MB）：$big"
+
+# 3) 未解决的冲突标记
+for f in $staged; do
+    case "$f" in
+        *.md|*.py|*.ts|*.tsx|*.js|*.mjs|*.json|*.yaml|*.yml|*.sql|*.css|*.sh)
+            if grep -qE '^(<<<<<<< |>>>>>>> )' "$f" 2>/dev/null; then
+                fail "文件含冲突标记：$f"
+            fi
+            ;;
+    esac
+done
+
+exit 0

@@ -1,0 +1,42 @@
+#!/bin/sh
+# LangLab pre-push guard.
+# 安装：git config core.hooksPath scripts/githooks
+#
+# 拦截两类破坏性推送：
+#   1) 非快进推送（等价于 force），会重写远端历史
+#   2) 直接推 master（AGENTS.md §4 规则 2：一任务一分支 + PR）
+#
+# stdin 格式：<local ref> <local sha> <remote ref> <remote sha>
+
+set -u
+
+protected="${LANGLAB_PROTECTED_BRANCH:-refs/heads/master}"
+
+fail() {
+    printf '\n[pre-push] BLOCKED: %s\n' "$1" >&2
+    printf '           AGENTS.md §4 硬规则不允许此推送。如确需，先与协调者确认。\n\n' >&2
+    exit 1
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "${local_ref:-}" ] && continue
+
+    # 删除远端分支：单独判断
+    if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
+        continue
+    fi
+
+    # 2) 直接推 master
+    if [ "$remote_ref" = "$protected" ]; then
+        fail "禁止直接推送 $remote_ref；请走分支 + PR"
+    fi
+
+    # 1) 非快进：远端已有的 sha 必须是本地 sha 的祖先
+    if [ "$remote_sha" != "0000000000000000000000000000000000000000" ]; then
+        if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+            fail "非快进推送 $remote_ref（远端 $remote_sha 不是本地 $local_sha 的祖先）"
+        fi
+    fi
+done
+
+exit 0

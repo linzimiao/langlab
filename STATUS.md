@@ -11,7 +11,7 @@
 
 | 对象 | 分支 | HEAD | 状态 |
 | --- | --- | --- | --- |
-| 默认分支 | `master` | `2dfd2e9` | PR #1 已合并（2026-12-14T00:58:48Z，merge commit = head） |
+| 默认分支 | `master` | `91672d9` | PR #1（`2dfd2e9`）已合并；`91672d9` 为多 AI 同步基线（PR #4）合入后的 HEAD |
 | 视觉修复 WIP | `feat/cut-2-visual-fix` | `6948ad4` | draft PR #2；不合并，等待后续任务 |
 | 证据目录治理 | `chore/ignore-cloud-evidence` | `6cbcc53` | PR #3；按合并流程收口 |
 | 文档基线 | `docs/ai-sync-baseline` | 本提交 | 本文档/协议/云端资产清单；PR 后合入 `master` |
@@ -45,12 +45,13 @@
 
 ## 5. 已知风险 / 限制
 
-1. `master` 尚未包含视觉修复与本文档；合并前以 PR 状态为准。
+1. `master`（`91672d9`）已包含本文档与同步基线；**尚未包含**视觉修复（`feat/cut-2-visual-fix`，draft PR #2）与迁移 `0022`/`0023`。
 2. PR #2 的 CI 结果需在 PR 页面确认；健康检查（health）在云端较慢，可能需要等待。
 3. 1080p 备份与源文件在同一块 `/data/shared` 磁盘上，不是异地备份；磁盘故障会同时丢失两份。
 4. 文档存在已知漂移：`docs/index.md` 最后校验为 2026-12-06；`docs/engineering/git-workflow.md` §8 仍写“无 remote”；`CUT_2.md` 原始状态行仍是“v0.1 待用户确认”。本次只在 `CUT_2.md` 顶部加日期注记，不改需求正文。
-5. 未在本机 Windows 环境执行 clone/构建验证；接入命令见下节。
+5. **本机 Windows 环境已验证**（2026-12-14，TRAE）：`91672d9` 可 clone/依赖安装/迁移/seed/前后端启动；差异见 `docs/ops/hosts/local-windows.md`。
 6. `web/dist/BUILD_INFO` 可能落后于最新 WIP 提交，需要时在 `web/` 重新 `npm run build`。
+7. **PR #2 的迁移 `0022` 含破坏性 `UPDATE`**（`viewer_states.subtitle_mode` `app→flow`、`content_versions.payload` 原地改写且不重算 `content_hash`）。在当前零用户库上影响为 0 行；生产升级前必须按 A′ 拆分迁移，详见 PR 描述。
 
 ## 6. 本地 Windows 接入（3–5 条）
 
