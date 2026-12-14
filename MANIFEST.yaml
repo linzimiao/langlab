@@ -11,11 +11,11 @@ totals:
   project_bytes: 137541577
   environment_files: 38
   environment_bytes: 4782898913
-  total_files: 853
-  total_bytes: 4960709276
+  total_files: 861
+  total_bytes: 4960758245
   missing_entries: 1
-  platform_files: 606
-  platform_bytes: 40268786
+  platform_files: 614
+  platform_bytes: 40317755
 counts:
   by_category:
     source: 2
@@ -46,8 +46,8 @@ counts:
     intermediate: 1
     final: 19
     evidence: 113
-    doc: 137
-    script: 142
+    doc: 144
+    script: 143
     temp: 0
     environment: 0
   by_category_all:
@@ -55,17 +55,17 @@ counts:
     intermediate: 6
     final: 24
     evidence: 247
-    doc: 139
-    script: 154
+    doc: 146
+    script: 155
     temp: 49
     environment: 38
   by_status_platform:
-    active: 603
+    active: 611
     temp: 0
     archived: 3
     deprecated: 0
   by_status_all:
-    active: 652
+    active: 660
     temp: 53
     archived: 147
     deprecated: 1
@@ -5536,8 +5536,8 @@ files:
   id: DOC-003
   derived_from: []
   used_by: []
-  size_bytes: 13821
-  checksum: md5:3f5f1796ecf147f52026db259188b909
+  size_bytes: 14017
+  checksum: md5:c742fd5feba5b854c8da193493f7ce27
 - path: /data/shared/langlab/.gitignore
   category: doc
   purpose: Git 忽略规则：缓存、数据库、密钥、大文件与生成物
@@ -16780,8 +16780,8 @@ files:
   - DOC-133
   - DOC-136
   used_by: []
-  size_bytes: 85312
-  checksum: md5:ecd6190175b9d52042ca0e4da2f77eeb
+  size_bytes: 85556
+  checksum: md5:40ba9659f3ee367fd86f4ecc8ebb865e
 - path: /data/shared/langlab/docs/data/subtitle-provenance.md
   category: doc
   purpose: 字幕来源与可信度流程说明：当前剪映 AI 字幕事实、母本结构、字段约定、未来人工确认流程与迁移回滚。
@@ -17947,6 +17947,167 @@ files:
   used_by: []
   size_bytes: 10320
   checksum: md5:d59e1990548350e334836ce63c06ed0b
+
+- path: /data/shared/langlab/AGENTS.md
+  category: doc
+  purpose: 多 AI 工具协作基线：事实源、硬规则、提交/PR/交接规范。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 2026-12-14 多 AI 工具同步基线；CLAUDE.md 与 .github/copilot-instructions.md 指向本文件。
+  future_path: AGENTS.md
+  scope: platform
+  id: DOC-140
+  derived_from: []
+  used_by: []
+  size_bytes: 4805
+  checksum: md5:e15a11a17c58f9a55bce45b35c83ccea
+- path: /data/shared/langlab/STATUS.md
+  category: doc
+  purpose: 交付状态快照：分支、PR、已验证结果、风险与 Windows 接入命令。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，随交付更新
+  notes: 2026-12-14 基线；合并后以 master 上的实际分支/PR 状态为准。
+  future_path: STATUS.md
+  scope: platform
+  id: DOC-141
+  derived_from: []
+  used_by: []
+  size_bytes: 4146
+  checksum: md5:732983621b1efc73d1bbad9e10d6a137
+- path: /data/shared/langlab/docs/ops/CLOUD_ONLY.md
+  category: doc
+  purpose: 云端独有资产清单：媒体、备份、证据、日志、部署包与 worktree 的敏感性/恢复方式。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护；目录数字可由 cloud-assets.json 复核
+  notes: 2026-12-14 多 AI 工具同步基线；密钥只记录位置。
+  future_path: docs/ops/CLOUD_ONLY.md
+  scope: platform
+  id: DOC-142
+  derived_from: []
+  used_by: []
+  size_bytes: 4706
+  checksum: md5:70b6a500ae23c5a444200c75526039a0
+- path: /data/shared/langlab/docs/collaboration/SYNC_PROTOCOL.md
+  category: doc
+  purpose: 多 AI 工具同步协议：开工握手、分支/文件所有权、冲突处理与收工交接。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 2026-12-14 多 AI 工具同步基线。
+  future_path: docs/collaboration/SYNC_PROTOCOL.md
+  scope: platform
+  id: DOC-143
+  derived_from: []
+  used_by: []
+  size_bytes: 4831
+  checksum: md5:8e05bc2a3895c678807a500770ca307d
+- path: /data/shared/langlab/CLAUDE.md
+  category: doc
+  purpose: Claude Code 入口：一句指向 AGENTS.md。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 2026-12-14 基线；不重复协作规则。
+  future_path: CLAUDE.md
+  scope: platform
+  id: DOC-144
+  derived_from: []
+  used_by: []
+  size_bytes: 137
+  checksum: md5:6b2028a843186660777df2aecde0f2be
+- path: /data/shared/langlab/.github/copilot-instructions.md
+  category: doc
+  purpose: GitHub Copilot 入口：一句指向 AGENTS.md。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Markdown
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'no'
+  rebuild_note: 人工维护，不可自动重建
+  notes: 2026-12-14 基线；不重复协作规则。
+  future_path: .github/copilot-instructions.md
+  scope: platform
+  id: DOC-145
+  derived_from: []
+  used_by: []
+  size_bytes: 146
+  checksum: md5:18d216b5d39ed89754acb4fde66dd97e
+- path: /data/shared/langlab/docs/ops/cloud-assets.json
+  category: doc
+  purpose: 云端资产机器可读清单：路径、大小、sha256/目录树哈希、敏感性、可重建性与恢复方式。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: JSON
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 重新扫描 /data/shared 下资产并计算文件 sha256 / 目录 tree_sha256
+  notes: 2026-12-14 生成；不包含密钥、Token 或连接串明文。
+  future_path: docs/ops/cloud-assets.json
+  scope: platform
+  id: DOC-146
+  derived_from: []
+  used_by: []
+  size_bytes: 13909
+  checksum: md5:1a452b49509c883ec08a1b6de6c67f8b
+- path: /data/shared/langlab/scripts/repo_sync_status.py
+  category: script
+  purpose: 只读显示当前分支、HEAD、upstream、ahead/behind、dirty 文件与 origin/master 相对位置。
+  source: 人工编写（多 AI 工具同步基线任务）
+  owner: langlab
+  format: Python
+  version: v1.0
+  status: active
+  retention: project-lifetime
+  delete_when: 项目归档时
+  rebuildable: 'yes'
+  rebuild_note: 人工维护；运行 python3 scripts/repo_sync_status.py
+  notes: 2026-12-14 多 AI 工具同步基线；无网络访问、无写入。
+  future_path: scripts/repo_sync_status.py
+  scope: platform
+  id: SCR-157
+  derived_from: []
+  used_by: []
+  size_bytes: 2143
+  checksum: md5:9a8d55667f2fcfaa17f0f2a705fd75b8
 
 missing:
 - id: MIS-001

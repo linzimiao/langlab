@@ -1,0 +1,371 @@
+{
+  "schema": "langlab-cloud-assets/v0.1",
+  "generated_at": "2026-12-14T01:10:45Z",
+  "root": "/data/shared",
+  "hash_algorithm": "sha256；目录 tree_sha256 = 对排序后的 '<relative_path>\\0<size_bytes>\\0<file_sha256>\\n' 逐行拼接再 sha256；不跟随符号链接",
+  "sensitivity_levels": {
+    "low:source-code": "代码/worktree，可重建",
+    "medium:ui-evidence": "UI 截图/审计证据，可能含演示数据",
+    "high:database-dump": "数据库快照，可能含账号与学习记录",
+    "high:database-dump-and-media": "数据库快照 + 媒体打包",
+    "high:secret-bearing": "运行日志，可能含 Token/邮箱/代理 URL",
+    "copyright": "第三方版权媒体，不公开分发"
+  },
+  "items": [
+    {
+      "id": "media-demo",
+      "kind": "directory",
+      "path": "/data/shared/langlab/web/public/media/demo",
+      "size_bytes": 1006662449,
+      "file_count": 10,
+      "sha256": null,
+      "tree_sha256": "f07d1c467db1ad620c3838c1593246bf9748b6cdbd9c583c8d69f0c5b82a78d5",
+      "sensitivity": "copyright",
+      "rebuildable": "partial",
+      "recovery": "1080p 从 langlab-assets/media 恢复并校验 sha256；其余从原始素材或种子重建",
+      "git": "ignored",
+      "notes": "Bilibili 源素材，仅本地演示使用",
+      "files": [
+        {
+          "path": "full_draft/full_draft_16k_mono.m4a",
+          "size_bytes": 14915228,
+          "sha256": "2058c295533ff44c38a69f9ab1b42721234049c2897619ec5e16fd74984d56f6"
+        },
+        {
+          "path": "full_draft/full_draft_placeholder.mp4",
+          "size_bytes": 17718567,
+          "sha256": "19ea1eb972c5b0a4246f69144a94d32d056aeb0d9aa3fd3feb72e34b6f12ef37"
+        },
+        {
+          "path": "full_draft/full_draft_poster.jpg",
+          "size_bytes": 117636,
+          "sha256": "94ac7f0b820d9e50784579dca9c7bb720b75416be4c706bba1d01e8f4655f10b"
+        },
+        {
+          "path": "full_draft/full_interview_1080p.mp4",
+          "size_bytes": 926756408,
+          "sha256": "f41fec244547605286cf6e7874fc102c04519c939d8b0c6c29a7797ecd5e6008"
+        },
+        {
+          "path": "full_draft/full_interview_audio.mp3",
+          "size_bytes": 34461620,
+          "sha256": "a3a39dbdbe1fd0ed5b1ccf214d9214ca3c9508a062b3ade47dfb31ff7f4a60b7"
+        },
+        {
+          "path": "full_draft/full_interview_poster.jpg",
+          "size_bytes": 143131,
+          "sha256": "63bbe5d30d4220ce46cac8ea8948b4dea5888316cc967e527896e36e7ee9cbaf"
+        },
+        {
+          "path": "seg01/poster.jpg",
+          "size_bytes": 41722,
+          "sha256": "44d741cab3425c95af4e723f2e5f64dc9644bfe8ddff070f270b3aff8abbfca1"
+        },
+        {
+          "path": "seg01/proto_media.mp4",
+          "size_bytes": 5316138,
+          "sha256": "3eea8af2fbb84945de6e3099633c75f121110d4a16619f8e122ff5695d629073"
+        },
+        {
+          "path": "seg01/seg01_16k_mono.wav",
+          "size_bytes": 7187278,
+          "sha256": "4af99df42edcf858bf46ff4ef3e5345a516ac78499beab81621a510da37fb062"
+        },
+        {
+          "path": "seg01/waveform.json",
+          "size_bytes": 4721,
+          "sha256": "b1e6a20b9dd9393673d5fdf891befabac3c42176c9ad53818eef08ff154617e2"
+        }
+      ]
+    },
+    {
+      "id": "media-backup-1080p",
+      "kind": "file",
+      "path": "/data/shared/langlab-assets/media/full_interview_1080p.mp4",
+      "size_bytes": 926756408,
+      "file_count": 1,
+      "sha256": "f41fec244547605286cf6e7874fc102c04519c939d8b0c6c29a7797ecd5e6008",
+      "tree_sha256": null,
+      "sensitivity": "copyright",
+      "rebuildable": "no",
+      "recovery": "复制回 web/public/media/demo/full_draft/；sha256 必须与 source 一致",
+      "git": "not-in-repo",
+      "notes": "2026-12-14 备份并校验；与源文件同盘，不是异地备份"
+    },
+    {
+      "id": "db-backups",
+      "kind": "directory",
+      "path": "/data/shared/langlab/.backups",
+      "size_bytes": 43844666,
+      "file_count": 28,
+      "sha256": null,
+      "tree_sha256": "115aac52a2e0073c683e5a7449aaee08fd11b9e7f34eb94f7e87b0e7b89538e0",
+      "sensitivity": "high:database-dump",
+      "rebuildable": "no",
+      "recovery": "scripts/restore_db.sh / pg_restore；先确认目标时间点",
+      "git": "ignored",
+      "notes": "时间点快照；含本地账号与学习数据，不提交",
+      "latest_dump": {
+        "path": "/data/shared/langlab/.backups/langlab-20261214T004133Z.dump",
+        "size_bytes": 8330588,
+        "sha256": "9c90c19f3c136da700237d6a83f007bf29fb48f1876b619e832d9c9f7d132bcf"
+      }
+    },
+    {
+      "id": "artifacts-cut-2-2026-12-12",
+      "kind": "directory",
+      "path": "/data/shared/langlab/artifacts/cut-2-2026-12-12",
+      "size_bytes": 109203352,
+      "file_count": 318,
+      "sha256": null,
+      "tree_sha256": "2274294281e0fff3aca3ee06005ee454039a87e708c5dbe2c2022cfad084fb7f",
+      "sensitivity": "medium:ui-evidence",
+      "rebuildable": "partial",
+      "recovery": "保留现场；必要时重跑对应 Playwright/验收脚本生成新证据",
+      "git": "ignored",
+      "notes": "只忽略，不删除；审计证据"
+    },
+    {
+      "id": "artifacts-preview-slice",
+      "kind": "directory",
+      "path": "/data/shared/langlab/artifacts/preview-slice",
+      "size_bytes": 8370575,
+      "file_count": 30,
+      "sha256": null,
+      "tree_sha256": "e544e1cd1d8c73f00e4e11862de0b991be210a33a2d3a657ab0857708705e3c5",
+      "sensitivity": "medium:ui-evidence",
+      "rebuildable": "partial",
+      "recovery": "保留现场；必要时重跑对应 Playwright/验收脚本生成新证据",
+      "git": "ignored",
+      "notes": "只忽略，不删除；审计证据"
+    },
+    {
+      "id": "artifacts-official-v2-2026-12-12",
+      "kind": "directory",
+      "path": "/data/shared/langlab/artifacts/official-v2-2026-12-12",
+      "size_bytes": 1708232,
+      "file_count": 7,
+      "sha256": null,
+      "tree_sha256": "65add0b04528e1a282a17427650d13c48410c22b26518deb120cccb76efbcee4",
+      "sensitivity": "medium:ui-evidence",
+      "rebuildable": "partial",
+      "recovery": "保留现场；必要时重跑对应 Playwright/验收脚本生成新证据",
+      "git": "ignored",
+      "notes": "只忽略，不删除；审计证据"
+    },
+    {
+      "id": "artifacts-learn-slice",
+      "kind": "directory",
+      "path": "/data/shared/langlab/artifacts/learn-slice",
+      "size_bytes": 1043407,
+      "file_count": 5,
+      "sha256": null,
+      "tree_sha256": "e9f092fd93dc7dad564083fe5314f07c2915b15aa9e370a84439002423553331",
+      "sensitivity": "medium:ui-evidence",
+      "rebuildable": "partial",
+      "recovery": "保留现场；必要时重跑对应 Playwright/验收脚本生成新证据",
+      "git": "ignored",
+      "notes": "只忽略，不删除；审计证据"
+    },
+    {
+      "id": "runtime-logs",
+      "kind": "directory",
+      "path": "/data/shared/langlab/logs",
+      "size_bytes": 6812614,
+      "file_count": 146,
+      "sha256": null,
+      "tree_sha256": "3fd0773f4ff4ec2bc9bb5a7b5a352f049d93e12f26e5a2d578777292d52436cc",
+      "sensitivity": "high:secret-bearing",
+      "rebuildable": "no",
+      "recovery": "仅排障使用；不提交、不分享；按需轮转",
+      "git": "ignored",
+      "notes": "可能含魔法链接 Token、邮箱、代理 URL"
+    },
+    {
+      "id": "deploy-package-2026-12-11",
+      "kind": "directory",
+      "path": "/data/shared/langlab-deploy-2026-12-11",
+      "size_bytes": 43928017,
+      "file_count": 96,
+      "sha256": null,
+      "tree_sha256": "66892e4bd672dbf42014bf6c69b5b71309dc9fd05320dee7a1c3642489569a07",
+      "sensitivity": "high:database-dump-and-media",
+      "rebuildable": "partial",
+      "recovery": "dump 用 pg_restore；web 重新构建；媒体从 tgz 解包",
+      "git": "not-in-repo",
+      "notes": "2026-12-11 部署/验收包",
+      "top_level_files": [
+        {
+          "path": "DEPLOYMENT.md",
+          "size_bytes": 7094,
+          "sha256": "3ba945e4f6f5de60e3fedeef06f47610d7691c542cd3dd2a5b375286df8a2c14"
+        },
+        {
+          "path": "LangLab-阶段说明与验收报告-2026-12-11.md",
+          "size_bytes": 16718,
+          "sha256": "05a35873f507b502abf26ce3faeabc120dc7fccb9b41b4cfcf4eb644a44e4cce"
+        },
+        {
+          "path": "acceptance.log",
+          "size_bytes": 1921,
+          "sha256": "55cb4e5efd730b9404e3f2a20881477bdd9d080a4a5f56b16f3b109d8c00f70d"
+        },
+        {
+          "path": "content-inventory.json",
+          "size_bytes": 17207,
+          "sha256": "7c439348dfde684daf3e70cd409144b8936510a62c614a02f46b85e8373bf9a8"
+        },
+        {
+          "path": "course-listening.png",
+          "size_bytes": 368080,
+          "sha256": "fd0dc1caa669bf2d6884bdcfc2c6eed880250e671073a4ff9b3009c59fc0bb36"
+        },
+        {
+          "path": "course-reading.png",
+          "size_bytes": 349939,
+          "sha256": "aeb994e2f5621cc6e3ff98296c8bdabe46a7405597c1657bcc3217648f25ae4c"
+        },
+        {
+          "path": "home.png",
+          "size_bytes": 368080,
+          "sha256": "fd0dc1caa669bf2d6884bdcfc2c6eed880250e671073a4ff9b3009c59fc0bb36"
+        },
+        {
+          "path": "langlab.dump",
+          "size_bytes": 1983833,
+          "sha256": "39bb1f7db753b66d2556120f857f538dfcd47d75a5214dc3c0bcf18ff5a660df"
+        },
+        {
+          "path": "media.tgz",
+          "size_bytes": 11759246,
+          "sha256": "850adfc449d33971514fa60d8aee5263aa4e4d8ebfe3aefd5a18c1c8a0168e29"
+        },
+        {
+          "path": "playback.json",
+          "size_bytes": 220,
+          "sha256": "db64db4d68a73aad721d831660826a8ed3e90c53441013935e9186dab101185b"
+        },
+        {
+          "path": "smoke_ui.json",
+          "size_bytes": 3621,
+          "sha256": "22dd6c7718b86127e1d8f6bcbb549a76b4b87c4dbdda89b23e9cef05cb399ddb"
+        },
+        {
+          "path": "smoke_ui.py",
+          "size_bytes": 2240,
+          "sha256": "0ace4c6dc55b3a3a9f16be062c59d79a8730badf9f28fbf8bdbbcd2e9e2f60c0"
+        },
+        {
+          "path": "web-dist.tgz",
+          "size_bytes": 11930233,
+          "sha256": "84bc9f48e80a7b85dbfb9694ce2faa4ad238870b81e2f3ac2625dc83f703e7ad"
+        },
+        {
+          "path": "workbench.png",
+          "size_bytes": 616711,
+          "sha256": "490ec4e42dac663aced59c38a626cc8b2c1de78abde4ff780700f3d015a2adcf"
+        }
+      ]
+    },
+    {
+      "id": "worktree-interaction-player-seek",
+      "kind": "worktree",
+      "path": "/data/shared/langlab-worktrees/interaction-player-seek",
+      "size_bytes": 152576709,
+      "file_count": null,
+      "sha256": null,
+      "tree_sha256": null,
+      "git_head": "295a817e476cf3e09d37a1b5c957c63461fec3b4",
+      "branch": "feat/interaction-player-seek",
+      "dirty_files": 0,
+      "sensitivity": "low:source-code",
+      "rebuildable": "yes",
+      "recovery": "git worktree add <path> feat/interaction-player-seek",
+      "git": "worktree",
+      "notes": "未提交改动数为 0 时可安全重建"
+    },
+    {
+      "id": "worktree-listening-pronunciation-guidance",
+      "kind": "worktree",
+      "path": "/data/shared/langlab-worktrees/listening-pronunciation-guidance",
+      "size_bytes": 73980848,
+      "file_count": null,
+      "sha256": null,
+      "tree_sha256": null,
+      "git_head": "c26f84380d435b609e9e9f48e1a5d3e0e2fc69b8",
+      "branch": "feat/listening-pronunciation-guidance",
+      "dirty_files": 0,
+      "sensitivity": "low:source-code",
+      "rebuildable": "yes",
+      "recovery": "git worktree add <path> feat/listening-pronunciation-guidance",
+      "git": "worktree",
+      "notes": "未提交改动数为 0 时可安全重建"
+    },
+    {
+      "id": "worktree-listening-ux-sync",
+      "kind": "worktree",
+      "path": "/data/shared/langlab-worktrees/listening-ux-sync",
+      "size_bytes": 71464366,
+      "file_count": null,
+      "sha256": null,
+      "tree_sha256": null,
+      "git_head": "1263393fda5a94d023b0fb05a3f85116634da8df",
+      "branch": "feat/listening-ux-sync",
+      "dirty_files": 0,
+      "sensitivity": "low:source-code",
+      "rebuildable": "yes",
+      "recovery": "git worktree add <path> feat/listening-ux-sync",
+      "git": "worktree",
+      "notes": "未提交改动数为 0 时可安全重建"
+    },
+    {
+      "id": "worktree-build-head",
+      "kind": "worktree",
+      "path": "/tmp/build-head",
+      "size_bytes": 44949260,
+      "file_count": null,
+      "sha256": null,
+      "tree_sha256": null,
+      "git_head": "13aeb7236173c4f0391e55e408d79f651c201d3f",
+      "branch": "(detached)",
+      "dirty_files": 0,
+      "sensitivity": "low:source-code",
+      "rebuildable": "yes",
+      "recovery": "git worktree add <path> (detached)",
+      "git": "worktree",
+      "notes": "未提交改动数为 0 时可安全重建"
+    }
+  ],
+  "secret_locations": [
+    {
+      "path": "/data/shared/langlab/logs/magic_links.log",
+      "risk": "魔法链接 Token",
+      "note": "只记录位置，不读取/不提交"
+    },
+    {
+      "path": "/data/shared/langlab/logs/main-proxy-cloudflared.url",
+      "risk": "临时公网隧道 URL",
+      "note": "只记录位置，不读取/不提交"
+    },
+    {
+      "path": "/data/shared/langlab/logs/main-proxy-cloudflared.log",
+      "risk": "隧道运行日志",
+      "note": "只记录位置，不读取/不提交"
+    },
+    {
+      "path": "/data/shared/langlab/.backups",
+      "risk": "数据库 dump",
+      "note": "目录级敏感；不提交"
+    },
+    {
+      "path": "/data/shared/langlab-deploy-2026-12-11/langlab.dump",
+      "risk": "数据库 dump",
+      "note": "只记录位置，不提交"
+    }
+  ],
+  "notes": [
+    "本文件不包含任何密钥、Token、密码或连接串明文。",
+    "原始路径不存在或不可读时，恢复前先核对本清单生成时间。",
+    "1080p 备份与源文件同盘，不是异地备份。"
+  ]
+}
