@@ -1,7 +1,7 @@
 schema: langlab-file-governance/v0.1
 project: langlab
 segment: seg01
-generated_at: '2026-12-13'
+generated_at: '2026-12-14'
 roots:
   current: /data/shared/media-lab
   governance: /data/shared/langlab
@@ -5556,8 +5556,8 @@ files:
   id: DOC-004
   derived_from: []
   used_by: []
-  size_bytes: 2684
-  checksum: md5:7d9c0df6184f663ce7b07b1266a85d3d
+  size_bytes: 2967
+  checksum: md5:2a1f92d19be72fcc583e20677127955f
 - path: /data/shared/langlab/docs/file-lifecycle.md
   category: doc
   purpose: 文件生命周期规则 v0.1：分类、命名、保留、删除与归档
