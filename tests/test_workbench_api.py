@@ -666,6 +666,15 @@ def test_cut2_viewer_state_round_trip_and_validation(client, material):
         assert original.json()["error"]["message"] == "original_subtitles_unavailable"
 
 
+def test_legacy_burned_in_mask_is_read_as_current_calibration():
+    from api.workbench import _normalized_mask
+
+    legacy = _normalized_mask({"burnedInMask": {"topPct": 78, "heightPct": 22}})
+    assert legacy == {"topPct": 69.0, "heightPct": 28.5}
+    custom = _normalized_mask({"burnedInMask": {"topPct": 70, "heightPct": 20}})
+    assert custom == {"topPct": 70.0, "heightPct": 20.0}
+
+
 def test_cut2_burned_in_defaults_mask_and_original_availability(
     client, material, monkeypatch
 ):
