@@ -17964,8 +17964,8 @@ files:
   id: DOC-141
   derived_from: []
   used_by: []
-  size_bytes: 4146
-  checksum: md5:732983621b1efc73d1bbad9e10d6a137
+  size_bytes: 5682
+  checksum: md5:cfdbeadd990e7b097ef2e54d3b6ecbe8
 - path: /data/shared/langlab/docs/ops/CLOUD_ONLY.md
   category: doc
   purpose: 云端独有资产清单：媒体、备份、证据、日志、部署包与 worktree 的敏感性/恢复方式。
