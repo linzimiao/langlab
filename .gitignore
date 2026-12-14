@@ -95,6 +95,13 @@ research_exports/
 !scripts/**
 !artifacts/**
 
+# ---------- 云电脑独有证据目录（体积大、可重建，不入库） ----------
+# 详见 docs/ops/CLOUD_ONLY.md；磁盘原件保留，只忽略不删除。
+/artifacts/cut-2-2026-12-12/
+/artifacts/preview-slice/
+/artifacts/official-v2-2026-12-12/
+/artifacts/learn-slice/
+
 # ============================================================
 # 大文件说明（> 5 MB）：
 #   - artifacts/ 下的截图约 0.3–0.4 MB，可入库
