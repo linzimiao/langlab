@@ -12,9 +12,9 @@ totals:
   environment_files: 38
   environment_bytes: 4782898913
   platform_files: 618
-  platform_bytes: 40321613
+  platform_bytes: 40322727
   total_files: 865
-  total_bytes: 4960762103
+  total_bytes: 4960763217
   missing_entries: 1
 counts:
   by_category:
@@ -5536,8 +5536,8 @@ files:
   id: DOC-003
   derived_from: []
   used_by: []
-  size_bytes: 13821
-  checksum: md5:3f5f1796ecf147f52026db259188b909
+  size_bytes: 14017
+  checksum: md5:c742fd5feba5b854c8da193493f7ce27
 - path: /data/shared/langlab/.gitignore
   category: doc
   purpose: Git 忽略规则：缓存、数据库、密钥、大文件与生成物
@@ -5556,8 +5556,8 @@ files:
   id: DOC-004
   derived_from: []
   used_by: []
-  size_bytes: 2684
-  checksum: md5:7d9c0df6184f663ce7b07b1266a85d3d
+  size_bytes: 2967
+  checksum: md5:2a1f92d19be72fcc583e20677127955f
 - path: /data/shared/langlab/docs/file-lifecycle.md
   category: doc
   purpose: 文件生命周期规则 v0.1：分类、命名、保留、删除与归档
@@ -16528,8 +16528,8 @@ files:
   - DOC-134
   - SCR-122
   used_by: []
-  size_bytes: 31568
-  checksum: md5:bff94526d68df2c7c8aa2c9e72dcd3a4
+  size_bytes: 31959
+  checksum: md5:35dc6e64d72c0c3dcc6b181ab6608bf9
 - path: /data/shared/langlab/web/src/features/workbench/types.ts
   category: source
   purpose: 工作台前端类型：树节点、viewer state、annotations、personal overlays、版本与事件载荷。
@@ -16719,8 +16719,8 @@ files:
   - DOC-133
   - DOC-136
   used_by: []
-  size_bytes: 85312
-  checksum: md5:ecd6190175b9d52042ca0e4da2f77eeb
+  size_bytes: 85556
+  checksum: md5:40ba9659f3ee367fd86f4ecc8ebb865e
 - path: /data/shared/langlab/docs/data/subtitle-provenance.md
   category: doc
   purpose: 字幕来源与可信度流程说明：当前剪映 AI 字幕事实、母本结构、字段约定、未来人工确认流程与迁移回滚。
